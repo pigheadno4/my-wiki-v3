@@ -93,7 +93,7 @@ Dates are the cumulative wiki source date_updated, falling back to date_ingested
 | `adyen/adyen-pos-mobile-ios` | 2026-10-30 | [source](../../wiki/sources/adyen/github/source-github-adyen-pos-mobile-ios.md) |
 | `adyen/adyen-pos-mobile-ios-test` | 2026-10-30 | [source](../../wiki/sources/adyen/github/source-github-adyen-pos-mobile-ios-test.md) |
 | `adyen/adyen-postman` | 2026-10-07 | [source](../../wiki/sources/adyen/github/source-github-adyen-postman.md) |
-| `adyen/adyen-react-native` | 2026-10-21 | [source](../../wiki/sources/adyen/github/source-github-adyen-react-native.md) |
+| `adyen/adyen-react-native` | 2026-11-07 | [source](../../wiki/sources/adyen/github/source-github-adyen-react-native.md) |
 | `adyen/adyen-sdk-automation` | 2026-08-25 | [source](../../wiki/sources/adyen/github/source-github-adyen-sdk-automation.md) |
 | `adyen/adyen-web` | 2026-10-19 | [source](../../wiki/sources/adyen/github/source-github-adyen-web.md) |
 | `adyen/adyen-wechatpay-ios` | 2026-08-26 | [source](../../wiki/sources/adyen/github/source-github-adyen-wechatpay-ios.md) |
@@ -111,4 +111,4 @@ All enabled repositories have an ingested baseline. The three disabled entries n
 
 ## Validation Boundaries
 
-Adyen Android 5.21.0 and 5.22.0 retain their serial full additive ingests. Adyen iOS now includes the 5.26.0 notes-only correction followed by the 5.27.0 full additive ingest with approved focused reading, preserving all prior history. Scoped wiki, history and evidence checks pass. The offline global validator retains 13 unrelated historical errors: six packet-budget failures, six consequent invalid-packet reports, and the Adyen PHP 30.1.0 package-qualified ledger omission. Recorded ingested counts are not a claim of globally clean validation. Queue-repair regression and full-suite limits are documented in `repos/adyen/adyen-ios/notes-revision-repair-2026-11-07.md`.
+Adyen Android 5.21.0 and 5.22.0 retain their serial full additive ingests. Adyen iOS includes the 5.26.0 notes-only correction followed by the 5.27.0 full additive ingest. Adyen React Native now includes the 2.14.0 full additive ingest with approved focused reading, preserving 2.12.0/2.13.0 history; published in commit `6b0bbd45d2af33f0a34deb21bf1854d2a1c8b94f`. This refresh reconciles all 71 registry entries against canonical source frontmatter and ingested work-item state; all 68 source links/dates agree and no ingest is pending. No upstream discovery was run. Scoped wiki, history and evidence checks passed during ingestion. The last offline global validator run retains 13 unrelated historical errors: six packet-budget failures, six consequent invalid-packet reports, and the Adyen PHP 30.1.0 package-qualified ledger omission. Recorded ingested counts are not a claim of globally clean validation. Queue-repair regression and full-suite limits are documented in `repos/adyen/adyen-ios/notes-revision-repair-2026-11-07.md`.
