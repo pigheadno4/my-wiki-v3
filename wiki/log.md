@@ -1,5 +1,9 @@
 # Wiki Log
 
+## [2027-01-01] ingest | Stripe AI `default-branch@335fe82`
+
+Added the [Stripe AI snapshot](sources/stripe/github/source-github-ai.md) and [change history](sources/stripe/github/changelog-github-ai.md) for provider plugins, payment review and conflicting Express guidance. Preserved the August and November baselines. See [[stripe-log]].
+
 ## [2027-01-01] ingest | Braintree Web `4.0.0-alpha.0` preview
 
 Added the pinned `9672fcf` prerelease and its migration guide to [[source-github-braintree-web]] and [[changelog-github-braintree-web]]. Preserved stable `3.148.0` and all v3 history. See [[braintree-log]] for scope and [[paypal-braintree-integration]] for the PayPal vaulting and return-flow boundaries.

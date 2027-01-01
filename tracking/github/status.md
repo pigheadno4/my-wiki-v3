@@ -9718,6 +9718,33 @@
   Release: [manifest](../../raw/github/stripe/stripe-android/releases/stripe-android/23.25.0/2026-10-27/manifest.json)
   Comparison: [manifest](repos/stripe/stripe-android/comparisons/stripe-android/23.24.0--23.25.0/comparison.json)
 
+## `github-f44a78d3364af443296e`
+
+- Repository: `stripe/ai`
+- SHA: `335fe82ee80360ef58431ed621446dcc5ecad105`
+- Collection date: `2027-01-01`
+- State: `ingested`
+- Recommended mode: `full`
+- Evidence revision: `initial`
+- Approved mode: `full`
+- Attempts in run: `0`
+- Consecutive failed runs: `0`
+- Last error: None
+- Snapshot: [manifest](../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/manifest.json)
+- Packet: [review packet](repos/stripe/ai/ingest-packets/github-f44a78d3364af443296e/packet.md)
+- Review priority: `high`
+- Required reading: `195` files
+- Unclassified changes: `0`
+- Evidence gaps: `0`
+
+### Repository refs
+
+- `default-branch@335fe82` (recommended `full`)
+  Ref: `main`
+  From SHA: `1bb486909cc36ce608181c2af62c4716ba9cd7c7`
+  To SHA: `335fe82ee80360ef58431ed621446dcc5ecad105`
+  Comparison: [manifest](repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.json)
+
 ## `github-f4acbaae53defd3b2074`
 
 - Repository: `stripe/stripe-js`

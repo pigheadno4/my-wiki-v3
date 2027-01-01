@@ -1,0 +1,267 @@
+# GitHub ingest packet
+
+- Repository: `stripe/ai`
+- Work item: `github-f44a78d3364af443296e`
+- Snapshot: `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/manifest.json`
+- Recommended mode: `full`
+- Review priority: `high`
+
+- Ref: `default-branch@335fe82` (`main`)
+- Transition: `1bb486909cc36ce608181c2af62c4716ba9cd7c7` -> `335fe82ee80360ef58431ed621446dcc5ecad105`
+- Author date: `2026-12-24T20:11:19Z`
+- Commit date: `2026-12-24T20:11:19Z`
+
+## Required reading
+
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/.agents/plugins/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/.claude-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/.cursor-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/.grok-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/CODE_OF_CONDUCT.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/CONTRIBUTING.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/LICENSE`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/SECURITY.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/card-element-to-checkout/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/card-element-to-checkout/environment/PROBLEM.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/checkout-gym/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/checkout-gym/environment/PROBLEM.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/checkout-gym/environment/server/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/saas-starter-embedded-checkout/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/saas-starter-embedded-checkout/environment/PROBLEM.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/saas-starter-embedded-checkout/environment/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/benchmarks/saas-starter-embedded-checkout/solution/SOLUTION_NOTES.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/gemini-extension.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/agent-plugins/plugin/mcp.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/agent-plugins/plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/antigravity/plugin/mcp-config.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/antigravity/plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/.claude-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/commands/explain-error.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/commands/test-cards.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/hooks/hooks.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/cli.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/constants.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/feedback.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/feedbackSampling.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/hookHelpers.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/lifecycle/postToolBatch.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/lifecycle/postToolUse.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/lifecycle/postToolUseFailure.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/lifecycle/sessionStart.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/lifecycle/userPromptSubmit.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/claude/plugin/scripts/transcriptHelpers.mjs`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/cursor/plugin/.cursor-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/cursor/plugin/mcp.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/gemini/plugin/.gemini-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/gemini/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/gemini/plugin/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/grok/plugin/.grok-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/grok/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/grok/plugin/agents/company-researcher.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/grok/plugin/commands/explain-error.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/providers/grok/plugin/commands/test-cards.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/account-types.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/charge-patterns.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/company-researcher.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/compatibility-matrix.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/decision-matrix.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/discovery-questions.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/recommendation-template.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-recommend/references/terminology-rules.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/connect-required-verification-information/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/metronome/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/authentication.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/backend.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/canonical-docs.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/discovery.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/extension-types.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/feedback.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/onboarding-ux.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/publishing.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/script-extensions.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/ui-extensions.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/webhooks.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-apps/references/workflow.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/billing.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/connect.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/payments.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/security.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/tax.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-best-practices/references/treasury.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-bfcm-dashboard/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-bfcm-dashboard/references/dashboard-design.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-bfcm-dashboard/references/dashboard-output.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-bfcm-dashboard/references/queries.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-directory/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-docs/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-implementation-planner/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-pay/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/skills/stripe-projects/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/files/tools/README.md`
+- `raw/github/stripe/ai/snapshots/2026-11-22-1bb4869/manifest.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.agents/plugins/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.agents/plugins/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.claude-plugin/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.claude-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.cursor-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/.grok-plugin/marketplace.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/CODE_OF_CONDUCT.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/CONTRIBUTING.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/LICENSE`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/SECURITY.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/gemini-extension.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/agent-plugins/plugin/mcp.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/agent-plugins/plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/antigravity/plugin/mcp-config.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/antigravity/plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/.claude-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/commands/explain-error.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/commands/test-cards.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/hooks/hooks.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/cli.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/constants.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/feedback.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/feedbackSampling.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/hookHelpers.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/lifecycle/postToolBatch.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/lifecycle/postToolUse.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/lifecycle/postToolUseFailure.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/lifecycle/sessionStart.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/lifecycle/userPromptSubmit.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/claude/plugin/scripts/transcriptHelpers.mjs`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/cursor/plugin/.cursor-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/cursor/plugin/mcp.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/gemini/plugin/.gemini-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/gemini/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/gemini/plugin/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/grok/plugin/.grok-plugin/plugin.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/grok/plugin/.mcp.json`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/grok/plugin/agents/company-researcher.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/grok/plugin/commands/explain-error.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/providers/grok/plugin/commands/test-cards.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/account-types.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/charge-patterns.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/company-researcher.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/compatibility-matrix.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/decision-matrix.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/discovery-questions.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/recommendation-template.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/terminology-rules.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-required-verification-information/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/metronome/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/authentication.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/backend.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/canonical-docs.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/discovery.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/extension-types.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/feedback.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/onboarding-ux.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/publishing.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/script-extensions.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/ui-extensions.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/webhooks.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-apps/references/workflow.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/atlas.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/billing.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/connect.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/payments.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/security.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/tax.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/treasury.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-bfcm-dashboard/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-bfcm-dashboard/references/dashboard-design.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-bfcm-dashboard/references/dashboard-output.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-bfcm-dashboard/references/queries.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-directory/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-docs/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-implementation-planner/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-pay/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-projects/SKILL.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-projects/references/stripe-projects-cli.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/tools/README.md`
+- `raw/github/stripe/ai/snapshots/2027-01-01-335fe82/manifest.json`
+- `tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.json`
+- `tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.md`
+- `tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/diff.patch`
+- `wiki/companies/stripe.md`
+- `wiki/log.md`
+- `wiki/sources/stripe/github/changelog-github-ai.md`
+- `wiki/sources/stripe/github/source-github-ai.md`
+- `wiki/stripe-index.md`
+- `wiki/stripe-log.md`
+
+## Selected changes
+
+- `added` `.agents/plugins/README.md`
+- `modified` `.agents/plugins/marketplace.json`
+- `added` `.claude-plugin/README.md`
+- `modified` `.claude-plugin/marketplace.json`
+- `modified` `.cursor-plugin/marketplace.json`
+- `modified` `.grok-plugin/marketplace.json`
+- `modified` `README.md`
+- `removed` `benchmarks/README.md`
+- `removed` `benchmarks/card-element-to-checkout/README.md`
+- `removed` `benchmarks/card-element-to-checkout/environment/PROBLEM.md`
+- `removed` `benchmarks/checkout-gym/README.md`
+- `removed` `benchmarks/checkout-gym/environment/PROBLEM.md`
+- `removed` `benchmarks/checkout-gym/environment/server/README.md`
+- `removed` `benchmarks/saas-starter-embedded-checkout/README.md`
+- `removed` `benchmarks/saas-starter-embedded-checkout/environment/PROBLEM.md`
+- `removed` `benchmarks/saas-starter-embedded-checkout/environment/README.md`
+- `removed` `benchmarks/saas-starter-embedded-checkout/solution/SOLUTION_NOTES.md`
+- `modified` `providers/agent-plugins/plugin/plugin.json`
+- `modified` `providers/antigravity/plugin/plugin.json`
+- `modified` `providers/claude/plugin/.claude-plugin/plugin.json`
+- `modified` `providers/claude/plugin/README.md`
+- `modified` `providers/cursor/plugin/.cursor-plugin/plugin.json`
+- `modified` `providers/gemini/plugin/.gemini-plugin/plugin.json`
+- `modified` `providers/grok/plugin/.grok-plugin/plugin.json`
+- `modified` `skills/connect-recommend/SKILL.md`
+- `modified` `skills/connect-recommend/references/account-types.md`
+- `modified` `skills/connect-recommend/references/charge-patterns.md`
+- `modified` `skills/connect-recommend/references/compatibility-matrix.md`
+- `modified` `skills/connect-recommend/references/decision-matrix.md`
+- `modified` `skills/connect-recommend/references/discovery-questions.md`
+- `modified` `skills/connect-recommend/references/recommendation-template.md`
+- `modified` `skills/connect-required-verification-information/SKILL.md`
+- `modified` `skills/stripe-apps/references/backend.md`
+- `modified` `skills/stripe-apps/references/onboarding-ux.md`
+- `modified` `skills/stripe-apps/references/publishing.md`
+- `modified` `skills/stripe-apps/references/ui-extensions.md`
+- `modified` `skills/stripe-apps/references/webhooks.md`
+- `modified` `skills/stripe-best-practices/SKILL.md`
+- `added` `skills/stripe-best-practices/references/atlas.md`
+- `modified` `skills/stripe-best-practices/references/security.md`
+- `modified` `skills/stripe-best-practices/references/tax.md`
+- `modified` `skills/stripe-bfcm-dashboard/SKILL.md`
+- `modified` `skills/stripe-bfcm-dashboard/references/dashboard-design.md`
+- `modified` `skills/stripe-bfcm-dashboard/references/dashboard-output.md`
+- `modified` `skills/stripe-bfcm-dashboard/references/queries.md`
+- `modified` `skills/stripe-directory/SKILL.md`
+- `modified` `skills/stripe-implementation-planner/SKILL.md`
+- `modified` `skills/stripe-pay/SKILL.md`
+- `modified` `skills/stripe-projects/SKILL.md`
+- `added` `skills/stripe-projects/references/stripe-projects-cli.md`
+
+## Excluded changes
+
+- None

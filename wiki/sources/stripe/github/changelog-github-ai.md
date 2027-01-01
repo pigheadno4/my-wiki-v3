@@ -2,9 +2,10 @@
 title: "GitHub changelog: stripe/ai"
 type: source
 date_ingested: 2026-08-13
-date_updated: 2026-11-23
+date_updated: 2027-01-01
 original_format: github-repo
 raw_files:
+  - "github/stripe/ai/snapshots/2027-01-01-335fe82/manifest.json"
   - "github/stripe/ai/snapshots/2026-11-22-1bb4869/manifest.json"
   - "github/stripe/ai/snapshots/2026-08-13-1953b6c/manifest.json"
 tags: [stripe, ai, llm, mcp, agent-toolkit, token-billing, changelog, github-repository]
@@ -13,6 +14,16 @@ tags: [stripe, ai, llm, mcp, agent-toolkit, token-billing, changelog, github-rep
 ## Overview
 
 Package-qualified retained history for `stripe/ai`. The repository has multiple independently versioned packages and no single repository semantic version. Cumulative implementation knowledge belongs in [[source-github-ai]].
+
+## Full Additive Ingest: `default-branch@335fe82` (2027-01-01)
+
+- **Identity:** `main` advanced from `1bb486909cc36ce608181c2af62c4716ba9cd7c7` to `335fe82ee80360ef58431ed621446dcc5ecad105` (committed 2026-12-24T20:11:19Z, collected and ingested 2027-01-01). This is not a package release.
+- **Scope:** 89 retained files: 4 added, 36 modified, 49 unchanged. All 10 removed paths were benchmark documents. These counts compare selected paths, not the entire repository. Keep the November checkout exercises and August implementation evidence for historical questions.
+- **Checkout:** The [payment guidance](../../../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/payments.md#L16) and billing reference did not change. The Tax guide renames an integration; the refund distinction predates this commit. Directory now explains a read-only preview lookup. For [payment review](../../../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-pay/SKILL.md#L30), replace `--agent` or `--json` with `--format json --dry-run`. A returned payment link still needs buyer action.
+- **Connect:** The [specialist matrix](../../../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/connect-recommend/references/compatibility-matrix.md#L22) changes Express direct charges with Stripe-managed losses from preview to generally available for self-serve SaaS. The [general guide](../../../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/files/skills/stripe-best-practices/references/connect.md#L152) still contradicts it. Check the target API version, pricing choice and eligibility. Settlement reserves are distinct from payout pauses.
+- **Tooling:** Direct GitHub installs follow `main`, outside marketplace review. Avoid duplicate installations. Six plugin versions advanced separately. Hosted provisioning and local Projects handle secrets differently. The Apps guides now say 25 secrets per scope. The README still names benchmarks absent from this tree.
+- **Wiki:** Added the January [cumulative source](source-github-ai.md) sections on checkout, Connect, payment review and developer tooling. Updated [[stripe-agent-skills]], [[ai-developer-tools]], [[stripe-accounts-v2]], [[stripe-agentic-commerce]], [[stripe-projects]] and [[stripe-apps]].
+- **Reading and evidence:** Full additive ingest with focused reading: all 89 retained files, relevant prior evidence and cumulative repository history; mechanical inventory and comparison verification, focused shared-page review. No live calls, installations, payment commands, hooks or benchmarks were run. [Snapshot](../../../../raw/github/stripe/ai/snapshots/2027-01-01-335fe82/manifest.json) · [Comparison manifest](../../../../tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.json) · [Comparison](../../../../tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.md) · [Diff](../../../../tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/diff.patch) · [Packet](../../../../tracking/github/repos/stripe/ai/ingest-packets/github-f44a78d3364af443296e/packet.md).
 
 ## Full Additive Ingest: `default-branch@1bb4869` (2026-11-23)
 

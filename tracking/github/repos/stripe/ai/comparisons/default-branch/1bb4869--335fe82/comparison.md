@@ -1,0 +1,113 @@
+# GitHub repository ref comparison
+
+- Repository: `stripe/ai`
+- Ref: `default-branch/main`
+- From SHA: `1bb486909cc36ce608181c2af62c4716ba9cd7c7`
+- To SHA: `335fe82ee80360ef58431ed621446dcc5ecad105`
+- Patch: [diff.patch](diff.patch)
+
+## Changed paths
+
+- `.agents/plugins/README.md`
+- `.agents/plugins/marketplace.json`
+- `.claude-plugin/README.md`
+- `.claude-plugin/marketplace.json`
+- `.cursor-plugin/marketplace.json`
+- `.grok-plugin/marketplace.json`
+- `README.md`
+- `benchmarks/README.md`
+- `benchmarks/card-element-to-checkout/README.md`
+- `benchmarks/card-element-to-checkout/environment/PROBLEM.md`
+- `benchmarks/checkout-gym/README.md`
+- `benchmarks/checkout-gym/environment/PROBLEM.md`
+- `benchmarks/checkout-gym/environment/server/README.md`
+- `benchmarks/saas-starter-embedded-checkout/README.md`
+- `benchmarks/saas-starter-embedded-checkout/environment/PROBLEM.md`
+- `benchmarks/saas-starter-embedded-checkout/environment/README.md`
+- `benchmarks/saas-starter-embedded-checkout/solution/SOLUTION_NOTES.md`
+- `providers/agent-plugins/plugin/plugin.json`
+- `providers/antigravity/plugin/plugin.json`
+- `providers/claude/plugin/.claude-plugin/plugin.json`
+- `providers/claude/plugin/README.md`
+- `providers/cursor/plugin/.cursor-plugin/plugin.json`
+- `providers/gemini/plugin/.gemini-plugin/plugin.json`
+- `providers/grok/plugin/.grok-plugin/plugin.json`
+- `skills/connect-recommend/SKILL.md`
+- `skills/connect-recommend/references/account-types.md`
+- `skills/connect-recommend/references/charge-patterns.md`
+- `skills/connect-recommend/references/compatibility-matrix.md`
+- `skills/connect-recommend/references/decision-matrix.md`
+- `skills/connect-recommend/references/discovery-questions.md`
+- `skills/connect-recommend/references/recommendation-template.md`
+- `skills/connect-required-verification-information/SKILL.md`
+- `skills/stripe-apps/references/backend.md`
+- `skills/stripe-apps/references/onboarding-ux.md`
+- `skills/stripe-apps/references/publishing.md`
+- `skills/stripe-apps/references/ui-extensions.md`
+- `skills/stripe-apps/references/webhooks.md`
+- `skills/stripe-best-practices/SKILL.md`
+- `skills/stripe-best-practices/references/atlas.md`
+- `skills/stripe-best-practices/references/security.md`
+- `skills/stripe-best-practices/references/tax.md`
+- `skills/stripe-bfcm-dashboard/SKILL.md`
+- `skills/stripe-bfcm-dashboard/references/dashboard-design.md`
+- `skills/stripe-bfcm-dashboard/references/dashboard-output.md`
+- `skills/stripe-bfcm-dashboard/references/queries.md`
+- `skills/stripe-directory/SKILL.md`
+- `skills/stripe-implementation-planner/SKILL.md`
+- `skills/stripe-pay/SKILL.md`
+- `skills/stripe-projects/SKILL.md`
+- `skills/stripe-projects/references/stripe-projects-cli.md`
+
+## Upstream changes
+
+- `added`: `.agents/plugins/README.md`
+- `modified`: `.agents/plugins/marketplace.json`
+- `added`: `.claude-plugin/README.md`
+- `modified`: `.claude-plugin/marketplace.json`
+- `modified`: `.cursor-plugin/marketplace.json`
+- `modified`: `.grok-plugin/marketplace.json`
+- `modified`: `README.md`
+- `deleted`: `benchmarks/README.md`
+- `deleted`: `benchmarks/card-element-to-checkout/README.md`
+- `deleted`: `benchmarks/card-element-to-checkout/environment/PROBLEM.md`
+- `deleted`: `benchmarks/checkout-gym/README.md`
+- `deleted`: `benchmarks/checkout-gym/environment/PROBLEM.md`
+- `deleted`: `benchmarks/checkout-gym/environment/server/README.md`
+- `deleted`: `benchmarks/saas-starter-embedded-checkout/README.md`
+- `deleted`: `benchmarks/saas-starter-embedded-checkout/environment/PROBLEM.md`
+- `deleted`: `benchmarks/saas-starter-embedded-checkout/environment/README.md`
+- `deleted`: `benchmarks/saas-starter-embedded-checkout/solution/SOLUTION_NOTES.md`
+- `modified`: `providers/agent-plugins/plugin/plugin.json`
+- `modified`: `providers/antigravity/plugin/plugin.json`
+- `modified`: `providers/claude/plugin/.claude-plugin/plugin.json`
+- `modified`: `providers/claude/plugin/README.md`
+- `modified`: `providers/cursor/plugin/.cursor-plugin/plugin.json`
+- `modified`: `providers/gemini/plugin/.gemini-plugin/plugin.json`
+- `modified`: `providers/grok/plugin/.grok-plugin/plugin.json`
+- `modified`: `skills/connect-recommend/SKILL.md`
+- `modified`: `skills/connect-recommend/references/account-types.md`
+- `modified`: `skills/connect-recommend/references/charge-patterns.md`
+- `modified`: `skills/connect-recommend/references/compatibility-matrix.md`
+- `modified`: `skills/connect-recommend/references/decision-matrix.md`
+- `modified`: `skills/connect-recommend/references/discovery-questions.md`
+- `modified`: `skills/connect-recommend/references/recommendation-template.md`
+- `modified`: `skills/connect-required-verification-information/SKILL.md`
+- `modified`: `skills/stripe-apps/references/backend.md`
+- `modified`: `skills/stripe-apps/references/onboarding-ux.md`
+- `modified`: `skills/stripe-apps/references/publishing.md`
+- `modified`: `skills/stripe-apps/references/ui-extensions.md`
+- `modified`: `skills/stripe-apps/references/webhooks.md`
+- `modified`: `skills/stripe-best-practices/SKILL.md`
+- `added`: `skills/stripe-best-practices/references/atlas.md`
+- `modified`: `skills/stripe-best-practices/references/security.md`
+- `modified`: `skills/stripe-best-practices/references/tax.md`
+- `modified`: `skills/stripe-bfcm-dashboard/SKILL.md`
+- `modified`: `skills/stripe-bfcm-dashboard/references/dashboard-design.md`
+- `modified`: `skills/stripe-bfcm-dashboard/references/dashboard-output.md`
+- `modified`: `skills/stripe-bfcm-dashboard/references/queries.md`
+- `modified`: `skills/stripe-directory/SKILL.md`
+- `modified`: `skills/stripe-implementation-planner/SKILL.md`
+- `modified`: `skills/stripe-pay/SKILL.md`
+- `modified`: `skills/stripe-projects/SKILL.md`
+- `added`: `skills/stripe-projects/references/stripe-projects-cli.md`

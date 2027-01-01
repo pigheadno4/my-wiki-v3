@@ -2531,6 +2531,23 @@ class RegistryTests(unittest.TestCase):
             capsule.historical_policy_hashes,
         )
 
+    def test_stripe_ai_plugin_guides_preserve_historical_benchmark_policies(self):
+        repo = next(r for r in load_registry(ROOT / "tracking/github/repo-registry.toml")
+                    if r.id == "stripe/ai")
+        capsule = repo.capsules[0]
+        self.assertFalse(any(p.startswith("benchmarks/") for p in capsule.include_paths))
+        self.assertIn(".agents/plugins/README.md", capsule.include_paths)
+        self.assertIn(".claude-plugin/README.md", capsule.include_paths)
+        self.assertEqual(3800000, capsule.max_packet_utf8_bytes)
+        self.assertEqual(320, capsule.max_packet_files)
+        self.assertEqual(280, capsule.max_capsule_files)
+        self.assertEqual(1600000, capsule.max_capsule_utf8_bytes)
+        self.assertEqual(512000, capsule.max_file_bytes)
+        self.assertIn("36578f8d3d764f8010dee2ae75cec68cab1863392f29d5b4d8f0a323259031ce",
+                      capsule.historical_policy_hashes)
+        self.assertIn("93c6965f33a299774c28ca547e603396edf5940deb755d88b379eb4950c285a4",
+                      capsule.historical_policy_hashes)
+
     def test_stripe_node_major_comparison_budget_preserves_source_limits(self):
         repo = next(r for r in load_registry(ROOT / "tracking/github/repo-registry.toml")
                     if r.id == "stripe/stripe-node")

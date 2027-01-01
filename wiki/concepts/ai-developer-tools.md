@@ -24,6 +24,11 @@ AI developer tools for payments are platforms, SDKs, protocols, and integrations
 
 ### Stripe
 
+At `335fe82` (collected 2027-01-01), [[stripe-agent-skills]] covers hosted MCP, independently versioned provider plugins and a repository install option that follows `main`. The five earlier package deprecations still apply.
+
+> [!warning] Contradiction
+> The [Stripe AI repository](../sources/stripe/github/source-github-ai.md) README still mentions benchmarks, but the tree at this SHA no longer includes them. The November and August examples below are historical.
+
 At `stripe/ai` commit `1bb4869` (2026-11-22 collection), the repository recommends the hosted Stripe MCP endpoint directly, with OAuth supported, and focuses on skills, provider plugins, and benchmarks. Its README marks the local MCP bridge, both agent toolkits, and both token-billing packages below as deprecated without further updates, including security fixes. For token billing, it points to Stripe's Token Billing documentation rather than to those packages. This is repository guidance, not verification of a live endpoint or feature entitlement.
 
 **August baseline (`1953b6c`), retained for historical queries:**
@@ -42,7 +47,7 @@ At `stripe/ai` commit `1bb4869` (2026-11-22 collection), the repository recommen
 - **VS Code AI Assistant**: via Stripe VS Code extension; Copilot (`@stripe`) or standalone chat
 - **Plain text docs**: add `.md` to any Stripe docs URL; `/llms.txt` follows emerging standard
 
-See [[source-stripe-building-with-ai]] for the documentation overview and [Stripe AI repository evidence](../sources/stripe/github/source-github-ai.md) for both exact-SHA snapshots.
+See [[source-stripe-building-with-ai]] for the documentation overview and [Stripe AI repository evidence](../sources/stripe/github/source-github-ai.md) for all three exact-SHA snapshots.
 
 See [[source-stripe-agents-plugin]] for the November 7, 2026 Stripe documentation on automatic and provider-specific agent plugin installation.
 

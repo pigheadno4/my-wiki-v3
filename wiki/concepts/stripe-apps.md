@@ -29,6 +29,8 @@ The November 7, 2026 [[source-stripe-api-apps-installs-update|App Install update
 
 The November 7, 2026 [[source-stripe-api-apps-secret-store-secret-resource|Stripe Apps Secret Store object reference]] says requests from UI extensions can access only account-scoped secrets or secrets scoped to the extension's own user. Secret payloads are omitted by default.
 
+The backend and onboarding guides in [Stripe AI at `335fe82`](../sources/stripe/github/source-github-ai.md) raise their documented Secret Store limit from 10 to **25 per scope**, consistent with the December capture of [Stripe's Secret Store guide](https://docs.stripe.com/stripe-apps/store-secrets). The account and each user have separate limits. For connected-account webhook testing the skill targets the intended account with `--stripe-account`; a simulated event is not a payment.
+
 ## Evidence Boundaries
 
 - At `default-branch@696d0d9`, the Pizzazz Loyalty example stores the Members tab's tier filter in `?tier=...`, not in the URL path as in the August baseline. It reads the parameter with `useSearchParam("tier")` and removes it when the filter is cleared. See [[source-github-stripe-apps]].

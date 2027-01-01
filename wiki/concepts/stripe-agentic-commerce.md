@@ -113,6 +113,10 @@ See [[source-stripe-mcp-monetize]] for the full feature comparison.
 
 - [[source-stripe-agentic-commerce-monetize-mcp]] — November 2026 experimental MCP server guide for one-time MPP payments on a separate HTTP endpoint and merchant browser fallback.
 
+## Agent discovery versus payment
+
+In [Stripe AI at `335fe82`](../sources/stripe/github/source-github-ai.md), Directory Inspect looks up a known business hostname without credentials. A missing entry does not rule out support. A listed action is not permission to send money. The separate `stripe pay` workflow uses `--format json --dry-run` for review without a transfer or an approval request. A pending approval or a returned link with `transfer_sent: false` is not a completed payment. These are [[stripe-agent-skills]] instructions, not requirements for the Agentic Commerce Suite checkout API.
+
 ## Relationship to Other Products
 
 - [[agentic-commerce]] — industry-wide agentic commerce concept (PayPal Store Sync/Agent Ready, ACP protocol)

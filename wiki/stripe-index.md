@@ -24,8 +24,8 @@ Operations history: [[stripe-log]]
 - [[source-stripe-legacy-apis]] — Legacy Charges, Tokens and Sources APIs with dated Sources migration and checkable shutdown guidance.
 - [[source-stripe-glossary]] — Dated Stripe terminology reference. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-building-with-ai]] — Stripe AI developer tools: MCP server, agent skills (npx/Claude Code/Cursor), AI coding platforms, VS Code AI assistant (webpage, 2026-04-20)
-- [[source-github-ai]] — `stripe/ai` exact-SHA baselines: hosted MCP, active skills/plugins, checkout benchmarks and retired LLM/toolkit packages (github-repo, updated 2026-11-23)
-- [[changelog-github-ai]] — August package-qualified baseline and November exact-SHA migration (github-repo, updated 2026-11-23)
+- [[source-github-ai]]: [Stripe AI through `335fe82`](sources/stripe/github/source-github-ai.md), hosted MCP, provider plugins, Express direct charges and payment review (github-repo, updated 2027-01-01)
+- [[changelog-github-ai]]: [Stripe AI history](sources/stripe/github/changelog-github-ai.md), August packages, November migration, January skill changes and benchmark removal (github-repo, updated 2027-01-01)
 - [[source-stripe-accept-a-payment]] — Stripe integration choices. The November Accept a Payment base page links variants, and the separate full November Online Payments overview compares the documented UI and API paths.
 - [[source-stripe-payment-links]] — Payment Links provide shareable URLs for Stripe-hosted checkout pages. (S02 reviewed update, 2026-11-09; dated source qualifications apply.)
 - [[source-stripe-build-payments-page]] — Stripe Build a Payments Page: Checkout Page vs Elements feature matrix, hosting modes, maintenance tradeoffs (webpage, 2026-04-20)
@@ -882,6 +882,9 @@ Operations history: [[stripe-log]]
 
 ## Concepts
 
+- [[stripe-agent-skills]]: coding-agent installation channels, hosted MCP, payment review and historical benchmarks
+- [[stripe-accounts-v2]]: Express direct charges, pricing choices and conflicting guidance
+- [[stripe-projects]]: hosted provisioning and local credential handling
 - [[stripe-apps]] — Stripe Dashboard app platform: manifests, UI extensions, permissions, distribution, API-access models, sandbox support, and evidence boundaries
 - [[stripe-payment-links]] — Stripe Payment Links — reviewed source routes and dated qualifications (S02, 2026-11-09)
 - [[stripe-checkout]] — Stripe Checkout; reviewed source routes and dated qualifications (S03, 2026-11-15).

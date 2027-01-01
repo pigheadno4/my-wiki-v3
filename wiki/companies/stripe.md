@@ -139,6 +139,8 @@ At the August `1953b6c` baseline, the `stripe/ai` repository supplies independen
 
 At the November `1bb4869` baseline, the repository focuses on active skills, provider plugins, and benchmarks. It directs agent integrations to hosted Stripe MCP and deprecates the local MCP bridge, both old toolkits, and both LLM token-billing packages without further updates. See [[source-github-ai]] and [[changelog-github-ai]] for the exact-SHA evidence and retained history.
 
+At `335fe82` (collected 2027-01-01), [Stripe AI](../sources/stripe/github/source-github-ai.md) adds direct plugin install guides, separates payment discovery from transfer approval and distinguishes hosted provisioning from local secrets. The checkout references are unchanged, but the benchmark tree is gone. For conflicting Express direct-charge guidance, see [[stripe-accounts-v2]]. The [changelog](../sources/stripe/github/changelog-github-ai.md) retains all three snapshots.
+
 ### Operational Data Synchronization
 
 `stripe/sync-engine` is an experimental Stripe-to-Postgres synchronization framework with OpenAPI-driven discovery, resumable backfill, event and webhook live paths, account-qualified records, PostgreSQL projection, and Temporal orchestration. The retained baseline is exact default-branch commit `93321ab`, not a tagged `0.2.5` release. It assumes trusted internal deployment, exposes an unauthenticated internal query endpoint, and redirects active development to a separately owned fork. See [[source-github-sync-engine]] and [[changelog-github-sync-engine]].
@@ -329,8 +331,8 @@ The `@stripe/react-stripe-js@6.12.0` delta adds standalone `TreasuryDisclosure` 
 - [[changelog-github-stripe-terminal-android]] — package-qualified Android Terminal history through 6.2.0, UnionPay deltas, migration and runtime/evidence limits
 - [[source-github-stripe-react-native]] - cumulative SDK through v0.88.1: PaymentSheet, native Checkout Elements, Onramp, Connect and Apple Pay
 - [[changelog-github-stripe-react-native]] - package-qualified history through v0.88.1; native pins, migrations, wallet and saved-method boundaries
-- [[source-github-ai]] — exact-SHA Stripe AI evidence: hosted MCP, active skills/plugins, benchmarks, and historical packages
-- [[changelog-github-ai]] — August component baseline and November exact-SHA migration
+- [[source-github-ai]]: Stripe AI through `335fe82`, hosted MCP, agent skills, payment review, historical packages and benchmarks
+- [[changelog-github-ai]]: August packages, November migration and January skill and provider updates
 - [[source-github-stripe-cli]] — additive Stripe CLI history from `1.50.0` through `1.55.15`, including authentication, account grouping, request encoding and tooling evidence boundaries
 - [[changelog-github-stripe-cli]] — package-qualified Stripe CLI history through `1.55.15`, retaining baseline and evidence gaps
 - [[source-github-link-cli]] — `@stripe/link-cli@0.13.0` agent wallet baseline: virtual cards, SPT/MPP, Link Pay Token, spend requests, MCP, and financial insights

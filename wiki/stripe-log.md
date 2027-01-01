@@ -6,6 +6,10 @@ tags: [stripe, github-repository, operations]
 
 > Stripe-specific collection and ingest history. The root [[log]] keeps a concise cross-provider chronology.
 
+## [2027-01-01] ingest | Stripe AI `default-branch@335fe82`
+
+Full additive ingest of [`1bb4869` to `335fe82`](../tracking/github/repos/stripe/ai/comparisons/default-branch/1bb4869--335fe82/comparison.json) with focused reading. Reviewed all 89 current files, affected prior material and cumulative history. The [source](sources/stripe/github/source-github-ai.md) and [changelog](sources/stripe/github/changelog-github-ai.md) retain both older baselines. Updated six concepts, including [[stripe-agent-skills]] and [[stripe-accounts-v2]]. Recorded conflicting Express guidance, payment review, provider installation paths and benchmark removal. No live operations or new source pages.
+
 ## [2026-12-30] ingest | Stripe Terminal Android 6.2.0
 
 Full additive `6.1.0` -> `6.2.0` at `523074f` with focused reading. Verified 453 retained files and five supplements. Recorded reader events and Bluetooth discovery, PaymentIntent items, Apps on Devices refunds, surcharge consent and cancellation recovery. Compared with iOS 6.2.0, flagged the conflicting date for 6.1.0 and retained all earlier history. See [[source-github-stripe-terminal-android]] and [[changelog-github-stripe-terminal-android]].

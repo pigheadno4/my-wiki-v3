@@ -46,7 +46,7 @@
 - [[disputes]] — Disputes & Chargebacks: direct vs bank-chargeback paths, merchant implications, PayPal Disputes API
 - [[recurring-payments]] — Recurring payments: generic concept — stored credentials standard, dunning/retry, SCA, platform comparison table (PayPal/Stripe/Adyen)
 - [[agentic-commerce]] — Agentic Commerce: AI agents that discover products, manage carts, and complete purchases; inbound (Store Sync) vs outbound (Agent Ready) patterns
-- [[ai-developer-tools]] — AI Developer Tools for Payments: MCP servers, agent skills, LLM SDKs, AI coding platforms — Stripe vs PayPal comparison
+- [[ai-developer-tools]]: Stripe and PayPal developer tools, MCP servers, agent skills, coding platforms and historical LLM SDKs
 - [[payment-reconciliation-reporting]] — Payment Reconciliation & Reporting: Transaction Search API, Activity Download Report (87 fields), T-codes, settlement reports, 3-hour latency
 
 ## Concepts & protocols (generic / cross-network)
