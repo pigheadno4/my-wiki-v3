@@ -1,0 +1,155 @@
+{
+  "prior": "---\ntitle: \"Adyen Tokenization\"\ntype: concept\ncategory: technology\ntags: [adyen, tokenization, recurring-payments, stored-payment-methods]\n---\n\n## Definition\n\nAdyen tokenization replaces sensitive payment details with a token. The 2026-09-15 guide calls Tokenize an Adyen Uplift module. With shopper consent, Adyen stores the details in the Adyen Vault; the merchant uses the token for later one-click, subscription, or non-fixed-schedule payments. Sessions and Advanced are distinct server-side implementation routes, and a Sessions integration still uses `/payments` for shopper-not-present token payments. [[source-adyen-docs-online-payments-tokenization]]\n\n## Scope boundaries\n\nA token must be associated with a shopper-unique reference. References and tokens are limited to one merchant account by default; cross-merchant-account sharing requires Support-enabled Token Groups. Collecting raw card data requires full PCI DSS compliance. The documentation snapshot does not prove current eligibility, enablement, compliance status, payment-method availability, or successful execution.\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> For recurring contracts imported from another provider, the September 15 guide required a PayPal `BillingAgreementId`. The December 27 table accepts `PaypalVaultId` as an alternative. Supply each when the other is absent. The separate third-party payout instructions still call for all listed PayPal fields, leaving their interaction with the conditional entries unresolved. [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]]\n\n> [!warning] Contradiction\n> **Wallet scope.** September did not address these wallets in the reuse guide. December excludes one-click payments with Apple Pay, Google Pay and Samsung Pay using Adyen-stored tokens. The tokens remain usable for subscriptions and unscheduled card-on-file charges through `/payments`, even when created through `/sessions`. [[source-adyen-docs-online-payments-tokenization-make-token-payments]]\n>\n> **SDK and method scope.** In the Android Advanced Card Component, the instructions say to display the storage switch with `setShowStorePaymentField(true)` while the Kotlin example hides it with `false`. For BLIK One Click on Web Components, contact BLIK for certification and enablement before implementation. Initial consent and returning use are distinct steps. [[source-adyen-docs-payment-methods-cards-android-component]] [[source-adyen-docs-payment-methods-blik-web-component]]\n>\n> **Deletion.** December adds `POST /storedPaymentMethods/batchDelete` from Checkout API v72 for all tokens for one shopper. List the stored methods again later for a pending result. After deletion, remove remaining shopper details from merchant servers. [[source-adyen-docs-online-payments-tokenization-managing-tokens]]\n\n> [!warning] Contradiction\n> **Stored Canadian PAD accounts in Web Drop-in.** December requires a disclaimer linking to the PAD agreement in both Sessions and Advanced, including for stored accounts. The form can work without the disclaimer and a checkbox-only example omits it. The optional save-details checkbox does not satisfy that requirement. September’s Sessions instructions required no PAD-specific configuration. [[source-adyen-docs-payment-methods-pad-web-drop-in]]\n\n> [!warning] Contradiction\n> **GoPay API-only subscriptions.** September’s Java and C# examples use GoPay wallet details and IDR. In December the latest Java and C# examples reference ACH, even though curl and Python still use `gopay_wallet` and IDR. The examples do not demonstrate a switch to ACH. [[source-adyen-docs-payment-methods-gopay-api-only]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-point-of-sale-recurring-payments]] — Adyen Docs website guide to consented Terminal API POS token creation and later online Checkout token charges (2026-09-15 snapshot).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 69,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-authorisationreferral-request]] — 2026-09-15 SFTP AuthoriseReferral Modification request format for MOTO referral, original payment PSP reference and authCode; its mandatory-sub-line sentence conflicts by saying bank-transfer authorisation.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 10,
+        "passage": "Adyen's dated POS card-recognition overview describes using payment data to check which card a shopper presents for a specific journey. It lists parking entry/exit, a same-card check before unreferenced refund, gift-card detection and tax-free-shopping assessment as examples. The common preparation route is card acquisition, which can provide card and shopper identifiers before a next action without itself making a payment.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 21,
+        "passage": "- [[source-adyen-docs-point-of-sale-shopper-recognition-before-refund]] — Adyen same-card precheck before a Terminal API unreferenced refund (2021-modified, 2026-09-15 capture): alias/amount lookup, Refund card acquisition, separate referenced-to-acquisition payment request, and asynchronous refund outcome.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-testing.md",
+        "line": 20,
+        "passage": "Adyen's white physical POS test card v1 has currency-selected Mastercard/Maestro applications and amount/currency-selected CVM or decline simulations. It cannot test contactless payments or mobile Tap to Pay; the guide points to green-blue v2.4+ for those. Repeated incorrect PIN attempts can make the test card unusable. Simulation tables and raw refusal details are test fixtures, not live issuer or card-network behavior. The pinned v1 page does not state that the card is retired. [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v1]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 14,
+        "passage": "The guide covers Terminal API payment terminals and Mobile solutions, plus standalone terminals. A sub-merchant's store can hold `subMerchantData` through Management API. Standalone terminals must use this store route. Integrated terminals can use store configuration, per-request Terminal API fields, or both; request fields override store data when both are present. Request-supplied fields belong to Terminal API payment and referenced/unreferenced refund requests. Non-Terminal-API modifications use data from the initial payment. The source distinguishes store-configured `subMerchantData.id` (15-character maximum) from Terminal API `subMerchantId` (19-character maximum); details and requiredness stay in the source.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-refunds.md",
+        "line": 10,
+        "passage": "Adyen online-payment refunds return funds to a shopper after the payment has been captured. A merchant can use the Customer Area or submit a referenced Checkout API refund; unreferenced refunds require Adyen approval. Before capture, use cancellation, or use reversal when capture status is unknown.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-refunds.md",
+        "line": 14,
+        "passage": "Refund validation is asynchronous. The September 15 guide described `REFUND`. December 27 distinguishes `REFUND` for referenced refunds from `REFUND_WITH_DATA` for unreferenced refunds. For either, `success: true` confirms validation and onward submission. Later rejection or reversal remains possible. For failed validation, review the reason and correct the problem if possible before resubmitting. [[source-adyen-docs-online-payments-refund]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-refunds.md",
+        "line": 17,
+        "passage": "> The September unreferenced refund tables left `reference` unmarked. All five December variants require the merchant’s refund reference. This is distinct from the original payment reference. On `REFUND_WITH_DATA`, `originalReference` identifies the unreferenced refund request and `pspReference` identifies its capture. [[source-adyen-docs-online-payments-refund]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-risk-management.md",
+        "line": 22,
+        "passage": "The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 2022-12-26 and calls the engine RevenueProtect, describes a separate Customer Area switch for POS risk checks. It focuses on MOTO and Manual Key Entry (MKE), not routine in-person payments. At company scope the switch defaults across merchant accounts; a merchant account can override company settings. The guide says the company default profile applies once enabled and recommends a dedicated profile when that merchant account processes only POS, because ecommerce-oriented shared-IP and shopper-reference rules can wrongly decline terminal traffic. It also describes MOTO/MKE as having no liability shift and merchant fraud-chargeback liability. These dated POS claims do not establish current Protect account settings or the liability of other POS entry modes. [[source-adyen-docs-point-of-sale-risk-management-pos]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-standalone-terminals.md",
+        "line": 10,
+        "passage": "Adyen's standalone solution starts in-person transactions directly on a terminal, without a merchant POS app or POS-system integration. It is a separate solution choice from POS-app-to-terminal Terminal API integration. The dated overview also proposes it as a fallback when a POS app cannot communicate with integrated terminals, provided the standalone terminal has cellular connectivity or offline payments enabled. That condition does not establish a successful outcome for every outage or offline transaction.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 21,
+        "passage": "Adyen's separate point-of-sale guide configures automatic surcharge rules through Management API terminal settings at company, merchant-account, store or terminal scope for eligible Terminal API, Tap to Pay Mobile, or standalone solutions. The ordered rules use the first matching brand, funding-source, issuer-country, currency and optional commercial-card condition; fixed amounts and caps use minor units. The commercial-card check is unavailable on Mobile solutions and when a terminal is offline. Tap to Pay has no surcharge confirmation screen and requires Support-enabled single tap plus another form of disclosure. From terminal software v1.117, configured rules also cover MOTO/MKE, creating a double-surcharge risk when the merchant already charges those flows separately. Firmware gates, hardware exclusions, credential roles and applicable legal/scheme constraints remain qualified in the linked 2026-09-15 source; configuration is not proof of current eligibility or payment outcome. [[source-adyen-docs-point-of-sale-surcharge-configuration]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 14,
+        "passage": "Adyen's POS timeout guide separates a confirmed issuer-processing timeout (platform cancellation and `PaymentResponse` `Failure`/`Communication timeout`) from a request timeout that can leave the terminal payment active. A device interaction timeout usually cancels but can instead advance the screen, as with tipping. Missing payment results and request-timeout `Reject` notifications call for `TransactionStatusRequest` before retry, because the original payment may still progress or complete. The guide's 120-second local and 150-second cloud windows describe specific timeout types, not a general safe-retry timer. [[source-adyen-docs-point-of-sale-error-scenarios-pos-timeouts]]",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 20,
+        "passage": "Cellular failover protects the terminal's Adyen-service internet path, subject to terminal/SIM configuration; it does not restore a cloud POS app's lost internet path or a local POS-to-terminal LAN link. Offline payment is a separate local-communications alternative with merchant liability for failed captures, chargebacks and disputes. The website's terminal models, firmware gates and dated cellular-fee language belong to the linked source and raw snapshot, not the versioned GitHub Terminal API examples.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 42,
+        "passage": "An optional Terminal API tip-base override keeps `PaymentTransaction.AmountsReq.RequestedAmount` as the full purchase amount while `AmountToTipOn` controls the amount on which the terminal offers tip suggestions; the chosen tip increases the response's `AuthorizedAmount`. This per-payment override also replaces configured Customer Area tipping options and requires `AskGratuity` plus an encoded `Operation` with `TipSuggestions`. The 2026-09-15 guide limits it to terminal software 1.103+ and excludes pay-at-table split checks.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 63,
+        "passage": "A merchant POS can override Customer Area terminal tipping suggestions for one Terminal API payment by sending `AskGratuity` with a version-appropriate Base64 `Operation` object. The shopper chooses among the presented tip/no-tip options; `RequestedAmount` is the purchase base, while the payment response's `AuthorizedAmount` includes any selected tip. The website guide requires terminal software 1.97+ and changes the `Operation` shape at 1.101; exact formats stay in its source/raw snapshot.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 72,
+        "passage": "Adyen's website basic-flow hub frames a viable integrated POS flow around payment, refund, in-progress cancellation, receipts, application details, and transaction-status recovery when a response is missing. It links PaymentRequest, ReversalRequest, AbortRequest, and TransactionStatusRequest as routes, but the hub does not specify all refund variants or the API ownership of optional industry features. Detailed behavior belongs to each linked operation/source and independently versioned implementation evidence.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 78,
+        "passage": "- Payment messages can carry amounts, cashback, platform splits, tokenization data, MOTO/manual-entry conditions, tipping, or card-acquisition references.",
+        "scope": [
+          "adyen-2278"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-unified-commerce.md",
+        "line": 111,
+        "passage": "- [[source-adyen-docs-unified-commerce-mail-order-telephone-order-api-request]] — 2026-09-15 Checkout Sessions/Web Drop-in MOTO guide for agent-entered card data, required roles, asynchronous AUTHORISATION outcome and SAQ C-VT go-live steps; table/example `Moto` versus `MOTO` remains unresolved.",
+        "scope": [
+          "adyen-2278"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-point-of-sale-recurring-payments": "602b34a4300f0b213b1c2d0969e7c3c3cca5e211d4f767ff7ae0e31d04e78ebe"
+    },
+    "supplement_sha256": "602b34a4300f0b213b1c2d0969e7c3c3cca5e211d4f767ff7ae0e31d04e78ebe"
+  }
+}

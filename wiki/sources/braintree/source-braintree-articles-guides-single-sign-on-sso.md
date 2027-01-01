@@ -2,18 +2,28 @@
 title: "Braintree Single Sign-On (SSO) Onboarding Guide"
 type: source
 date_ingested: 2026-10-05
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/articles/guides/single-sign-on-sso"
 raw_files:
+  - "braintree/articles/guides/single-sign-on-sso-2026-12-26.md"
   - "braintree/articles/guides/single-sign-on-sso-2026-09-16.md"
 tags: [braintree, control-panel, sso, saml, identity-provider, user-access]
 ---
 
 ## Overview
 
+For SAML 2.0 Control Panel SSO, December directs merchants to request setup through Braintree support with their merchant public ID, login domains, IdP signing certificate and HTTP POST binding URL. September also listed a CSM/TAM for setup. December still lists a CSM for migration tickets (lines 115–135, 480–496).
+
+All SSO applications require MFA attribution (line 221). After merchant SSO onboarding, the non-SCIM procedure assigns new users to the IdP app and creates Control Panel accounts with exactly matching emails on configured domains. Convert existing users who need SSO before SCIM blocks conversion. Conversion disables Braintree password login. Both captures refer readers to the SCIM FAQ for further guidance. After setup confirmation, test login from the IdP and the appropriate Production or Sandbox SSO page (lines 53–74, 83–90, 370–469).
+
+December 26, 2026 · [[braintree-control-panel]] · [[raw/braintree/articles/guides/single-sign-on-sso-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected [[braintree]] guide describes SAML 2.0 single sign-on for access to the [[braintree-control-panel]]. Braintree is the service provider: the organization’s identity provider authenticates the user and returns a SAML assertion, while, for the guide’s non-SCIM SSO flow, Braintree users are created, edited, suspended, and otherwise managed in the Control Panel. The page covers SP-initiated and IdP-initiated login, merchant onboarding inputs, provider-side configuration examples, user creation and conversion, post-configuration testing, and provider or application migration.
 
-## Key takeaways
+### Key takeaways
 
 - SP-initiated login uses separate Production and Sandbox Braintree SSO session URLs; IdP-initiated login begins from the organization’s IdP dashboard. The guide names Okta, OneLogin, and Microsoft Entra ID setup paths, but their UI steps are provider-specific examples rather than a universal IdP procedure.
 - The setup exchange requires the merchant public ID, every permitted login email domain, the IdP’s SSO HTTP POST-binding URL, and an X.509 signing certificate. Braintree supplies the callback URL and may supply a distinct issuer/audience value. On the IdP side, the NameID format and value are the user’s email address.
@@ -27,7 +37,7 @@ This collected [[braintree]] guide describes SAML 2.0 single sign-on for access 
 > [!warning] Snapshot and outcome boundary
 > This 2026-09-16 snapshot documents the guide’s onboarding and login model. It does not prove current product availability, a merchant’s SSO or SCIM eligibility, a user’s role or account assignment, support approval, completed configuration, successful authentication, or security compliance.
 
-## Detail locators
+### Detail locators
 
 - SSO/SAML roles and assertion flow: `## What is SSO? What is SAML? How does this all work?`, lines 20-46.
 - Braintree user-management boundary, IdP authentication, suspension mismatch, and Production/Sandbox plus IdP-initiated entry points: `## What does SSO/SAML at Braintree look like?`, lines 53-74.
@@ -49,4 +59,5 @@ This collected [[braintree]] guide describes SAML 2.0 single sign-on for access 
 
 ## Raw Sources
 
+- [[raw/braintree/articles/guides/single-sign-on-sso-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/articles/guides/single-sign-on-sso-2026-09-16|Braintree Single Sign-On (SSO) Onboarding Guide]]

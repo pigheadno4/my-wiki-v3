@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1646",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"SEPA Direct Debit Flutter Drop-in integration\"\ntype: source\ndate_ingested: 2026-10-27\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/sepa-direct-debit/flutter-drop-in\"\ndate_updated: 2026-12-27\nraw_files:\n  - \"adyen/docs/payment-methods/sepa-direct-debit/flutter-drop-in/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/sepa-direct-debit/flutter-drop-in/2026-09-15.md\"\ntags: [adyen, sepa-direct-debit, flutter, drop-in, bank-debit, tokenization, capture]\n---\n\n## Overview\n\nThe 2026-12-27 guide adds SEPA Direct Debit to existing Flutter Drop-in Sessions or Advanced integrations. Sessions requires Checkout API v68 or later and Support assistance to add the method in Customer Area. Ordinary session creation needs no extra parameters. Neither flow needs SEPA-specific Drop-in configuration (lines 27–49, 1176–1192).\n\n## Key takeaways\n\nThe Sessions prerequisite links to Advanced. Advanced specifies a direct action but links to redirect handling (lines 35–43, 1184–1186).\n\nAdvanced POST /payments requires paymentMethod.sepa.ownerName and paymentMethod.sepa.ibanNumber. Do not encrypt the IBAN. Billing address is required for IBANs from the 11 listed non-EEA SEPA countries and four territories. Several SDK examples omit both bank fields despite the table. The example result Received does not establish settlement (lines 1196–1274, 1558–1566).\n\nUse standard tokenization parameters to create tokens. The recurring.token.created webhook supplies storedPaymentMethodId. Reuse tokens through /payments only for shopper-absent Subscription or UnscheduledCardOnFile payments. Adyen strongly recommends explicit shopper permission (lines 53–61, 410–418, 1581–1618, 2088–2119, 2465–2492).\n\nTest with the listed accounts and request SEPA Direct Debit in live Customer Area before accepting live payments (lines 1162–1174, 2838–2850).\n\n> [!warning] Contradiction\n> The 2026-09-15 Flutter Drop-in Advanced capture section said SEPA Direct Debit authorizations never expired and merchants could capture any time after authorization (lines 958–967). The 2026-12-27 Advanced capture section says authorizations expire after 60 days and merchants must capture before expiry (lines 1568–1577). Both direct merchants who do not use automatic capture to use delayed automatic or manual capture. Multiple partial captures require Support enablement. The captures establish a change in documentation without establishing its operational effective date.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 guide describes SEPA Direct Debit additions to an **existing Flutter Drop-in** Sessions or Advanced integration. It covers ordinary payment request differences, recurring-token creation/reuse, Advanced capture, TEST account fixtures and a live Customer Area gate. It is not evidence of an enabled merchant, completed mandate or settled debit. [[adyen]] [[adyen-online-payments]]\n\n### Key takeaways · 2026-09-15\n\n- **Sessions** requires an existing Flutter Drop-in Sessions flow, Checkout API **v68 or later**, and contacting Adyen Support to add SEPA Direct Debit in Customer Area. The displayed Sessions prerequisite URL actually points to an **Advanced** Flutter Drop-in guide, while the later create-session link targets Sessions. Ordinary `/sessions` creation needs no SEPA-specific additional parameters, and Drop-in needs no SEPA-specific configuration. See raw lines 25–47.\n- **Advanced** requires an existing Flutter Drop-in Advanced flow and adding SEPA Direct Debit in Customer Area. Its action row says handle an additional action with `action.type: direct`, but links to a `handle-the-redirect` anchor; read this as a source navigation/action mismatch, not a proven redirect recipe. No SEPA-specific Drop-in configuration is required. See raw lines 892–908.\n- For an **Advanced ordinary `/payments`** request, the table marks `paymentMethod.sepa.ownerName` and `paymentMethod.sepa.ibanNumber` required and says **do not encrypt the IBAN value**. Billing address fields are required when the IBAN belongs to the listed 11 non-EEA SEPA countries or four territories, even though the table's Required cell is blank; the prose and row description state the condition. The DE-IBAN example without billing address does not test that rule. See raw lines 910–946.\n- The Advanced example is labeled a `successful payment` response but shows `resultCode: Received`; that example is **not evidence of settlement**. If automatic capture is off, use delayed automatic or manual capture. The guide states SEPA Direct Debit authorizations do not expire and can be captured any time after authorization; **multiple partial captures need Support enablement**. See raw lines 948–967. [[adyen-payment-capture]]\n- **Recurring** supports tokenization for Subscription and UnscheduledCardOnFile. The guide **strongly recommends** explicit shopper permission and transparency about schedule/amount to reduce chargebacks; it does not itself set out a mandate rule. Standard tokenization fields are used in `/sessions` or `/payments` for creation without method-specific additions. After `recurring.token.created` supplies `storedPaymentMethodId`, subsequent shopper-absent token payments use `/payments` with standard fields; examples specify `sepadirectdebit`, stored ID, `shopperReference`, `ContAuth` and the chosen model. Ordinary no-extra-field text does not remove tokenization parameters. See raw lines 49–59, 63–82, 258–287, 571–590, 969–979, 1328–1359 and 1639–1666. [[adyen-tokenization]]\n- Advanced token-creation examples are not uniformly complete: the ordinary Advanced table requires owner name and IBAN, yet several language samples beneath token creation omit them while the curl, NodeJS JavaScript and Python samples include them. Treat examples as illustrative rather than as a universal complete request schema. See raw lines 914–922, 983–1007, 1008–1138, 1139–1176 and 1220–1253.\n- TEST offers NL/AT/FR account-name and IBAN fixtures and test Customer Area status lookup. Before live acceptance, submit a SEPA Direct Debit request in **live Customer Area**. These instructions do not prove activation or payment success. See raw lines 878–890 and 1946–1958.\n\n### Detail locators · 2026-09-15\n\n- Sessions version/setup, misrouted prerequisite, no-extra-fields/configuration: raw lines 25–47.\n- Sessions token creation and later `/payments` reuse: raw lines 49–876.\n- Advanced setup/action mismatch and no configuration: raw lines 892–908.\n- Advanced request fields, conditional billing address, `Received` example and capture: raw lines 910–967.\n- Advanced token creation/reuse and sample variability: raw lines 969–1944.\n- TEST fixtures and live request gate: raw lines 878–890 and 1946–1958.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — main Flutter Drop-in method route.\n- [[adyen-payment-capture]] — capture mode and asynchronous outcome context.\n- [[adyen-tokenization]] — recurring-token lifecycle.\n- [[source-adyen-docs-payment-methods-sepa-direct-debit]] — method overview and mandate/dispute context.\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/flutter-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/flutter-drop-in/2026-09-15|SEPA Direct Debit Flutter Drop-in, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "Make sure that you use Checkout API v68 or later.",
+      "location": "line 36"
+    },
+    {
+      "text": "The IBAN of the bank account. Make sure that you do not encrypt this value.",
+      "location": "line 1205"
+    },
+    {
+      "text": "If you do not use automatic capture, you must capture the payment in one of the following ways:",
+      "location": "line 1570"
+    },
+    {
+      "text": "SEPA Direct Debit authorizations expire after 60 days, so make sure you capture the payment before the authorization expires.",
+      "location": "line 1575"
+    },
+    {
+      "text": "to enable multiple partial captures for SEPA Direct Debit.",
+      "location": "line 1577"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1646-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-flutter-drop-in]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit Flutter Drop-in guide covers Sessions and Advanced flows and directs merchants in the Advanced capture section to capture before authorization expires after 60 days.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 Flutter Drop-in Advanced capture section said SEPA Direct Debit authorizations never expired and merchants could capture any time after authorization (lines 958–967). The 2026-12-27 Advanced capture section says authorizations expire after 60 days and merchants must capture before expiry (lines 1568–1577). Both direct merchants who do not use automatic capture to use delayed automatic or manual capture. Multiple partial captures require Support enablement. The captures establish a change in documentation without establishing its operational effective date."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/sepa-direct-debit/flutter-drop-in/2026-12-27.md",
+  "raw_sha256": "c6af0c8962f8698154bf935e8a5a202eb4a317a2a66b77429fa5964e02d3c4d2",
+  "status": "candidate_ready"
+}

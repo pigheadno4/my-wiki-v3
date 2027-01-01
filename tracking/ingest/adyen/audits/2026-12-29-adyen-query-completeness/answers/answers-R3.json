@@ -1,0 +1,167 @@
+{
+  "batch": "R3",
+  "started": "2026-12-29T11:39:33Z",
+  "ended": "2026-12-29T11:43:31Z",
+  "answers": [
+    {
+      "id": "D2",
+      "answer": "For the outgoing bank payout, balancePlatform.transaction.created confirms the debit after booking. Match data.transfer.id to the payout ID and data.balanceAccount.id to the source. Check data.status=booked and the debit amount (negative data.amount.value) and currency. Its data.id identifies the transaction [1][2]. An HTTP 2xx with a transfer ID confirms the request. balancePlatform.transfer.created signals an expected debit, and authorised reserves funds [1][3]. For bank/outgoing/bankTransfer, balancePlatform.transfer.updated with matching data.id and data.status=booked records source deduction and dispatch to the instrument. Its booked accounting event can carry data.events[].transactionId. Booking alone cannot confirm beneficiary credit or finality [1][3][4]. An instant payout can fail. Look for data.tracking.status=credited on its confirmation update even while data.status remains booked. Regular or wire payouts may return. A local arrival estimate cannot confirm credit [3]. Optional data.sequenceNumber starts at 1 and counts notifications per transfer including the current one. It helps reconstruct out-of-order events without mandating an ordering check [1][4].",
+      "sources": [
+        "source-adyen-docs-platforms-custom-payouts-on-demand-payouts",
+        "source-adyen-docs-platforms-transfer-transactions-track-webhooks",
+        "source-adyen-docs-platforms-payout-webhooks",
+        "source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/custom-payouts/on-demand-payouts/2026-12-27.md",
+          "lines": "68-73,85-92,455,1806-1827"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/transfer-transactions/track-webhooks/2026-12-27.md",
+          "lines": "21-23,49-85,89-129"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/payout-webhooks/2026-12-27.md",
+          "lines": "36-48,64-73,142-144,329-338,405-434,710-718,834-840,1115-1117,1195-1227,1231-1237"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "5-9,52,64-69,79,95-98"
+        }
+      ],
+      "gaps": "The platform payout and transaction webhook summaries link September. The cited December captures were verified directly."
+    },
+    {
+      "id": "G5",
+      "answer": "No. The introduction promises future passkey use and a liability shift, but the detailed rules qualify both [1][2]. Only selected pilot merchants qualify. Ask Adyen for inclusion and your account manager for TEST access. Use Adyen for authentication and authorization, enable the methods and support redirect 3DS2 outside an iframe (Sessions authenticationData.threeDSRequestData.nativeThreeDS disabled or Advanced with applicable /payments parameters) [1]. Eligibility requires UK/EEA network-tokenized Mastercard and covers shopperInteraction=Ecommerce and recurring customer-initiated payments. Recurring merchant-initiated payments such as Subscription and UnscheduledCardOnFile are excluded. WebAuthn is required on any OS with Chrome 67+, Firefox 60+, Safari 13+ or Edge 18+ [1]. After a successful first issuer 3DS2 challenge, the shopper can register a device passkey. Even with the same device and saved card, risk and issuer requirements determine whether a challenge is needed. Only if eligible and optimal does Adyen's Authentication Engine offer the registered passkey (PIN or biometrics). It can choose 3DS2 instead. Merchants cannot force it [1][2]. Successful authentication can shift fraud liability from merchant to issuer. A 3DS2 ECI indicates potential protection, but the scheme can downgrade it during authorization. The result is final only afterward and disputes or chargebacks remain possible [1][3].",
+      "sources": [
+        "source-adyen-docs-online-payments-authentication-scheme-passkeys",
+        "source-adyen-docs-online-payments-authentication",
+        "source-adyen-docs-online-payments-3d-secure-for-regulation-compliance"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/authentication/scheme-passkeys/2026-12-27.md",
+          "lines": "19-28,34-47,55-72,76-88,92-102,104-112"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/authentication/2026-12-27.md",
+          "lines": "19,29-30,60-68,74-82"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/3d-secure-for-regulation-compliance/2026-12-27.md",
+          "lines": "81-87,127-137"
+        }
+      ],
+      "gaps": "The compliance summary links September. The cited December capture was verified directly."
+    },
+    {
+      "id": "A3",
+      "answer": "The claim matches September only. The 15 September 2026 Web API-only Advanced guide said authorisations never expired and allowed capture at any time after authorisation [1]. On 27 December the guide says authorisations expire after 60 days and capture must precede expiry [2]. Web Components shows the same change from no expiry [3] to 60 days [4] in the Advanced flow capture section. The separate Web Components Sessions sections specify no independent deadline [3][4]. In both channels, if automatic capture is off, use delayed automatic or manual capture before expiry. Multiple partial captures require Support enablement [1][2][3][4]. Neither pair of snapshots establishes an effective date or whether existing authorisations are grandfathered or subject to the 60-day limit [1][2][3][4].",
+      "sources": [
+        "source-adyen-docs-payment-methods-sepa-direct-debit-api-only",
+        "source-adyen-docs-payment-methods-sepa-direct-debit-web-component"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/sepa-direct-debit/api-only/2026-09-15.md",
+          "lines": "23-29,138-147"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/sepa-direct-debit/api-only/2026-12-27.md",
+          "lines": "25-31,737-746"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/sepa-direct-debit/web-component/2026-09-15.md",
+          "lines": "23-41,906-928,1006-1015"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/sepa-direct-debit/web-component/2026-12-27.md",
+          "lines": "25-43,1190-1212,1616-1625"
+        }
+      ],
+      "gaps": "Neither pair of snapshots establishes an effective date or whether existing authorisations are grandfathered or subject to the 60-day limit [1][2][3][4]."
+    },
+    {
+      "id": "H1",
+      "answer": "No. An operator with only Download reports cannot generate either report. Merchant Report with the necessary account access is common to both guides [1][2][3]. Generate the Account Configuration Report CSV at company level for every merchant account, store and payment method, or at merchant level for that account only. Payment Method MID Number exposes only owned MIDs. Others show <internal>. Generation and download require Merchant admin, Merchant report or Generate reports. Download reports can retrieve an existing file [1]. Settlement details gives transaction costs for settled and paid-out payments across one or more merchant accounts, by default per merchant and batch. Date selection covers current, all accessible or selected merchants. Single batch requires Current account. Its guide requires Merchant Report or Generate key financial reports on every included account for manual or scheduled generation and even for downloading existing files [2]. The roles catalog says Download reports downloads all and Generate reports generates all. That conflicts with the narrower Settlement details list. Generic manual and scheduling guides list only Merchant Report or Generate key financial reports, unlike the configuration guide. These documents cannot establish actual access where the lists disagree [1][2][3][4][5].",
+      "sources": [
+        "source-adyen-docs-reporting-account-configuration-report",
+        "source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report",
+        "source-adyen-docs-account-user-roles",
+        "source-adyen-docs-reporting-manually-get-reports",
+        "source-adyen-docs-reporting-automatically-get-reports"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/reporting/account-configuration-report/2026-12-27.md",
+          "lines": "19-31,39-52,95-103,116-125,143-148,210-216"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/settlement-reconciliation/transaction-level/settlement-details-report/2026-12-27.md",
+          "lines": "15-37,43-58,87-91,103-109,229-234"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "129-153"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/manually-get-reports/2026-12-27.md",
+          "lines": "25-29"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/automatically-get-reports/2026-12-27.md",
+          "lines": "29-38"
+        }
+      ],
+      "gaps": "These documents cannot establish actual access where the lists disagree [1][2][3][4][5]."
+    },
+    {
+      "id": "E4",
+      "answer": "While offline, deleting the POS app loses all stored card data and transaction details. Removing the device passcode loses the data and transactions captured while that passcode was set [1]. On iOS, changing it is safe, but removal also stops transactions. Restore a passcode and resolve the security error online. Although some messages say data may be lost, the required action says those payments cannot be recovered [2][3]. Android recommends a screen lock [4]. Restarting the device blocks transactions until it reconnects to the internet for SDK security checks. No stored-data loss is specified for restart. Both SYSTEM_CHANGE tables mark internet unnecessary, yet the restart instructions and offline guide require reconnection [1][3][5]. Surviving payments are then forwarded for processing. Mobile supports only store and forward. It needs enablement, an online payment or online warm-up, and online security clearance valid for 24 consecutive hours. Card and configured limits apply. This cannot cover an Adyen platform outage [1].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-offline-payment",
+        "source-adyen-docs-point-of-sale-mobile-ios-requirements",
+        "source-adyen-docs-point-of-sale-mobile-ios-troubleshooting",
+        "source-adyen-docs-point-of-sale-mobile-android-requirements",
+        "source-adyen-docs-point-of-sale-mobile-android-troubleshooting"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/offline-payment/2026-12-27.md",
+          "lines": "41-53,90-105,109-129,148-154"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-ios/requirements/2026-12-27.md",
+          "lines": "38-50"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-ios/troubleshooting/2026-12-27.md",
+          "lines": "19-27,35,40,69"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-android/requirements/2026-12-27.md",
+          "lines": "34-42"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-android/troubleshooting/2026-12-27.md",
+          "lines": "27-31,41-43"
+        }
+      ],
+      "gaps": "The Android requirements summary links September. The cited December capture was verified directly."
+    },
+    {
+      "id": "H6",
+      "answer": "No. The latest reference marks outer type, timestamp and transfer data.id optional. When present, use data.id to correlate with balancePlatform.transfer.created. Required are environment (test or live), data, data.amount with data.amount.currency (three-character ISO code) and data.amount.value (integer minor units), data.category and data.status (transfer result). Optional data.events[].status describes an individual event [1]. Although data.ultimateParty and its rows are marked optional, the descriptions require data.ultimateParty.fullName for bank, data.ultimateParty.firstName and data.ultimateParty.lastName plus data.ultimateParty.type=individual for card, and data.ultimateParty.reference when cardIdentification.storedPaymentMethodId is included. Bank examples omit ultimateParty, so these conditional descriptions do not guarantee its presence [1]. Acknowledge delivery with any HTTP 2xx. The 200 response's notificationResponse is optional [1]. The refusal reasons are incomplete. The status description lists transfer-limit and transaction-rule violations, yet a refused payout example gives data.reason=notEnoughBalance. The optional data.reason row gives no closed list [1].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "5-9,13-23,34,52,64-69,79,89,95-96,104-119,123-199,1283-1332,1361-1379"
+        }
+      ],
+      "gaps": "Bank examples omit ultimateParty, so these conditional descriptions do not guarantee its presence [1]. The wiki summary omits the conditional ultimateParty descriptions in the raw request table."
+    }
+  ]
+}

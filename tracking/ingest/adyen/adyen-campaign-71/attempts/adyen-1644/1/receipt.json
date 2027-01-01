@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1644",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"SEPA Direct Debit Android Drop-in | Adyen Docs\"\ntype: source\ndate_ingested: 2026-10-27\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/sepa-direct-debit/android-drop-in\"\ndate_updated: 2026-12-27\nraw_files:\n  - \"adyen/docs/payment-methods/sepa-direct-debit/android-drop-in/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/sepa-direct-debit/android-drop-in/2026-09-15.md\"\ntags: [adyen, sepa-direct-debit, android, drop-in, tokenization, capture]\n---\n\n## Overview\n\nAdyen’s SEPA Direct Debit Android Drop-in guide covers existing Sessions and Advanced integrations. Both require adding the method in Customer Area. Sessions requires Checkout API v68 or later and no extra SEPA parameters for ordinary session creation. Advanced requires additional-action handling with action.type set to direct (December lines 17–42, 1193–1201).\n\n## Key takeaways\n\nAdvanced /payments requires paymentMethod.sepa.ownerName and paymentMethod.sepa.ibanNumber. Do not encrypt the IBAN. Billing address is required for the 11 non-EEA countries and four territories listed at lines 1231–1237. Several payment and token examples omit required account details. The Advanced token-creation curl also omits a storage flag (1244–1304, 1622–1694).\n\nThe example resultCode Received does not establish authorization, capture or settlement. Capture before the 60-day authorization expires. Multiple partial captures require Support enablement (1589–1608).\n\nAdyen strongly recommends explicit shopper permission for recurring charges and transparency about timing and amounts. Use standard tokenization parameters. The recurring.token.created webhook supplies storedPaymentMethodId for subsequent shopper-absent Subscription or UnscheduledCardOnFile payments through /payments (68–76, 425–429, 1612–1620, 2119–2125). Live acceptance requires a request in live Customer Area (1179–1191, 2869–2881).\n\n> [!warning] Contradiction\n> The 2026-09-15 Advanced flow capture section said SEPA Direct Debit authorizations never expired and merchants could capture at any time after authorization (lines 989–998, especially 996). The 2026-12-27 Advanced flow capture section says authorizations expire after 60 days and merchants must capture before expiry (lines 1599–1608, especially 1606). Both describe delayed automatic or manual capture when automatic capture is not used. The December guidance supersedes the earlier open-ended instruction for this guide. Neither capture establishes when the change took effect or how it applies to previously authorized payments.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen Android Drop-in add-on separates Sessions and Advanced server-side flows for SEPA Direct Debit. Sessions requires an existing Drop-in integration using Checkout API v68 or later; Advanced requires an existing Android Drop-in integration with additional-action handling, labeled `action.type: direct` even though its anchor says “handle the redirect.” Both require adding the method in Customer Area. The ordinary Sessions section says no SEPA-specific `/sessions` fields, while Advanced lists account details and conditional billing address for `/payments` (raw lines 15–50, 909–953).\n\n### Key takeaways · 2026-09-15\n\n- Both flows show an optional `setSubmitButtonVisible` configuration entry: false hides the submit button; true is the default. The Sessions example and Advanced example are schematic, not complete application configuration (raw lines 42–62, 919–939).\n- For Advanced `/payments`, the table marks `paymentMethod.sepa.ownerName` and `paymentMethod.sepa.ibanNumber` required and says not to encrypt the IBAN. It also requires street, house number/name, postal code, city and country when the IBAN country is one of the listed 11 non-EEA SEPA countries or four territories; consult the full table for the exact list (raw lines 941–953). The later language-library token-creation examples often show only `sepadirectdebit` without the table's owner/IBAN fields, so they are not complete templates for that initial request (raw lines 1016–1357).\n- The Advanced response example is labeled a successful payment but contains `resultCode: Received`; this sample does not establish final authorization, capture or settled funds. The page gives no full webhook outcome sequence (raw lines 955–987). The related SEPA overview separately requires the shopper's active mandate acceptance before debit and describes chargeback risk; do not interpret this add-on's recurring-permission recommendation as the complete mandate procedure (overview raw lines 29, 37–71, 100–109).\n- In Advanced flow, if automatic capture is not used, the source lists delayed automatic or manual capture. It says SEPA Direct Debit authorizations do not expire and multiple partial captures require Support enablement; these are source-scoped claims, not proof of a merchant's configuration (raw lines 989–998).\n- SEPA tokenization supports Subscription and UnscheduledCardOnFile. This guide **strongly recommends** explicit permission for future recurring charges and schedule/amount transparency; it does not phrase that recommendation as the SEPA mandate rule. It says to use standard tokenization fields, with no extra SEPA-specific token fields, and to wait for `recurring.token.created` with `storedPaymentMethodId`. Shopper-absent token use is limited here to `Subscription` or `UnscheduledCardOnFile` via `/payments`, with `ContAuth` shown in examples (raw lines 64–95, 273–305, 1002–1010, 1359–1389, 1670–1697). The Advanced “create a token” curl omits a storage flag despite that label, so verify standard tokenization parameters in the linked authority rather than using the example as a complete token-creation recipe (raw lines 1008–1037).\n- The test sections list example names/IBANs for NL, AT and FR, and say a request for SEPA Direct Debit in live Customer Area precedes live acceptance. They do not prove a successful debit or current account eligibility (raw lines 893–907, 1977–1989).\n\n### Detail locators · 2026-09-15\n\n- Sessions prerequisite, no ordinary method fields and optional submit button: raw lines 25–62.\n- Sessions token creation, lifecycle webhook and shopper-absent reuse: raw lines 64–95, 273–305, 586–612.\n- Advanced prerequisite, action label and account/billing request fields: raw lines 909–953.\n- Advanced example `Received` and capture qualifications: raw lines 955–998.\n- Advanced token-creation example limits and recurring/token reuse: raw lines 1002–1037, 1359–1389, 1670–1697.\n- TEST IBAN examples and live request gate: raw lines 893–907, 1977–1989.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-online-payments]]\n- [[adyen-tokenization]]\n- [[adyen-payment-capture]]\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/2026-09-15|SEPA Direct Debit overview (related mandate and chargeback evidence)]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/android-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/android-drop-in/2026-09-15|SEPA Direct Debit Android Drop-in, fetched 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "v68 or later.",
+      "location": "line 35"
+    },
+    {
+      "text": "Make sure that you do not encrypt this value.",
+      "location": "line 1236"
+    },
+    {
+      "text": "SEPA Direct Debit authorizations expire after 60 days, so make sure you capture the payment before the authorization expires.",
+      "location": "line 1606"
+    },
+    {
+      "text": "to enable multiple partial captures for SEPA Direct Debit.",
+      "location": "line 1608"
+    },
+    {
+      "text": "Only use tokenised payments in scenarios where the shopper is not present, that is, `UnscheduledCardOnFile` and `Subscription` payments.",
+      "location": "line 2121"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1644-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-android-drop-in]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit Android Drop-in guide covers Sessions and Advanced flows and directs merchants in the Advanced capture section to capture before the 60-day authorization expires.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 Advanced flow capture section said SEPA Direct Debit authorizations never expired and merchants could capture at any time after authorization (lines 989–998, especially 996). The 2026-12-27 Advanced flow capture section says authorizations expire after 60 days and merchants must capture before expiry (lines 1599–1608, especially 1606). Both describe delayed automatic or manual capture when automatic capture is not used. The December guidance supersedes the earlier open-ended instruction for this guide. Neither capture establishes when the change took effect or how it applies to previously authorized payments."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/sepa-direct-debit/android-drop-in/2026-12-27.md",
+  "raw_sha256": "a660855ac4c4963d9befc470ccb54e41e508396ff556fc16a37c82255e6f2f0d",
+  "status": "candidate_ready"
+}

@@ -20,6 +20,31 @@ The risk-management documentation also routes to dispute monitoring and handling
 ## Point-of-sale risk-rule boundary
 
 The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 2022-12-26 and calls the engine RevenueProtect, describes a separate Customer Area switch for POS risk checks. It focuses on MOTO and Manual Key Entry (MKE), not routine in-person payments. At company scope the switch defaults across merchant accounts; a merchant account can override company settings. The guide says the company default profile applies once enabled and recommends a dedicated profile when that merchant account processes only POS, because ecommerce-oriented shared-IP and shopper-reference rules can wrongly decline terminal traffic. It also describes MOTO/MKE as having no liability shift and merchant fraud-chargeback liability. These dated POS claims do not establish current Protect account settings or the liability of other POS entry modes. [[source-adyen-docs-point-of-sale-risk-management-pos]]
+## December 2026 documentation changes
+
+> [!warning] Contradiction
+> The December 27 dispute timeframes guide gives 21 days to answer a Klarna request for information for consumer reason codes. September’s table gave 14 days. Check the reason code before using that window. `unauthorized_purchase` has a seven-day window and `high_risk_order` has a 96-hour window. [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]]
+
+## December 27, 2026 guide revisions
+
+The December 27 peak-season guide directs merchants seeing an unexpected rise in Protect blocks to investigate affected transactions and rules in **Blocked by risk** before changing settings. The separate September advice about more lenient RevenueProtect rules does not carry over to Protect. Its omission alone cannot establish retirement of RevenueProtect. [[source-adyen-docs-industries-peak-season-risk-and-disputes]]
+
+> [!info] Documentation changes
+> **ACH Direct Debit.** For business payments, ask the business customer to allow ACH Company ID `8263863381` at their bank to avoid R29. December 27 adds a separate instruction for merchants using Adyen top-ups to allow `2638633811` at their own bank. Do not interchange these IDs. The new outdated routing number error `1063_201` is distinct from the blocked account error `1063_101`. AdyenACH does not automatically replace outdated routing numbers. Ask the shopper for a FedACH-verified replacement. [[source-adyen-docs-payment-methods-ach-direct-debit]]
+
+> [!warning] Contradiction
+> The earlier wiki treated November 1 as a universal switch to direct Klarna requests for information (RFIs). September 15 announced the change. The December 27 guide says both routes remain supported during transition. Disputes opened around November 2026 or earlier can still begin with Dispute Notification. An unresolved complaint can then escalate. Once Klarna requests information the merchant must respond. [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]]
+>
+> For `return`, `goods_not_received`, `faulty_goods`, `already_paid` and `incorrect_invoice`, the reason-code table changed from 14 days after RFI receipt on September 15 to 21 days on December 27. Both tables give seven days for `unauthorized_purchase` and 96 hours for `high_risk_order`. Check the individual case deadline. [[source-adyen-docs-risk-management-understanding-disputes-dispute-reason-codes]] [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]]
+>
+> For PayPal marketplace disputes, the October wiki overstated the availability of a full inquiry refund. Both captures list that action but instruct readers to avoid refunding an open dispute and follow the dispute process through resolution. An API reason code does not authorize submitting defense documents before Notification of Chargeback. [[source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks]]
+
+Both captures describe auto-defense as typically limited to credit or debit card disputes. They exclude alternative payment methods and disputes requiring defense at the RFI stage. Customer Area access does not establish eligibility. December’s example covers refunds made before the chargeback was sent that together exceed 90% of the captured amount. A single full or partial refund can qualify, as can multiple partial refunds. Exactly 90% falls outside the example. Adyen does not guarantee auto-defense. [[source-adyen-docs-risk-management-manage-disputes]]
+
+The October wiki overstated the order of scheme arbitration events. On both dates merchants who handle pre-arbitration themselves can receive `SCHEME_ARBITRATION` before deciding or after declining. December separately describes enabling `disputeCategory` on Standard webhooks, excluding `NOTIFICATION_OF_FRAUD` and `NOTIFICATION_OF_CHARGEBACK`. [[source-adyen-docs-risk-management-disputes-api-dispute-notifications]]
+
+The wiki found inconsistent routes in the September 15 guide. General dashboard instructions used **Analytics → Risk & dispute analytics**, while Refund activity directed users to **Insights → Risk & dispute management**. On December 27 both sections use **Analytics → Risk & dispute analytics**. Neither capture establishes whether both routes worked. [[source-adyen-docs-risk-management-dispute-and-fraud-monitoring]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-webhooks-latest-post-prearbitration-declined]] — 2026-09-15-captured PREARBITRATION_DECLINED webhook reference; the page gives a declined-case event without case-ID or subsequent outcome detail.
@@ -43,13 +68,13 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-api-explorer-disputes-latest-overview]] — 2026-09-15-captured Disputes API v30 overview for API-key/live-credential requirements and five accept, defend, reason and document routes; endpoint schemas and case outcomes belong to child references.
 
 
-- [[source-adyen-docs-risk-management-understanding-disputes-dispute-reason-codes]] — 2026-09-15 Adyen webpage snapshot of scheme- and event-specific chargeback, RFI, and nondefendable NoF reason codes, response windows, and linked evidence requirements; a listed defense does not guarantee a win or establish a current case deadline.
+- [[source-adyen-docs-risk-management-understanding-disputes-dispute-reason-codes]] — 2026-12-27 · Adyen’s December 27, 2026 webpage guide explains dispute categories and scheme-specific reason codes for chargebacks, requests for information and nondefendable fraud notifications, with applicable response windows and evidence requirements.
 
 
-- [[source-adyen-docs-payment-methods-ach-direct-debit]] — ACH Direct Debit overview of nondefensible chargebacks, reason-code-qualified retries and Adyen-wide terminal-return bank-account blocking (2026-09-15 capture).
+- [[source-adyen-docs-payment-methods-ach-direct-debit]] — 2026-12-27 · Adyen’s December 27, 2026 ACH Direct Debit overview covers online payment eligibility, bank authorization and recovery from failed debits.
 
 
-- [[source-adyen-docs-industries-peak-season-risk-and-disputes]] — 2022-modified peak-season Protect/RevenueProtect tuning, data/role review, anomaly confirmation and dispute-notice guidance captured 2026-09-15; recommendations and dashboards do not prove risk or dispute outcomes.
+- [[source-adyen-docs-industries-peak-season-risk-and-disputes]] — 2026-12-27 · The 2026-12-27 Adyen guide covers peak-season Protect risk monitoring and dispute readiness within the Adyen Uplift context.
 
 
 - [[source-adyen-docs-development-resources-migrating-payment-data-import-data-into-referral-lists]] — 2020-modified bulk referral CSV import guide for encrypted Support upload, sensitive type-specific fields and trust/block/delete flags; import acceptance and effective risk scope remain separate (2026-09-15 snapshot).
@@ -130,7 +155,7 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-docs-risk-management-chargeback-guidelines-elo-chargebacks]] — Adyen Elo chargeback guide with optional RFI, merchant defense, Adyen-handled pre-arbitration, and Elo arbitration terms (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]] — 2026-09-15 Adyen webpage snapshot of scheme- and payment-method-specific dispute, RFI, chargeback-defense, pre-arbitration, and final-decision windows with Visa, Klarna, and other footnoted exceptions.
+- [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]] — 2026-12-27 · Adyen’s 2026-12-27 dispute timeframes guide gives merchants 21 calendar days from the Klarna RFI date for consumer reason codes and allows responses only at the RFI stage.
 
 
 - [[source-adyen-docs-risk-management-chargeback-guidelines-accel-star-chargebacks]] — Adyen Accel/STAR fraud and non-fraud chargeback guide with reason-dependent windows, NoC-based defense timing, and distinct reversal/finality paths (webpage snapshot, 2026-09-15).
@@ -148,7 +173,7 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-machine-learning-rules]] — Adyen Protect guide to basic/premium bot and fraud machine-learning rules, pre-authorization thresholds, Allow-rule effect, and signal inspection (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-risk-management-manage-disputes]] — Adyen Customer Area guide to accepting and defending chargebacks, conditional auto-defense, and approval-qualified pre-arbitration (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-risk-management-manage-disputes]] — 2026-12-27 · Adyen’s December 27, 2026 Customer Area guide covers merchant chargeback handling, conditional Adyen auto-defense and eligible merchants’ responses to issuer-initiated pre-arbitration with Adyen approval.
 
 
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-risk-lists]] — Adyen risk-lists guide for default and premium custom lists, company or merchant scope, supported payment-method settings, and editing routes (webpage snapshot, 2026-09-15).
@@ -157,7 +182,7 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-custom-rules]] — Protect premium custom-rule guide for pre/post-authorization actions, condition building, qualified Dynamic 3DS triggers, pre-authorization backtesting, and profile copy (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]] — Klarna-specific dispute guide with conditional physical-goods protection, RFI defense and final chargeback route, plus announced November 2026 workflow and deadline changes (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]] — 2026-12-27 · Adyen’s December 27, 2026 Klarna chargeback guide covers merchant responses to Klarna disputes through the Disputes API or Customer Area during the transition to direct RFI handling.
 
 
 - [[source-adyen-docs-risk-management-fraud-data-collection]] — Adyen Web fraud-data collection guide (webpage snapshot, 2026-09-15) distinguishing automatic checkout collection from API-only SDK handoff, Protect-independent defaults, privacy duties, and collected-data categories.
@@ -184,7 +209,7 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-docs-risk-management-chargeback-guidelines-visa-chargebacks]] — 2026-09-15 Adyen Visa dispute guide distinguishing Allocation, Collaboration, and RDR, with dated defense windows, fund-return timing, pre-arbitration, and arbitration exposure.
 
 
-- [[source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks]] — Adyen marketplace guide to PayPal inquiry/claim handling, seller-level responsibility, defense submission, and final chargeback outcomes (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks]] — 2026-12-27 · Adyen’s December 27, 2026 guide explains how marketplaces handle PayPal inquiries and defend claims for sellers through the Disputes API or Customer Area.
 
 
 - [[source-adyen-docs-risk-management-case-management]] — premium manual-review cases after authorization, with capture-delay, configurable decision effects, role, and irreversible-cancellation qualifications (webpage snapshot, 2026-09-15)
@@ -199,13 +224,13 @@ The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 20
 - [[source-adyen-docs-risk-management-understanding-disputes-dispute-process-and-flow]] — Adyen dispute-stage and monitoring guide, including chargeback debit, defense, conditional pre-arbitration, and `CHARGEBACK_REVERSED` status and finality qualifications (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-risk-management-disputes-api-dispute-notifications]] — Standard dispute webhook events, reference fields, statuses, and setup; includes Brazil and non-final reversal qualifications (webpage snapshot, 2026-09-15)
+- [[source-adyen-docs-risk-management-disputes-api-dispute-notifications]] — 2026-12-27 · Adyen’s December 27, 2026 Standard webhook guide covers merchant setup and interpretation of dispute events, including optional dispute categories and payment references.
 
 
 - [[source-adyen-docs-risk-management-chargeback-guidelines-ach-chargebacks]] — 2026-09-15 Adyen webpage guide to non-defensible ACH Direct Debit returns, return-stage webhooks, refund overlap, reason-code retry limits, and test fixtures.
 
 
-- [[source-adyen-docs-risk-management-dispute-and-fraud-monitoring]] — Adyen Risk & dispute analytics dashboard and dated scheme-monitoring program reference, with company-account, RFI, and shopper-data access limits (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-risk-management-dispute-and-fraud-monitoring]] — 2026-12-27 · Adyen’s December 27, 2026 Customer Area Risk & dispute analytics guide covers the Allowed by risk and Blocked by risk tabs, dispute and refund analysis, and company-account Visa and Mastercard monitoring.
 
 
 - [[source-adyen-docs-risk-management-disputes-api-disputes-api-reference]] — Adyen Defend Disputes API reference for request errors and scheme-specific defense reason and document type codes (webpage snapshot, 2026-09-15).

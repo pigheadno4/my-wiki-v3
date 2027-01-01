@@ -26,7 +26,7 @@ The reference routes new-account field pre-population, existing-merchant-only lo
 ## Sources
 - [[source-braintree-extend-oauth-client-side-ios-v7]] - iOS v7 OAuth Connect route under the site's Extend path, with production closed-beta and sandbox open-beta qualifications, server-created access-token return, custom-scheme interception risk and a dated Mobile SDK certificate notice; the route name alone does not identify the Braintree Extend payment-data-sharing product
 
-- [[source-braintree-auth-client-side-javascript-v3]] - closed-beta JavaScript v3 browser-side Connect-button route using `braintree-oauth-connect.js` and a server-generated `connect_url`, with parameter locators and a Finish Later denial-return boundary but no modal, parity, current-eligibility or payment-authorization inference
+- [[source-braintree-auth-client-side-javascript-v3]] - 2026-12-26 · Closed-beta Braintree Auth JavaScript v3 Connect button setup with a server-generated URL and required page container
 
 - [[source-braintree-auth-client-side-android-v5]] - closed-beta Android v5 client-side Connect route using a server-supplied `connect_url`, Android `Intent` and `IntentFilter`, with server-owned OAuth exchange and snapshot-preserved mobile SDK certificate qualifications
 - [[source-braintree-auth-branding-ios-v7]] - closed-beta iOS v7 branding snapshot for PayPal powered by Braintree identity, dashboard and marketing presentation, payment marks, recommended transaction-versus-link-only explanatory copy, and an iOS Connect button asset without current-support, modal-behavior or cross-variant parity inference
@@ -38,20 +38,20 @@ The reference routes new-account field pre-population, existing-merchant-only lo
 
 - [[source-braintree-auth-overview]] - closed-beta product overview for ecommerce-platform and merchant-service-provider connections to Braintree merchants, authorized-action purpose, service and payment use cases, and dedicated Shared Vault and Grant API routes
 
-- [[source-braintree-auth-connect]] - closed-beta merchant-facing Connect route from a platform button through hosted login or signup, OAuth authorization and return redirect, with login-only and Finish Later boundaries
+- [[source-braintree-auth-connect]] - 2026-12-26 · Closed-beta Braintree Auth Connect flow for existing merchant accounts, OAuth consent and allowlisted return redirect
 
 - [[source-braintree-auth-configuration]] - closed-beta OAuth application setup route for platform-owned Control Panel configuration, merchant-facing identity and support, allowlisted redirects, and environment-specific server-held credentials
 
-- [[source-braintree-auth-server-side-node]] - closed-beta Node.js route for server-built merchant Connect URLs, allowlisted OAuth returns, least-privilege scopes, and non-guessable, matched and escaped `state` handling
+- [[source-braintree-auth-server-side-node]] - 2026-12-26 · Closed-beta Braintree Auth Node.js guide to merchant Connect URLs, OAuth scopes, redirect and state checks, and login-only controls
 
 - [[source-braintree-auth-oauth-flow-node]] - Node.js post-Connect authorization-code exchange, merchant-scoped access-token use, refresh lifetimes and platform/merchant revocation routes
 - [[source-braintree-auth-multi-currency-node]] - closed-beta Node.js route for adding and listing presentment currencies for connected merchants who signed up through Braintree Auth, with access-token, payment-method support and Amex-specific qualifications
 
 - [[source-braintree-auth-merchant-api-node]] - closed-beta Node.js route for using an access token to initialize the gateway for connected-merchant transaction and customer examples, with the revoked-authorization authentication-error boundary
 
-- [[source-braintree-auth-reference-node]] - closed-beta Node.js-route reference for signup/login controls, scopes, merchant identity, downloadable-software credential handling and exact raw-detail locators
+- [[source-braintree-auth-reference-node]] - 2026-12-26 · Closed-beta Braintree Auth Node.js reference for merchant signup and login, transaction and dispute scopes, merchant ID and downloadable software credential safety
 
-- [[source-braintree-auth-testing-go-live-node]] - Node.js route for sandbox OAuth and signup testing, test authorization-code behavior, the separate production Connect and underwriting boundary, and payment-enablement prerequisites
+- [[source-braintree-auth-testing-go-live-node]] - 2026-12-26 · Braintree Auth closed-beta Node.js guide to sandbox OAuth test scopes, production Connect underwriting and checkout device data
 
 ## Related
 

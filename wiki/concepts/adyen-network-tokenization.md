@@ -11,13 +11,14 @@ Adyen network tokenization uses a card-network-issued token as an alternative to
 
 ## Implementation boundary
 
-Adyen can manage network tokens and automatically substitute them for card details or a `storedPaymentMethodId`; that route can be combined with Adyen Vault tokenization. Alternatively, a merchant can supply existing card-network tokens, but the guide says that self-managed route cannot be combined with Adyen tokenization and requires a saved `networkTxReference` for subsequent payments.
+Adyen can manage network tokens and automatically substitute them for card details or a `storedPaymentMethodId`. That route can use Adyen Vault tokenization. Self-managed network tokens cannot be combined with Adyen tokenization. The December 27 guide adds an option for fully PCI-compliant merchants managing their own tokens to supply the underlying PAN so Adyen can attempt recovery after a refusal. Recovery is not guaranteed. [[source-adyen-docs-online-payments-network-tokenization]]
 
-The snapshot contains two ambiguities that require current-contract confirmation: an enablement sentence under the Adyen-managed heading says "manage network tokens yourself", and the subsequent one-off request table omits `paymentMethod.networkPaymentReference` even though the surrounding text says to use the saved reference. The snapshot does not prove current enablement, eligibility, transaction success, or authorization-rate improvement.
+> [!warning] Contradiction
+> Both snapshots leave two questions open. The Adyen-managed heading contains a Support instruction for self-management. Confirm enablement with Adyen. For self-managed tokens, save the initial `networkTxReference`. Subsequent subscription and automatic top-up requests map it to `paymentMethod.networkPaymentReference`. The subsequent one-off table and example omit this field despite general instructions to use the reference. Verify the one-off contract before relying on either reading. [[source-adyen-docs-online-payments-network-tokenization]]
 
 ## Sources
 
 - [[source-adyen-docs-online-payments-tokenization-forward-payment-details]] — 2026-09-15 Adyen webpage guide to forwarding network tokens to a PCI-compliant third party through `/forward`, with a same-card Adyen token and conditional fallback.
 
 
-- [[source-adyen-docs-online-payments-network-tokenization]] - 2026-09-15 guide to network-token identity, Adyen-managed and merchant-managed routes, acquisition limits, retry behavior, routing, and request-contract ambiguities
+- [[source-adyen-docs-online-payments-network-tokenization]] — 2026-12-27 · Adyen’s 2026-12-27 online card payments guide covers Adyen-managed and merchant-managed network tokens, including optional PAN fallback for fully PCI-compliant merchants managing their own tokens.

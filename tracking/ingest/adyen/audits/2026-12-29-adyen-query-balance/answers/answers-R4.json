@@ -1,0 +1,152 @@
+{
+  "batch": "R4",
+  "started": "2026-12-29T11:28:32Z",
+  "ended": "2026-12-29T11:31:45Z",
+  "answers": [
+    {
+      "id": "A2",
+      "answer": "Use separate timers, all starting on receipt of the actual RFI (the RFI date). From 15 September to 27 December 2026, consumer codes went from 14 to 21 calendar days. unauthorized_purchase stayed at 7 calendar days and high_risk_order at 96 hours [1][2]. September announced the 1 November change. December still describes an earlier Dispute Notification for some cases opened around November or before. Its shopper-resolution period is separate, and a notification_* webhook does not start the RFI clock [3][4]. Upload the requested evidence at RFI, with just one immutable defense submission. Klarna decides. A loss or missing documents results in a final chargeback and debit with no further defense or exposed arbitration stage [1][2][3][4].",
+      "sources": [
+        "source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes",
+        "source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/risk-management/understanding-disputes/dispute-timeframes/2026-09-15.md",
+          "lines": "41-47,53-62"
+        },
+        {
+          "path": "raw/adyen/docs/risk-management/understanding-disputes/dispute-timeframes/2026-12-27.md",
+          "lines": "41-47,53-62"
+        },
+        {
+          "path": "raw/adyen/docs/risk-management/chargeback-guidelines/klarna-chargebacks/2026-09-15.md",
+          "lines": "21-27,42-52,69-77,91-98,102,121-131"
+        },
+        {
+          "path": "raw/adyen/docs/risk-management/chargeback-guidelines/klarna-chargebacks/2026-12-27.md",
+          "lines": "21-27,37,48-62,79-87,101-107,111,129-139"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "E2",
+      "answer": "Stop using the store’s terminals. Send a Terminal API Diagnosis to each one with HostDiagnosisFlag=false. Check Response.AdditionalResponse for unconfirmedBatchCount, the number of unsent payments. If positive, postpone closure, test Adyen connectivity with HostDiagnosisFlag=true and HostStatus[].IsReachableFlag, fix connectivity as needed and repeat until every count is zero. Closing loses any unsent store-and-forward payments [1][2]. With Management API—Stores read and write, PATCH /stores/{storeId} or /merchants/{merchantId}/stores/{storeId} using Adyen’s unique store ID. A reference alone cannot be used. From active, send status=inactive first (new transactions blocked, outstanding captures still allowed), then status=closed in a separate request. Closure is permanent and returns terminals to inventory [1][3][4].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management",
+        "source-adyen-docs-point-of-sale-diagnostics-request-diagnosis",
+        "source-adyen-api-explorer-management-latest-patch-stores-storeid",
+        "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/determine-account-structure/automate-store-management/2026-12-27.md",
+          "lines": "45-49,57-59,2808-2819,2833,3144-3165"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/diagnostics/request-diagnosis/2026-12-27.md",
+          "lines": "47-52,76,133-138,215-223,270-274"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/stores/(storeId)/2026-12-27.md",
+          "lines": "5-12,21-24,44,124"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/stores/(storeId)/2026-12-27.md",
+          "lines": "5-11,20-24,44,124"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "D3",
+      "answer": "With no return, wait for the AUTHORISATION webhook. On success=false cancel the order and inform the shopper. On true notify them and proceed with the order, but ship only after successful capture. Pending or Received also require waiting for the webhook [1]. Capture follows the merchant setting. Manual or delayed automatic capture must occur within seven days of authorization or it expires. A single partial capture permanently releases the rest, so no later capture of that balance is possible. Cancel the authorization to release the hold if no capture is intended [1][2].",
+      "sources": [
+        "source-adyen-docs-payment-methods-revolutpay-api-only",
+        "source-adyen-docs-payment-methods-revolutpay"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/revolutpay/api-only/2026-12-27.md",
+          "lines": "905-907,944-963,965-975"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/revolutpay/2026-12-27.md",
+          "lines": "32-34"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "H2",
+      "answer": "No. API-only [1][2] and both Web Drop-in flows (Sessions and Advanced) [3][4] retained the same general deadline on 15 September and 27 December 2026. Capture within 13 days of authorization, whether configured for automatic or manual capture. Otherwise Clearpay cancels the payment and refunds the first installment charged at authorization. Across all three flows, only the documented test authorization expiry and manual test capture window changed, from one day after authorization in September to 13 days in December. These snapshots establish neither a production change nor an effective date [1][2][3][4].",
+      "sources": [
+        "source-adyen-docs-payment-methods-clearpay-api-only",
+        "source-adyen-docs-payment-methods-clearpay-web-drop-in"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/api-only/2026-09-15.md",
+          "lines": "188-196"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/api-only/2026-12-27.md",
+          "lines": "1162-1170"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/web-drop-in/2026-09-15.md",
+          "lines": "25,130-138,221,344-352"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/web-drop-in/2026-12-27.md",
+          "lines": "27,796-804,887,1711-1719"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "C3",
+      "answer": "Send the new total of 120 (100 + 20). For online Checkout, POST /payments/{paymentPspReference}/amountUpdates with the original pre-authorization PSP reference, merchantAccount, currency and value in minor units (12000 for 120.00 in a two-decimal currency) [1]. This requires an unexpired, Adyen-acquired PreAuth, supported scheme and MCC, issuer approval and manual capture enabled per payment or account [1][2]. Asynchronous status received only acknowledges the request. Wait for AUTHORISATION_ADJUSTMENT confirming 120. Synchronous adjustment requires Support enablement and the latest adjustAuthorisationData, initially from pre-authorization. Authorised confirms the new total immediately. Save the returned blob for the next update. Omitting it permanently switches that payment to asynchronous [1][2]. After all adjustments and authorization of 120, manually POST the final total to /payments/{paymentPspReference}/captures using the original reference. Capture is asynchronous. Check CAPTURE, correct failures before retrying and monitor CAPTURE_FAILED even after successful submission [1][3].",
+      "sources": [
+        "source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth",
+        "source-adyen-docs-online-payments-adjust-authorisation",
+        "source-adyen-docs-online-payments-capture"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/adjust-authorisation/adjust-with-preauth/2026-12-27.md",
+          "lines": "45-61,481-484,500-519,823-827,845-865,1171-1178,1197,1219-1237,1532-1537,1555-1557"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/adjust-authorisation/2026-12-27.md",
+          "lines": "27-35,61-79,87,114"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/capture/2026-12-27.md",
+          "lines": "998-1011,1306-1310,1328-1351,1428-1431"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "B3",
+      "answer": "No second pendingSCA or scheduled limit for the same pair. The pair is scope (perTransaction or perDay) and transferType (instant priority or all priorities) on outgoing external transfers from the linked balance account. Delete the pending limit first, or complete user SCA and wait until it is active. Merely reaching scheduled does not free the slot [1][2]. An active limit cannot be deleted. Its same-pair successor overrides it only on activation, after required SCA unless exempt and when startsAt is reached (default request time). Without endsAt it continues until overridden [1][2]. The overview allows different combinations, but the account guide’s startsAt rule says only one future limit without specifying whether that cap spans combinations, so concurrent future scheduling across different combinations remains unresolved [1][2]. A different pair is a separate rule. Despite the overview’s broad override language, the account guide lists matching platform defaults as overridden and other configured defaults as remaining. Check effective limits via GET /balanceAccounts/{id}/transferLimits/current [1][2].",
+      "sources": [
+        "source-adyen-docs-business-accounts-use-transfer-limits",
+        "source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/use-transfer-limits/2026-12-27.md",
+          "lines": "30-40,44-56,62-69,86-89"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/use-transfer-limits/balance-accounts/2026-12-27.md",
+          "lines": "21-23,35-38,48-56,83-100,136-143,293,327,431,622-629,725-729"
+        }
+      ],
+      "gaps": "The overview allows different combinations, but the account guide’s startsAt rule says only one future limit without specifying whether that cap spans combinations, so concurrent future scheduling across different combinations remains unresolved [1][2]."
+    }
+  ]
+}

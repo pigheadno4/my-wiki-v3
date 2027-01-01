@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 23,
+      "text": "we recommend that you calculate the available transfer routes before sending funds to a new recipient."
+    },
+    {
+      "line": 436,
+      "text": "The unique identifier of the source balance account."
+    },
+    {
+      "line": 363,
+      "text": "Address fields line1, city and country are required"
+    },
+    {
+      "line": 407,
+      "text": "\"priority\": \"internal\""
+    },
+    {
+      "line": 810,
+      "text": "which includes all transfer routes supported by a counterparty."
+    }
+  ],
+  "overview": "Adyen recommends calculating transfer routes before sending funds to a new third-party bank recipient because banks or regulators can restrict priorities and amounts. The platform needs an Adyen for Platforms integration supporting Business Accounts and a Configuration API credential with the Balance Platform BCL role. Route calculation does not initiate a transfer or establish bank receipt (2026-12-27, lines 21–36).",
+  "details": "Call POST /transferRoutes/calculate with balancePlatform, a three-character ISO currency code and category set to bank. For a country or region, supply the counterparty’s two-character ISO country code. For a specific counterparty, supply bank account or transfer instrument details. The source balanceAccountId is required when counterparty contains transferInstrumentId. Both request tables leave priorities optional (2026-12-27, lines 38–50 and 423–436).\n\nCheck each returned transferRoutes entry for currency, priority and requirements. Counterparty results also identify the counterparty’s country. Requirements can cover amounts, address fields, account identification and payment instruments. The USD country example requests regular, crossBorder and wire for NL but also shows internal in the response. The EUR counterparty example shows instant and wire. These TEST examples establish neither live coverage nor a rule for filtering priorities (2026-12-27, lines 59–74, 327–421, 445–466 and 810–884).",
+  "change": "The 2026-09-15 country example requested and returned regular, crossBorder and wire for NL in USD. Regular and wire had empty requirements. The crossBorder address description mentioned country, street and city, but requiredAddressFields listed only STREET and CITY (lines 57–71 and 301–357). On 2026-12-27 the same request accompanies a response that also shows internal. Regular, wire and internal show BankAccount requirements with issuingCountryCodes containing US and onlyForCrossBalancePlatform set to the string \"true\". The crossBorder address description and array now agree on line1, city and country (lines 59–73 and 327–421). For country crossBorder and counterparty instant and wire, the examples replace issuingCountryCode set to NL with issuingCountryCodes listing NL, DE and FR and add onlyForCrossBalancePlatform as the string \"false\". The illustrated amount bounds and account identification types remain unchanged (2026-09-15, lines 319–347 and 716–780, compared with 2026-12-27, lines 354–388 and 810–884). SDK examples also move from individual version labels to ranges and revise client setup and calls, including asynchronous .NET response handling in both variants (2026-09-15, lines 131–163 and 485–532, compared with 2026-12-27, lines 140–189 and 556–620). The prerequisites, request parameters and response guidance remain unchanged. The examples alone establish no production schema migration, new priority entitlement or filtering rule.",
+  "caption": "Adyen Business Accounts guidance covers Configuration API transfer route calculation by country or region and by specific counterparty before sending funds to a third-party bank account.",
+  "answers": [
+    "Adyen recommends that platforms calculate routes before sending funds to a new recipient because banks or regulators may limit amounts or priorities. This requires an Adyen for Platforms integration supporting Business Accounts and the Balance Platform BCL role on the Configuration API credential (2026-12-27, lines 21–32). POST /transferRoutes/calculate takes balancePlatform, currency and category set to bank, plus either the counterparty’s country code or counterparty details. Priorities are optional. A counterparty containing transferInstrumentId requires the source balanceAccountId (2026-12-27, lines 38–50 and 423–436). Check each route’s currency, priority and requirements, plus country for counterparty results. The sample EUR counterparty limits are 1–9999999 for instant and 1–99999999999 for wire. These figures illustrate route-specific conditions and do not guarantee live availability, execution or receipt (2026-12-27, lines 327–331, 445–466 and 810–884).",
+    "The calculation guidance and request conditions stayed the same (2026-09-15, lines 19–48 and 359–372, compared with 2026-12-27, lines 21–50 and 423–436). The December USD country response adds internal even though the NL request still lists only regular, crossBorder and wire. Regular and wire gain sample payment instrument requirements, and the crossBorder address array changes from STREET and CITY to line1, city and country (2026-09-15, lines 57–71 and 307–357, compared with 2026-12-27, lines 59–73 and 333–421). Across both variants, revised examples show issuingCountryCodes arrays and string-valued onlyForCrossBalancePlatform flags. The EUR counterparty example retains instant and wire with the same amount bounds and IBAN requirement (2026-09-15, lines 716–780, compared with 2026-12-27, lines 810–884). The revised examples do not prove that the API ignores requested priorities, that internal is generally available or that the earlier field has been removed from production."
+  ]
+}

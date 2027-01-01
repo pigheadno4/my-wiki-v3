@@ -1,0 +1,45 @@
+--- wiki/concepts/adyen-customer-area-iam.md
++++ wiki/concepts/adyen-customer-area-iam.md
+@@ -26,10 +26,23 @@
+ > **SSO migration.** September’s migration guide described one company per email. The December login guide still gives the one-company limit, but the December migration guide restricts it to unlinked accounts and describes shared login for legally related accounts linked in an organization. The guides leave this difference unresolved. Linking alone neither migrates users nor grants access to all company accounts. Migration is optional. If chosen, an administrator with **Merchant admin** or **Merchant user management** must initiate it after SSO setup for each selected user separately in each company account. Test and live require separate migrations. [[source-adyen-docs-account-single-sign-on-log-in-with-sso]] · [[source-adyen-docs-account-single-sign-on-migrate-users-to-sso]]
+ 
++> [!warning] Contradiction
++> For company-user PATCH, November 3 listed optional account associations without explaining replacement. The December 27 Management v3 TEST reference says that `accountAccess` replaces the full set of access assignments without changing roles. Supply `company`, `merchantAccounts` and `accountGroups` together. Company access covers all company merchants. Empty nested lists clear their respective assignments. Leaving no access gives 422 with no change. Do not mix this object with the legacy lists. [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]]
++>
++> To remove company access, retrieve the current object, set `company` to false and resend the direct merchants and groups to keep. The wiki found a tension with the same reference’s 409 for access the user already has. It does not say which retained assignments trigger a conflict. The last concurrent update to the same user applies. [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]]
++
++**Creating versus updating users.** For company-user POST, November did not define the effect of omitted or empty lists. December says that without `accountAccess`, leaving both legacy lists empty or omitted grants company access. Otherwise access is limited to the listed accounts and groups. With `accountAccess` supply all three children and omit the legacy lists. If `company` is false and both nested lists are empty, the response is 422 and no user is created. The wiki found that the POST examples do not follow the rule that the username must equal the email. [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]]
++
++On company-user PATCH without `accountAccess`, omitting either top-level list preserves its assignments. Providing `associatedMerchantAccounts` replaces the direct merchant assignments without changing company assignments. An empty list clears direct merchants. Empty top-level `accountGroups` preserves groups. For SSO, both versions require configuration with Adyen before user creation. The earlier wiki gave the less precise deadline of before use. [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]]
++
++**Checking access.** November’s company-user GET associations did not identify direct grants. In the December list and individual GET responses, optional `accountAccess` requires all three children when present. Its merchant list excludes group-derived access but includes direct assignments already covered by company access. The November wiki overstated the list example as a captured read. These are response schemas. [[source-adyen-api-explorer-management-latest-get-companies-companyid-users]] [[source-adyen-api-explorer-management-latest-get-companies-companyid-users-userid]]
++
++December adds a documented 409 response to merchant-user PATCH for existing account, group or role access or a username already in use. This supplies no version-control or retry procedure. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-users-userid]]
++
+ ## Sources
+ 
+-- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — 2026-11-03 Management API v3 TEST update of a company user’s roles, active state and login method by company and user IDs; SSO requires prior configuration, and a returned user does not prove working login or effective access.
++- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — 2026-12-27 · The 2026-12-27 Adyen Management API TEST v3 reference covers PATCH /companies/{companyId}/users/{userId} for updating a company user’s details and replacing account access.
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-users-userid]] — 2026-11-03-captured Management API v3 TEST merchant-user PATCH for optional active, role, account-group and login-method fields; 200/204 request success and returned flags do not prove effective access or login.
++- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-users-userid]] — 2026-12-27 · The 2026-12-27 Management API v3 TEST reference covers PATCH /merchants/{merchantId}/users/{userId} for updating a merchant user and documents 409 conflicts.
+ 
+ 
+@@ -46,13 +59,13 @@
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users-userid]] — 2026-11-03-captured Management API v3 TEST read of a company-scoped user by company/user IDs, requiring the Users read and write API role; returned roles, account associations and active flag do not prove a login or effective access.
++- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users-userid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference for GET /companies/{companyId}/users/{userId} describes how an authorized API caller retrieves one company user’s details and optional direct access assignments.
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]] — 2026-11-03-captured Management API v3 TEST company-user creation by company ID, with Users read/write credential role and preconfigured SSO for SSO login method; `200` user readback is not a working login or entitlement proof.
++- [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference describes how an authorized caller creates a company user and specifies account access through POST /companies/{companyId}/users.
+ > [!warning] Contradiction
+ > This source requires `username` to equal `email`, but all request examples use different values; its listed `/v3` TEST server also differs from the response example's `/v1` self link. [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]]
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users]] — 2026-11-03-captured Management API v3 TEST company-user list with a Users read-and-write credential role, username filter and pagination; returned user roles and active flags are readback, not working-login or effective-access proof.
++- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users]] — 2026-12-27 · Adyen Management API v3 TEST reference for GET /companies/{companyId}/users covers listing company users and reading their optional direct account assignments.
+ 
+ 

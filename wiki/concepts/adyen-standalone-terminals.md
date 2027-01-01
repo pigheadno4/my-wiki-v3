@@ -7,7 +7,14 @@ tags: [adyen, point-of-sale, standalone-terminals, in-person-payments]
 
 ## Adyen standalone terminals
 
-Adyen's standalone solution starts in-person transactions directly on a terminal, without a merchant POS app or POS-system integration. It is a separate solution choice from POS-app-to-terminal Terminal API integration. The dated overview also proposes it as a fallback when a POS app cannot communicate with integrated terminals, provided the standalone terminal has cellular connectivity or offline payments enabled. That condition does not establish a successful outcome for every outage or offline transaction.
+Standalone means the operator initiates the transaction on the terminal without using a POS app. A terminal integrated with a POS system can also be configured for standalone use. On September 15, 2026 the overview described fallback to a standalone terminal with cellular connectivity or offline payments when the POS app could not communicate with integrated terminals. December describes enabling standalone use on an integrated terminal when the POS app temporarily cannot initiate payment. Follow the standalone setup instructions to enable this mode. Staff can start payments once the terminal applies the configuration. Changes may take time to apply. Neither guide establishes automatic failover or removal of the earlier connectivity conditions. Verify the built-in printer requirement. [[source-adyen-docs-point-of-sale-standalone]] [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]] [[source-adyen-docs-point-of-sale-standalone-standalone-use]]
+
+**Standalone fallback.** Staff can initiate payments directly on an enabled integrated terminal. A matching offline PIN prompts a request for card approval. PIN matching alone does not establish approval or guarantee subsequent issuer authorization. [[source-adyen-docs-point-of-sale-standalone-standalone-fallback]]
+
+> [!warning] Default currency and MOTO setup
+> The October 14 wiki summary treated the default currency format as settled. Both setup captures describe `standalone.currencyCode` as a three-digit ISO 4217 code but show `EUR` in the test PATCH example. The wiki cannot resolve the format from those examples. [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]]
+>
+> December still requires MOTO enablement despite omitting it from the list of features to request through Support. The omission does not establish automatic access or a change of responsibility. [[source-adyen-docs-point-of-sale-standalone-standalone-use]]
 
 ## Scope and operating boundary
 
@@ -20,6 +27,8 @@ The 2026-09-15 source limits standalone use to terminals with a built-in printer
 
 ## Sources
 
+- [[source-adyen-docs-point-of-sale-standalone-standalone-fallback]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers standalone fallback on integrated payment terminals when a connection failure prevents the POS app from starting payments.
+
 - [[source-adyen-docs-point-of-sale-standalone-standalone-build]] — 2026-09-15 Adyen standalone-build navigation hub for test checklist, go-live checklist, and terminal setup required for both test and live integrations.
 
 
@@ -29,10 +38,10 @@ The 2026-09-15 source limits standalone use to terminals with a built-in printer
 - [[source-adyen-docs-point-of-sale-standalone-standalone-build-standalone-checklist]] — Adyen dated test-to-live standalone checklist (fetched 2026-09-15) for account structure, printer-equipped test devices, boarding, test transactions/reconciliation and separate live application/contract.
 
 
-- [[source-adyen-docs-point-of-sale-standalone-standalone-use]] — 2026-09-15 Adyen terminal-operated standalone guide for payment variants, feature/passcode gates, in-progress cancellation, referenced and unreferenced refunds, stored value, Totals, and receipt reprints.
+- [[source-adyen-docs-point-of-sale-standalone-standalone-use]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal guide covers operator and shopper payment steps, including shopper-initiated BLIK and MB WAY, and terminal refund procedures.
 
 
-- [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]] — 2026-09-15 standalone setup guide for Customer Area or Management API enablement, optional tipping, refund passcode and separate live-terminal setup.
+- [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal setup guide covers Customer Area and Management API configuration for test devices and separate setup at go-live.
 
 
-- [[source-adyen-docs-point-of-sale-standalone]] — Adyen standalone-solution overview (2026-09-15 snapshot): direct terminal initiation, fallback conditions, built-in-printer/model scope, feature routes and manual-reconciliation limit.
+- [[source-adyen-docs-point-of-sale-standalone]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal overview covers direct payment initiation and standalone fallback on POS-integrated terminals.

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 98,
+      "text": "`action.type`: **await**."
+    },
+    {
+      "line": 123,
+      "text": "The shopper will *not be redirected* to their bank and then back to your site."
+    },
+    {
+      "line": 494,
+      "text": "\"type\":\"bankTransfer\""
+    },
+    {
+      "line": 514,
+      "text": "Recurring transactions in EUR are processed as SEPA Direct Debit transactions."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Bank Transfer to an existing Web Drop-in integration using Sessions or Advanced flow. It covers virtual bank account selection, recurring payments, simulated transfers and live setup.",
+  "details": "For either flow, add Bank Transfer in your Customer Area before beginning. Importing BankTransfer individually for tree shaking is optional (lines 35–37, 47–55, 97–99 and 103–111).\n\nSessions requires Checkout API v68 or later. No Bank Transfer-specific parameters are needed when creating a payment session (lines 35–43).\n\nAdvanced requires additional-action handling. In /payments, set paymentMethod.type to bankTransfer_IBAN and supply the shopper’s two-letter ISO countryCode. Adyen offers localized virtual accounts for Germany, France and the Netherlands, with a Netherlands virtual account by default for other country codes. Supply returnUrl even though the shopper is not redirected to their bank and back. The maximum length is 1,024 characters (lines 97–99 and 115–123). The v72 test request and Received response are examples (lines 125–148 and 478–498).\n\nBoth flows support tokenization through the initial payment. Adyen strongly recommends asking the shopper for explicit permission for future recurring payments. Subsequent tokenized EUR payments are processed as SEPA Direct Debit and require paymentMethod.type set to sepadirectdebit (lines 59–73 and 502–516).\n\nTo simulate a transfer, make a test payment, open Payments > Offers in the test Customer Area, select the payment and choose Promote this offer to sale. This converts the offer to a payment. Simulated settlement runs once daily. Check the AUTHORISATION webhook. Before accepting live Bank Transfer payments, contact Adyen Support to add the method in your live Customer Area (lines 77–87 and 520–530).",
+  "change": "Conflict identified by the wiki in the December 27 Advanced Web Drop-in guide. The requirements specify handling action.type await (line 98), while the example /payments response shows action.type bankTransfer with resultCode Received (lines 478–495). The guide does not reconcile these values or establish which one will be returned for a particular payment.",
+  "caption": "Adyen’s Bank Transfer Web Drop-in guide covers Sessions and Advanced setup, recurring EUR payments and transfer simulation.",
+  "answers": [
+    "You can add Bank Transfer to an existing Sessions or Advanced Web Drop-in integration after adding the method in your Customer Area. Sessions requires Checkout API v68 or later and no extra Bank Transfer parameters in /sessions (December 27, lines 17–25 and 35–43). Advanced requires additional-action handling and a /payments request with paymentMethod.type set to bankTransfer_IBAN, the shopper’s two-letter countryCode and a returnUrl of at most 1,024 characters, even without a bank redirect. Germany, France and the Netherlands have localized virtual accounts. Other country codes default to a Netherlands virtual account (lines 97–99 and 115–123). The wiki flags an unresolved difference between the required await action and the example’s bankTransfer action (lines 98 and 478–495). For either flow, contact Adyen Support to add Bank Transfer in your live Customer Area before accepting live payments. The capture does not establish individual account eligibility (lines 87 and 530).",
+    "For Bank Transfer Web Drop-in, do not treat the Advanced /payments example’s Received result as confirmation that funds arrived. The example contains transfer details, and the wiki finds a discrepancy between its bankTransfer action and the await action named in the requirements. The December 27 guide does not say which value to expect in every response (lines 98 and 478–498). To test either Sessions or Advanced, make a test payment, select it under Payments > Offers in the test Customer Area and choose Promote this offer to sale. Promotion converts the offer to a payment, and simulated settlement runs once daily. Check the AUTHORISATION webhook. The guide gives no immediate settlement guarantee or live settlement timetable. Live setup separately requires contacting Adyen Support to add Bank Transfer in your live Customer Area (lines 77–87 and 520–530)."
+  ]
+}

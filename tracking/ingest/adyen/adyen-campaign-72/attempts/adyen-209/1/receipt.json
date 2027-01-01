@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-209",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen transaction batch files through SFTP\"\ntype: source\ndate_ingested: 2026-10-15\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/development-resources/batch-processing/advanced-sftp-batch-files\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/development-resources/batch-processing/advanced-sftp-batch-files/2026-12-27.md\"\n  - \"adyen/docs/development-resources/batch-processing/advanced-sftp-batch-files/2026-09-15.md\"\ntags: [adyen, batch-processing, sftp, pgp, file-transfer]\n---\n\n## Overview\n\nAdyen’s 2026-12-27 guide covers bulk transaction requests through SFTP. Use separate files for each request type per merchant account. Multiple-account modifications require Support enablement. The guide leaves unresolved whether this changes the batch overview’s one-merchant-account-per-file limit. Refunds and failed-capture retries are examples, with no assurance that a particular retry is safe (lines 19–27).\n\n## Key takeaways\n\nFor SFTP setup, send Support the Customer Area company account, external upload-server IPs, a 2048- or 4096-bit RSA SSH public key and technical contact details. Support confirms readiness (lines 29–38).\n\nUse the Support-provided user and the appropriate host and port. Test uses sftp-test.adyen.com on 5892 and live uses sftp-live.adyen.com on 5631. Allowlist Adyen’s outgoing IP ranges in both environments. The former individual addresses still worked according to the guide but were deprecated pending announced removal (lines 40–56).\n\nEncrypt inputs with Adyen’s PGP key before upload. Adyen signs results with its key. For optional result encryption, register your PGP public key with the Batch Files purpose (lines 58–71).\n\nRejection acknowledgments detail file errors. Possible causes include decryption or signature failures, an unconfigured signing key, a missing response-encryption public key despite optional registration, and unencrypted live card numbers. Neither upload nor acknowledgment establishes transaction success (lines 73–80).\n\n> [!info] Documentation changes\n> On 2026-09-15, the guide listed 213.52.172.120 and 147.12.18.50 for test and 82.199.87.148 for live host allowlisting (lines 44–54). On 2026-12-27, it deprecated all three and directed users to allowlist Adyen’s outgoing IP ranges in both environments. It said the addresses still worked and Adyen planned to announce and carry out removal, without giving a date (lines 44–56). Hosts, ports, Support-provided users and the separate requirement to supply external upload-server IPs remained unchanged (2026-09-15 lines 29–54 and 2026-12-27 lines 29–56). File composition, multiple-account enablement, PGP protection and rejection guidance also remained unchanged (2026-09-15 lines 19–27 and 56–78, 2026-12-27 lines 19–27 and 58–80).\n\n## Related\n\n- [[adyen]] · [[adyen-batch-processing]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n> [!warning] Contradiction\n> The batch overview says one transaction type for one merchant account per SFTP file. The SFTP guide says one request type per merchant account and mentions Support-enabled modifications for multiple merchant accounts, without defining whether the one-merchant-account-per-file layout changes. These dated statements remain unresolved; confirm the approved file composition with Adyen for that case. [[source-adyen-docs-development-resources-batch-processing]] [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]]\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 Adyen guide explains preparing and transferring **transaction batch files through SFTP** for bulk processing. It gives refunds and failed-capture retries as examples, not as automatic safe-retry instructions. The page metadata says last modified in 2020. SFTP transport, PGP protection, acknowledgment of rejection, and individual payment/modification outcomes are distinct; this guide does not prove that an uploaded request succeeded financially.\n\n### Key takeaways · 2026-09-15\n\n- The guide says a batch file holds one request type per merchant account and directs separate files for request types such as authorization, refund and capture. It also says Support can enable modifications for multiple merchant accounts. The parent [[source-adyen-docs-development-resources-batch-processing]] table states one request type and one merchant account per SFTP file; this page does not explain how a Support-enabled multi-account modification case changes file composition. Preserve that unresolved qualification.\n- Adyen requires a secure SFTP channel and PGP data encryption. To provision an SFTP directory, the merchant sends Support its Customer Area company account, external upload-server IPs, an RSA SSH public key (2048 or 4096 bits), and technical contact details; Support responds when access is ready. The page lists distinct test and live hosts, ports, usernames and allowlist IPs. These are dated connection details to verify before actual use. See `SFTP configuration` and `Connecting to the SFTP server`.\n- Encrypt each batch input file with Adyen's PGP key before upload. The page says Adyen signs the batch result file with its PGP key; registering the merchant's PGP public key is an optional extra so Adyen encrypts result files for that merchant. Registering it requires **Batch Files** as the key purpose. See `PGP encryption`.\n- The troubleshooting section says a rejected file can yield a batch acknowledgment file with rejection details. It names decryption/signature or unconfigured-key issues, missing response-encryption public key, and an unencrypted file containing live card numbers as possible causes. A transport connection or acknowledgment is not a per-record financial result; result files and relevant later outcome signals must be assessed separately. See `PGP troubleshooting`.\n\n### Detail locators · 2026-09-15\n\n- `SFTP configuration`, lines 29–38: exact Support provisioning inputs and SSH key-size requirement.\n- `Connecting to the SFTP server`, lines 40–54: test/live hosts, ports, Support-provided user formats and IP allowlists.\n- `PGP encryption`, lines 56–69: input encryption, Adyen result signing, optional merchant-key result encryption and Customer Area key route.\n- `PGP troubleshooting`, lines 71–78: acknowledgment-file link and file-level rejection examples; no per-transaction success semantics.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-batch-processing]]\n- [[source-adyen-docs-development-resources-batch-processing]]\n- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-acknowledgement-file]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/development-resources/batch-processing/advanced-sftp-batch-files/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/development-resources/batch-processing/advanced-sftp-batch-files/2026-09-15|Adyen SFTP batch-file guide, 2026-09-15 snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Create separate files for each request like authorisation, refund, capture etc.",
+      "location": "line 23"
+    },
+    {
+      "text": "The `213.52.172.120` and `147.12.18.50` addresses are deprecated.",
+      "location": "line 48"
+    },
+    {
+      "text": "The `82.199.87.148` address is deprecated.",
+      "location": "line 54"
+    },
+    {
+      "text": "Deprecated IP addresses still work, but Adyen plans to remove them and announce the removal.",
+      "location": "line 56"
+    },
+    {
+      "text": "you must encrypt batch files with Adyen's PGP key before uploading them.",
+      "location": "line 60"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-209-route",
+        "target_path": "wiki/concepts/adyen-batch-processing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]] — 2026-12-27 · Adyen’s 2026-12-27 SFTP transaction batch guide covers secure file submission and revised test and live host allowlisting.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, the guide listed 213.52.172.120 and 147.12.18.50 for test and 82.199.87.148 for live host allowlisting (lines 44–54). On 2026-12-27, it deprecated all three and directed users to allowlist Adyen’s outgoing IP ranges in both environments. It said the addresses still worked and Adyen planned to announce and carry out removal, without giving a date (lines 44–56). Hosts, ports, Support-provided users and the separate requirement to supply external upload-server IPs remained unchanged (2026-09-15 lines 29–54 and 2026-12-27 lines 29–56). File composition, multiple-account enablement, PGP protection and rejection guidance also remained unchanged (2026-09-15 lines 19–27 and 56–78, 2026-12-27 lines 19–27 and 58–80)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/development-resources/batch-processing/advanced-sftp-batch-files/2026-12-27.md",
+  "raw_sha256": "ca59d8630ed0474b9da8e4d40617603fe46b4513f01896d37430b3a12f2ac08f",
+  "status": "candidate_ready"
+}

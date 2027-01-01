@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "A successful API response does not necessarily indicate that a recurring top-up is successfully created, updated, or deleted."
+    },
+    {
+      "line": 188,
+      "text": "Adyen sends a direct debit instruction to your bank on your behalf."
+    },
+    {
+      "line": 189,
+      "text": "The top-up is authorized."
+    },
+    {
+      "line": 190,
+      "text": "The collected funds are settled into the balance account."
+    },
+    {
+      "line": 722,
+      "text": "transaction webhooks are only sent when the funds from the transfer are credited to the balance account."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen Issuing guide explains how platforms track recurring top-up configurations and the direct debits they trigger. Top-up API operations are asynchronous. A successful response alone cannot confirm creation, update or deletion. The guide calls for an Issuing integration and a server that can receive and accept webhooks (lines 21–35).",
+  "details": "Subscribe to Configuration webhooks for successful recurring top-up changes. Check data.accountId for the balance account, data.webhookTopUpConfiguration for configuration details and the outer type for the event. The creation example shows an inactive configuration (lines 37–89).\n\nFor a triggered direct debit, balancePlatform.transfer.created reports initiation and balancePlatform.transfer.updated reports status changes. The guide lists transfer category bank and type bankDirectDebit despite referring to payouts in the identification text (lines 166–180). Direction stays outgoing at received and authorised, then becomes incoming at booked when collected funds settle into the balance account (lines 182–190).\n\nAn accepted transfer can fail. The rejected and returned test examples both show incoming direction and earlier booked accounting entries. Check the transfer status before drawing conclusions from direction or booking history (lines 447–585, 637–715). Adyen sends balancePlatform.transaction.created only when it credits the balance account (lines 718–724).",
+  "change": "Conflict within the 2026-12-27 guide concerns how often direction changes. The 2026-09-15 guide described an outgoing request and showed outgoing at received and authorised but incoming at booked without explaining the difference (lines 166–178, 216, 240, 291, 328, 380, 427). The 2026-12-27 guide adds a stage table that explains those examples. Its general statement that direction changes whenever status changes is too broad. Both received and authorised remain outgoing, and booked is incoming (lines 182–190, 228, 252, 303, 340, 392, 439). The table resolves the earlier apparent discrepancy without establishing a change in processing. Asynchronous configuration, transfer failure notifications and credit-only Transaction webhooks remain unchanged (2026-09-15 lines 19–41, 437–439, 573, 708–712 and 2026-12-27 lines 21–43, 449–451, 585, 720–724). The December transaction example adds a timestamp and closes the payload, which establishes no new field requirement (2026-09-15 lines 746–750 and 2026-12-27 lines 758–764).",
+  "caption": "Adyen Issuing’s 2026-12-27 guide covers webhooks for recurring top-up configuration changes and the direct debits they trigger.",
+  "answers": [
+    "For an Adyen Issuing integration, prepare a server to receive and accept webhooks. Adyen recommends Configuration subscriptions to confirm successful recurring top-up creation, update or deletion on the identified balance account. API success alone is insufficient (2026-12-27 lines 21–51). For a triggered direct debit, use balancePlatform.transfer.created for initiation and balancePlatform.transfer.updated for status changes. Adyen sends the bank instruction on the platform’s behalf. Direction is outgoing at received and authorised, then incoming at booked when collected funds settle into the balance account (2026-12-27 lines 166–190). Use balancePlatform.transaction.created to identify a credit (2026-12-27 lines 718–724). An accepted transfer can still fail validation or transaction rules, or funds can be returned after reaching the destination bank. Both failure examples show incoming direction and prior booked entries, so neither alone proves irrevocable funding (2026-12-27 lines 449–451, 504–581, 585, 637–714).",
+    "The 2026-09-15 guide showed outgoing initiation and authorisation followed by incoming booking in examples (lines 168–178, 216, 240, 291, 328, 380, 427). The 2026-12-27 guide explicitly explains that sequence and ties incoming booking to settlement into the balance account (lines 182–190). Its table and examples show that direction stays outgoing from received to authorised despite the broader wording at line 184 (lines 188–190, 228, 252, 303, 340). This clarifies the existing examples. It does not establish a new operating rule or a direction change at every status transition. Both captures distinguish successful configuration changes, transfer status updates including failures, and actual account credits (2026-09-15 lines 19–41, 166–169, 437–439, 573, 708–712 and 2026-12-27 lines 21–43, 168–171, 449–451, 585, 720–724)."
+  ]
+}

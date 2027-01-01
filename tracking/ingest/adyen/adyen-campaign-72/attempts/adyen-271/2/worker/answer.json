@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 45,
+      "text": "you must not expose the details of raw responses to shoppers."
+    },
+    {
+      "line": 180,
+      "text": "Afterpay did not respond within 30 seconds which resulted in a timeout."
+    },
+    {
+      "line": 867,
+      "text": "Debtor account cannot be debited for a generic reason. May indicate insufficient funds."
+    },
+    {
+      "line": 872,
+      "text": "the related agreement must be active before you can initiate a payment."
+    },
+    {
+      "line": 999,
+      "text": "The payment authorization failed because a service on the issuer side was not available, or there were issues on the Wero platform. You can retry the payment."
+    }
+  ],
+  "overview": "Adyen’s online payments guide explains raw acquirer responses for declines, cancellations and modification failures. Adyen maps failed transactions to a resultCode of Refused or Cancelled and a refusalReason. Interpret the full response alongside the provider, operation and Customer Area journal type. A provider HTTP status or journal entry alone cannot establish settlement (lines 21–38, 94, 260, 554–561).",
+  "details": "To receive additionalData.refusalReasonRaw on declines, switch to the merchant account in Customer Area, select Raw acquirer result under Developers → Additional data and save. Numeric refusalCodeRaw is available only for Visa and Mastercard through Adyen’s own acquiring platform. Raw text can change without notice. Never expose raw details to shoppers. For checkout in Japan, Adyen recommends displaying domesticShopperAdvice when the issuer supplies an error (lines 44–84, 442–458).\n\nMastercard issuers may supply additionalData.merchantAdviceCode for approved or refused payments. Adyen returns it automatically when supplied. Codes 03 and 21 direct merchants not to retry and warn of possible fees. Other codes specify delays (lines 521–545).\n\nSelect the PayPal table by API migration status (lines 751–822). PayTo’s same-details retry guidance applies only to payments (lines 824–875). Wero explicitly permits payment retries for two specified authorization failures (lines 987–1000).",
+  "change": "Conflict. On 2026-09-15, PayTo payment-AG07 described a closed customer account and was marked No for retry with the same payment details (lines 852–862). On 2026-12-27, it describes a generic debit failure, possibly caused by insufficient funds, and is marked Yes. Closed-account payment-AC05 remains No (lines 857–868). December adds agreement-AG03 for an unsupported payee account type, agreement-AM12 for a missing amount or maximum amount, and agreement-AM14 for an amount exceeding the customer’s account limit. It labels the existing ZPAGR04, ZPAGR14 and ZPAGR15 checks as validation errors (2026-09-15 lines 824–846, 2026-12-27 lines 826–851). December adds four payment rows marked No for an unknown error, an inactive agreement, an amount above the agreement maximum and an unsupported debtor institution. The payment should not be retried with unchanged details, and the issue requires correction before retry (2026-09-15 lines 848–866, 2026-12-27 lines 853–875). December also adds Wero responses with two explicit payment retry cases (2026-09-15 lines 969–982, 2026-12-27 lines 978–1006). Afterpay’s 30-second timeout remains an Error. Neither capture records an explicit Cancel action or directs a retry for that response (2026-09-15 line 178, 2026-12-27 line 180).",
+  "caption": "Adyen’s December 27, 2026 online payments reference explains raw acquirer responses and provider-specific retry guidance, including PayTo payment refusals and Wero authorization failures.",
+  "answers": [
+    "For online declines, enable Raw acquirer result under Developers → Additional data on the merchant account and save to receive additionalData.refusalReasonRaw. Numeric refusalCodeRaw is available only for Visa and Mastercard transactions through Adyen’s own acquiring platform. Never expose raw details to shoppers. Adyen recommends the separate domesticShopperAdvice for checkout in Japan when an issuer returns an error (2026-12-27 lines 33–59, 442–458). Follow the specific provider and operation. PayTo payment-AG07 permits retry with unchanged details, while payment-AC05 does not. The agreement table gives no equivalent retry classification (2026-12-27 lines 824–875). Wero explicitly allows payment retries for unavailable consumer PSP service and technical authorization failure at EPI central services or the consumer PSP. Its capture authorization error and connection timeout carry no such instruction (2026-12-27 lines 994–1000). Afterpay’s 30-second silence is a timeout without evidence of an explicit Cancel action or retry instruction. Cash App Pay separately directs merchants to void the original uncaptured payment when a refund fails with REFUND_INVALID_PAYMENT_UNCAPTURED (2026-12-27 lines 180, 284).",
+    "PayTo payment-AG07 changed from a closed account with no same-details retry on 2026-09-15 (lines 852–862) to a generic debit failure with a possible insufficient-funds cause and permission to retry unchanged on 2026-12-27 (lines 857–868). Payment-AC05 still identifies a closed account and remains marked No. December adds three agreement refusal reasons and explicitly labels three existing agreement checks as validation errors (2026-09-15 lines 824–846, 2026-12-27 lines 826–851). Four new payment rows, payment-UKNWN, payment-ZPPAY03, payment-ZPPAY12 and payment-ZPUNP01, are marked No. The payment should not be retried with unchanged details, and the issue requires correction before retry (2026-09-15 lines 848–866, 2026-12-27 lines 853–875). December adds Wero diagnostics with two explicit payment retry cases (2026-09-15 lines 969–982, 2026-12-27 lines 978–1006). Merchant setup and shopper-disclosure restrictions remain unchanged (2026-09-15 lines 31–57, 2026-12-27 lines 33–59). Neither Afterpay timeout row establishes cancellation or retry permission (2026-09-15 line 178, 2026-12-27 line 180). Inferring final failure from every timeout would also be unsafe. Both MB WAY tables say that if the acquirer does not respond within 60 seconds but the shopper successfully completes the payment in the app, it will settle following the standard settlement delay. Neither specifies when the shopper completed payment relative to the timeout (2026-09-15 line 559, 2026-12-27 line 561)."
+  ]
+}

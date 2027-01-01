@@ -4,13 +4,18 @@ type: source
 date_ingested: 2026-10-04
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/reference/forward-api/direct-tokenization"
+date_updated: 2026-12-27
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/tokenization-support-2026-12-26.md"
   - "braintree/docs/reference/forward-api/direct-tokenization-2026-09-16.md"
   - "braintree/docs/guides/extend/forward-api/tokenization-support-2026-09-16.md"
 tags: [braintree, forward-api, direct-tokenization, tpan, network-token, pci]
 ---
 
 ## Overview
+
+> [!info] Forwarding and direct tokenization on different dates
+> The September 16 direct `/tsp` reference describes token retrieval, limits `require_cryptogram` to Visa and illustrates a Visa network token. The December 26 forwarding guide independently lists Visa, Mastercard, American Express and Discover for forwarding and cryptogram support for the first three (lines 19, 36–41). It does not establish a change to the direct endpoint’s contract. See [[source-braintree-extend-forward-api-tokenization-support]]. The comparison below uses the September captures.
 
 This collected, unversioned Braintree reference documents direct tokenization through a Forward API `/tsp` endpoint: a request identifies the merchant Vault and a payment instrument by nonce or token, and the endpoint generates tokenized PAN data. It is a token-data retrieval operation, not a destination payment request and not evidence of authorization, capture, settlement or funding. It is also distinct from [[braintree-orchestration]], where transaction operations and processor-connection lifecycle are documented separately.
 
@@ -60,6 +65,8 @@ The snapshot was collected on 2026-09-16. It documents the sandbox endpoint and 
 - [[raw/braintree/docs/guides/payment-method-nonces-2026-09-16|Braintree payment-method nonce guide]] - linked navigation-only route for nonce lifecycle; not read as factual evidence for this source
 
 ## Raw Sources
+
+- [[raw/braintree/docs/guides/extend/forward-api/tokenization-support-2026-12-26|December 26, 2026 forwarding guide]] — supporting evidence for the dated comparison
 
 - [[raw/braintree/docs/reference/forward-api/direct-tokenization-2026-09-16|Braintree Forward API direct-tokenization reference]] - complete collected reference for endpoint identity, approval and PCI warnings, inputs, TSP controls and sandbox examples
 - [[raw/braintree/docs/guides/extend/forward-api/tokenization-support-2026-09-16|Braintree Forward API tokenization-support guide]] - complete related authority used only to preserve the direct-endpoint versus forwarding-support scope boundary

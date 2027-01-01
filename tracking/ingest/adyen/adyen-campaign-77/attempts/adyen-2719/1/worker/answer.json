@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 50,
+      "text": "ExpiryDate | string | No"
+    },
+    {
+      "line": 60,
+      "text": "AcquirerID | string | No"
+    },
+    {
+      "line": 102,
+      "text": "POIReconciliationID | string | No"
+    },
+    {
+      "line": 105,
+      "text": "ProductCode | string | No | Product code of item purchased with the transaction. Copy."
+    },
+    {
+      "line": 111,
+      "text": "If relevant and known."
+    }
+  ],
+  "overview": "The December 27, 2026 Terminal API Explorer describes POST /storedvalue for stored-value transactions processed by the POI system. The latest reference lists cloud test v1 sync and async routes and a local terminal IP. It specifies neither a numbered Terminal API schema version nor authentication requirements (lines 5–19, 68–72).",
+  "details": "The request table requires SaleData and the StoredValueData array. SaleData.SaleTransactionID requires TransactionID and TimeStamp. Each item requires StoredValueTransactionType, with Reserve, Activate, Load, Unload, Reverse or Duplicate as options (lines 23–45).\n\nOptional StoredValueAccountID requires StoredValueAccountType, EntryMode, IdentificationType and StoredValueID when supplied. The item-level provider condition covers multiple providers on the POI with no account ID. The nested provider condition applies when ProductCode cannot identify the provider host (lines 44–53).\n\nThe HTTP 200 response schema requires Response, SaleData and POIData. Check Response.Result. Failure and Partial require ErrorCondition despite its optional field marker. For Success it is absent or unused (lines 68–87, 98–101).\n\nThe optional StoredValueResult array describes one entry per item loaded or activated for Success or Partial. Optional account status requires StoredValueAccountID when present. CurrentBalance is optional and supplied only if relevant and known. Receipt content depends on output format (lines 103–124).",
+  "change": "Conflict between the dated schemas affects seven optional fields. On 2026-09-15 the request listed StoredValueData[].StoredValueAccountID.ExpiryDate, StoredValueData[].OriginalPOITransaction.AcquirerID, StoredValueData[].ProductCode and StoredValueData[].EanUpc as integers (lines 50, 60, 63–64). On 2026-12-27 all four are strings (lines 50, 60, 63–64). The response likewise changed POIData.POIReconciliationID, StoredValueResult[].ProductCode and StoredValueResult[].EanUpc from integers on 2026-09-15 (lines 102, 105–106) to strings on 2026-12-27 (lines 102, 105–106). Both retain MMYY and EMV expiry precedence over Track2, the success condition for reconciliation ID and the copy descriptions for result product codes. The operation, server forms, required markers, enums and result conditions otherwise agree (2026-09-15 and 2026-12-27, lines 5–124). The November 2 wiki summary grouped provider identity with optional fields too broadly. Both captures distinguish the item-level provider condition when the POI manages multiple providers and the account ID is absent from the nested condition when ProductCode is insufficient (2026-09-15 and 2026-12-27, lines 44–48). The schema changes establish no runtime conversion, rejection rule or deployment date.",
+  "caption": "The December 27, 2026 Adyen Terminal API Explorer latest reference describes POST /storedvalue request and response schemas for stored-value transactions processed by the POI system.",
+  "answers": [
+    "The 2026-12-27 Terminal API Explorer latest reference defines POST /storedvalue for stored-value transactions. It lists cloud test v1 sync and async routes and a local terminal IP without specifying a numbered Terminal API schema version, caller credentials or live eligibility (lines 5–19). The request table requires SaleData with SaleTransactionID.TransactionID and TimeStamp, and a StoredValueData array whose items require StoredValueTransactionType. The six options are Reserve, Activate, Load, Unload, Reverse and Duplicate (lines 23–45). Optional StoredValueAccountID requires StoredValueAccountType, EntryMode, IdentificationType and StoredValueID when present. The item-level provider condition applies when the POI manages multiple providers and no account ID is supplied. The nested provider condition applies when ProductCode cannot identify the host (lines 44–53). OriginalPOITransaction is optional. Its card-reuse description specifically concerns a Payment Request (lines 54–62). The HTTP 200 schema requires Response, SaleData and POIData, including sale and POI transaction IDs and timestamps. Response.Result determines the message outcome. Despite its optional marker, ErrorCondition is required for Failure or Partial and absent or unused for Success (lines 68–87, 98–102). The optional StoredValueResult array describes one entry per item loaded or activated for Success or Partial. Each entry requires StoredValueTransactionType. Optional account status requires StoredValueAccountID when present, and CurrentBalance is conditional on relevance and knowledge (lines 103–114). HTTP 200 alone establishes neither transaction success nor a balance.",
+    "The 2026-09-15 POST /storedvalue schema used integers for four optional request fields under StoredValueData[] — StoredValueAccountID.ExpiryDate, OriginalPOITransaction.AcquirerID, ProductCode and EanUpc (lines 50, 60, 63–64). The 2026-12-27 schema uses strings for all four (lines 50, 60, 63–64). Three optional response fields also changed from integers on 2026-09-15 to strings on 2026-12-27 — POIData.POIReconciliationID, StoredValueResult[].ProductCode and StoredValueResult[].EanUpc (both dates, lines 102, 105–106). Both dates retain MMYY and EMV expiry precedence over Track2, the reconciliation ID success condition and the product-code copy descriptions. The server forms, required markers, transaction types, HTTP 200 schema structure and Success, Failure and Partial rules remain unchanged (both dates, lines 5–49, 51–59, 61–62, 65–101, 103–104, 107–124). The November 2 wiki summary obscured two distinct provider conditions. Both captures describe multiple POI providers with no account ID at item level and an insufficient ProductCode at account level (both dates, lines 44–48). These are schema edits. Neither capture supplies example payloads or establishes when a deployment changed, whether integers are accepted or converted at runtime, or whether a submitted transaction succeeded."
+  ]
+}

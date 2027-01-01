@@ -2,18 +2,28 @@
 title: "Braintree Forward API Cryptography"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/extend/forward-api/cryptography"
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/cryptography-2026-12-26.md"
   - "braintree/docs/guides/extend/forward-api/cryptography-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, cryptography, encryption, mutual-tls]
 ---
 
 ## Overview
 
+Production Forward API use requires eligibility. Destinations may require encryption or signing of outgoing request fields beyond TLS. The guide covers AES-GCM, RSA public-key encryption and mutual TLS. Sandbox allows per-request PEM client certificates and keys. Production loads them with the configuration if needed (lines 16–22, 30, 69–78, 116).
+
+December makes AES requirements explicit where September did not. Each `keys` entry must contain 32, 48 or 64 hex characters decoding to 16, 24 or 32 bytes respectively. `aes-gcm` uses zero-based key indexes. Include the nonce in the request for decryption (lines 36–40). Both guides advise secure transmission of AES keys and mutual TLS private keys. Contrary to the September wiki takeaway and warning, the PGP recommendation names AES keys and mutual TLS certificates, without specifying private keys (December lines 28 and 114, September lines 28 and 120).
+
+December 26, 2026 · [[braintree-payment-platform]] · [[raw/braintree/docs/guides/extend/forward-api/cryptography-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected unversioned Braintree guide describes the Forward API cryptographic toolkit for encrypting or signing parts of an outgoing forwarded request when a destination API requires security beyond the TLS protection that the page says already covers card data emitted by the Forward API. Production use of the Forward API is subject to eligibility. This is configuration and forwarding guidance, not evidence that a payment was executed or accepted.
 
-## Key takeaways
+### Key takeaways
 
 - The page says all card data emitted by the Forward API is already protected by industry-standard TLS; the documented cryptographic functions are additional transformations for destination requirements, not a replacement for that transport protection.
 - The guide documents AES-GCM transformations, RSA public-key encryption and certificate-based mutual TLS. The exact function names, key-array structure, nonce placement and request examples remain in the raw locators and linked references rather than being treated as a complete algorithm inventory.
@@ -22,12 +32,12 @@ This collected unversioned Braintree guide describes the Forward API cryptograph
 - The RSA example notes that encryption output is non-deterministic. The displayed AES, RSA and mutual-TLS payloads are examples, not proof of successful forwarding, destination acceptance or payment execution.
 - Production Forward API use is eligibility-gated in this snapshot; the page directs readers to an Account Manager or Business Development rather than establishing eligibility for any merchant.
 
-## Evidence boundary
+### Evidence boundary
 
 > [!warning] Sensitive key material and forwarding scope
 > Treat AES keys and mutual-TLS private keys as sensitive. This page instructs readers to use the Forward API PGP public key before submitting that material for configs, but the linked PGP page was not read as evidence for its operational procedure. The collected guide does not establish current merchant eligibility, destination behavior, successful request delivery, payment authorization, capture, settlement or any other payment outcome.
 
-## Detail locators
+### Detail locators
 
 - Production eligibility notice and inquiry routes: `# Cryptography > AVAILABILITY`, lines 14-17.
 - Toolkit purpose, baseline TLS protection and destination-driven need for additional features: `## Overview`, lines 20-22.
@@ -53,4 +63,5 @@ This collected unversioned Braintree guide describes the Forward API cryptograph
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/extend/forward-api/cryptography-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/extend/forward-api/cryptography-2026-09-16|Braintree Forward API Cryptography]] - complete collected guide covering toolkit purpose, production eligibility, AES and RSA transformations, mutual-TLS handling, sensitive-key warnings, environment qualifications and example boundaries

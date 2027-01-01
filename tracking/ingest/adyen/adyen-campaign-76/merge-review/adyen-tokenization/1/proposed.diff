@@ -1,0 +1,35 @@
+--- wiki/concepts/adyen-tokenization.md
++++ wiki/concepts/adyen-tokenization.md
+@@ -36,4 +36,13 @@
+ Keep the payment-method token with its original shopper reference. `PaymentToken.TokenValue` is a recognition alias. For the later charge, the merchant sends Checkout `POST /payments` directly to Adyen’s back end with an API key, the saved payment-method token and the original shopper reference. This bypasses the terminal and its cloud endpoint. December explicitly covers recurring and card-on-file charges and adds a receipt instruction. After confirming that `resultCode` is `Authorised`, the merchant sends the shopper a receipt because the terminal does not print one for this charge, even at the point of sale. September’s wording alone cannot date the start of support. See [[source-adyen-docs-point-of-sale-recurring-payments]].
+ 
++> [!warning] Contradiction
++> **Forwarding.** The wiki found a change in the Checkout v72 TEST `POST /forward` reference. September 15 required `shopperReference` unconditionally. December 27 marks the field optional but requires it unless forwarding a PAN with `options.tokenize` set to false, the documented default. The earlier wiki also described the test dry run too broadly. On both dates `options.dryRun=true` in test returns a copy of Adyen’s outgoing third-party request and masks sensitive information in the response. [[source-adyen-api-explorer-checkout-latest-post-forward]]
++>
++> **Listing stored methods.** Both introductions refer to a shopper identifier in the path. The wiki found no placeholder in `GET /storedPaymentMethods` and the table lists `shopperReference` as a query parameter. An optional `billingAddress` still requires `stateOrProvince` for the US and Canada despite the field’s optional marker. [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]]
++>
++> **Creating stored methods.** The October wiki implied a single resource. Both POST 201 descriptions allow one or more new resources and mark `id` optional. The wiki found that the table describes two digits for `expiryYear` while the examples show 2030. Both GET and POST tables describe `holderName` as a payment method code despite examples showing a person’s name. The examples do not resolve these discrepancies. [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]]
++
++The December GET and POST references for `/storedPaymentMethods` explicitly require the **API tokenise payment details** role. September did not specify that role. This does not date a permissions change. [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]]
++
+ ## Sources
+ 
+@@ -80,11 +89,11 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-forward]] — Captured Checkout API Explorer `POST /forward` v72 test-server request and third-party-response contract for forwarding card details or network tokens (2026-09-15); the `200` response does not itself establish a payment outcome.
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — Captured Checkout API Explorer `POST /storedPaymentMethods` v72 test-server request and `201` stored-token response contract (2026-09-15); separate from payment authorization and future token use.
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — Checkout API v72 test-server API Explorer reference for listing shopper stored-payment-method tokens and response summaries (2026-09-15 snapshot); source flags its path-versus-query shopper-reference discrepancy.
++- [[source-adyen-api-explorer-checkout-latest-post-forward]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer documents POST /forward on the v72 test server for merchants asking Adyen to forward stored card details or network tokens to a specified third-party API and return its reply.
++
++
++- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — 2026-12-27 · The December 27, 2026 Adyen Checkout API Explorer documents the v72 test-server POST /storedPaymentMethods request and 201 response for creating a shopper’s stored payment method token.
++
++
++- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference documents GET /storedPaymentMethods for merchants retrieving a shopper’s available stored-payment tokens and summaries.
+ 
+ 

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 40,
+      "text": "To authenticate by swiping an employee card, the card must have a standard MICROS-format magnetic stripe."
+    },
+    {
+      "line": 41,
+      "text": "On Android terminals, authentication by swiping an employee card requires terminal software version 1.121 or later."
+    },
+    {
+      "line": 103,
+      "text": "The reference or card number can be a maximum of 10 digits."
+    },
+    {
+      "line": 170,
+      "text": "Specify a unique sale transaction ID in the first payment request, and repeat that same ID in all subsequent split payments for the same sale."
+    },
+    {
+      "line": 366,
+      "text": "This indicates that the Pay-at-table flow was interrupted. It is not the preceding split payment that failed."
+    }
+  ],
+  "overview": "Staff start Adyen Pay-at-table on a portable terminal at a table, in a hotel room or curbside. The integrated POS identifies the bill and sends Terminal API payment requests for equal or unequal splits. A single payer uses one unequal split for the full bill (2026-12-27, lines 21–30, 47–66, 165–171).",
+  "details": "The terminal needs an integrated printer, Wi-Fi and cellular support. Employee-card swipes require a standard MICROS-format magnetic stripe on Android and Verifone VOS, plus terminal software 1.121 or later on Android (2026-12-27, lines 30–41).\n\nEnable Pay@Table and event notifications, arrange staff authentication with Support and handle SaleWakeUp at the POS. A blank employee instruction sends the notification immediately without an identifier. Otherwise the reference or card number is limited to 10 digits. The POS can look up bills by terminal or identifier and requests staff input for multiple open bills (lines 82–121, 146–161).\n\nReuse the bill’s SaleData.SaleTransactionID.TransactionID with PaymentData.PaymentType Normal and SplitPaymentFlag true. Start with the full RequestedAmount and zero PaidAmount. After Partial, send the balance and cumulative paid amount. Success covers the full requested amount. Pay later on a subsequent request interrupts the flow without invalidating the preceding split. Staff restart when another payer is ready (lines 74–80, 165–188, 269–281, 362–372).",
+  "change": "Conflict. The 2026-09-15 guide excluded Android employee-card swipe authentication (lines 36–38, 375–380). The 2026-12-27 guide requires a standard MICROS-format magnetic stripe on both Android and Verifone VOS and terminal software 1.121 or later on Android (lines 38–41, 378–383). The earlier wiki’s Android exclusion accurately reflected September but no longer describes December. The 2026-10-13 wiki also overstated authentication by saying staff press the button and authenticate as a general step. Both captures qualify that instruction. Leaving the employee instructions blank triggers immediate SaleWakeUp without a reference or card number (2026-09-15, lines 44–46, 100, 375–378 and 2026-12-27, lines 47–49, 103, 378–381). The POS still reuses the bill’s transaction ID, tracks prior payments and distinguishes Pay later from a failed payment (2026-09-15, lines 162–185, 268–278, 359–369 and 2026-12-27, lines 165–188, 271–281, 362–372). Neither capture establishes when Android support became available.",
+  "caption": "Adyen’s 2026-12-27 Pay-at-table Terminal API guide covers terminal-initiated staff interaction and POS-managed split payments for one bill.",
+  "answers": [
+    "The 2026-12-27 guide requires a Terminal API integration and a portable terminal with an integrated printer, Wi-Fi and cellular support. Employee-card swipe authentication requires a standard MICROS-format magnetic stripe on Android and Verifone VOS and terminal software 1.121 or later on Android (lines 21–41). The merchant enables Pay@Table and event notifications, contacts Support about authentication and implements SaleWakeUp handling. Staff can enter a reference or swipe a supported card, with a maximum of 10 digits for either number. Blank employee instructions trigger immediate notification without that identifier (lines 82–121, 378–383). The POS retrieves bills by identifier or terminal, requests staff input for multiple bills and optionally prints the bill (lines 146–161, 173–175). For every split the POS repeats the bill’s SaleData.SaleTransactionID.TransactionID, sets PaymentData.PaymentType to Normal and PaymentData.SplitPaymentFlag to true, and supplies currency, remaining RequestedAmount and cumulative PaidAmount under PaymentTransaction.AmountsReq. Initially the full bill is due and zero is paid. A single payer uses one unequal split (lines 165–188). Staff confirm cash received, while card customers use the terminal. Support can suppress the choice if cash is not accepted (lines 63–68, 109–112). Partial calls for another request with updated totals. Success means the requested balance was paid. The examples show PaymentResult.AmountsResp.AuthorizedAmount for each payment and nest the sale ID under SaleData.SaleTransactionID despite the shorter SaleData.TransactionID in the prose (lines 269–281, 283–315, 320–348). Pay later on a subsequent request returns Failure with PaymentRestriction for the interruption. The preceding split stands and staff restart when another payer is ready. A declined payment has its own error condition (lines 74–80, 362–372).",
+    "The 2026-09-15 guide ruled out employee-card swipes on Android (lines 36–38, 375–380). The 2026-12-27 guide instead requires Android terminal software 1.121 or later and a standard MICROS-format magnetic stripe for employee-card swipes on both Android and Verifone VOS (lines 38–41, 378–383). This change concerns staff authentication. It establishes neither a rollout date nor eligibility for every Android terminal or shopper card. The 2026-10-13 wiki’s general statement that staff authenticate after pressing the button was too broad even in September. Both guides say blank employee instructions cause immediate SaleWakeUp without a staff identifier, and the POS can retrieve bills by terminal (2026-09-15, lines 44–46, 100, 145–154 and 2026-12-27, lines 47–49, 103, 148–157). Both retain POS-issued split requests with the same bill transaction ID, cumulative PaidAmount and remaining RequestedAmount. Partial leaves a balance and Success covers the requested amount. Choosing Pay later on a subsequent request interrupts the flow without making the preceding split fail (2026-09-15, lines 162–185, 268–278, 359–369 and 2026-12-27, lines 165–188, 271–281, 362–372)."
+  ]
+}

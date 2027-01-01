@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 96,
+      "text": "You do not need to add any configuration parameters for Revolut Pay."
+    },
+    {
+      "line": 136,
+      "text": "The token that you need to make recurring payments for this shopper."
+    },
+    {
+      "line": 510,
+      "text": "`paymentMethod.storedPaymentMethodId`: The `storedPaymentMethodId` from the `recurring.token.created` webhook."
+    },
+    {
+      "line": 561,
+      "text": "Because there is no test version of the Revolut retail app, some interactions are simulated rather than replicated exactly."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Revolut Pay to an existing Web Components integration using Sessions or Advanced flow. It covers redirect handling, payment requests, recurring payments with shopper tokens, browser testing and the separate request for live acceptance (lines 17–38, 116–152, 180–209, 241–251 and 482–565).",
+  "details": "Both flows require an existing Web Components integration for the selected flow, support for `action.type` set to `redirect` and prior addition of Revolut Pay in your Customer Area. Sessions requires Checkout API v68 or later. The Advanced requirements table gives no API minimum (lines 27–38 and 201–209).\n\nFor Sessions, the guide lists `shopperName`, `telephoneNumber`, `shopperEmail` and `shopperStatement` for `/sessions` without marking them required. It says no additional Revolut Pay configuration parameters are needed (lines 42–51 and 94–96). For Advanced, `/payments` requires `paymentMethod.type` set to `revolutpay` and lists the same four additional fields without required marks. The response includes a redirect action. The example shows `RedirectShopper` (lines 241–251 and 464–478).\n\nFor both flows, the bank statement descriptor starts with the Merchant name recorded in Merchant settings when you add Revolut Pay to the merchant account. The guide says this name cannot be changed afterward. The `shopperStatement` suffix allows up to 19 characters. Adyen recommends at most 22 characters for the complete descriptor because banks may truncate longer text. The allowed characters appear in lines 51 and 251.\n\nBoth recurring sections direct you to create a token through `/payments` with `storePaymentMethod` set to `true`, a unique `shopperReference` of 3–256 characters and an RFC 5322-compliant `shopperEmail`. Ensure your server can receive recurring token lifecycle webhooks. Once payment details are stored, `recurring.token.created` supplies the shopper reference and `storedPaymentMethodId`. Its `eventId` identifies the initial payment by `pspReference` (lines 123–138 and 489–504).\n\nFor subsequent `/payments` requests, send the token in `paymentMethod.storedPaymentMethodId`, reuse the original `shopperReference`, set `shopperInteraction` to `ContAuth` and use `Subscription` or `UnscheduledCardOnFile` for `recurringProcessingModel`. The guide also identifies `/listRecurringDetails` as a way to retrieve the token. The v72 requests illustrate subscriptions (lines 140–178 and 506–544).\n\nFor either flow, add Revolut Pay in the test Customer Area, create a payment request, follow the redirect and continue in the browser. The guide supplies test credentials and instructions for approving or rejecting the payment in the modal. Both choices return you to `returnUrl`. Check the test Customer Area under Payments > Payment list for status. Some interactions are simulated because there is no test Revolut retail app. Before accepting live payments, submit a separate Revolut Pay request in the live Customer Area (lines 180–199 and 546–565).",
+  "change": "Conflict identified by the wiki in the December 27 Web Component examples. Both flows import `Redirect` but instantiate `new redirect(checkout, ...)` with different capitalization (lines 89, 107, 220 and 232). The Sessions example also supplies two different `returnUrl` values in one request (lines 67 and 76). The capture does not establish that these examples work as written or which return URL would take effect.",
+  "caption": "Adyen’s Revolut Pay Web Component guide covers redirect checkout, recurring payments and testing for Sessions and Advanced flows.",
+  "answers": [
+    "The December 27, 2026 guide lets you add Revolut Pay to an existing Sessions or Advanced Web Components integration that handles redirect actions. First add Revolut Pay in your Customer Area. Sessions requires Checkout API v68 or later and lists additional fields for `/sessions` without marking them required. No extra Revolut Pay configuration parameters are needed for Sessions (lines 17–38, 42–51 and 94–96). Advanced requires `paymentMethod.type` set to `revolutpay` in `/payments` and returns a redirect action. Its requirements table states no API minimum (lines 201–209, 241–251 and 464–478). Both flows also document recurring payments using a shopper token created through `/payments` (lines 116–152 and 482–518). Testing simulates some interactions. You must request Revolut Pay in the live Customer Area before accepting live payments. The guide does not establish approval for any particular account (lines 195–199 and 561–565).",
+    "For recurring Revolut Pay payments in either Web Component flow, use the stored payment method ID, not the initial payment reference. The December 27, 2026 guide directs you to create the token through `/payments` with `storePaymentMethod` set to `true`, a unique 3–256 character `shopperReference` and a valid RFC 5322 `shopperEmail`. Configure your server to receive recurring token lifecycle events. The `recurring.token.created` webhook confirms storage and supplies `storedPaymentMethodId`. Its `eventId` is the initial payment’s `pspReference` (lines 123–138 and 489–504). For a later `/payments` request, put the token in `paymentMethod.storedPaymentMethodId`, reuse the same `shopperReference`, set `shopperInteraction` to `ContAuth` and choose `Subscription` or `UnscheduledCardOnFile` for `recurringProcessingModel`. You can also retrieve the token through `/listRecurringDetails` (lines 140–152 and 506–518). The token event does not establish that a subsequent payment succeeded. In browser testing, approval and rejection both lead back to `returnUrl`, so check Payments > Payment list in the test Customer Area for the outcome (lines 192–197 and 558–563)."
+  ]
+}

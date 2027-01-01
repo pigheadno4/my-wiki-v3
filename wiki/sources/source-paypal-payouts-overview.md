@@ -53,7 +53,7 @@ Overview of PayPal's two payout tiers — Standard Payouts and Advanced Payouts 
 
 ## Key Takeaways
 
-- **Standard Payouts**: self-serve, single program, email/phone/PayPal ID recipients, 96 countries, 20+ currencies
+- **Standard Payouts** supports a single program with email, phone or PayPal ID recipients. The November 2025 guide describes 96 countries and 24 currencies. Access requires approval.
 - **Advanced Payouts**: enterprise-grade, 240+ countries, 50+ currencies, multiple payment rails, personalized onboarding
 
 ## Feature Comparison
@@ -113,11 +113,11 @@ Overview of PayPal's two payout tiers — Standard Payouts and Advanced Payouts 
 - **Unconfirmed recipient email** blocks payment until recipient confirms; appears in account within minutes after confirmation
 
 > [!warning] Country count discrepancy
-> FAQ says "156 countries, 23 currencies"; country feature page lists 96 countries. FAQ may count territories separately or may be outdated. Country feature page (updated 2025-05-08) is likely authoritative.
+> The April 16, 2026 country and feature table contains 93 country or region rows. The [[paypal-payouts-standard|Standard guide updated November 2025]] describes 96 countries and 24 currencies. The [[source-paypal-portal-payouts-faqs|December 2026 FAQ]] gives broader figures without naming a tier. Check the country row and feature tier for each sending and receiving decision.
 
 ## Troubleshooting
 
-- **Wrong email/phone**: PayPal **cannot reverse** funds for incorrect addresses — only remedy is to wait 30 days for unclaimed return, then resend to correct address
+- **Wrong email or phone number.** The sender can cancel an `UNCLAIMED` item and issue a corrected payout. Waiting for automatic return after 30 days is optional. Once claimed, the sender cannot cancel it and PayPal cannot reverse an addressing error. See the [[source-paypal-portal-payouts-use-payouts-cancel-reverse-payouts|December 2026 cancellation guide]].
 - **Missing email**: ask recipient to log into PayPal directly (may be in spam)
 - **Unclaimed**: funds auto-returned after 30 days; view in transaction history
 
@@ -151,7 +151,7 @@ Overview of PayPal's two payout tiers — Standard Payouts and Advanced Payouts 
 | Denied | Denied; **funds NOT deducted** from sender |
 | Returned | Claim window expired or sender cancelled |
 
-## Country & Feature Support (96 countries)
+## Country & Feature Support
 
 4 feature tiers:
 
@@ -162,7 +162,7 @@ Overview of PayPal's two payout tiers — Standard Payouts and Advanced Payouts 
 | Send, receive, and withdraw | ✓ | — | — |
 | Receive and withdraw | ✗ | — | — |
 
-**Merchant cannot send payouts to**: India (IN), Mexico (MX) — receive and withdraw only.
+The [[paypal-payouts-country-feature|April 16, 2026 country table]] bars merchants from originating payouts in India (IN) or Mexico (MX). PayPal account holders there can receive and withdraw funds from eligible senders. The table gives no local-currency guarantee for this tier.
 
 **Cross-border only** (no domestic payouts): Colombia (CO), Monaco (MC).
 
@@ -181,7 +181,7 @@ AUD, CAD, EUR, MXN, GBP, USD, CHF, SEK, PLN, NOK, HUF, DKK, CZK, ILS, HKD, NZD, 
 ### Exclusions (no conversion)
 
 - **Asia**: China, India, South Korea, Taiwan, Thailand, Turkey — conversion not available
-- **Caribbean** (15 countries) + **Latin America** (17 countries): USD only; recipients withdraw in local currency from their bank
+- For the 15 Caribbean and 17 Latin American destinations listed in the [[paypal-payouts-currency-conversion|April 16, 2026 conversion guide]], payout conversion is unavailable. Senders can pay in USD and recipients can withdraw locally through their banks. The guide does not make USD mandatory for these destinations.
 
 ### Restrictions
 
@@ -471,7 +471,7 @@ DUPLICATE_REF_ID, EMAIL_MESSAGE_EXCEEDED_MAX_SIZE, EMAIL_SUBJECT_EXCEEDED_MAX_SI
 - [[paypal-payouts-sdk]] — Payouts REST SDK: Java/PHP/Python/.NET, handles OAuth automatically, install commands + environment setup
 - [[paypal-payouts-webhooks]] — Payouts webhook events: 3 batch + 8 item events; PAYOUTSBATCH has no item info (use HATEOAS links)
 - [[paypal-payouts-currency-conversion]] — Currency conversion: 21 automatic currencies, 3 zero-digit currencies, exclusions (6 Asia + 32 Caribbean/LatAm), Brazil/Malaysia restrictions
-- [[paypal-payouts-country-feature]] — Country & feature support: 96 countries, 4 tiers, India/Mexico receive-only, China C2 code, Colombia/Monaco cross-border only
+- [[paypal-payouts-country-feature]] — Country and feature support across 93 rows and four tiers, India and Mexico receipt and withdrawal, China C2 code, Colombia/Monaco cross-border only
 - [[paypal-payouts-payment-processing]] — Payment processing: instant for existing accounts, 30-day unclaimed window, 10 payout record statuses
 - [[paypal-payouts-fees]] — Fees: ~2% variable, country-specific caps, $20k individual max, unlimited batch total, sender pays at transaction time
 - [[paypal-payouts-troubleshooting]] — Troubleshooting: no reversal for wrong email/phone (wait 30 days), resend to corrected address, spam folder tip
@@ -485,10 +485,10 @@ DUPLICATE_REF_ID, EMAIL_MESSAGE_EXCEEDED_MAX_SIZE, EMAIL_SUBJECT_EXCEEDED_MAX_SI
 - [[paypal-payouts-api-2025]] — Payouts API guide (docs.paypal.ai): POST /v1/payments/payouts, 400 req/min rate limit, sender_batch_id idempotency, recipient_type (EMAIL/PHONE/USER_HANDLE/PAYPAL_ID), Venmo US-only, test simulation via note field or path param
 - [[paypal-payouts-web-ui-customize]] — Web UI customization: local currency payouts (one file per currency, conversion preview at review step); approval flow setup (maker-checker, creator cannot approve own payout)
 - [[paypal-payouts-customize-api-2025]] — Payouts API customization (docs.paypal.ai): currency conversion response shape (currency_conversion.from_amount/to_amount/exchange_rate per item); fields query param for batch_header-only response; sender_batch_id 30-day dedup; PayPal-Request-Id idempotency (simultaneous duplicates → first wins)
-- [[paypal-payouts-countries-features-2025]] — Countries & supported features (docs.paypal.ai): 96 countries with full country-code table; 4 feature tiers; Brazil=Fully localized; India/Mexico=Receive+withdraw only; China C2/Colombia/Monaco cross-border only; country restrictions: BRL/MYR/CNY/COP/EUR; **20** auto-conversion currencies (dropped TWD vs older page's 21); Caribbean 15 + LatAm 17 exclusions; Venmo US-only
+- [[paypal-payouts-countries-features-2025]] — April 17, 2026. The table lists 93 country or region rows in four tiers. It covers country restrictions, receipt and withdrawal in India and Mexico, conversion exclusions and 20 automatic conversion currencies.
 
 > [!warning] Auto-conversion currency count discrepancy
-> This page (docs.paypal.ai 2026) lists **20** currencies for automatic conversion — Taiwan dollar (TWD) is absent. The older `paypal-payouts-currency-conversion.md` listed 21 including TWD. The newer page is likely authoritative.
+> The April 16 conversion table lists 21 currencies including TWD. The April 17 country guide lists 20 and omits TWD. The omission does not prove that TWD support ended. Both list Taiwan among conversion exclusions.
 
 - [[paypal-payouts-sdk-2025]] — Payouts SDK (docs.paypal.ai): Java (Maven 1.1.1) + Python only (drops PHP/.NET); SandboxEnvironment/LiveEnvironment; create batch (Java 5 items via IntStream, Python 2 items); track: PayoutsGetRequest with page/pageSize/totalRequired (max 1000/page); GitHub refs for Java+Python
 - [[paypal-payouts-test-values-2025]] — Payouts API test values (docs.paypal.ai): 5 operations; Create batch: POSPYO001/003 positive, 16 negative via note/sender_batch_id (ERRPYO013 triggers via sender_batch_id for Venmo note missing); Track: ERRPYOB001-004; Show details: 32 negative path params; Cancel: ERRPOI001/ERRPYO004/007-009; Show item: 31 negative; case-sensitive

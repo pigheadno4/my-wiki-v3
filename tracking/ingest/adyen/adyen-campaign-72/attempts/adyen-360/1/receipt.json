@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-360",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Issuing: Use transaction rules\"\ntype: source\ndate_ingested: 2026-10-19\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/issuing/authorisation/transaction-rules\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/issuing/authorisation/transaction-rules/2026-12-27.md\"\n  - \"adyen/docs/issuing/authorisation/transaction-rules/2026-09-15.md\"\ntags: [adyen, issuing, transaction-rules, authorisation]\n---\n\n## Overview\n\nAdyen Issuing transaction rules evaluate card activity, including payments and ATM withdrawals. The card scheme routes requests to Adyen for authorization, authentication or tokenization. Rules run before relayed authorisation. A rule decline prevents the relayed authorisation webhook (2026-12-27, lines 19–50, 54–102).\n\n## Key takeaways\n\nEach rule targets one resource and requires all its conditions to match. Aggregation defaults to the payment instrument and cannot exceed the target level (lines 134–166, 233–235).\n\nBoth lifetime usage rules allow reaching the exact limit and decline excess. At the limit, limitUsage leaves the instrument active but unable to transact. maxUsage suspends it. To reuse it, increase the limit, then PATCH /paymentInstruments/{id} to active (lines 113–114).\n\nLimits include earlier authorizations within the interval, even if uncaptured. Expiry or full cancellation restores amount and count. Partial cancellation or refund restores only the affected amount (lines 180–189).\n\nHard blocks take precedence. At the risk evaluation step, a total of 100 or more declines authorization or tokenization and challenges authentication. Enforced SCA requires 3D Secure and applies only to authentication or authorization. Without that configuration the transaction is declined. Authorization skips repeat enforcement after a completed challenge (lines 205–225, 241–289).\n\n> [!warning] Contradiction\n> Conflict between the 2026-09-15 and 2026-12-27 captures. September described maximum usage as declining when limits were met (line 71). December allows the exact limit, then suspends the instrument for maxUsage or leaves it active but unable to transact for the newly documented limitUsage. Only maxUsage requires reactivation after increasing the limit (lines 113–114). September restricted enforced SCA to authentication and left a risk total of exactly 100 unspecified (lines 162–172, 188–220). December includes authorization, requires 3D Secure, exempts an already completed challenge from repeat enforcement and includes 100 in the higher-risk branch (lines 207–225, 241–289). September described categorization following a POST to the Transfers API (lines 54–62). December describes scheme routing, authentication followed by a separate authorization carrying the CAVV, and network token setup (lines 54–102). September counted uncaptured authorizations and described cancellation generally (lines 137–144). December retains authorization-based accounting, includes earlier activity within the interval, specifies velocity aggregation and distinguishes full cancellation from partial cancellation and refunds (lines 180–189). Both retain all-condition matching, hard-block priority and suppression of relayed authorisation after a rule decline (September lines 50, 182–205, December lines 50, 235–247, 262–263, 285–286). The captures establish documentation differences without dating a runtime change.\n\n## Related\n\n- [[adyen]] · [[adyen-issuing]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen Issuing guide (last modified 2022-04-04; captured 2026-09-15) explains transaction-rule criteria, conditions and outcomes for Adyen-issued card activity, including payment authorizations and ATM withdrawals. It describes entity scope, accumulation and limits, outcome hierarchy, relayed authorisation ordering, and triggered-rule notifications. [[adyen]] [[adyen-issuing]]\n\n### Key takeaways · 2026-09-15\n\n- Rules specify request type (`authorization` by default, `authentication`, or `tokenization`), rule type, interval, one target entity, conditions, and outcome. Entity scope may be a balance account, account holder, payment instrument, payment instrument group, or balance platform; one rule targets one resource. Accumulation defaults to payment instrument and can occur only at or below the rule's entity level. See raw lines 23–38, 54–73, 75–119.\n- The guide says **all conditions within a rule** must match before its outcome applies, while one or more rules may apply to an entity. This conflicts with the companion [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]], which says **any** specified condition triggers the rule outcome (its raw line 86). Do not silently combine these into one rule-evaluation guarantee. See this raw's lines 121–135 and 174–184.\n- The described outcomes are hard block, score-based, and enforce SCA. For authorization or tokenization, a matching hard block declines first; then score-based rules are evaluated, with totals above 100 declining. For authentication, the order adds enforce SCA and RBA/TRA exemption checks before the score step; a score above 100 prompts identity verification, and failed verification declines. Enforce SCA is restricted to `requestType=authentication`. The source's branch descriptions use above/below 100, so do not infer treatment at exactly 100. See raw lines 148–172 and 184–222.\n- If transaction rules decline a transaction, Adyen says it does not send a relayed authorisation webhook for that transaction. Amount/count limits use authorized amounts/transactions, including uncaptured authorizations; an expired or canceled authorization releases that amount/count back to the available limit. This is the guide's accounting description, not evidence of a particular capture or settled payment. See raw lines 40–50 and 137–146.\n- Blocklist, maximum usage, velocity and bypass are described rule types. Intervals include lifetime, per transaction, fixed, rolling and sliding. A bypass identifies the rule to skip for a specified entity. For payout declines, the page points to transfer webhooks (`transactionRulesResult`, reason `declinedByTransactionRule`) or Customer Area **Balances > Transfers**; that payout-monitoring section sits alongside Issuing/card framing and should be read within its own stated scope. See raw lines 64–89 and 224–229.\n\n### Detail locators · 2026-09-15\n\n- Criteria and request/rule types: raw lines 23–73.\n- Interval table, entity hierarchy, and aggregation: raw lines 75–119.\n- Restriction operations and authorization-based limits: raw lines 121–146.\n- Outcomes and request-type-specific evaluation order: raw lines 148–222.\n- Triggered-rule payout update routes: raw lines 224–229.\n\n### Related · 2026-09-15\n\n- [[adyen-issuing]] — main concept.\n- [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]] — creation and management guide with the conflicting condition statement.\n- [[adyen-index]] — provider index.\n\n## Raw Sources\n\n- [[raw/adyen/docs/issuing/authorisation/transaction-rules/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/issuing/authorisation/transaction-rules/2026-09-15|Use transaction rules, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "When the total reaches the limit, the payment instrument stays active, but cannot process anymore transactions.",
+      "location": "line 113"
+    },
+    {
+      "text": "Adyen authorizes the transaction and then suspends the payment instrument",
+      "location": "line 114"
+    },
+    {
+      "text": "The calculation includes all transactions in the interval, including transactions that occurred before you created the rule.",
+      "location": "line 182"
+    },
+    {
+      "text": "Partially canceled and refunded transactions continue to count toward the count limit.",
+      "location": "line 189"
+    },
+    {
+      "text": "If the transaction already went through the challenge flow during authentication, Adyen does not enforce SCA during authorization.",
+      "location": "line 225"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-360-route",
+        "target_path": "wiki/concepts/adyen-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-issuing-authorisation-transaction-rules]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Use transaction rules guide covers card request evaluation and usage limits for authorization, authentication and tokenization.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the 2026-09-15 and 2026-12-27 captures. September described maximum usage as declining when limits were met (line 71). December allows the exact limit, then suspends the instrument for maxUsage or leaves it active but unable to transact for the newly documented limitUsage. Only maxUsage requires reactivation after increasing the limit (lines 113–114). September restricted enforced SCA to authentication and left a risk total of exactly 100 unspecified (lines 162–172, 188–220). December includes authorization, requires 3D Secure, exempts an already completed challenge from repeat enforcement and includes 100 in the higher-risk branch (lines 207–225, 241–289). September described categorization following a POST to the Transfers API (lines 54–62). December describes scheme routing, authentication followed by a separate authorization carrying the CAVV, and network token setup (lines 54–102). September counted uncaptured authorizations and described cancellation generally (lines 137–144). December retains authorization-based accounting, includes earlier activity within the interval, specifies velocity aggregation and distinguishes full cancellation from partial cancellation and refunds (lines 180–189). Both retain all-condition matching, hard-block priority and suppression of relayed authorisation after a rule decline (September lines 50, 182–205, December lines 50, 235–247, 262–263, 285–286). The captures establish documentation differences without dating a runtime change."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/issuing/authorisation/transaction-rules/2026-12-27.md",
+  "raw_sha256": "a4cbd48ea14602a8838ada71e6b5892edf37f4643d820780ed30738bda622429",
+  "status": "candidate_ready"
+}

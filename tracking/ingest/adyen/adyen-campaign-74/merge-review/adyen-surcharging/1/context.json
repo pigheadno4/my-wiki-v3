@@ -1,0 +1,75 @@
+{
+  "prior": "---\ntitle: \"Adyen Surcharging\"\ntype: concept\ncategory: technology\ntags: [adyen, online-payments, surcharge, cards, compliance]\n---\n\n\n\n## POS methods and boundary\n\nAdyen's point-of-sale surcharge guide describes configuration-based rules at account, store, or terminal scope and dynamic surcharges calculated by the merchant or a third party for an integrated payment request. Standalone terminals support configuration-based surcharges only. When both methods are present, a dynamic request amount overrides the configured surcharge; they are not added together. The POS guide excludes surcharge plus DCC on one transaction, and its terminal confirmation screen is unavailable in the Mobile solution, where another disclosure form remains necessary. These POS methods and their hardware/settings boundaries are separate from online API-only card surcharging.\n## Definition\n\nAdyen’s December 27 online guide covers API-only card integrations using raw, encrypted or stored card details. The merchant server retrieves card characteristics through `/cardDetails`, determines eligibility and calculates the surcharge. The checkout page displays the amount before the shopper proceeds. The server then submits `surcharge.value` while setting `amount.value` to the original amount plus the surcharge.\n\n\n\n## In-person configuration-based surcharge\n\nAdyen's separate point-of-sale guide configures automatic surcharge rules through Management API terminal settings at company, merchant-account, store or terminal scope for eligible Terminal API, Tap to Pay Mobile, or standalone solutions. The ordered rules use the first matching brand, funding-source, issuer-country, currency and optional commercial-card condition; fixed amounts and caps use minor units. The commercial-card check is unavailable on Mobile solutions and when a terminal is offline. Tap to Pay has no surcharge confirmation screen and requires Support-enabled single tap plus another form of disclosure. From terminal software v1.117, configured rules also cover MOTO/MKE, creating a double-surcharge risk when the merchant already charges those flows separately. Firmware gates, hardware exclusions, credential roles and applicable legal/scheme constraints remain qualified in the linked 2026-09-15 source; configuration is not proof of current eligibility or payment outcome. [[source-adyen-docs-point-of-sale-surcharge-configuration]]\n## Compliance and lifecycle boundaries\n\nThe feature does not automate global compliance enforcement. The retained snapshot says schemes require signage that tells customers which payment methods are subject to surcharges and the related costs, such as the surcharge percentage. Surcharging remains subject to applicable legal, regulatory, local, and card-scheme rules; the snapshot gives EEA-issued consumer cards in the EEA and US debit cards as examples where surcharging is not allowed. These statements are snapshot evidence, not exhaustive or current legal advice, and current scheme and local rules require verification.\n\nThe guide says surcharges cannot be applied to authorization adjustments or overcaptures, and the surcharge cannot exceed the amount disclosed at purchase. Capture and refund requests for a surcharged transaction use the full amount including the surcharge. Documentation and API examples do not prove current availability, merchant eligibility, production enablement, compliant configuration, or transaction success.\n\n> [!warning] Contradiction\n> **Online scope.** September 15 described a pilot. December 27 adds stored cards and lists Canada, Europe, Great Britain, New Zealand and the United States. The missing pilot label does not establish individual eligibility or a rollout date. The online guide says the main Australian card networks no longer permit surcharging. The separate compliance guide below keeps prospective wording. Verify applicability before charging.\n>\n> **Stored cards.** The `API tokenise payment details` role applies when sending `storedPaymentMethodId` to `/cardDetails`. For stored-card one-click payments include the encrypted CVC unless `skipCvcForOneClick` is enabled. Never store the CVC. [[source-adyen-docs-online-payments-surcharge]]\n\n## December 27, 2026 guide revisions\n\nThe September 15 guide attributed the Australian no-surcharge announcement to the main card networks. The December 27 guide attributes it to AusPayNet. Both give October 1, 2026 for the listed networks and card types. The December wording remains prospective and does not establish implementation or automatic enforcement by Adyen. [[source-adyen-docs-development-resources-surcharge-compliance]]\n\n## Sources\n\n\n\n\n\n- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — 2026-09-15 Platforms-specific dynamic POS surcharge guide for card-acquisition calculation, disclosure and single-user-balance-account booking; distinct from the online pilot.\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-microsoft-dynamics.md",
+        "line": 10,
+        "passage": "Adyen's Dynamics 365 Payment Connector guide covers Dynamics 365 **Commerce** channels: MPOS and CPOS use local and cloud Terminal API communications respectively, while e-Commerce and Call Center use Checkout API. The 2023-modified, 2026-09-15-captured page requires separate merchant accounts and API credentials for each channel when several channels are used. It is a connector setup guide, not a general Dynamics ERP integration claim. [[source-adyen-docs-plugins-microsoft-dynamics]]",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 129,
+        "passage": "- [[source-adyen-api-explorer-binlookup-latest-post-getcostestimate]] — 2026-09-15 BinLookup API v54 POST /getCostEstimate reference for region-scoped assumed interchange/scheme-fee estimates before authorisation; source flags absent named surcharging-policy response field.",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 888,
+        "passage": "- [[source-adyen-docs-platforms-online-payments-surcharge]] — 2023-modified, 2026-09-15-captured pilot API-only online-card surcharge guide for compliance gating, displayed amount, user/liable split booking and webhook/report reconciliation; examples are not enablement or bank-receipt proof.",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 18,
+        "passage": "This dated guide does not establish current scheme/account eligibility, successful transmission of a specific payload, authorization, capture or settlement. Its Terminal API response example does not echo the submitted sub-merchant data. It does not describe the facilitator's funds flow, payee account, split, payout or liability terms; those require separate contractual and provider evidence.",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-risk-management.md",
+        "line": 22,
+        "passage": "The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 2022-12-26 and calls the engine RevenueProtect, describes a separate Customer Area switch for POS risk checks. It focuses on MOTO and Manual Key Entry (MKE), not routine in-person payments. At company scope the switch defaults across merchant accounts; a merchant account can override company settings. The guide says the company default profile applies once enabled and recommends a dedicated profile when that merchant account processes only POS, because ecommerce-oriented shared-IP and shopper-reference rules can wrongly decline terminal traffic. It also describes MOTO/MKE as having no liability shift and merchant fraud-chargeback liability. These dated POS claims do not establish current Protect account settings or the liability of other POS entry modes. [[source-adyen-docs-point-of-sale-risk-management-pos]]",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-standalone-terminals.md",
+        "line": 14,
+        "passage": "The 2026-09-15 source limits standalone use to terminals with a built-in printer because a customer must be able to receive a printed receipt. The listed models are S1F2, S1F2L, V210, V240m Plus (Brazil), V400c Plus and V400m; current model, region and merchant eligibility require separate confirmation. The overview lists payment, refund, tipping, cancellation, accessibility, surcharge, totals and receipt routes, but excludes shopper recognition and tax-free shopping and requires manual reconciliation with sales and returns. Feature procedures and account setup belong to the linked guides. This snapshot is neither security certification nor proof of a successful payment.",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 20,
+        "passage": "Cellular failover protects the terminal's Adyen-service internet path, subject to terminal/SIM configuration; it does not restore a cloud POS app's lost internet path or a local POS-to-terminal LAN link. Offline payment is a separate local-communications alternative with merchant liability for failed captures, chargebacks and disputes. The website's terminal models, firmware gates and dated cellular-fee language belong to the linked source and raw snapshot, not the versioned GitHub Terminal API examples.",
+        "scope": [
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-platform.md",
+        "line": 36,
+        "passage": "The same schema makes the subscription response's `paymentMethodId` nullable, but `CreateRecurringBillingSubscriptionInput.paymentMethodId` remains required. Refund surcharge attribution is already included in the refund total and is documented for US e-commerce credit-card transactions; do not add it to the total again. New external-processor/local-payment enum values are contract inventory, not proof of a working connector or merchant availability. Earlier `3a89f42` behavior remains historical evidence in [[changelog-github-graphql-api]].",
+        "scope": [
+          "adyen-1931"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-platforms-in-person-payments-surcharge-dynamic": "b8edc15629d169137eaaa8f15c02138ff7f6fa2974b113e0148b09e41ed2a9f8"
+    },
+    "supplement_sha256": "b8edc15629d169137eaaa8f15c02138ff7f6fa2974b113e0148b09e41ed2a9f8"
+  }
+}

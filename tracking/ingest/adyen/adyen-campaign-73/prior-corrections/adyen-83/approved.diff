@@ -1,0 +1,23 @@
+--- wiki/sources/adyen/source-adyen-docs-business-accounts-register-sca-devices.md
++++ wiki/sources/adyen/source-adyen-docs-business-accounts-register-sca-devices.md
+@@ -17,7 +17,7 @@
+ 
+ ## Key takeaways
+ 
+-The platform needs an Adyen for Platforms integration supporting business accounts, the Bank SCA Webservice Role on its API credential, the Authentication SDK, a supported OS or browser and additional configuration from Adyen Support. Check device eligibility before any SCA task. Unsupported browsers throw SCA_UNAVAILABLE (lines 30–45, 131–135).
++The platform needs an Adyen for Platforms integration supporting business accounts, the Bank SCA Webservice Role on its API credential, the Authentication SDK, a supported OS or browser and additional configuration from Adyen Support. Check device eligibility before any SCA task. If the browser does not support SCA, the web SDK method `scaWebauthn.checkAvailability()` throws `SCA_UNAVAILABLE` (lines 30–45, 128–135).
+ 
+ Register each device separately. The server sends the eligibility sdkOutput at the top level in POST /scaDevices, optionally with a name. Retain scaDevice.id and pass sdkInput to the client SDK after authenticating the user with two factors. Successful SDK registration produces a new sdkOutput for the server (lines 139–193, 431–490).
+ 
+@@ -42,9 +42,9 @@
+ 
+ ### Key takeaways · 2026-09-15
+ 
+-- Before registration, confirm the user's OS or browser supports SCA, install the Authentication SDK, give the API credential **Bank SCA Webservice Role**, and obtain the additional configuration from Adyen Support. The client eligibility check yields `sdkOutput`; the Web tab says unsupported browsers throw `SCA_UNAVAILABLE`. This dated guide does not establish current device or account eligibility. [Raw: lines 30–39, 41–129]
++- Before registration, confirm the user's OS or browser supports SCA, install the Authentication SDK, give the API credential **Bank SCA Webservice Role**, and obtain the additional configuration from Adyen Support. The client eligibility check yields `sdkOutput`. **Correction for the September capture.** The web SDK method `scaWebauthn.checkAvailability()` throws `SCA_UNAVAILABLE` if the browser lacks SCA support. This dated guide does not establish current device or account eligibility. [Raw: lines 30–39, 41–129]
+ - Registration is a one-off procedure per device. The server POSTs `/registeredDevices` with the business account's `paymentInstrumentId` and client eligibility `strongCustomerAuthentication.sdkOutput`; the response supplies `sdkInput` and a device `id` beginning `BSDR` or `RD`. The optional device name is an identifying label. The page's sample API calls use TEST and are examples, not proof of registration. [Raw: lines 131–145, 147–162, 374–390]
+-- The platform performs two-factor authentication of the user, then the client SDK registers using the returned `sdkInput` and sends its resulting `sdkOutput` to the server. Android shows cancellation/error branches; iOS calls out Touch ID, Face ID or device passcode and the Face ID plist description; Web uses WebAuthn. The page does not define a separate consent or permission artifact. [Raw: lines 392–449]
++- The platform performs two-factor authentication of the user, then the client SDK registers using the returned `sdkInput`. After successful registration, the SDK produces `sdkOutput`. The integrating client must send it to the server. Android shows cancellation/error branches; iOS calls out Touch ID, Face ID or device passcode and the Face ID plist description; Web uses WebAuthn. The page does not define a separate consent or permission artifact. [Raw: lines 392–449]
+ - The server PATCHes `/registeredDevices/{id}` with the device ID, the same business-account `paymentInstrumentId` and SDK output, then checks for response `success: true`. Only after that response does the guide say registration is complete and the device ID connected to the payment instrument; the user can then authenticate for future operations involving it. The guide says a device cannot be registered more than once, but additional payment instruments can later be associated through the separate management flow. [Raw: lines 451–461, 690–694]
+ 
+ ### Detail locators · 2026-09-15

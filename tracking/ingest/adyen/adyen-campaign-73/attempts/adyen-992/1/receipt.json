@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-992",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen credit card installments\"\ntype: source\ndate_ingested: 2026-10-24\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/cards/credit-card-installments\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/cards/credit-card-installments/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/cards/credit-card-installments/2026-09-15.md\"\ntags: [adyen, cards, installments, online-payments]\n---\n\n## Overview\n\nAdyen’s December 27, 2026 guide covers online credit card installments in Brazil (BRL), Mexico (MXN) and Japan (JPY). It describes Web and mobile Drop-in or Components, custom card forms, reconciliation and settlement. Cards supporting 3D Secure can use it for installments (lines 21–33, 61–74).\n\n## Key takeaways\n\nBrazil allows 1–99 installments, Mexico 3, 6, 9, 12 or 18 monthly installments and Japan 2–99 for regular plans. Japanese revolving plans require prior issuer approval. Diners excludes regular plans (lines 35–59).\n\nWeb merchants configure installmentOptions in /sessions from v5.21.0 or in Drop-in or Card Component configuration for /payments from v3.15.0. Numeric values are optional when plans is supplied. Mobile routes include React Native v2.11.0+, Flutter v1.9.0+, iOS and Android (lines 61–98, 1717–1773).\n\nCustom forms send installment details in the first /payments request. Japan’s Checkout API v64+ instructions conflict over omitting installments.value (lines 1775–1785, 2572–2585).\n\nA successful first payment charges the shopper immediately. Later charges are automatic and generate no installment webhooks. Check the Settlement details report for success. Merchant settlement varies by country and plan (lines 2568–2570, 3386–3413). Test with test cards before using live cards (lines 3415–3419).\n\n> [!warning] Contradiction\n> Conflict between the 2026-09-15 Sessions table, which marked values required (lines 75–83), and the 2026-12-27 table, which permits omission when plans is supplied (lines 85–93). December’s Web configuration examples add the same qualification (September lines 879–928, December lines 1724–1773). September’s Japan /payments instructions specified installments.plan and installments.value with counts of 2–99 for regular and 1 for revolving or bonus (lines 1316–1328). December retains those counts but says value is unnecessary when plural plans is provided, although it identifies singular installments.plan and both example groups send plan and value (lines 2572–2585, 2609–2612, 3027–3030). The guide does not establish that sending installments.plan alone permits omission. December adds mobile integration routes alongside the unchanged Web and custom form options (September lines 59–73, December lines 61–83). It separates newer and earlier library examples without establishing a new Checkout API minimum (September lines 99–131, 1316–1337, December lines 109–143, 504–538, 2572–2596, 3009–3014). Country limits, subsequent-charge reconciliation and settlement exceptions remain unchanged (September lines 33–57, 1312–1314, 1709–1736, December lines 35–59, 2568–2570, 3386–3413).\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nAdyen online credit-card installment guide for Brazil/BRL, Mexico/MXN and Japan/JPY, covering country and network plan options, Web checkout or custom-card setup, payment requests, and later reconciliation and funds timing. The page metadata says last modified 2022-12-21 and this copy was captured 2026-09-15. Its support tables and examples do not prove present merchant, bank, card, or regional eligibility.\n\n### Key takeaways · 2026-09-15\n\n- A successful installment purchase charges the first installment immediately and schedules following installments automatically; cards that support 3D Secure can also use it for authentication. The page lists refunds, partial refunds, separate/partial captures and chargebacks for its three country/currency rows, but those feature marks do not establish a particular transaction outcome (raw lines 19–31).\n- Country counts differ: Brazil allows 1–99, Mexico names 3/6/9/12/18 monthly installments, and Japan regular plans allow 2–99. Japan additionally describes regular, revolving and bonus plans; revolving requires prior issuer approval and the network matrix differs by plan (raw lines 33–57).\n- Prerequisite routes are Web Drop-in/Components v3.15.0+ or a custom card UI. For Web, `/sessions` installment options are documented from v5.21.0+, while the `/payments` path sets options in the Drop-in or Card Component configuration from v3.15.0+. Sessions offers all-card or brand-specific options with `values`, optional `preselectedValue` and `plans` listed as regular/revolving; the guide’s older table marks `values` required (raw lines 59–90, 458–929). The existing [[adyen-online-payments]] concept records newer exact Web SDK 6.47.0 code accepting plan-only configuration; retain the version difference rather than applying this older table universally.\n- With a custom card UI, Brazil/Mexico send valid `installments.value` on the first `/payments` request; the guide says Brazilian merchant-charged installment interest is added to `amount.value`. Japan requires Checkout API v64+ and adds `installments.plan`: regular uses value 2–99, revolving/bonus value 1. The `/sessions` `plans` table lists only regular/revolving while the Japan `/payments` path also documents bonus; these are distinct surfaces, not an all-flow plan list (raw lines 930–945, 1316–1332). Encrypted-card payloads, test endpoints, library-version snippets and idempotency keys are illustrations, not proof of a safe or successful implementation.\n- On a successful first payment the guide describes a `/payments` response and AUTHORISATION webhook; it says no webhook arrives for later installment charges, whose success is checked in Settlement details reporting. This does not equate the first authorization with later settlement or bank receipt (raw lines 1312–1314, 1709–1711).\n- Payout timing depends on country: Brazil says each settled installment has a 30-day settlement delay, with fee-bearing advances offered; Mexico and Japan say funds are received in full on first-installment settlement, with stated Japan Visa/Mastercard exceptions. Mexico additionally gives a then-supported issuer-bank list and requires a direct legal agreement with other issuing banks, plus an additional scheme fee. These are historical provider statements, not current support or a guarantee of receipt (raw lines 1713–1736). Test with test card numbers before live installments (raw lines 1738–1742).\n\n### Detail locators · 2026-09-15\n\n- Country/currency feature matrix and plan/network choices: raw lines 19–57.\n- Web prerequisites, Sessions options and all-card/brand-specific examples: raw lines 59–871.\n- Web client configuration examples: raw lines 872–929.\n- Brazil/Mexico and Japan custom-UI `/payments` examples and versioned library samples: raw lines 930–1711.\n- Country settlement, issuer-bank and test notes: raw lines 1713–1742.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-online-payments]]\n- [[adyen-3d-secure]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/cards/credit-card-installments/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/cards/credit-card-installments/2026-09-15|Adyen credit card installments snapshot]]\n",
+  "quotes": [
+    {
+      "text": "A mobile Drop-in or Components integration",
+      "location": "line 67"
+    },
+    {
+      "text": "An array of the number of installments that the shopper can choose. Not required when `plans` value is provided.",
+      "location": "line 91"
+    },
+    {
+      "text": "If you built your own UI for the card payment form, send the installment field in the first payment request.",
+      "location": "line 1777"
+    },
+    {
+      "text": "The number of monthly installments. Not required when `plans` value is provided.",
+      "location": "line 2580"
+    },
+    {
+      "text": "You will not receive webhooks for subsequent installment payments.",
+      "location": "line 2570"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-992-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-cards-credit-card-installments]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers online credit card installments through Web and mobile Drop-in or Components and custom card forms in Brazil, Mexico and Japan.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the 2026-09-15 Sessions table, which marked values required (lines 75–83), and the 2026-12-27 table, which permits omission when plans is supplied (lines 85–93). December’s Web configuration examples add the same qualification (September lines 879–928, December lines 1724–1773). September’s Japan /payments instructions specified installments.plan and installments.value with counts of 2–99 for regular and 1 for revolving or bonus (lines 1316–1328). December retains those counts but says value is unnecessary when plural plans is provided, although it identifies singular installments.plan and both example groups send plan and value (lines 2572–2585, 2609–2612, 3027–3030). The guide does not establish that sending installments.plan alone permits omission. December adds mobile integration routes alongside the unchanged Web and custom form options (September lines 59–73, December lines 61–83). It separates newer and earlier library examples without establishing a new Checkout API minimum (September lines 99–131, 1316–1337, December lines 109–143, 504–538, 2572–2596, 3009–3014). Country limits, subsequent-charge reconciliation and settlement exceptions remain unchanged (September lines 33–57, 1312–1314, 1709–1736, December lines 35–59, 2568–2570, 3386–3413)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/cards/credit-card-installments/2026-12-27.md",
+  "raw_sha256": "71af2e7d35e03187d4d1ea918344081f37833888861d66bb6f42f50028d3306f",
+  "status": "candidate_ready"
+}

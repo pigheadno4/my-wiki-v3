@@ -26,10 +26,9 @@ Inline hosted input fields rendered on the merchant's page via the JS SDK:
 - Cardholder name
 - Card number
 - Expiration date
-- Postal code
 - CVV
 
-Customisable to match the merchant's branding.
+The December [[source-paypal-portal-v5-expanded-integrate|v5 React example]] collects postal code in a separate billing-address input and passes it through `cardFieldsForm.submit({ billingAddress })`.
 
 The exact `@paypal/checkout-components@5.0.425` runtime independently exports a public Card Fields component and retains separate Payment Fields and Hosted Buttons interfaces. This historical implementation evidence supports the component boundary, but current Expanded Checkout capability and 3DS guidance remain authoritative for merchant integration.
 
@@ -87,7 +86,9 @@ Requires the **Expanded Credit and Debit Card Payments** capability enabled on t
 
 ## 3DS Configuration
 
-Passed server-side in the Create Order payload under `paymentSource.card.attributes.verification.method`:
+The [[source-paypal-portal-v5-expanded-integrate|December 26, 2026 v5 CardFields guide]] describes the Create Order verification method as a `contingencies` parameter. It limits 3D Secure support to countries with a PSD2 mandate and requires additional context through payment indicators when a payment requires SCA. Check the exact integration before selecting a parameter.
+
+The earlier integration uses `paymentSource.card.attributes.verification.method` in the server-side Create Order payload.
 
 - `SCA_ALWAYS` — authenticate every transaction
 - `SCA_WHEN_REQUIRED` — only when required by regional mandate (PSD2 countries)
@@ -97,6 +98,14 @@ Passed server-side in the Create Order payload under `paymentSource.card.attribu
 When `data.card` is truthy (card payment), `actions.restart()` does **not** apply. Only use `actions.restart()` for PayPal button (`!data.card`) `INSTRUMENT_DECLINED` errors.
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-v5-expanded-integrate]] - 2026-12-26 · Expanded Checkout CardFields troubleshooting for existing JavaScript SDK v5 HTML and React integrations, including payment eligibility and server-side Orders v2 capture. Use v6 for new integrations and separate guidance for HostedFields
+
+### Earlier entries
+
+- [[source-paypal-portal-expanded-best-practices]] - 2026-12-26 · Expanded Checkout card authorization and stored credentials, including the MIT exception to general CVV guidance, the 24-hour idempotency limit and production webhook fulfillment
 
 - [[source-paypal-expanded-checkout-getting-started]] — Getting started guide
 - [[source-paypal-expanded-checkout-integrate]] — Full integration guide with CardFields + 3DS code samples

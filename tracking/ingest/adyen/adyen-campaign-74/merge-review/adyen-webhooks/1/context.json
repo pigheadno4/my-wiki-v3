@@ -1,0 +1,51 @@
+{
+  "prior": "---\ntitle: \"Adyen Webhooks\"\ntype: concept\ncategory: technology\ntags: [adyen, webhooks, notifications, asynchronous-events]\n---\n\n## Definition\n\nFor POS, Adyen distinguishes platform-generated Standard transaction webhooks from platform-generated terminal-management webhooks for assignment, boarding, orders, and settings. Standard webhook event codes and optional `additionalData` are configured separately; terminal-management payloads have another structure and need only the Customer Area server/security configuration described by the guide. These backend platform webhooks are distinct from terminal-generated EventNotification and DisplayRequest messages and from an immediate Terminal API payment response.\n\n\nAdyen webhooks are event-driven HTTP POST messages sent by an Adyen service to a merchant-defined endpoint. The December 27 handling guide instructs the receiver to verify origin and integrity, store the message, acknowledge delivery and then apply business logic. Return a successful HTTP status within 10 seconds. The guide gives 200 and 202 as examples, but requires HTTP 200 alone for terminal assignment completed, terminal settings modified and terminal boarding triggered. Acknowledgement confirms delivery. [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] They support asynchronous resource flows whose final status is not immediately known, can carry a resource snapshot for updating merchant-held state, and provide automatic notification of external events.\n\nThe overview's examples are flow- and object-qualified: delayed payment confirmation such as iDEAL, Adyen for Platforms account-holder and balance-account state, onboarding verification, shopper-initiated chargebacks, report availability, and Adyen Issuing relayed authorisation. Those examples do not by themselves establish payment finality, account eligibility, event-specific payloads, delivery guarantees, or GitHub/SDK implementation behavior.\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> **Partial payments.** September 15 described a successful `ORDER_CLOSED` as fully paid. The December 27 catalog says fully authorized. Do not infer settlement from that event. If the shopper does not pay in full within `sessionValidity`, the guide describes automatic cancellation or refund of earlier partial payments. [[source-adyen-docs-development-resources-webhooks-webhook-types]]\n\nFor delayed automatic capture, check both the Standard webhook and Webhooks settings pages for `CAPTURE`. The December catalog’s shipping example uses `CAPTURED`, while the transaction table specifies `CAPTURE` and its success field. Successful settlement itself generates no webhook. [[source-adyen-docs-development-resources-webhooks-webhook-types]]\n\n> [!warning] Contradiction\n> **Retries.** September listed retries at 9, 18 and 27 seconds before queueing. December places both the Failing status and queue entry after a few more attempts without specifying that initial schedule. The queue then begins with intervals of 30 seconds, 30 seconds and one minute before the longer intervals. The 30-day maximum remains. The December handling guide ties Failing status and queue entry to missing the required response within 10 seconds. The troubleshooting guide places both after the additional attempts. Keep the 10-second acknowledgement deadline. The exact status and queue transition time remains unresolved. [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] · [[source-adyen-docs-development-resources-webhooks-troubleshoot]]\n\n## Sources\n\n\n\n\n\n\n> [!warning] Contradiction\n> This reference lists a TEST `/v3` server, but its `200` example pagination and webhook resource links use `/v1`. The snapshot does not resolve the versioned or Live routes. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-webhooks]]\n\n\n\n> [!warning] Contradiction\n> The custom request example has HUF amount value `1000`, while its response example's sent notification has HUF value `100`; do not infer exact amount echo from those examples. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks-webhookid-test]]\n\n\n\n\n\n> [!warning] Contradiction\n> This endpoint lists a TEST `/v3` server, while its 200 example's webhook action links use `/v1`; the example does not resolve the correct action-link version. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-webhooks-webhookid]]\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> This POST lists a TEST `/v3` server but `/v1` links in its 200 example. Its request type list includes `rreq-notification` while its response list instead includes `terminal-api-notification`. The snapshot does not resolve either difference. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks]]\n\n\n\n> [!warning] Contradiction\n> This operation lists a Test `/v3` server, but its `200` example resource links use `/v1`. Its request `type` options also omit `terminal-api-notification`, which appears in the response options. The snapshot does not reconcile these differences. [[source-adyen-api-explorer-management-latest-post-companies-companyid-webhooks]]\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> This reference lists a TEST `/v3` server, while its `200` example resource links use `/v1`; the sample does not resolve the current route. [[source-adyen-api-explorer-management-latest-get-companies-companyid-webhooks-webhookid]]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-09-15-captured Platforms balance-platform Transfer/Transaction webhook examples for cashout funding, fee, payout and repayment, with sample-only status and payout-tracking boundaries.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 511,
+        "passage": "- [[source-adyen-docs-marketplaces-cash-out-instantly]] — 2026-12-27 · Adyen Marketplace CashOut overview for accessing pending available funds before settlement, with optional instant payout to a user's transfer instrument.",
+        "scope": [
+          "adyen-1880"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 538,
+        "passage": "- [[source-adyen-docs-marketplaces-cash-out-instantly-cashout-request]] — 2020-modified, 2026-09-15-captured Marketplace `/cashouts` request guide for pending-balance availability, optional instrument payout and fee, capability/route checks, asynchronous webhooks and failure reversal; request/response examples conflict on instrument placement and fee amount.",
+        "scope": [
+          "adyen-1880"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 553,
+        "passage": "- [[source-adyen-docs-marketplaces-cash-out-instantly-cashout-webhooks]] — 2020-modified, 2026-09-15-captured Marketplace cashout webhook guide for four transfer legs, optional fee and bank payout, repayment timing, and distinct booked/credited evidence; TEST sample envelopes and request shape differ.",
+        "scope": [
+          "adyen-1880"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 783,
+        "passage": "- [[source-adyen-docs-platforms-cash-out-instantly-cashout-request]] — 2026-09-15-captured Platforms `/cashouts` request guide for pending-balance cashout with optional transfer-instrument payout, capability/route/fee checks, asynchronous outcome and failure reversal; request success is not bank-receipt proof.",
+        "scope": [
+          "adyen-1880"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-alternative-payment-methods.md",
+        "line": 14,
+        "passage": "The overview names routes and gives short descriptions. It does not establish current method, scheme, wallet, or provider availability; account or shopper eligibility; integration requirements; or payment success. Gift-card loading, cash-out, and disabling depend on provider. Follow method-specific guides for implementation details and current account checks.",
+        "scope": [
+          "adyen-1880"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks": "f37d369c02a132c5241d3fbe1102411613a9786fd040e939b111a6e09bffc9fd"
+    },
+    "supplement_sha256": "f37d369c02a132c5241d3fbe1102411613a9786fd040e939b111a6e09bffc9fd"
+  }
+}

@@ -32,7 +32,11 @@ Merchants expose their product catalog and cart/order APIs to AI shopping assist
 
 Merchants minimally adapt their existing payment stack to accept transactions initiated by AI platforms. The payment provider (PayPal) handles security, identity, and compatibility across different AI platforms.
 
-**PayPal implementation**: Agent Ready — Braintree-only; uses the **Agentic Commerce Protocol (ACP)**, an OpenAI open standard with 3 specs: product feed, agentic checkout, delegated payment. Flow: ChatGPT app calls `window.openai.requestCheckout()` → OpenAI obtains one-time Braintree nonce via delegated payment → MCP server `complete_checkout` tool receives nonce → merchant calls `gateway.transaction.sale({payment_method_nonce: token})`. Transactions tagged with `facilitator_details.oauth_application_name = "ChatGPT"` for tracking.
+The [[source-paypal-portal-agent-ready-overview|December 26, 2026 Agent Ready overview]] describes delegated payment tokens through Braintree for ChatGPT Apps using the Agentic Commerce Protocol (ACP). For Google AI Mode and Gemini, it describes the Universal Commerce Protocol (UCP) with Google Pay through either Braintree or PayPal Orders v2.
+
+#### ChatGPT through Braintree
+
+This ACP integration covers product feeds, agentic checkout and delegated payment. The ChatGPT app calls `window.openai.requestCheckout()` → OpenAI obtains one-time Braintree nonce via delegated payment → MCP server `complete_checkout` tool receives nonce → merchant calls `gateway.transaction.sale({payment_method_nonce: token})`. Transactions tagged with `facilitator_details.oauth_application_name = "ChatGPT"` for tracking.
 
 ## Key Technical Challenges
 
@@ -44,7 +48,8 @@ Merchants minimally adapt their existing payment stack to accept transactions in
 
 ## Current State (2026)
 
-- **Early/gated access**: PayPal's agentic commerce requires merchant application (form-based access request)
+- **Google Pay UCP through PayPal Orders v2** — The [[source-paypal-portal-agent-ready-universal-commerce-protocol-with-paypal|December 26, 2026 integration guide]] requires an active PayPal merchant account with Google Pay enabled and completed UCP merchant registration with Google. Contact Google for enablement. The guide assumes familiarity with Orders v2 and `payment_source.google_pay`.
+- **Earlier access process** — The [[source-paypal-agentic-commerce|April 18, 2026 overview of Agent Ready and Store Sync]] required merchants to complete a form to contact PayPal’s AI team and request access to those services. The December UCP guide does not list that form among its prerequisites.
 - **Store Sync eligibility (very restricted)**: US-only, USD-only, physical goods only, must already use Orders v2
 - **Partner ecosystem**: Wix, Cymbio, BigCommerce, Feedonomics, Shopware are early integration partners
 - **Supervised dominant**: most implementations still require human confirmation before purchase
@@ -83,6 +88,14 @@ See [[ai-developer-tools]] for AI tools that help *developers build* payment int
 - **Anthropic** (MCP) — protocol enabling AI agents to call external APIs
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-agent-ready-universal-commerce-protocol-with-paypal]] - 2026-12-26 · Google Pay UCP checkout in Google AI Mode (Gemini) through PayPal Orders v2 for direct, connected or embedded merchants with Google Pay enabled and Google UCP registration complete — Base64-encode the original ECv2 string for PayPal to decrypt, then capture immediately or authorize for later capture
+
+### Earlier entries
+
+- [[source-paypal-portal-agent-ready-overview]] - 2026-12-26 · Agent Ready overview compares ChatGPT ACP through Braintree with Google AI Mode and Gemini UCP through Braintree or PayPal Orders v2 for merchants using Google Pay
 
 - [[source-paypal-agentic-commerce]] — PayPal Store Sync and Agent Ready overview
 - [[source-paypal-agent-ready]] — Agent Ready technical guide: ACP specs, ChatGPT integration, MCP tool, allowance validation, transaction tracking

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 63,
+      "text": "Drop-in handles the complete partial payment flow."
+    },
+    {
+      "line": 67,
+      "text": "Drop-in calls them during a partial payment, and their default implementations throw an exception."
+    },
+    {
+      "line": 126,
+      "text": "If the balance and the transaction limit cover the full amount, Drop-in makes the payment with the gift card, and does not create an order."
+    },
+    {
+      "line": 136,
+      "text": "You can use this to fulfill the order, without waiting for the payments to be captured."
+    },
+    {
+      "line": 174,
+      "text": "We do not send a separate webhook message for each partial payment that we will cancel or refund."
+    }
+  ],
+  "overview": "The December 27 guide covers adding gift cards to an existing Android Drop-in Sessions or Advanced integration, minimum version 5.0.0. Add gift cards in Customer Area first. Neither flow requires extra gift-card fields in its base request or extra Drop-in configuration. Partial-payment responsibilities differ by flow (lines 19–73).",
+  "details": "For Sessions, the server sends POST /sessions for the full purchase amount. Drop-in checks the gift card balance. If both balance and transaction limit cover the purchase, Drop-in pays without an order. If either falls short, Drop-in creates a full-amount order, takes the gift-card payment and offers other methods for the remainder (lines 63, 116–134, 144–160).\n\nOnce authorizations cover the full order, ORDER_CLOSED with success true permits fulfillment before capture. If the shopper cancels the gift-card payment, Drop-in cancels the order. An unpaid remainder causes expiry. In either case Adyen schedules cancellation or refund of partial payments and sends ORDER_CLOSED with success false, without separate reversal webhooks per payment (lines 136, 169–174).\n\nFor Advanced partial payments, implement DropInService callbacks for server-side balance checks, order creation and cancellation. Their defaults throw exceptions. Make partial payments against the order (lines 65–73).\n\nProvider-specific simulator scenarios and test status appear at lines 83–104. Live provider onboarding, variant setup and Support steps appear at lines 106–112.",
+  "change": "On 2026-09-15, the Android Drop-in guide went directly from base configuration to creating a Sessions checkout session or launching Advanced Drop-in, without describing partial payments (lines 41–67, 98–104). On 2026-12-27, it adds automatic Sessions partial payments and required Advanced callbacks whose defaults throw exceptions (lines 61–73). It also documents the Sessions balance and transaction-limit branches, fulfillment on successful order closure, and cancellation or expiry with scheduled reversals (lines 114–174). The minimum version, Customer Area setup, base request and configuration guidance, and provider-dependent testing and live setup remain unchanged (2026-09-15 lines 19–59, 61–98 and 2026-12-27 lines 19–59, 75–112). The additions establish what the revised guide documents, not when the SDK first supported these flows.",
+  "caption": "The 2026-12-27 Android Drop-in v5.0.0+ gift-card guide covers setup and partial-payment responsibilities for Sessions and Advanced integrations.",
+  "answers": [
+    "The 2026-12-27 guide requires an existing Android Drop-in integration at version 5.0.0 or later and gift-card setup in Customer Area. Gift cards require no extra fields in Sessions /sessions or Advanced /payments and no extra Drop-in configuration (lines 19–59). For Sessions partial payments, the server sends only POST /sessions for the full purchase amount. Drop-in handles subsequent requests. If both balance and transaction limit cover the amount, no order is created. If either falls short, Drop-in opens an order for the full amount and the shopper can pay the remainder with another method (lines 61–63, 116–134, 144–165). Once authorizations cover the full amount, Adyen’s ORDER_CLOSED with success true permits fulfillment before capture. Shopper cancellation of the gift-card payment causes Drop-in to cancel the order. An unpaid remainder causes expiry. Both lead to ORDER_CLOSED with success false and scheduled cancellation or refund, without individual reversal webhooks (lines 136, 169–174). For Advanced partial payments, implement DropInService.onBalanceCheck to call /paymentMethods/balance from the server, onOrderRequest to create an order and onOrderCancel to cancel it server-side. The defaults throw exceptions. Use the order for partial payments (lines 65–73). Simulate with provider-specific test cards and check test Customer Area. For live use, onboard with a provider, add the variant in live Customer Area and contact Support to add the gift card. Small real-card tests are optional after live setup (lines 83–112).",
+    "On 2026-09-15, the Android Drop-in guide described base setup and directed Sessions users to create a checkout session and Advanced users to launch Drop-in. It gave no partial-payment procedure (lines 41–67, 98–104). On 2026-12-27, Sessions explicitly requires only a full-amount /sessions request from the server for partial payments. Advanced requires balance, order creation and order cancellation callbacks because their defaults throw exceptions (lines 61–73). The revised Sessions section explains when either insufficient balance or a transaction limit triggers an order, when full authorization and ORDER_CLOSED with success true permit fulfillment before capture, and how cancellation or expiry leads to scheduled reversals and success false (lines 114–174). Both captures retain the 5.0.0 minimum, Customer Area prerequisite, no extra base request fields or Drop-in configuration, and separate simulator and live setup instructions (2026-09-15 lines 19–59, 61–98 and 2026-12-27 lines 19–59, 75–112). It would be unsafe to apply Sessions automation to Advanced, infer a feature launch date from September’s silence or treat a simulated authorization as live approval."
+  ]
+}

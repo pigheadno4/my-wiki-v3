@@ -1,0 +1,181 @@
+{
+  "batch": "D",
+  "started": "2026-12-29T08:46:34Z",
+  "ended": "2026-12-29T08:53:23Z",
+  "answers": [
+    {
+      "id": "D1",
+      "answer": "The pay-in partner pays the customer. Arrange that process first. Typically the partner withholds the refund from its next payout, then the platform submits Checkout POST /payments/{paymentPspReference}/refunds using the original payment reference, merchantAccount and an amount below capture in the authorization currency. Each BalanceAccount split requires its own reference and debits the named user or platform account. Refunded commission debits the liable account, which also bears fees by default. Adyen credits the multi pay-in account to offset the withholding. REFUND reports the request outcome asynchronously, and balance webhooks track postings. Neither establishes customer receipt. [1][2] Ordinary online refunds return funds to the customer and allocate liability only to originally credited accounts, using original split pspReference values and subject to payment-method support. [3] Both strongly recommend explicit partial splits. In the split-logic pilot, absent instructions, the matching store profile then platform default take precedence. Failing both, a partial refund falls entirely on the liable account. The capture ratio requires a full refund of one full capture with splits, including an overcapture. The older authorization-ratio rule outside the pilot addresses original-amount refunds only. [2][3][4] Split validation checks format only. A missing account or closed holder shifts the whole booking and fees to the liable account. [2][3]",
+      "sources": [
+        "source-adyen-docs-platforms-multi-pay-in",
+        "source-adyen-docs-platforms-multi-pay-in-refunds",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-refunds",
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/multi-pay-in/2026-12-27.md",
+          "lines": "19-20,84-94,100-107"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/multi-pay-in/refunds/2026-12-27.md",
+          "lines": "19-25,29-41,51-60,540-548,844-857,1485-1489,1733-1745"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-refunds/2026-12-27.md",
+          "lines": "21-35,47-51,61-70,550-558,854-860,868-869,899,1053,1163-1166"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,44-70"
+        }
+      ],
+      "gaps": "The ordinary online summary links only September. December's generic tracking prose says credited, but its restrictions, split table and outgoing negative example show debits. The multi pay-in overview mixes EUR deductions with a USD credit in one example without explaining FX."
+    },
+    {
+      "id": "D2",
+      "answer": "For an outgoing bank payout, balancePlatform.transaction.created confirms the source balance was debited. Match the negative amount and source account to data.transfer.id. A 2xx transfer ID or balancePlatform.transfer.created indicates a request, and authorised only reserves funds. [1][2][3] An outgoing balancePlatform.transfer.updated with data.status=booked records deduction and dispatch toward the instrument, with an accounting events[].transactionId. Beneficiary receipt is still unconfirmed. A review can intervene, instant payouts can fail and regular or wire payouts can be returned. Instant credit has separate tracking.status=credited confirmation. An estimated arrival or tracing ID does not confirm credit. [1][3] No ordering check is required by these pages. The guide counts webhooks sent for that transfer including the current one. The schema marks data.sequenceNumber optional, starting at 1 and increasing per transfer to help reconstruct out-of-order deliveries. [1][4]",
+      "sources": [
+        "source-adyen-docs-platforms-custom-payouts-on-demand-payouts",
+        "source-adyen-docs-platforms-transfer-transactions-track-webhooks",
+        "source-adyen-docs-platforms-payout-webhooks",
+        "source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/custom-payouts/on-demand-payouts/2026-12-27.md",
+          "lines": "56-73,455,1814-1827"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/transfer-transactions/track-webhooks/2026-12-27.md",
+          "lines": "21-23,77-85,95-108,120-127"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/payout-webhooks/2026-12-27.md",
+          "lines": "36-48,66-73,142-144,329-338,438-447,565-575,834-840,954-967,1115-1117,1219-1222,1231-1237"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "5-9,52,65-69,95-98"
+        }
+      ],
+      "gaps": "The payout and transaction webhook summaries point to September. The December on-demand guide explains the count but leaves optionality to the updated-event schema. Its singular event label corresponds to events in that schema."
+    },
+    {
+      "id": "D3",
+      "answer": "Ship only after successful capture. If the shopper never returns, wait for the AUTHORISATION webhook. With success=false cancel the order and notify the shopper. With success=true notify them and proceed with the order, withholding shipment until capture. A returning shopper's /payments/details result of Pending or Received also requires the webhook. [1] Capture may be automatic, immediate or delayed, or manual. For manual or delayed automatic capture, capture within seven days of authorization or it expires. Cancel an authorization you won't capture. One partial capture permanently releases the balance, so it cannot be collected later against that authorization. [1][2]",
+      "sources": [
+        "source-adyen-docs-payment-methods-revolutpay-api-only",
+        "source-adyen-docs-payment-methods-revolutpay"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/revolutpay/api-only/2026-12-27.md",
+          "lines": "905-907,944-963,965-975"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/revolutpay/2026-12-27.md",
+          "lines": "32-34"
+        }
+      ],
+      "gaps": "The overview's unsupported multiple-partial-capture marker points to an absent note. The API-only guide explicitly settles this point."
+    },
+    {
+      "id": "D4",
+      "answer": "No. Payout Service sends third-party bank payouts via Transfers POST /transfers with amount and currency, source balanceAccountId, category=bank and priority or priorities. One-off counterparty.bankAccount carries accountHolder (fullName, address, reference and dateOfBirth for individuals) and country/currency-specific accountIdentification, e.g. IBAN. [1] For reuse, tokenize eligible details separately through Checkout POST /payments with zero value, shopperReference, enablePayOut=true, storePaymentMethod=true and recurringProcessingModel=Subscription. Save the authorized token with shopperReference. Tokenization does not validate the bank account. [2] The transfer example supplies counterparty.bankAccount.storedPaymentMethodId and that shopperReference as accountHolder.reference alongside name and address. [1] Platforms creates a separate resource via Legal Entity Management POST /transferInstruments with type=bankAccount, the owning legalEntityId and local bankAccount details. Check problems and verification. Its id targets sweeps or, for an on-demand payout to the user's own verified bank, counterparty.transferInstrumentId in POST /transfers. Check sendToTransferInstrument per instrument from LEM v3. [3][4] Transfer acceptance and completion are separate. [5]",
+      "sources": [
+        "source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request",
+        "source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-manage-bank-details",
+        "source-adyen-docs-platforms-manage-transfer-instruments",
+        "source-adyen-docs-platforms-custom-payouts-on-demand-payouts",
+        "source-adyen-api-explorer-transfers-latest-post-transfers"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payouts/payout-service/pay-out-to-bank-accounts/bank-payout-request/2026-12-27.md",
+          "lines": "21-35,46-74,87-120,816-854,3900-3902"
+        },
+        {
+          "path": "raw/adyen/docs/payouts/payout-service/pay-out-to-bank-accounts/manage-bank-details/2026-12-27.md",
+          "lines": "21-39,43-54,60-78,710-715,1147-1152"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md",
+          "lines": "21-36,42-59,381-412"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/custom-payouts/on-demand-payouts/2026-12-27.md",
+          "lines": "19-29,37-44,81-89"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/transfers/2026-12-27.md",
+          "lines": "9-25,44-58,64-65,295-312,315-316,399-400"
+        }
+      ],
+      "gaps": "The token example omits accountIdentification and both priority fields despite the guide's required or conditional rows. The v4 table also marks identification required and calls both priority fields required for bank despite 'No' flags. One-off omits the table's holder reference. These examples cannot settle validation. The token guide's explicit non-validation warning qualifies its 'active, chargeable' language."
+    },
+    {
+      "id": "D5",
+      "answer": "No. Adyen's EU and US interest-bearing statement rows require Annual Percentage Yield Earned (APYE), the number of days in the statement cycle and the interest earned for that cycle in the account's currency (EUR for the EU row, USD for the US). They also list the payer or payee and post-transaction balance, already part of ordinary transaction detail. [1][2] Preserve Adyen API data unchanged, add the platform's information and submit the template for Adyen approval. Keep regional disclosures separate. The EU requires the Depositor Information Sheet reference and Dutch guarantee disclosure for eligible funds up to EUR 100,000. The US requires the approved no-FDIC-insurance/no-federal-guarantee wording, including the conditional cash-sweep exception. [1][2]",
+      "sources": [
+        "source-adyen-docs-business-accounts-compliance-guidelines-account-statements",
+        "source-adyen-docs-platforms-compliance-financial-products-account-statements"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/compliance-guidelines/account-statements/2026-12-27.md",
+          "lines": "19-27,45-50,67-94,252-265,271-301"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/compliance-financial-products/account-statements/2026-12-27.md",
+          "lines": "19-27,67-94,258-271,277-303,355-357"
+        }
+      ],
+      "gaps": "Both guides use 'dollar amount' in the shared prose but specify the account currency in the detailed required-data row. The summaries abbreviate the interest fields."
+    },
+    {
+      "id": "D6",
+      "answer": "Use the instrument's own transferInstrumentId in GET or PATCH /transferInstruments/{id}. The Legal Entity Management web service user needs both Manage LegalEntities via API and Balance Platform BCL Legal Entity role. The Platforms guide says PATCH only changed fields, e.g. a corrected IBAN. The ID and existing payout references survive. Even on HTTP 200, check problems for bank verification issues. [1] Customer Area lists user instruments but the specific guide limits direct management to company payout accounts. Manage account holders & legal entities requires Balance platform base role. Managing payout accounts also requires Merchant manage bank accounts. [1][2] Verify sendToTransferInstrument per bank account from LEM v3 and check allowed and enabled. [3][4] Changed user data triggers rechecks. Legal-entity details such as address or ownership trigger verification, and changing the main entity type reruns all checks despite retained instruments. Legal-entity or account-holder edits can temporarily disable payment methods. Existing capabilities may continue during review or an active deadline but unresolved failures can disable them. [5][6][7] DELETE is irreversible. Future scheduled and on-demand payouts to that ID fail. Recreate and retarget if needed. For company rotation, add and verify the replacement, redirect payouts and confirm receipt before deleting the old instrument. [1]",
+      "sources": [
+        "source-adyen-docs-platforms-manage-transfer-instruments",
+        "source-adyen-docs-account-user-roles",
+        "source-adyen-docs-platforms-custom-payouts-on-demand-payouts",
+        "source-adyen-docs-platforms-verification-overview-capabilities",
+        "source-adyen-docs-platforms-verification-overview",
+        "source-adyen-docs-platforms-manage-legal-entities",
+        "source-adyen-docs-platforms-payment-methods-customer-area"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md",
+          "lines": "21-38,381,399-412,418-422,617-639,932-953,955-961,1131-1137,1150-1162"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "99,232,244-246"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/custom-payouts/on-demand-payouts/2026-12-27.md",
+          "lines": "37-44,86-88"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-overview/capabilities/2026-12-27.md",
+          "lines": "36,106-109,120-122"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-overview/2026-12-27.md",
+          "lines": "46-54,70-74,98,177-191"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/manage-legal-entities/2026-12-27.md",
+          "lines": "697-699,1084-1108"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/payment-methods/customer-area/2026-12-27.md",
+          "lines": "101-115,215-230"
+        }
+      ],
+      "gaps": "The role catalog broadly mentions instrument changes while the dedicated Customer Area guide limits direct management. No December PATCH operation was in the pin register. The guide does not enumerate bank fields that automatically revoke verification or promise uninterrupted payout eligibility."
+    }
+  ]
+}

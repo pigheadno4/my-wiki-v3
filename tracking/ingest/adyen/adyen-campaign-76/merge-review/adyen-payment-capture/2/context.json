@@ -1,0 +1,83 @@
+{
+  "prior": "---\ntitle: \"Adyen payment capture\"\ntype: concept\ncategory: technology\ntags: [adyen, online-payments, capture, authorization, webhooks]\n---\n\n## Adyen payment capture\n\nAdyen captures online payments automatically without delay by default. For payment methods that support separate capture, a merchant can use delayed automatic capture or manual capture after authorization.\n\n## Manual and partial capture\n\nA manual capture request identifies the authorization and the amount to capture. Its immediate `received` response is asynchronous acknowledgment, so webhook processing is required to determine the outcome. A single partial capture cancels the unclaimed amount; multiple partial captures retain the balance and require separate enablement.\n\n## Outcome boundary\n\nA successful `CAPTURE` webhook means the request was valid and submitted onward, not that rejection is impossible. A rare later `CAPTURE_FAILED` event can report a card-scheme or issuer rejection. Refusal details are operational evidence and must not be exposed to shoppers.\n\n## December 27, 2026 guide revisions\n\n> [!info] Documentation changes\n> September 15 described timing overrides for methods supporting separate capture. December 27 makes the distinction explicit. Direct capture (`SALE`) is immediate at authorization, even if manual or delayed timing is configured. Only separate capture (`AUTH`) uses timing settings. A payment-level setting overrides the account default for that payment. Timing alone never changes the flow. PayPal and, in Adobe Commerce, SEPA payments are the documented exceptions to the restriction on switching flows. [[source-adyen-docs-online-payments-capture]]\n\n## Related\n\n- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]] — 2026-11-02 Checkout API v72 TEST endpoint reference for full or partial capture requests, payment versus capture references, required amount and merchant account, conditional split data, and asynchronous `received` boundary.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[adyen]] — provider overview and knowledge status",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 45,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-capture-request]] — 2019-modified SFTP Capture request `SL` schema for original-payment PSP reference and amount/exponent/currency, with optional airline-data route and outcome boundary (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 96,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-capture-request-capture-with-airline-data]] — SFTP Modification/Capture airline-data sub-line guide with conditional leg and passenger records and example-only capture reference context (webpage snapshot, 2026-09-15).",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 83,
+        "passage": "> **Checkout v72.** For integrations continuing to send enhanced scheme data, replace the old `additionalData` fields before upgrading. Submitting those fields in a v72 payment request causes a validation error. For automatic or delayed automatic capture, send `enhancedSchemeData` in `/sessions` for Sessions or `/payments` for Advanced. With manual capture, both flows use the capture request. [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-checkout-api-v72]] [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data]]",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3130,
+        "passage": "- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-l2-l3]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Level 2/3 enhanced scheme data for eligible US Mastercard and Visa transactions through Checkout API Sessions, Advanced and manual capture requests.",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 70,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-after-payment-transactions-component]] — 2026-09-15 Marketplace-path Platform Experience Transactions Overview/Details guide for account-holder-scoped sessions, balance-account views, first-100 CSV export and role-gated refund requests; UI status is not final refund proof.",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 46,
+        "passage": "> **December 27 pilot.** For refund requests without split instructions, Adyen first applies any applicable default refund logic configured for the balance platform. In its absence, Adyen uses the capture ratio only when refunding one full capture in full, including an overcapture. Otherwise Adyen debits the whole refund from the marketplace’s liable balance account, including for refunds of partial captures. Verify pilot enrollment. This guidance establishes no new support for separate authorization and capture. [[source-adyen-docs-marketplaces-multi-pay-in-refunds]]",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 14,
+        "passage": "The guide covers Terminal API payment terminals and Mobile solutions, plus standalone terminals. A sub-merchant's store can hold `subMerchantData` through Management API. Standalone terminals must use this store route. Integrated terminals can use store configuration, per-request Terminal API fields, or both; request fields override store data when both are present. Request-supplied fields belong to Terminal API payment and referenced/unreferenced refund requests. Non-Terminal-API modifications use data from the initial payment. The source distinguishes store-configured `subMerchantData.id` (15-character maximum) from Terminal API `subMerchantId` (19-character maximum); details and requiredness stay in the source.",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-refunds.md",
+        "line": 17,
+        "passage": "> The September unreferenced refund tables left `reference` unmarked. All five December variants require the merchant’s refund reference. This is distinct from the original payment reference. On `REFUND_WITH_DATA`, `originalReference` identifies the unreferenced refund request and `pspReference` identifies its capture. [[source-adyen-docs-online-payments-refund]]",
+        "scope": [
+          "adyen-2608"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 26,
+        "passage": "The guide says surcharges cannot be applied to authorization adjustments or overcaptures, and the surcharge cannot exceed the amount disclosed at purchase. Capture and refund requests for a surcharged transaction use the full amount including the surcharge. Documentation and API examples do not prove current availability, merchant eligibility, production enablement, compliant configuration, or transaction success.",
+        "scope": [
+          "adyen-2608"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures": "54246524fbbe9fba522689fe02992635e8b3190466bbaeddf7a3f1cafc8dff34"
+    },
+    "supplement_sha256": "54246524fbbe9fba522689fe02992635e8b3190466bbaeddf7a3f1cafc8dff34"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 49,
+      "text": "Limits that are aggregated at higher levels are not returned in the response."
+    },
+    {
+      "line": 55,
+      "text": "The calculation includes all transactions in the interval, including transactions that occurred before you created the rule."
+    },
+    {
+      "line": 60,
+      "text": "Authorized transactions count toward the limit, whether they are captured or not."
+    },
+    {
+      "line": 60,
+      "text": "If an authorization expires or is fully canceled, Adyen releases both the amount and the transaction count back to the available limit."
+    },
+    {
+      "line": 60,
+      "text": "Partially canceled and refunded transactions continue to count toward the count limit."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen Business Accounts guide describes how a platform can check outgoing transfer amount and count limits during an active interval. GET /balanceAccounts/{id}/limits requires the user’s balance account ID. Optional transactionRuleId selects a rule. If omitted, Adyen returns the applicable limit using a hierarchy linked from Issuing (lines 21–32, 66–71).",
+  "details": "The platform needs an Adyen for Platforms integration with business accounts, Configuration API access with the Bank Manage TransactionRules role and a rule using totalAmount or matchingTransactions. Only balance-account aggregation qualifies. Adyen excludes matchingValues combined with matchingTransactions, higher-level aggregation and blockList rules (lines 46–51).\n\nAdyen includes transactions earlier in the interval than rule creation. Authorizations consume amount and count regardless of capture. Expiry or full cancellation restores both. Partial cancellation or refund restores only the canceled or refunded amount, leaving the transaction counted (lines 55–60).\n\nThe response gives calculatedAt and reports limit, spent, remaining, source and interval for each returned amount or count limit. Although source can identify a transfer limit, the guide does not establish complete coverage of transfer controls (lines 48–51, 90–102). Rolling and sliding durations have a 90-day maximum or equivalent. Fixed resets use CET in the descriptions, while timezone defaults to UTC and the example uses timeZone with CST (lines 109–125, 155–163, 177–185).",
+  "change": "On 2026-09-15, lines 53–58 described authorization-based usage regardless of capture and said expiry or cancellation restored the amount or count. On 2026-12-27, lines 55–60 retain authorization-based usage, explicitly include transactions earlier in the same interval than rule creation and distinguish full cancellation or expiry, which restores both amount and count, from partial cancellation or refund, which restores only the affected amount. The earlier general cancellation wording cannot support restoring a count after partial cancellation. Access, exclusions, rule selection and response fields remain unchanged (2026-09-15 lines 44–49, 64–69, 88–100 and 2026-12-27 lines 46–51, 66–71, 90–102). Neither capture establishes when the clarified behavior took effect.",
+  "caption": "The 2026-12-27 Adyen Business Accounts guide explains how platforms can check available outgoing transfer amount and count limits for a user’s balance account.",
+  "answers": [
+    "A platform with Business Accounts, Configuration API access under the Bank Manage TransactionRules role and a totalAmount or matchingTransactions rule can call GET /balanceAccounts/{id}/limits with the balance account ID. Optional transactionRuleId selects a rule. Otherwise Adyen uses the linked Issuing hierarchy. Only balance-account aggregation qualifies. The calculation excludes matchingValues combined with matchingTransactions, and blockList has no limits (2026-12-27 lines 46–51, 66–71). Adyen counts authorizations regardless of capture across the interval, including transactions before rule creation. Expiry or full cancellation restores amount and count. Partial cancellation or refund restores only the affected amount and leaves the transaction counted (2026-12-27 lines 55–60). The timestamped figures do not prove that every transfer control is shown or that a transfer will succeed or settle (2026-12-27 lines 21–32, 48–51, 90–102).",
+    "The 2026-09-15 guide described expiry and cancellation generally and did not specify how earlier transactions in the interval, partial cancellations or refunds affected usage (lines 53–58). The 2026-12-27 guide explicitly includes pre-rule transactions within the interval. Expiry or full cancellation restores both amount and count. Partial cancellation and refunds restore only the canceled or refunded amount. Authorization still counts regardless of capture (lines 55–60). The prerequisites, exclusions and GET selection rules remain the same (2026-09-15 lines 44–49, 64–69 and 2026-12-27 lines 46–51, 66–71). It would be unsafe to assume that creating a rule starts usage at zero, that a refund restores a transaction count or that the capture date marks a change in live behavior."
+  ]
+}

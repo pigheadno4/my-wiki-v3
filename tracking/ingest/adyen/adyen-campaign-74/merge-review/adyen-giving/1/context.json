@@ -1,0 +1,75 @@
+{
+  "prior": "---\ntitle: \"Adyen Giving\"\ntype: concept\ncategory: technology\ntags: [adyen, giving, donations, checkout]\n---\n\n## Overview\n\nAdyen Giving lets a shopper make a separate donation transaction using the payment method used for an original purchase. The captured Advanced-flow guide covers fixed-amount and round-up donations through either Web Components or a merchant-built API-only form.\n\n\n\n## In-person terminal route\n\nFor Adyen POS Giving, a merchant runs a Customer Area campaign for an onboarded nonprofit and selected merchant accounts/stores. After an eligible in-store purchase, the terminal initiates a separate donation using the original payment method; Adyen says the full donation settles directly to the nonprofit's bank account with Adyen covering fees. One-step uses one shopper card presentation but remains two transactions; two-step uses two presentations and can expose a donation receipt through Terminal API transaction status. Donation outcome belongs to the merchant `DONATION` webhook, not the purchase `PaymentResponse`; donations cannot complete offline even when the purchase uses offline processing. Terminal software/model, region/currency, method and nonprofit gates remain in the POS source. This route is separate from Web Components, Sessions and Advanced online Giving flows. [[source-adyen-docs-point-of-sale-donate]]\n## Advanced-flow routes\n\nThe Web Components route presents the Giving Component after the original payment. The API-only route lets the merchant present a donation option before or after checkout, then sends the donation request after the original payment is authorized; a post-checkout request follows shopper confirmation. Both routes depend on supported payment methods, an active campaign, the documented Customer Area role and webhooks, and their stated minimum integration versions. The Adyen Giving merchant `DONATION` webhook provides the donation outcome; iDEAL delivery may take a day or more. The 2026-09-15 guide's Web Components sequence also points to Sessions-flow setup despite its Advanced-flow heading, so exact implementation steps require route-specific verification.\n\n## Sessions-flow routes\n\nThe 2026-09-15 Sessions guide covers Web Drop-in and Components on Web v6.36.0 or later with Checkout API v72 or later. After a successful original payment, an eligible shopper can be shown an active donation campaign; the UI handles the separate donation flow without donation-specific `/sessions` parameters. Optional `donation` configuration carries client callbacks, while the Adyen Giving merchant `DONATION` webhook provides the donation outcome. Components can place the donation form in a separate container by disabling `autoMount`; Drop-in manages its form in the Drop-in container. The separate Advanced-flow guide's Component sequence points into Sessions setup, so its explicit API steps should not be read as this Sessions route.\n\n## Web version boundary\n\nThe captured Advanced-flow guide lists Web Components v5.0.0 or later and describes a Giving Component. The separate Web v6 upgrade guide says that from v6 onward an Adyen Giving integration must use the Giving Campaign Manager Component. These statements overlap for v6, and the snapshots do not explain how the two Components relate. Treat the Advanced-flow Component steps as guide-scoped and verify the version-specific route before implementation. [[source-adyen-docs-online-payments-donations-integration-options-advanced-flow]] [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6]]\n\n## Campaign link rendering\n\nIn Web 6.50.0, Donation renders the nonprofit link only for a URL that parses with an HTTP or HTTPS scheme. The campaign information remains visible without a link if the URL is missing or invalid. This controls presentation, not campaign eligibility or donation outcome. [[source-github-adyen-web]]\n\n## December 27, 2026 guide revisions\n\nThe December 27 peak-season guide describes Adyen matching donations made through its platform in 2026. The revised guide retains coverage of fees and direct settlement of the full donation to the nonprofit. Keep the matching claim tied to 2026. [[source-adyen-docs-industries-peak-season-giving]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-donations]] — 2026-09-15 Platforms Giving overview for account-holder campaigns, separate online/POS donations, nonprofit settlement model, eligibility, lifecycle and terminal-version gates; no observed donation outcome.\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-donations-create-manage-campaigns]] — 2026-09-15 platform account-holder Giving campaign setup and lifecycle guide for Customer Area and Management API, channel-specific configuration, eligibility and one-way status transitions.\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 36,
+        "passage": "In `@adyen/adyen-web@6.49.0`, Sessions `beforeSubmit` rejection takes a cancellation path for Apple Pay, Google Pay, Amazon Pay, and ANCV rather than notifying the merchant through `onPaymentFailed`. Apple Pay and Google Pay still complete their wallet-facing failure responses. This does not suppress genuine payment failures. In the redirect-return path, `checkout.submitDetails()` already passed no Component to `onAdditionalDetails`; the callback type now explicitly permits `undefined`.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 38,
+        "passage": "Declining a Sessions donation attempts token cancellation before reporting `onDonationSuccess({ didDonate: false })`. The flag describes the shopper's decision, not confirmation that cancellation succeeded. Successful cancellation can update Session continuation data. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]] for exact release evidence.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3291,
+        "passage": "- [[source-adyen-docs-online-payments-donations]] — Adyen Giving online-donation guide covering campaign setup, shopper opt-in, eligible methods and currencies, and integration routes (webpage snapshot, 2026-09-15).",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-peak-season-readiness.md",
+        "line": 10,
+        "passage": "Adyen’s peak-season readiness documentation is a cross-topic preparation hub for payment-volume spikes. Its dated overview combines Adyen operational-readiness statements with merchant planning routes for online payments, in-person payments, risk and disputes, refunds and payouts, platforms, Giving, and status/help. Seasonal schedules, resources and capacity descriptions must be read as snapshot claims rather than current service commitments.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 876,
+        "passage": "- [[source-adyen-docs-platforms-online-payments-donations-online]] — 2026-09-15 Platforms API-only Giving route for user-store donation campaigns, original-payment token and separate nonprofit donation transaction with DONATION-webhook outcome.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-review-page-checkout.md",
+        "line": 49,
+        "passage": "> At the exact 6.45.0 SHA, ADR-0004 says `askDonation` needs a type cast, but both retained response types include it. ADR-0003 describes `core.update` with the remaining-order callback, but `processPayment` only calls `onOrderUpdated`. The broad PayByBankPix exclusion also differs from its branch-specific implementation. For these details use the retained code, not the ADR shorthand; immutable documents remain unchanged.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-review-page-checkout.md",
+        "line": 55,
+        "passage": "Configuring `onAction` also changes ordinary mounted UIElement response handling even without `onReview`; it is not merely an observer. Donation presentation after `processPayment` is merchant-owned, using returned donation eligibility rather than assuming automatic setup.",
+        "scope": [
+          "adyen-1913",
+          "adyen-1914"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-platforms-donations": "b0f5b4c4ac17998c796a89a13681fda0371d75e9d6072ccfe1291cb4f16800e8",
+      "source-adyen-docs-platforms-donations-create-manage-campaigns": "bd250467f8531f21ffa2347f50857b816d30d65ae4844aa0c0ee30bfd9a72609"
+    },
+    "supplement_sha256": "28995886620903fc722cbf28d959ed94c83f3dc7354db811578ec860a90bf5b4"
+  }
+}

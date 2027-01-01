@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 32,
+      "text": "Before making a transfer in the European Economic Area (EEA) or UK, you must perform"
+    },
+    {
+      "line": 171,
+      "text": "Required for transfers within the European Economic Area (EEA) or UK."
+    },
+    {
+      "line": 176,
+      "text": "The fields that you need to send in this object are determined by the `accountIdentification.type`."
+    },
+    {
+      "line": 2012,
+      "text": "Here is an example of a cross-border wire transfer of EUR funds to a bank account in the US."
+    },
+    {
+      "line": 3027,
+      "text": "If the transfer request is successful, you receive an **HTTP 2XX** response containing an `id` of the transfer request."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen Business Accounts guide covers sending funds from a source balance account to a third-party bank account. It excludes wallets and cards. The platform needs Transfers API credential roles, transfer and transaction webhook subscriptions, and source account transfer enablement through Adyen. The user needs sendToThirdParty allowed and enabled (lines 23–37).",
+  "details": "Adyen recommends checking routes for new counterparties and validating bank details with POST /validateBankAccountIdentification. HTTP 200 confirms valid details. The failure examples show 422 and invalidFields (lines 39–161).\n\nBefore a transfer within the EEA or UK, perform Strong Customer Authentication. Include WWW-Authenticate on POST /transfers with SCA realm Transfer and auth-param1 containing Base64-encoded sdkOutput from the Authentication SDK (lines 32, 167–171).\n\nSupply amount and currency, source balanceAccountId, category bank, priority and counterparty.bankAccount. Include accountHolder.fullName and type-specific accountIdentification, plus accountHolder.address for cross-border transfers. Priority affects speed and fees (lines 172–180). Several cross-border SDK examples conflict with these requirements (lines 2010–2519).\n\nHTTP 2XX with an id confirms request success. Follow outgoing bank transfer webhooks for status. Optional review requires review.numberOfApprovalsRequired set to 1 and team approval before processing continues. The review prose has missing words (lines 3027–3039, 3630–3636).",
+  "change": "Conflict within the 2026-12-27 cross-border examples affects implementation. The 2026-09-15 EUR wire to a US bank used numberAndBic inside accountIdentification and wire priority (lines 1047–1094, 1120–1144). The 2026-12-27 caption, both curl examples and earlier Java example retain that pattern (lines 2010–2059, 2521–2562, 2588–2612). Yet the newer Java v38.0.0 example uses an empty Australian local identification object, and Python v14.0.0 and Ruby v11.0.0 put the identification fields outside the empty object. All three omit priority (lines 2061–2115, 2378–2464). These examples cannot override the required fields in lines 175–177.\n\nThe 2026-09-15 requirements and request table did not specify SCA (lines 21–38, 160–174). The 2026-12-27 guide explicitly requires prior SCA and the WWW-Authenticate request header for transfers within the EEA or UK (lines 32, 167–171). The general transfer success wording broadens from HTTP 200 OK on 2026-09-15 (line 1559) to HTTP 2XX on 2026-12-27 (line 3027). Both retain the request id and webhook status distinction. Bank-only scope, recommended route checks and validation, cross-border address requirements and optional one-approval review remain in both captures (2026-09-15 lines 25–48, 95–97, 169–171, 1563–1571, 2114–2120, 2026-12-27 lines 27–51, 98–100, 175–177, 3031–3039, 3630–3636).",
+  "caption": "The 2026-12-27 Adyen Business Accounts guide covers third-party bank transfer requests, including EEA and UK authentication requirements.",
+  "answers": [
+    "The 2026-12-27 guide limits this flow to third-party bank accounts. The platform needs Transfers API credential roles, transfer and transaction webhook subscriptions and an enabled source balance account. The user must have sendToThirdParty allowed and enabled. Route lookup and account validation are recommended (lines 23–55). For transfers within the EEA or UK, perform SCA first and send WWW-Authenticate with SCA realm Transfer and the Authentication SDK’s Base64-encoded sdkOutput in auth-param1 (lines 32, 167–171). POST /transfers requires amount and currency, source balanceAccountId, category bank, priority and counterparty.bankAccount with the holder’s full name and type-specific account identification. Cross-border transfers also require the holder’s address (lines 172–177). The newer cross-border SDK examples contain omissions and misplaced fields despite those requirements (lines 2012–2059, 2093–2114, 2409–2419, 2453–2463). Optional review permits one additional approval and requires a team member to approve before processing continues (lines 3031–3039, 3630–3636). Validation HTTP 200 confirms bank details. Transfer HTTP 2XX with an id confirms request success only. Adyen reports transfer status by outgoing bank transfer webhooks, so neither response proves bank receipt (lines 98–100, 3027).",
+    "The 2026-12-27 guide adds explicit prior SCA and a conditional WWW-Authenticate header for transfers within the EEA or UK (lines 32, 171), absent from the 2026-09-15 requirements and request table (lines 21–38, 160–174). This does not establish when the rule took effect. The general transfer response changes from HTTP 200 OK (2026-09-15 line 1559) to HTTP 2XX (2026-12-27 line 3027). Both distinguish request success from webhook-reported transfer status. Validation still specifies HTTP 200, and optional review already used 2XX and required one team approval (2026-09-15 lines 95–97, 1563–1571, 2114–2120, 2026-12-27 lines 98–100, 3031–3039, 3630–3636). The December examples separate newer and earlier SDK versions. Both local IBAN curl examples show the SCA header, but its omission from SDK or review examples establishes neither automatic handling nor an exemption (2026-12-27 lines 197–200, 227–280, 669–672, 3045–3085). The newer cross-border SDK examples cannot establish that priority or nested identification became optional. The request tables and US wire curl examples preserve those fields (2026-09-15 lines 169–171, 1082–1089, 2026-12-27 lines 175–177, 2047–2054, 2093–2114, 2409–2419, 2550–2557)."
+  ]
+}

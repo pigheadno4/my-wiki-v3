@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-3026",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"GET /transactionRules/{transactionRuleId} — Get a transaction rule | Adyen\"\ntype: source\ndate_ingested: 2026-11-03\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)/2026-12-27.md\"\n  - \"adyen/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)/2026-11-03.md\"\ntags: [adyen, balance-platform, issuing, transaction-rules, api-explorer]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen Balance Platform API Explorer documents GET /transactionRules/{transactionRuleId} on the TEST v2 server. The caller supplies the rule’s unique string ID in the path to retrieve its configuration. No query parameters, request body or credential roles are specified. A 200 confirms request success. The response marks transactionRule optional. Reading a rule does not establish its evaluation or a transaction outcome (lines 5–27, 99–120).\n\n## Key takeaways\n\nWithin transactionRule, the table requires description, entityKey, interval, reference, ruleRestrictions and type. Both entityKey children are optional. Interval type is required. Rolling and sliding intervals require duration, capped at 90 days or equivalent (2026-12-27, lines 27–41, 45–47, 76).\n\nRule types include blockList, maxUsage, limitUsage, velocity and bypass. Only velocity and maxUsage are named for aggregationLevel, which defaults to paymentInstrument and must be at or below entityKey in the hierarchy (lines 28, 76).\n\nThe defaults are authorization for requestType and hardBlock for outcomeType. enforceSCA is allowed only for authentication or authorization. Failed or timed-out 3D Secure authentication results in decline. The restriction inventory and conditional requirements appear at lines 47–72, outcomes at lines 42–46 and 73, dates and status at lines 30 and 74–75, errors at lines 79–176 and examples at lines 178–279.\n\n> [!warning] Contradiction\n> Conflict. On 2026-11-03, line 42 allowed enforceSCA only for authentication. On 2026-12-27, line 42 also allows authorization. Both retain the 3D Secure prompt and decline on failure or timeout. December line 76 adds limitUsage to the four rule types in November line 76 and replaces their individual descriptions with a reference to further guidance. November line 76 instructed callers to supply overridesRule and leave ruleRestrictions empty for bypass, in tension with the general one-or-more-condition description at line 47. December retains lines 43 and 47 but omits the bypass instruction at line 76. The GET reference no longer states that exception and does not establish a change in bypass validation. The 2026-11-03 wiki overstated what entityKey necessarily contains. Both captures at lines 31–33 require the parent within a returned rule but mark entityReference and entityType optional. The operation, defaults, remaining schema rows and examples are unchanged (both dates, lines 5–41, 43–75, 79–279).\n\n## Related\n\n- [[adyen]] · [[adyen-issuing]]\n\n## Historical snapshot · 2026-11-03\n\nThe following summary and its line numbers refer to the 2026-11-03 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-11-03\n\nThis [[adyen]] Balance Platform API Explorer snapshot documents `GET /transactionRules/{transactionRuleId}`, a read of one transaction rule's details. The captured server is TEST `https://balanceplatform-api-test.adyen.com/bcl/v2`; the URL says `latest` while the server path identifies `v2`. See [[adyen-issuing]] for issuing and transaction-rule context.\n\n### Key takeaways · 2026-11-03\n\n- The only listed input is required string path `transactionRuleId`, the rule identifier. The page specifies no query parameters or request body. It does not name a caller role; 401 and 403 describe authentication and permission failures without a role list. [Raw: lines 5–17, 99–120]\n- A 200 labels the request successful and may return an optional top-level `transactionRule` object. Within an included rule object, `description`, `entityKey`, `interval`, `reference`, `ruleRestrictions` and rule `type` are table-required; `id`, `status`, `outcomeType`, dates and other fields are table-optional. `entityKey` contains the rule's resource type and reference, separate from the path rule ID, and can identify a balance platform, payment-instrument group, account holder, balance account or payment instrument. [Raw: lines 19–35, 43–47, 73–76]\n- The returned configuration can describe `blockList`, `maxUsage`, `velocity` or `bypass` rules; authorization is the default `requestType`, and `hardBlock` the default `outcomeType`. `scoreBased` requires a score between -100 and 100 and is disallowed for bank transfers; `enforceSCA` is limited to authentication requests. For velocity/max-usage accumulation, `aggregationLevel` defaults to payment-instrument level and must be at or below the `entityKey` hierarchy. [Raw: lines 28, 42–46, 73–76]\n- `interval.type` is required inside the table-required `interval` object. Rolling and sliding intervals conditionally require `duration`, capped at 90 days or equivalent; the table gives defaults for day, time and time zone. Some restrictions, including `matchingValues` and same-amount/counterparty checks, require velocity type, an interval and `matchingTransactions`. The full condition and operation inventory remains in the raw schema. [Raw: lines 35–41, 47–72]\n\n> [!warning] Contradiction\n> The `ruleRestrictions` description says this object contains one or more condition objects [Raw: line 47], while the `bypass` description says to supply `overridesRule` and leave `ruleRestrictions` empty [Raw: line 76]. This GET snapshot does not reconcile those instructions for constructing a bypass rule.\n\n- The 200 example depicts an active `blockList` rule scoped to a payment instrument; it illustrates response shape, not a guarantee that a queried rule exists, was evaluated for a transaction, blocked an authorization, or produced a payment or funds outcome. The page lists 400, 401, 403, 422 and 500 errors. Its generic 422 and 500 examples concern payment-instrument update/creation, so their details should not be treated as transaction-rule GET semantics. [Raw: lines 79–176, 178–278]\n- This read endpoint documents no idempotency key, mutation, deletion, propagation timing or asynchronous approval step. An `active` status and the date fields describe returned rule configuration; they do not prove current account eligibility, compliance, a particular transaction decision, capture, booking or settlement. The dated TEST snapshot does not establish a live environment's behavior. [Raw: lines 9–10, 19–76, 178–212]\n\n### Detail locators · 2026-11-03\n\n- Purpose, TEST v2 server and path parameter: pinned raw lines 5–17.\n- 200 response schema, rule scopes, restrictions, intervals, outcomes, defaults and limits: lines 19–76; success example: lines 178–212.\n- Error descriptions and response schemas: lines 79–176; generic error examples: lines 214–278.\n\n### Related · 2026-11-03\n\n- [[adyen-issuing]] — issuing card and rule context.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)/2026-11-03|GET transaction rule — captured 2026-11-03]]\n",
+  "quotes": [
+    {
+      "text": "Returns the details of a transaction rule.",
+      "location": "line 7"
+    },
+    {
+      "text": "The unique identifier of the transaction rule.",
+      "location": "line 17"
+    },
+    {
+      "text": "This value is only allowed when `requestType` is **authentication** or **authorization**.",
+      "location": "line 42"
+    },
+    {
+      "text": "Each object must have a value and an operation which determines how the values must be evaluated.",
+      "location": "line 47"
+    },
+    {
+      "text": "Possible values: **blockList**, **maxUsage**, **limitUsage**, **velocity**, **bypass**.",
+      "location": "line 76"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-3026-route",
+        "target_path": "wiki/concepts/adyen-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /transactionRules/{transactionRuleId} for retrieving one transaction rule’s configuration.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict. On 2026-11-03, line 42 allowed enforceSCA only for authentication. On 2026-12-27, line 42 also allows authorization. Both retain the 3D Secure prompt and decline on failure or timeout. December line 76 adds limitUsage to the four rule types in November line 76 and replaces their individual descriptions with a reference to further guidance. November line 76 instructed callers to supply overridesRule and leave ruleRestrictions empty for bypass, in tension with the general one-or-more-condition description at line 47. December retains lines 43 and 47 but omits the bypass instruction at line 76. The GET reference no longer states that exception and does not establish a change in bypass validation. The 2026-11-03 wiki overstated what entityKey necessarily contains. Both captures at lines 31–33 require the parent within a returned rule but mark entityReference and entityType optional. The operation, defaults, remaining schema rows and examples are unchanged (both dates, lines 5–41, 43–75, 79–279)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/balanceplatform/latest/get/transactionRules/(transactionRuleId)/2026-12-27.md",
+  "raw_sha256": "8d62b58f1e5d93a19684673ed95cb4b172b76d4506860beda0e46d262f45325f",
+  "status": "candidate_ready"
+}

@@ -16,10 +16,13 @@ This collected Braintree article is an overview of Visa and Mastercard chargebac
 ## Key takeaways
 
 - The page says card brands establish acceptable thresholds for chargebacks and reported fraud. If an account meets or exceeds a threshold in a calendar month, it can enter one or more monitoring programs and remain there until it meets the card brand's exit qualifications.
-- It defines the fraud ratio as fraud amount reported in a month divided by settled-sales amount in that month. It defines the chargeback or dispute ratio as the number of chargebacks opened in a month divided by the number of settled sales in that month.
+- It defines the fraud ratio as fraud amount reported in a month divided by settled-sales amount in that month. Its chargeback definition uses monthly counts of opened chargebacks and settled sales. Use the network-specific sales period below.
 - For the chargeback-ratio calculation described here, the page says card brands count only first chargebacks; pre-arbitrations or second chargebacks and retrievals are excluded.
 - Visa and Mastercard thresholds are described as similar but not identical. This overview provides no numeric threshold values and routes to separate Visa and Mastercard program articles for program-specific details.
 - Only when the merchant account is provided through Braintree does the page say Braintree's Disputes team will notify the merchant if the account is identified in a card-brand monitoring program. The page also describes Braintree proactive monitoring and the Disputes team as a resource; it does not establish notification for a differently provided account or guarantee prevention, remediation, or exit.
+
+> [!warning] Contradiction in the sales period
+> Applying a same-month denominator to both networks would misstate Mastercard’s ratio. The [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-frequently-asked-questions|December 26, 2026 FAQ]] uses the same month’s sales count for Visa and the prior month’s sales count for Mastercard. For example, June first chargebacks use June sales for Visa and May sales for Mastercard. See [[braintree-card-brand-monitoring]].
 
 > [!warning] Snapshot and authority boundary
 > This is Braintree-hosted guidance collected on 2026-09-16, with page metadata dated 2025-04-01. It is not independent or current Visa/Mastercard rule authority, a compliance determination, account enrollment proof, or evidence that any current numeric threshold, notification, remediation, or program-exit condition applies to a particular merchant. Consult the applicable current card-brand program rules and the account's responsible provider for operational decisions.

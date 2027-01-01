@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 40,
+      "text": "Set both MCC fields to the sub-merchant's four-digit merchant category code (MCC)"
+    },
+    {
+      "line": 42,
+      "text": "Adyen uses this top-level field to select an acquirer account based on its configured MCCs."
+    },
+    {
+      "line": 43,
+      "text": "Adyen uses this field in card scheme messages."
+    },
+    {
+      "line": 45,
+      "text": "For cancellations, captures, and refunds, Adyen automatically populates sub-merchant details from the initial payment."
+    },
+    {
+      "line": 70,
+      "text": "Do not send these data points manually."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen guide covers Checkout POST /payments authorizations by payment facilitators processing Visa, Mastercard and American Express transactions for sub-merchants. It treats the sub-merchant as Merchant of Record for these scheme data requirements. Registered facilitators using Adyen for Platforms are directed to separate guidance (lines 21–29, 85–86).",
+  "details": "For each authorization, provide the sub-merchant’s unique ID, accurate statement name and location as the transaction location. For Mastercard and American Express, obtain the required aggregator prefix from Adyen Support (lines 29–34).\n\nSend the same four-digit sub-merchant MCC in top-level mcc for acquirer-account selection and additionalData.subMerchant.subSeller1.mcc for scheme messages. Adyen reuses initial payment details for cancellations, captures and refunds (lines 38–45).\n\nUse subSeller1. Outside Adyen for Platforms, set additionalData.subMerchant.numberOfSubSellers to 1. The address and contact table requires taxId only in Brazil and postalCode without dashes only in Brazil, Canada, the United States and domestic in-person payments in Ireland (lines 47–66).\n\nThe guide says two account properties are collected automatically but lists three. Do not manually send paymentFacilitatorIds, amexCapnSubmitterId or aggregatorPrefix (lines 68–76). The test v72 example shows both MCC fields but omits Brazil’s taxId (lines 78–119).",
+  "change": "Conflict. On 2026-09-15, the guide required the sub-seller MCC only in Brazil and showed neither MCC field in its test request (lines 36–48, 73–104). On 2026-12-27, it instructs facilitators following this guide to send the sub-merchant’s four-digit MCC twice for every sub-merchant transaction. Top-level mcc selects an acquirer account based on configured MCCs. additionalData.subMerchant.subSeller1.mcc supplies scheme messages and cannot replace top-level mcc (lines 38–43, 54–58, 80–85, 104–116). The Brazil-only restriction still applies to taxId. The non-Platforms seller count remains 1, although the test example changes numeric 1 to the string \"1\" (2026-09-15 lines 45–48, 92 and 2026-12-27 lines 55–58, 106). Both captures retain the separate Platforms route, automatic reuse of initial payment details and the discrepancy between two stated and three listed automatic fields (2026-09-15 lines 19–23, 36, 58–66 and 2026-12-27 lines 21–25, 45, 68–76). The captures establish a documentation change without establishing an effective date or a change in API type enforcement.",
+  "caption": "Adyen’s 2026-12-27 Checkout POST /payments guide covers card-scheme data for payment facilitators processing sub-merchant transactions outside Adyen for Platforms.",
+  "answers": [
+    "The 2026-12-27 guide directs registered Adyen for Platforms facilitators to separate documentation. For each Visa, Mastercard or American Express sub-merchant authorization under this guide, the facilitator must send the sub-merchant’s unique ID, accurate statement name and transaction location in POST /payments. Mastercard and American Express require an aggregator prefix obtained through Support (lines 21–34, 85–86). Send the same four-digit sub-merchant MCC in top-level mcc for acquirer-account selection and additionalData.subMerchant.subSeller1.mcc for scheme messages. Neither field substitutes for the other (lines 38–43, 54–58). Use subSeller1 and, outside Platforms, set additionalData.subMerchant.numberOfSubSellers to 1. Brazil alone requires taxId, an 11-digit CPF or 14-digit CNPJ. A postal code without dashes is required only in Brazil, Canada, the United States and for domestic in-person payments in Ireland (lines 49–66). Do not manually send the listed account properties paymentFacilitatorIds, amexCapnSubmitterId or aggregatorPrefix, despite the guide counting only two (lines 68–76). Adyen reuses the initial sub-merchant details for cancellations, captures and refunds. This does not establish that those operations succeeded (line 45).",
+    "On 2026-09-15, the guide marked the sub-seller MCC as required only in Brazil and its test v72 request omitted both MCC fields (lines 36–48, 68–104). On 2026-12-27, facilitators following the non-Platforms card guide must supply the same four-digit sub-merchant MCC in both fields for every POST /payments transaction. Adyen uses top-level mcc to select an acquirer account based on configured MCCs and additionalData.subMerchant.subSeller1.mcc for scheme messages. Sending only the latter cannot satisfy the selection instruction (lines 38–43, 54–58, 78–86, 104–116). Both guides route registered Platforms facilitators separately, retain one seller outside Platforms, keep taxId Brazil-only and preserve the postal-code exceptions and automatic reuse of payment details (2026-09-15 lines 19–23, 36, 40–51 and 2026-12-27 lines 21–25, 45, 49–61). The test seller count changed from numeric 1 to the string \"1\" (2026-09-15 line 92 and 2026-12-27 line 106). That example alone establishes no new validation rule. Neither capture establishes when live routing behavior changed or guarantees authorization."
+  ]
+}

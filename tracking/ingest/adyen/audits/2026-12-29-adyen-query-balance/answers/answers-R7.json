@@ -1,0 +1,159 @@
+{
+  "batch": "R7",
+  "started": "2026-12-29T11:28:42Z",
+  "ended": "2026-12-29T11:33:00Z",
+  "answers": [
+    {
+      "id": "D1",
+      "answer": "The pay-in partner pays the customer. Arrange that process with the partner first. In the usual multi pay-in pilot flow, the partner withholds the refund from its next payout. The platform posts /payments/{paymentPspReference}/refunds against the original payment. Adyen debits the user or platform balance identified by splits[].account, debits returned commission and, by default, fees from the liable balance, and credits the multi pay-in account to offset the withholding. REFUND and the internal postings cannot prove customer receipt. [1][2]\nOrdinary online refunds return funds through Adyen. Explicit deductions are limited to originally credited accounts. Reuse the original split PSP references and check method support for partial or multiple refunds. The tracking section says “credited” but its outgoing example and split fields show a debit. [3][4]\nBoth guides strongly recommend explicit splits for partial refunds. Without them the split pilot checks the booking-date store rule then platform defaults. A partial refund otherwise falls entirely to the liable balance. Only an entire single full capture with splits, including overcapture, can use its capture ratio at that step. Outside the pilot an original-payment-sized refund may follow authorization splits, or debit the liable account if none existed. That rule leaves partial allocation unspecified. A nonexistent account or closed holder shifts the whole amount and fees to the liable account despite format validation. [2][3][5]",
+      "sources": [
+        "source-adyen-docs-platforms-multi-pay-in",
+        "source-adyen-docs-platforms-multi-pay-in-refunds",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-refunds",
+        "source-adyen-docs-online-payments-refund",
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/multi-pay-in/2026-12-27.md",
+          "lines": "19-24,84-94"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/multi-pay-in/refunds/2026-12-27.md",
+          "lines": "19-25,29-41,51-60,540-546,844-865,875-886,1477-1489"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-refunds/2026-12-27.md",
+          "lines": "21-35,39-51,61-70,550-556,854-860,868-869,899,1053,1163"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/refund/2026-12-27.md",
+          "lines": "25-27,45-52,659-671"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,44-70"
+        }
+      ],
+      "gaps": "The ordinary split-refunds summary still indexes September. The tracking section says “credited” but its outgoing example and split fields show a debit."
+    },
+    {
+      "id": "B1",
+      "answer": "No. Configuration API POST /transferRoutes/calculate (Balance Platform BCL role) is a recommended check for new recipients. By destination country or counterparty it lists supported currencies, priorities and requirements such as amount limits, address and bank identification. It neither authenticates nor initiates a transfer. Bank-detail validation is also separate. [1][2]\nEEA and UK bank transfers require SCA, transfer-enabled source, sendToThirdParty allowed and enabled, TransferService Webservice Initiate and transfer/transaction webhooks. With a registered device and Authentication SDK, authenticate either the initiator on POST /transfers (realm Transfer) or a reviewer. For reviewer SCA, the review guide requires the TransferService Approval role. Set review.numberOfApprovalsRequired=1 and review.scaOnApproval=true at creation. Challenge POST /transfers/approve (ApproveTransfers) for up to 500 eligible transferIds in one SCA. The SCA guide names received/pendingApproval, while the review-created webhook shows received/pending. [2][3][4]\nSend Base64 availability sdkOutput in WWW-Authenticate auth-param1, pass the 401 auth-param1 as SDK input, show amount and payee, authenticate and repeat the same body with authenticated sdkOutput within 10 minutes of initiation. The finalization examples mix bank and internal fields despite the explicit body-match rule. Initiation 2xx confirms authentication and request receipt. Approval calls for 200 with header status authorised. Verify authorised via balancePlatform.transfer.updated in either case. Authorization reserves funds without proving bank receipt. [3][4][5]",
+      "sources": [
+        "source-adyen-docs-business-accounts-send-funds-transfer-routes",
+        "source-adyen-docs-business-accounts-send-funds-make-transfer-request",
+        "source-adyen-docs-business-accounts-sca-for-funds-transfers",
+        "source-adyen-docs-business-accounts-send-funds-approve-cancel-transfers",
+        "source-adyen-api-explorer-transfers-latest-post-transfers"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/transfer-routes/2026-12-27.md",
+          "lines": "21-50,327-331,354-377,423-436,810-837"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/make-transfer-request/2026-12-27.md",
+          "lines": "27-51,98-100,165-177,3027-3039"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-12-27.md",
+          "lines": "21-46,125-157,625-641,676-694,1207-1218,1418-1459,1492-1521,1536-1549,1566-1572,2014-2048,2054-2061,2261-2263"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/approve-cancel-transfers/2026-12-27.md",
+          "lines": "21-32,42-62,263-274,504-512,580-588"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/transfers/2026-12-27.md",
+          "lines": "19-37,68-70,315-316,374"
+        }
+      ],
+      "gaps": "The SCA guide names received/pendingApproval, while the review-created webhook shows received/pending. The finalization examples mix bank and internal fields despite the explicit body-match rule."
+    },
+    {
+      "id": "B2",
+      "answer": "Pass-through books at settlement, so refund failures never appear in the Settlement Details Report (SDR). Sales day payout books at initiation. A failure reversed before the value date leaves no SDR entry, though Payment Accounting and Customer Area show RefundFailed. After the value date the SDR shows Refunded (debit) followed by RefundFailed (credit to the current payable batch if previously debited). Payment Accounting and Customer Area show AcquirerRefundFailed. Both failure paths show REFUND_FAILED. [1][2]\nBoth scenario descriptions say Adyen debits to reverse the debit, conflicting with the after-date SDR cell and both journal definitions, which say credit. [1][2] Separately, at 30 days without acquirer processing, RefundNotCleared automatically credits the prior debit even though the guide says the shopper received funds. Late clearing adds a new Refunded debit. Definitive failure adds no SDR entry despite the text saying “already debited” after that credit. REFUND_NOT_CLEARED is opt-in. [1][2]\nREFUND reports request processing. True means Adyen validated and forwarded to the scheme, false means validation failed. It proves neither external acceptance nor settlement, which has no dedicated success webhook. Rejection or reversal can follow. [1][3]",
+      "sources": [
+        "source-adyen-docs-account-sales-day-payout-upgrade-to-sdp",
+        "source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report",
+        "source-adyen-docs-online-payments-refund"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/account/sales-day-payout/upgrade-to-sdp/2026-12-27.md",
+          "lines": "21-25,31-41,48-50,56-63,87-108"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/settlement-reconciliation/transaction-level/settlement-details-report/2026-12-27.md",
+          "lines": "332,359-360,369-376"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/refund/2026-12-27.md",
+          "lines": "659-671,797-804,810-820"
+        }
+      ],
+      "gaps": "Both scenario descriptions say Adyen debits to reverse the debit, conflicting with the after-date SDR cell and both journal definitions, which say credit. Definitive failure adds no SDR entry despite the text saying “already debited” after that credit."
+    },
+    {
+      "id": "F1",
+      "answer": "No. In a PayPal marketplace inquiry (nonreceipt or not as described), the marketplace acts for the seller. It can make one partial offer per dispute via Customer Area or /acceptDispute with amount.currency (three-letter ISO) and amount.value (minor units, at most the original payment). The buyer must accept and PayPal must approve. Only then is the dispute resolved by a partial chargeback, linked in Customer Area within three days. An ended defense period in Adyen alone can leave PayPal open. [1]\nIf the buyer declines, PayPal escalates to a claim and sends a Notification of Chargeback. The usual 20-day inquiry can escalate earlier. Defense documents must wait for that notice. The marketplace then has 10 days to submit evidence once or accept the chargeback. Acceptance loses the dispute, opens a chargeback and forecloses defense. Although the inquiry list mentions a full refund, the guide warns against refunding an open dispute. [1]\nFor a defensible chargeback the merchant can accept or upload evidence. DisputeDefensePeriodEnded records acceptance. With acceptance and defense-period expiry, the general guide says the case closes as Lost. [2]",
+      "sources": [
+        "source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks",
+        "source-adyen-docs-risk-management-manage-disputes"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/risk-management/chargeback-guidelines/paypal-chargebacks/2026-12-27.md",
+          "lines": "19-26,32-55,84-103,105-115,179-199"
+        },
+        {
+          "path": "raw/adyen/docs/risk-management/manage-disputes/2026-12-27.md",
+          "lines": "50-64"
+        }
+      ],
+      "gaps": "Although the inquiry list mentions a full refund, the guide warns against refunding an open dispute."
+    },
+    {
+      "id": "E5",
+      "answer": "POST the JSON Terminal API request to /v1/merchants/{merchantAccount}/devices/{deviceId}/async with a Cloud Device API role key in X-API-Key. Both path IDs are required. deviceId must equal MessageHeader.POIID, using model-serial for a terminal or the SDK installation ID for Mobile. [1][2]\nThe operation defines 200 OK as device online and backend request sent. The integration guide calls this terminal receipt. Neither establishes payment success. A 308 indicates a different region. [1][3] Configure the event-notification webhook. Match the later SaleToPOIResponse by header identifiers and read PaymentResponse.Response.Result separately from terminal-state events. Save, acknowledge, then process once. A synchronous transaction-status request can retrieve the full response and receipt. Make that check automatically if neither payment nor timeout response arrives after 150 seconds. [3][4]",
+      "sources": [
+        "source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async",
+        "source-adyen-api-explorer-cloud-device-api-latest-overview",
+        "source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud",
+        "source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/cloud-device-api/latest/post/merchants/(merchantAccount)/devices/(deviceId)/async/2026-12-27.md",
+          "lines": "5-15,34-49"
+        },
+        {
+          "path": "raw/adyen/api-explorer/cloud-device-api/latest/overview/2026-12-27.md",
+          "lines": "13-19,24-35"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/choose-your-architecture/cloud/2026-12-27.md",
+          "lines": "171-189,213-225,229"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/notifications/event-notifications/2026-12-27.md",
+          "lines": "21-31,239-261,529-547,590-593"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "F5",
+      "answer": "No. GET requires the Management API—Payment methods read role and the merchantId path value. Pagination and businessLineId/storeId query filters are optional. HTTP 200 means the request succeeded. Only itemsTotal and pagesTotal are required at top level. data, _links and typesWithErrors are optional. Each returned payment-method item requires id. Its allowed, enabled and verificationStatus are optional. Adyen sets allowed to true after merchant screening to permit receiving payments. enabled separately indicates whether the method is switched on. Status may be valid, pending, invalid or rejected. If present, _links requires first, last and self, and nested associatedPaymentMethods entries require enabled, id and type. The response description separately calls businessLineId required for the platform model. [1]",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/get/merchants/(merchantId)/paymentMethodSettings/2026-12-27.md",
+          "lines": "5-14,18-30,34-51,63,72-75,81,107,118,197,202,214-220"
+        }
+      ],
+      "gaps": ""
+    }
+  ]
+}

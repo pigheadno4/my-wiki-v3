@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "We monitor and mitigate fraud and default risks across the users of your platform, and assume the responsibility for negative balances on their accounts."
+    },
+    {
+      "line": 36,
+      "text": "You must send [split information](https://docs.adyen.com/platforms/process-payments#split-transactions?target=\"_blank\") for all transactions at payment capture."
+    },
+    {
+      "line": 52,
+      "text": "If a negative balance recurs after a previous write-off (for example, due to a new chargeback), the new negative balance is written off the following day."
+    },
+    {
+      "line": 56,
+      "text": "when the funds transfer to your user’s balance account is initiated"
+    },
+    {
+      "line": 75,
+      "text": "It indicates the number of days after which your user's funds become available in their balance account."
+    }
+  ],
+  "overview": "Adyen Managed Risk lets you outsource financial risk associated with your platform users’ payment processing to Adyen. Adyen monitors and mitigates fraud and default risks and assumes responsibility for negative balances in users’ balance accounts (lines 19–21, 48–50).",
+  "details": "You must have a platform model integration on Adyen for Platforms, use upfront verification for users and send split information for every transaction at payment capture. Split configuration profiles can send split information automatically at authorization. Managed Risk is incompatible with CashOut (lines 29–36).\n\nAdyen may use onboarding and processing data to shorten or lengthen settlement periods, withhold a percentage of daily sales as a rolling reserve, suspend an account holder and their payouts, or decline refunds when the balance account has insufficient funds. Adyen reports account holder suspension through balancePlatform.accountHolder.updated (lines 41–46).\n\nAdyen automatically performs periodic write-offs after a user’s balance account has remained negative for 180 days after their last captured payment. If a negative balance recurs after a previous write-off, Adyen writes it off the following day. The accounting process brings the negative balance to zero. balancePlatform.transfer.created signals initiation of the transfer to the user’s balance account, and balancePlatform.transfer.updated reports subsequent status changes. Look for “ManagedRisk negative balance write-off” in the webhook description field or the Description column of the Accounting Report and Statement Report (lines 50–59).\n\nTo receive updates, subscribe in the Customer Area to Configuration webhooks, Managed Risk webhooks, balancePlatform.balanceAccount.balance.block.released and Transfer webhooks (lines 32–35). After successful user onboarding, Adyen sends balancePlatform.managedRisk.settlementDelay.updated with data.reason set to paymentProcessingEnabled to notify you that it configured Managed Risk for the account holder. Each entry in data.configurations identifies the payment method and the settlement delay in days until funds become available in the user’s balance account. The three-day default and five-day ACH delays appear in a test example (lines 63–77, 79–105).\n\nViewing Managed Risk details in the Customer Area requires the Merchant admin or Merchant technical integrator role. Under Balances > Balance accounts, select the balance account ID. The Last Managed Risk event tile shows the latest event, and Balance risk events shows the last three by default. Select View all events for the full history in reverse chronological order (lines 30–31, 109–120).",
+  "change": "The December 27 guide requires split information for all transactions at capture and also describes automatic submission at authorization through split configuration profiles. It does not specify whether authorization-time submission alone satisfies the capture requirement (line 36).",
+  "caption": "This Adyen for Platforms guide explains how Managed Risk handles users’ payment processing risks, negative balances and risk notifications.",
+  "answers": [
+    "With an Adyen for Platforms platform model integration, you can outsource monitoring and mitigation of users’ fraud and default risks to Adyen, which assumes responsibility for their negative balances. You must use upfront verification and send split information for every transaction at capture. Split configuration profiles can send splits automatically at authorization, but the guide does not say this waives the capture requirement. CashOut is incompatible with Managed Risk (December 27, lines 21, 29–36). To view details in the Customer Area, you need the Merchant admin or Merchant technical integrator role. For updates, subscribe to Configuration, Managed Risk and Transfer webhooks and balancePlatform.balanceAccount.balance.block.released (lines 30–35). After successful onboarding, balancePlatform.managedRisk.settlementDelay.updated with data.reason set to paymentProcessingEnabled confirms that Adyen configured Managed Risk for the account holder (lines 63–77).",
+    "For Adyen Managed Risk, distinguish the first write-off from a recurring negative balance. Adyen performs automatic periodic write-offs after the user’s balance account has remained negative for 180 days after their last captured payment. If a negative balance recurs after a previous write-off, Adyen writes it off the following day, including when a new chargeback caused it (December 27, lines 50–52). The balancePlatform.transfer.created webhook signals only that the transfer to the user’s balance account has started. Track subsequent status changes through balancePlatform.transfer.updated and look for “ManagedRisk negative balance write-off” in the webhook description or the Accounting Report and Statement Report. The guide describes zeroing out the negative balance but does not identify a specific webhook status that confirms completion (lines 54–59)."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": 504,
+  "source": "wiki/sources/adyen/source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts.md",
+  "rationale": "Distinguish API checks, priority fallback and remediation after a bank return.",
+  "files": {
+    "wiki/sources/adyen/source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts.md": {
+      "before": "ef16d45fc57228206f1f11890c7129c9cc9669224e916d0434cc16781cf3b3ec",
+      "after": "51af6bec0a0541d4696d7478693f820ff6a535c9ad997aeab1ebf408a2fc13fd",
+      "diff": "--- a/wiki/sources/adyen/source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts.md\n+++ b/wiki/sources/adyen/source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts.md\n@@ -4,7 +4,7 @@\n date_ingested: 2026-10-21\n original_format: webpage\n canonical_url: \"https://docs.adyen.com/marketplaces/custom-payouts/on-demand-payouts\"\n-date_updated: 2026-12-28\n+date_updated: 2026-12-29\n raw_files:\n   - \"adyen/docs/marketplaces/custom-payouts/on-demand-payouts/2026-12-27.md\"\n   - \"adyen/docs/marketplaces/custom-payouts/on-demand-payouts/2026-09-15.md\"\n@@ -21,9 +21,9 @@\n \n In Customer Area, select Move funds > One-time transfer, enter the required details including transfer date and counterparty account holder, review them and select Initiate transfer (lines 1726–1756).\n \n-The API supports ordered priority fallback when a route is unavailable and optional review requiring one team approval (lines 432–438, 870–878, 1283–1289). Future execution requires a date within 30 days despite omissions in several SDK examples. Adyen checks funds and any required approval, attempts processing once and reports failure by webhook (lines 1293–1314, 1374–1375, 1697–1699).\n+The API tries the first listed priority and then the next available priority if that route is unavailable. Optional review requires one team approval (lines 432–438, 870–878, 1283–1289). Future execution requires a date within 30 days despite omissions in several SDK examples. For a future API payout, Adyen checks funds and any required approval between 00:00 and 03:00 on the execution date, by default in the balance platform time zone. This window covers those checks and gives no settlement guarantee. Adyen attempts processing once and reports failure by webhook (lines 1293–1314, 1374–1375, 1697–1699).\n \n-Request acceptance and source debit do not establish bank receipt. A bank return can block subsequent payouts. Never retry a final return code and retry only recommended codes (lines 428, 1789–1800, 1810–1838).\n+Request acceptance and source debit do not establish bank receipt. A bank return can block subsequent payouts. For a bank return, never retry a final code. Retry only recommended codes. When a prior return blocks the destination, warn the user and update their bank details through Hosted Onboarding or PATCH `/transferInstruments/{id}` to remove the block before a permitted new on-demand payout (lines 428, 1789–1800, 1810–1838).\n \n > [!warning] Contradiction\n > Conflict within the 2026-12-27 future-date examples affects how to construct the request. On 2026-09-15, the table required executionDate.date within 30 days and the curl example included it (lines 940–944, 965–968). On 2026-12-27, the table retains that requirement and curl, Python and Ruby include the date (lines 1310–1314, 1337–1340, 1629–1632, 1664–1667), but the new Java, PHP, C#, JavaScript, Go and TypeScript examples set only the timezone in executionDate (lines 1374–1375, 1420–1422, 1483–1486, 1536–1538, 1582–1584, 1697–1699). The examples do not establish that the date is optional. The fixed 2025 example date predates both captures.\n"
+    }
+  },
+  "quotes": [
+    {
+      "text": "From LEM API v3, this capability is verified at the level of the transfer instrument, such as a bank account.",
+      "location": "line 43"
+    },
+    {
+      "text": "If that route is unavailable, Adyen automatically retries the transfer using the next available priority.",
+      "location": "line 438"
+    },
+    {
+      "text": "Adyen attempts to process the payout only one time.",
+      "location": "line 1304"
+    },
+    {
+      "text": "Select **Move funds** > **One-time transfer**.",
+      "location": "line 1734"
+    },
+    {
+      "text": "The `sequenceNumber` defines the number of webhooks sent for the transfer, including the current one.",
+      "location": "line 1800"
+    }
+  ],
+  "quote_path": "raw/adyen/docs/marketplaces/custom-payouts/on-demand-payouts/2026-12-27.md",
+  "caption": "- [[source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts]] — 2026-12-27 · Adyen Marketplaces documents on-demand payouts to a user's verified bank account through Customer Area or the Transfers API.",
+  "topics": [
+    "adyen-platforms"
+  ],
+  "references": [],
+  "review": "tracking/ingest/adyen/audits/2026-12-29-c71-c77-recheck/reviews/504/1/review.json",
+  "review_sha256": "fc6dd00369104ccd7e092ab7ca9efe2878add44a4778810caf1afbec9d8731f2",
+  "comparison": "Adyen-only correction. No cross-provider comparison.",
+  "installed": "2026-12-29T11:05:14.680236+00:00",
+  "raw_pins": {
+    "raw/adyen/docs/marketplaces/custom-payouts/on-demand-payouts/2026-09-15.md": "0a07d5d924ef8c74ed475cf8fd22461d821b8da5e34c01f6357f3814b05fdbc3",
+    "raw/adyen/docs/marketplaces/custom-payouts/on-demand-payouts/2026-12-27.md": "bc710bdf93cba3230af9d907f0741c3ef386c00e45035e0e34114272080375c3"
+  }
+}

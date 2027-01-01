@@ -2,18 +2,31 @@
 title: "Braintree Venmo Client-Side Implementation for iOS v7"
 type: source
 date_ingested: 2026-10-07
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/venmo/client-side/ios/v7"
 raw_files:
+  - "braintree/docs/guides/venmo/client-side/ios/v7-2026-12-26.md"
   - "braintree/docs/guides/venmo/client-side/ios/v7-2026-09-16.md"
 tags: [braintree, venmo, ios, swift, tokenization, universal-links]
 ---
 
 ## Overview
 
+The iOS v7 Venmo guide covers button and custom tokenization, app returns and browser fallback. The button requires eligibility and Sandbox enablement. Custom integrations must show pre- and post-purchase summaries or risk service interruption. Of the two explicit modes, only `.multiUse` permits vaulting. Both snapshots require client and server `profile_id` for custom integrations with multiple Venmo apps onboarded through one gateway. Collect device data before each transaction and pass it at server creation (lines 167–246, 296–350, 370–404).
+
+December replaces September’s Venmo and DataCollector Podfile examples with migration guidance. Braintree stopped CocoaPods publishing November 1, 2026. Existing apps can build against published pods. Future releases and security patches require migration to Swift Package Manager (recommended) or Carthage (lines 17–27, 45–55, 375–385).
+
+> [!warning] Contradiction
+> Both March 30, 2026 certificate notices warn of total traffic failure on affected app versions but specify different iOS upgrades, `7.0.0+` and `6.17.0+` (lines 32–37, 159–162).
+
+December 26, 2026 · [[braintree-ios-sdk]] · [[raw/braintree/docs/guides/venmo/client-side/ios/v7-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This captured [[braintree]] iOS v7 website guide covers client-side Venmo setup and tokenization through either a branded payment button or a custom integration. It configures app-switch and browser-return handling, returns a nonce or error to the app, and leaves transaction creation to the merchant server. It is a version-routed documentation snapshot for [[braintree-ios-sdk]], not current package, account-eligibility, environment-readiness or payment-execution evidence.
 
-## Key takeaways
+### Key takeaways
 
 - The page installs the Venmo module, allowlists the Venmo URL scheme, requires an app display name, and sets up a merchant HTTPS universal link with a Braintree-specific return path. SwiftUI, scene-delegate and app-delegate callback examples pass the returned authorization URL to `BTAppContextSwitcher` for finalization; these examples do not prove a successful app return or tokenization.
 - The integration may use the provided Venmo button or a custom `BTVenmoClient` flow. The callback yields a nonce or error. For a custom integration, the page requires order summaries before and after purchase and warns that noncompliance can interrupt Venmo service; the detailed summary fields and brand guidance remain in the raw locators.
@@ -25,7 +38,7 @@ This captured [[braintree]] iOS v7 website guide covers client-side Venmo setup 
 > [!warning] Eligibility, environment and version boundaries
 > The button prerequisites route eligibility to the separate Venmo availability guidance and require Venmo to be enabled in the Braintree Sandbox Control Panel before testing and going live. This page does not establish Production approval, merchant or buyer eligibility, environment parity, authorization, vaulting, transaction creation, settlement or funding. Its two mobile-certificate notices preserve a consequential but unresolved conflict: one says to upgrade iOS to `7.0.0+`, while the later duplicate says `6.17.0+`; both cite a March 30, 2026 expiry and warn that traffic on affected older app versions will fail. The separately captured general Venmo eligibility guide names iOS v6 while this route is iOS v7, so version applicability must not be inferred across the pages.
 
-## Detail locators
+### Detail locators
 
 - Mobile-certificate warning naming iOS `7.0.0+` and affected-version traffic consequence: raw lines 17-22.
 - Venmo module installation, URL-scheme allowlist and display name: `## Set up your iOS client`, raw lines 27-81.
@@ -56,4 +69,5 @@ The captured page links to Venmo eligibility/setup, server-side transaction crea
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/venmo/client-side/ios/v7-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/venmo/client-side/ios/v7-2026-09-16|Braintree Venmo Client-Side Implementation — iOS v7 (captured 2026-09-16)]]

@@ -10,9 +10,40 @@ tags: [adyen, webhooks, notifications, asynchronous-events]
 For POS, Adyen distinguishes platform-generated Standard transaction webhooks from platform-generated terminal-management webhooks for assignment, boarding, orders, and settings. Standard webhook event codes and optional `additionalData` are configured separately; terminal-management payloads have another structure and need only the Customer Area server/security configuration described by the guide. These backend platform webhooks are distinct from terminal-generated EventNotification and DisplayRequest messages and from an immediate Terminal API payment response.
 
 
-Adyen webhooks are event-driven HTTP POST messages sent by an Adyen service to a merchant-defined endpoint. The receiving system acknowledges them with a `2xx` response, stores the message, and processes its contents. They support asynchronous resource flows whose final status is not immediately known, can carry a resource snapshot for updating merchant-held state, and provide automatic notification of external events.
+Adyen webhooks are event-driven HTTP POST messages sent by an Adyen service to a merchant-defined endpoint. The December 27 handling guide instructs the receiver to verify origin and integrity, store the message, acknowledge delivery and then apply business logic. Return a successful HTTP status within 10 seconds. The guide gives 200 and 202 as examples, but requires HTTP 200 alone for terminal assignment completed, terminal settings modified and terminal boarding triggered. Acknowledgement confirms delivery. [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] They support asynchronous resource flows whose final status is not immediately known, can carry a resource snapshot for updating merchant-held state, and provide automatic notification of external events.
 
 The overview's examples are flow- and object-qualified: delayed payment confirmation such as iDEAL, Adyen for Platforms account-holder and balance-account state, onboarding verification, shopper-initiated chargebacks, report availability, and Adyen Issuing relayed authorisation. Those examples do not by themselves establish payment finality, account eligibility, event-specific payloads, delivery guarantees, or GitHub/SDK implementation behavior.
+
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Partial payments.** September 15 described a successful `ORDER_CLOSED` as fully paid. The December 27 catalog says fully authorized. Do not infer settlement from that event. If the shopper does not pay in full within `sessionValidity`, the guide describes automatic cancellation or refund of earlier partial payments. [[source-adyen-docs-development-resources-webhooks-webhook-types]]
+
+For delayed automatic capture, check both the Standard webhook and Webhooks settings pages for `CAPTURE`. The December catalog’s shipping example uses `CAPTURED`, while the transaction table specifies `CAPTURE` and its success field. Successful settlement itself generates no webhook. [[source-adyen-docs-development-resources-webhooks-webhook-types]]
+
+> [!warning] Contradiction
+> **Retries.** September listed retries at 9, 18 and 27 seconds before queueing. December places both the Failing status and queue entry after a few more attempts without specifying that initial schedule. The queue then begins with intervals of 30 seconds, 30 seconds and one minute before the longer intervals. The 30-day maximum remains. The December handling guide ties Failing status and queue entry to missing the required response within 10 seconds. The troubleshooting guide places both after the additional attempts. Keep the 10-second acknowledgement deadline. The exact status and queue transition time remains unresolved. [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] · [[source-adyen-docs-development-resources-webhooks-troubleshoot]]
+
+> [!warning] Contradiction
+> **Platforms cashout.** In the December instant payout example, `data.status` stays `booked` when `data.tracking.status` reports `credited`. Check the tracking update before inferring credit from a booking. Both September and December describe the authorised and booked repayment notifications as `balancePlatform.transfer.updated`, but the examples show `balancePlatform.transfer.created` with status `received`. The repayment overview points to settlement while the detailed section distinguishes creation on cashout day from deduction at settlement. [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]]
+
+**Adyen for Platforms.** A managed payout schedule execution marked `succeeded` means the payout was initiated. Check `resultDetails` for the transfer ID or failure reason. The September 15 Platforms webhook-types catalog also listed `balancePlatform.balanceAccountPayoutScheduleExecution.skipped` for unmet conditions. The December 27 edition of that catalog lists only succeeded and failed for managed payout schedule executions. [[source-adyen-docs-platforms-webhook-types]] The omission leaves delivery of skipped events unresolved. A skipped execution cannot be classified as a failure on that evidence.
+
+The earlier wiki summary described payment method removal too broadly. Both catalogs use `paymentMethodRequest.removed` for removal of a request to add a method. Submit another request after removal. Both also direct platforms from deprecated payment webhooks to transfer webhooks such as `balancePlatform.transfer.created`. See [[source-adyen-docs-platforms-webhook-types]].
+
+> [!warning] Contradiction
+> The wiki found a difference between catalogs. Both September 15 and December 27 Configuration webhooks v2 overviews explicitly list `balancePlatform.balanceAccountPayoutScheduleExecution.skipped`. The December Platforms webhook-types catalog omits it. The individual event reference changes from present to past tense but retains its name, request and acknowledgment instructions. The October wiki’s present-tense summary described September. The December evidence establishes neither continued delivery nor retirement or a change to failed. [[source-adyen-docs-platforms-webhook-types]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]]
+>
+> **Sweep executions.** The December Configuration overview adds failed, skipped and succeeded sweep execution events. In the individual skipped sweep reference the wiki found a conflict. November 7 included `skipped` in the description of optional `data.result`. December 27 lists only `succeeded` and `failed` and changes the event description to past tense, yet retains the skipped example and event heading. This does not establish runtime rejection of `skipped` or cessation of delivery. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]]
+
+The earlier wiki treated the sweep result as a closed enum and inferred the effects of acknowledging delivery. Both skipped sweep captures describe an optional string and specify how to accept delivery. They do not define whether acceptance affects a sweep result or triggers a transfer. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]]
+
+> [!warning] Contradiction
+> **Payment method requests.** The September 15 descriptions did not tie the screening fields to particular notifications. The October 31 wiki summary of request removal could be read as treating `data.enabled` as reliable wherever present. December 27 limits its reliability, and the return of `data.allowed` and `data.verificationStatus`, to notifications containing your merchant account screening results. `data.status` describes the add request. A `success` notification is the last webhook for that payment method. Scheduling removal of a request in 30 days and reporting its removal are distinct events. [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]]
+>
+> **Balance platform transfers.** In both September 15 and December 27 captures, the wiki finds `referenceForBeneficiary` examples inconsistent with the character and length rules of both creation and update webhooks. For updates, distinguish `data.status` from individual event statuses. The wiki finds disagreement across those levels in the cancelled and failed bank direct-debit examples. The booked bank example agrees across levels. All three bank direct-debit examples use `FRST` outside the listed sequence types. The separate internal direct-debit examples do not use it. The October 31, 2026 transfer-created wiki summary described `booked` too broadly as a deduction. The transfer-updated summary gave status examples and specified a bank payout in its deduction conclusion. Check transfer direction. An incoming ordinary internal booking can credit the receiving account. The sequence number is optional. [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]]
+
+**General webhooks.** The December 27 Webhooks v1 directory adds `/DISPUTE_OPENED_WITH_CHARGEBACK` and `/REVERSAL`. For `AUTHORISATION`, September explicitly warned against coding against the experimental `operations` list. December omits the warning and describes possible follow-ups. Neither the change nor the optional list guarantees that a particular action is available. [[source-adyen-api-explorer-webhooks-latest-overview]] [[source-adyen-api-explorer-webhooks-latest-post-authorisation]]
 
 ## Node.js SDK 32.3.0
 
@@ -22,7 +53,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 
 ## Sources
 
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-11-07-captured Balance Platform skipped sweep-execution event payload and receiver acknowledgment contract; acceptance does not trigger a transfer.
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-12-27 · The 2026-12-27 Balance Platform Webhooks latest reference describes Adyen’s POST balancePlatform.balanceAccountSweepExecution.skipped notification and the receiver’s acknowledgment, with current delivery unresolved.
 
 
 - [[source-adyen-api-explorer-webhooks-latest-post-reversal]] — 2026-11-07-captured Webhooks `latest` inbound REVERSAL result notification; `modification.action` describes cancellation/refund outcomes, while HTTP status governs receiver acceptance.
@@ -121,13 +152,13 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-managementnotification-latest-post-terminalboarding-triggered]] — 2026-09-15-captured Management Webhooks v3 terminal-boarding-success event with terminal/account IDs and any-2xx receiver acceptance.
 
 
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — 2026-09-15-captured ManagementNotification for add-payment-method request scheduled for removal in 30 days; KYC, request-status and 2xx receipt boundaries.
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — 2026-12-27 · The 2026-12-27 ManagementNotification latest POST paymentMethodRequest.scheduledForRemoval reference covers the webhook warning that a request to add a payment method will be removed in 30 days.
 
 
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — 2026-09-15-captured ManagementNotification removal of an add-payment-method request; request status and webhook receipt are separate from payment-method enablement.
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification `latest` reference describes the `POST paymentMethodRequest.removed` webhook for removal of a request to add a payment method.
 
 
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-09-15-captured ManagementNotification `paymentMethod.created` add-request completion contract; status distinguishes added, failed and capability pending, while `2xx` acknowledges webhook receipt.
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification latest POST paymentMethod.created reference describes the webhook reporting completion of a request to add a payment method.
 
 
 - [[source-adyen-api-explorer-webhooks-latest-post-report-available]] — 2026-09-15-captured `REPORT_AVAILABLE` incoming-event contract with report URL in `reason`, event-scoped success and separate HTTP receiver acceptance.
@@ -196,7 +227,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-webhooks-latest-post-expire]] — 2026-09-15-captured Webhooks `latest` EXPIRE notification reference: remaining uncaptured authorisation expiry, originally authorised amount field, event-scoped always-true `success`, and HTTP-status acceptance.
 
 
-- [[source-adyen-api-explorer-webhooks-latest-overview]] — 2026-09-15-captured Webhooks v1 API Explorer General event catalog; this page lists event names and purposes but specifies no event payload, receiver response or delivery rule. Follow individual event references for event-specific contracts.
+- [[source-adyen-api-explorer-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Webhooks v1 API Explorer overview catalogs General POST webhook paths and their purposes, including /DISPUTE_OPENED_WITH_CHARGEBACK and /REVERSAL.
 
 
 - [[source-adyen-api-explorer-webhooks-latest-post-chargeback]] — 2026-09-15-captured `Webhooks/latest` CHARGEBACK notification reference for deducted funds, item identifiers and event outcome; HTTP status acknowledges receipt, while sample defense fields do not define a defense workflow.
@@ -220,7 +251,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-webhooks-latest-post-authorisation-adjustment]] — 2026-09-15-captured `Webhooks/latest` AUTHORISATION_ADJUSTMENT result-notification reference for `/adjustAuthorisation`, event-scoped success, original versus modification reference, and HTTP status based receiver acceptance.
 
 
-- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — 2026-09-15-captured Webhooks `latest` AUTHORISATION notification reference for payment-request result, item identity/field requiredness, conditional reason and HTTP-status acceptance.
+- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — 2026-12-27 · The 2026-12-27 Adyen Webhooks latest POST /AUTHORISATION reference describes the notification reporting an authorisation request’s result and possible payment follow-ups.
 
 
 - [[source-adyen-api-explorer-negative-balance-compensation-warning-webhooks-latest-overview]] — 2026-09-15-captured v1 negative-balance compensation warning catalog: 20-or-more-day trigger, scheduled warning event, and conditional future transfer from the liable balance account; warning receipt is not compensation proof.
@@ -241,10 +272,10 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-report-webhooks-latest-post-balanceplatform-report-created]] — 2026-09-15-captured Report webhooks v1 report-availability event contract, with authenticated GET required and conflicting report-versus-API credential wording in the endpoint reference.
 
 
-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-09-15-captured Transfer status-change webhook contract; correlate by transfer ID, distinguish outer status from nested event history, and use sequence number for possible out-of-order arrival. Direct-debit TEST examples conflict.
+- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-12-27 · The December 27, 2026 Adyen Transfer webhooks latest reference describes POST balancePlatform.transfer.updated notifications for transfer status changes, including internal transfer examples and delivery acknowledgement.
 
 
-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-09-15-captured Transfer webhooks v4 `transfer.created` incoming-event contract across transfer categories, statuses and optional event history; `received`, `booked` and bank receipt are distinct.
+- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-12-27 · The 2026-12-27 Adyen Transfer webhooks reference describes the POST balancePlatform.transfer.created notification for platform fund movements and how the receiver acknowledges delivery.
 
 
 - [[source-adyen-api-explorer-dispute-webhooks-latest-post-balanceplatform-dispute-created]] — 2026-09-15-captured balance-platform dispute-created event contract with optional dispute/transaction/capture references and disputed amount; notification and 2xx receipt do not establish dispute resolution or financial outcome.
@@ -295,7 +326,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceplatformpayoutschedule-updated]] — 2026-09-15-captured platform-level managed payout schedule update event, with optional schedule settings and a schedule-ID field description that does not prove account-level application or payout execution.
 
 
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-09-15-captured Balance Platform skipped managed-payout schedule execution event contract, with optional account/schedule, result/reason and transfer identifiers; an accepted notification is not payout or bank-receipt proof.
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform Webhooks latest reference documents the POST notification balancePlatform.balanceAccountPayoutScheduleExecution.skipped for skipped managed payout schedule executions.
 
 
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-mandate-created]] — 2026-09-15-captured Balance Platform mandate-created event contract, with optional mandate object, pending/approved/cancelled statuses and no approval or debit outcome implied by creation.
@@ -340,7 +371,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-accountholder-updated]] — 2026-09-15-captured `balancePlatform.accountHolder.updated` event contract for account-holder updates, with optional holder/capability detail and `2xx` acknowledgement distinct from verification approval.
 
 
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-09-15-captured Configuration webhooks v2 incoming-event catalog for platform resource changes, payout-schedule outcomes and score signals; event detail and delivery guarantees require separate evidence.
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Configuration webhooks v2 overview catalogs incoming HTTP POST events for platform changes and execution outcomes, including balancePlatform.balanceAccountSweepExecution.skipped.
 
 
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-payout-webhooks]] — 2026-09-15 Payout Service bank-payout Transfer webhook lifecycle guide, distinguishing request, booking, tracking/credit, failure and return with nonfinal booking and retry-block boundaries.
@@ -367,7 +398,7 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-docs-platforms-balance-updates-configure-balance-webhook]] — pilot Platforms Balance webhook subscription and Configuration API settings guide, with target/condition limits and conflicting multi-condition language (captured 2026-09-15).
 
 
-- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-09-15-captured Platforms balance-platform Transfer/Transaction webhook examples for cashout funding, fee, payout and repayment, with sample-only status and payout-tracking boundaries.
+- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms cashout webhook guide covers balance-account transfers and tracking an optional payout to the user's transfer instrument.
 
 
 - [[source-adyen-docs-development-resources-logs-resources-webhook-event-logs]] — 2026-09-15 test Customer Area guide to 30-day webhook event logs, required viewing roles, account placement, request/response details, and search/filter diagnostics.
@@ -385,20 +416,20 @@ The validator now throws for malformed hex keys, including quoted or whitespace-
 - [[source-adyen-docs-point-of-sale-design-your-integration-notifications-standard-notifications]] — Adyen POS website guide to platform-generated Standard and terminal-management webhooks, configuration differences, and backend acknowledgment/HMAC pointers (2026-09-15 snapshot).
 
 
-- [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] — 2026-09-15 webpage handling guide separating verification, persistence, acknowledgement and business processing, with ordering, duplicate-delivery and retry-trigger qualifications
+- [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] — 2026-12-27 · Adyen’s webhook handling guide covers receiver verification, storage, acknowledgement and processing, including HTTP 200 requirements for three terminal management events.
 
 - [[source-adyen-docs-development-resources-webhooks-secure-webhooks]] — 2026-09-15 webpage guide to endpoint authentication, HMAC recommendation and key rotation, plus domain and DNS-based firewall allowlisting with availability and evidence boundaries
 
-- [[source-adyen-docs-development-resources-webhooks-troubleshoot]] — 2026-09-15 webpage troubleshooting guide to endpoint-specific retry queues, Customer Area diagnostics, manual retry or permanent ignore, and failure alerts
+- [[source-adyen-docs-development-resources-webhooks-troubleshoot]] — 2026-12-27 · Adyen’s December 27 Customer Area guide covers troubleshooting webhook delivery failures and resolving queued events.
 
 - [[source-adyen-docs-development-resources-webhooks-configure-and-manage]] — 2026-09-15 webpage guide to subscription scope, endpoint requirements, acknowledgement and retry behavior, separate live setup, and disablement retention
 
 - [[source-adyen-docs-development-resources-webhooks-secure-webhooks-verify-hmac-signatures]] - unversioned webpage guide to HMAC verification, separating Standard `additionalData` signatures from non-standard header signatures and preserving endpoint, environment, rotation, encoding, and untouched-body qualifications
 
-- [[source-adyen-docs-development-resources-webhooks-webhook-types-additional-settings]] — unversioned webpage guide to enabling optional `additionalData` fields on Standard webhooks, with setting-specific qualifications and the complete settings inventory routed to raw evidence
+- [[source-adyen-docs-development-resources-webhooks-webhook-types-additional-settings]] — 2026-12-27 · Adyen’s Standard webhook Additional Settings guide covers optional shopper and transaction fields in additionalData and the conditions for receiving them.
 
-- [[source-adyen-docs-development-resources-webhooks-webhook-types]] - webpage catalog separating Payments and Platforms webhook structures, configured event scope, Standard default and optional events, and forward-compatible event-handling warnings
+- [[source-adyen-docs-development-resources-webhooks-webhook-types]] — 2026-12-27 · Adyen’s December 27, 2026 webhook catalog covers Payments and Platforms event selection, payload formats and Standard webhook configuration.
 
 - [[source-adyen-docs-development-resources-webhooks]] — unversioned documentation overview of webhook purpose, receiver actions, asynchronous flows, resource snapshots, and external-event examples
 
-- [[source-adyen-docs-platforms-webhook-types]] — 2026-09-15 Platforms webhook-family/type catalog across configuration, onboarding, payment methods, transfer, balance, warnings and reports, including deprecated payment types and object-grain distinctions.
+- [[source-adyen-docs-platforms-webhook-types]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms webhook catalog maps event types to platform resources and transfer request stages.

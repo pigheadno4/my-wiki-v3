@@ -1,0 +1,70 @@
+--- a/rules/query-and-synthesis.md
++++ b/rules/query-and-synthesis.md
+@@ -40,6 +40,21 @@
+ Read the answer once without its notes. For every part of the question,
+ locate the decision, its condition and any material uncertainty in that text.
+ A citation or a separate gaps field cannot carry a missing qualification.
++When asked **which changes, inputs or events cause an outcome**, check what
++the source actually enumerates. A list of failure examples or checks shows
++possible problems. It cannot supply a complete mapping from individual
++edits to automatic outcomes. If the mapping is missing, **say in the answer
++which effect cannot be predicted for an individual change**, next to the
++examples. Give the supported way to check the result. Distinguish a possible
++recheck from a guaranteed loss of eligibility. Preserve explicit rules where
++they exist.
++
++Before sending, compare each material gap against the actual answer sentence
++that conveys it. If no sentence does, add the qualification and its evidence
++now. In a structured answer write the answer first, then record any material
++limit in notes by copying the relevant sentence from the answer. Reserve
++other notes for retrieval diagnostics. Run this within the original pass.
++
+ Distinguish a flow prerequisite from a field on the exact operation and name
+ the request or object that owns it. An absent field or mapping leaves its
+ behavior unestablished. An instruction addressed to “you” cannot identify
+@@ -255,11 +270,6 @@
+    or the remaining uncertainty can be stated precisely. Never truncate a
+    required read to meet a latency target.
+ 
+-For independent batches with a concurrency limit, dispatch the longest
+-expected work first using prior durations or the number of comparisons.
+-Keep answer keys and grades out of routing. Record start spread, slowest
+-batch, median, overall answer window and quality separately.
+-
+ For ambiguous results, a missing expected route or an apparent contradiction,
+ try `--catalog-only` and the standard index and raw search. A ranking
+ cannot establish availability or justify omitting a material qualification.
+@@ -269,6 +279,33 @@
+ Label historical differences and open conflicts. Do not infer a loss of
+ support from a shorter list or a less precise later description.
+ 
++## Balancing independent query batches
++
++For approved parallel benchmarks, keep the original question IDs, wording,
++reader limit and group size. Hold separate regression sets out of the main
++timing and score. When questions can be reassigned, balance individual
++questions before dispatch instead of only changing the start order of
++existing groups.
++
++1. Use [the batch planner](../scripts/query_batches.py) with timing and
++   aggregate workload data only. Prefer measured per-question durations.
++   If only group times exist, apportion each group's elapsed time by the
++   number and size of distinct dated files consulted for each question.
++   These are estimates. With no timing history, use comparable workload
++   units across the whole set, such as the number of requested comparisons.
++   Keep target routes, grades, prior answers and evidence text out of the
++   planner. Freeze the schedule before starting readers.
++2. Place the most expensive remaining question in the lightest group with
++   space. Start the heaviest groups first. Give each reader only the assigned
++   question IDs, texts and shared instructions. Group searches within each
++   reader, retain the full evidence checks, and never split a single answer
++   across readers. Run a separate regression group in a free slot.
++3. Verify exact assignment once per question and keep first answers. Compare
++   quality by question ID across runs. Record start spread, elapsed window,
++   slowest and median group, and summed reader time. Compare entire groups
++   only when membership is unchanged. Do not interpret estimated weights or
++   an average over a group as observed per-question latency.
++
+ ## Steps
+ 
+ 1. Read the **root** `wiki/index.md` to find the relevant PSP index(es) and cross-cutting pages, then the relevant `wiki/<psp>-index.md` to identify specific source/company/concept pages.

@@ -12,15 +12,23 @@ Full additive ingest `github-99e800280a0c7b5ed538` at `9672fcf9dcd6100b74ca863e8
 
 ## [2026-12-28] ingest | Android Drop-in `default-branch@279ec67`
 
-Focused delta `github-722e18984d3a7d49d760` from `55fc0bd`, after iOS. Reviewed both READMEs with credential values hidden, the comparison and cumulative source and changelog. Verified 330 file sizes, SHA-256 hashes and Git blob IDs. Only the README changed. The v6 table and notice now match the website: deprecated October 1, 2026 and unsupported October 1, 2027. Updated [[braintree-android-sdk]], [[source-github-braintree-android-drop-in]], [[changelog-github-braintree-android-drop-in]], the 3DS notice and the catalog. Preserved the July and September notices as history, the certificate guidance, the October tooling qualification and `drop-in@6.17.0`. No new release, source page or payment code change.
+Focused delta `github-722e18984d3a7d49d760` from `55fc0bd`, after iOS. Reviewed both READMEs with credential values hidden, the comparison and cumulative source and changelog. Verified 330 file sizes, SHA-256 hashes and Git blob IDs. Only the README changed. The v6 table and notice now match the website: deprecated October 1, 2026 and unsupported October 1, 2027. Updated [[braintree-android-sdk]], [[source-github-braintree-android-drop-in]], [[changelog-github-braintree-android-drop-in]], five guide notes and the catalog. Preserved the July and September notices as history, the certificate guidance, the October tooling qualification and `drop-in@6.17.0`. No new release, source page or payment code change.
 
 ## [2026-12-28] ingest | iOS Drop-in `default-branch@42749c1`
 
-Focused delta `github-8671e5eef7e460f90048` from `ae66bc6`. Read both READMEs, the comparison and cumulative source and changelog. Verified 406 file sizes, SHA-256 hashes and Git blob IDs; only the README changed. The v9 notice and table now agree with the setup guide on October 1, 2026 deprecation and October 1, 2027 unsupported status. Marked the earlier July and September dates historical and retained the stale Feedback warning. Updated [[braintree-ios-sdk]], [[source-github-braintree-ios-drop-in]], [[changelog-github-braintree-ios-drop-in]], the setup guide, the older Apple Pay notice and the catalog. No new release, source page or payment code change.
+Focused delta `github-8671e5eef7e460f90048` from `ae66bc6`. Read both READMEs, the comparison and cumulative source and changelog. Verified 406 file sizes, SHA-256 hashes and Git blob IDs; only the README changed. The v9 notice and table now agree with four website guides on October 1, 2026 deprecation and October 1, 2027 unsupported status. Marked the earlier July and September dates historical and retained the stale Feedback warning. Updated [[braintree-ios-sdk]], [[source-github-braintree-ios-drop-in]], [[changelog-github-braintree-ios-drop-in]], those four guide notes, the older Apple Pay notice and catalog. No new release, source page or payment code change.
 
 ## [2026-12-28] ingest | Braintree GraphQL `default-branch@eb3aaef`
 
 Focused delta `github-81066c711a7e49f384cb` from `9f76e60` to `eb3aaef`. Reviewed all changed schema definitions, their prior versions, the comparison, three new changelog entries and cumulative wiki history. Verified all six snapshot files by hash and the unchanged changelog history byte-for-byte. Recorded Mastercard external-vault inputs, risk score factors and Account Updater status in [[source-github-graphql-api]] and [[changelog-github-graphql-api]]. Updated [[braintree-payment-platform]], [[braintree-fraud-protection-advanced]] and [[braintree-account-updater]]. The August and October snapshots remain available. This update did not add a new source page.
+
+## [2026-12-27] ingest | Braintree website B48
+
+Reviewed 84 new and recovered December 26 website captures. Added 80 independently reviewed sources and four direct raw references in [[braintree-index]]. The 860 website sources and 17 GitHub sources total 877. New topics include [[braintree-fxaas]] and [[braintree-card-brand-monitoring]]. The round also covers [[braintree-3d-secure]], [[paypal-braintree-integration]], web and mobile SDK variants and In-Person reader management.
+
+## [2026-12-27] ingest | Braintree website B47
+
+Reviewed 45 revised Braintree website guides and references from December 26 against the September 16 captures. Updated 45 existing source pages and clarified two related historical entries. The 780 website sources and 17 GitHub sources still total 797. The refresh covers [[braintree-3d-secure]], [[braintree-auth]], [[braintree-forward-api]], [[braintree-payment-methods]] and mobile checkout. See [[braintree-index]].
 
 ## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
 

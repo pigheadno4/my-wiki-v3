@@ -1,0 +1,396 @@
+{
+  "started": 1798376822,
+  "finished": 1798377103.311035,
+  "answers": [
+    {
+      "id": "G1",
+      "answer": "Give each cart creation and each payment its own `PayPal-Request-Id`. A new cart returns 201. Repeating a processed create with its ID within 72 hours returns 200 and the existing cart. A `/complete` 500 can mask success. Retry with exponential backoff and the same payment key within 72 hours. A 200 replays the original response even if the body changes, without charging again. If no key was sent, GET the cart first and stop if `COMPLETED`. PayPal does not save 4xx responses for replay. Correct the request and send a new key.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-integrate.md",
+        "wiki/sources/paypal/source-paypal-portal-api-rest-integration-commerce-cart-api-reference.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/api/rest/integration/commerce-cart-api/integrate-2026-12-26.md",
+          "lines": [
+            [
+              146,
+              146
+            ],
+            [
+              343,
+              352
+            ],
+            [
+              822,
+              822
+            ],
+            [
+              1460,
+              1462
+            ],
+            [
+              1482,
+              1488
+            ],
+            [
+              1507,
+              1509
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "G2",
+      "answer": "No EUR payout. The overview limits Venmo to the US and USD. Notifications require a US mobile number and are mobile-only despite generic bulk email wording. New users get a signup text. Use a verified, funded Business account with Payouts enabled. The Venmo guide requires `recipient_wallet=Venmo`, matching `receiver` and a note. It and the API wallet row allow PHONE, EMAIL or USER_HANDLE, but the API type row directs USER_HANDLE. Web and DropZone tables specify US mobile or handle despite Web’s email sample. Web requires a note and `VENMO` (blank defaults to PayPal). Bulk specifies `PAYOUT_VENMO` despite PAYOUT-only validation. Email alone is unreliable.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-venmo.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-overview.md",
+        "wiki/sources/paypal/source-paypal-portal-api-payouts.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-send-money-use-web-ui.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-send-money-use-large-batch-file-transfer.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-set-up.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/venmo-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              16
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              56,
+              61
+            ],
+            [
+              88,
+              90
+            ],
+            [
+              98,
+              102
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/overview-2026-12-26.md",
+          "lines": [
+            [
+              21,
+              26
+            ],
+            [
+              36,
+              50
+            ],
+            [
+              72,
+              72
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/api/payouts-2026-12-26.md",
+          "lines": [
+            [
+              71,
+              73
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/send-money/use-web-ui-2026-12-26.md",
+          "lines": [
+            [
+              34,
+              37
+            ],
+            [
+              45,
+              50
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/send-money/use-large-batch-file-transfer-2026-12-26.md",
+          "lines": [
+            [
+              53,
+              54
+            ],
+            [
+              68,
+              69
+            ],
+            [
+              207,
+              207
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/set-up-2026-12-26.md",
+          "lines": [
+            [
+              80,
+              93
+            ]
+          ]
+        }
+      ],
+      "issue": "The December captures disagree on API and Web identifiers and the bulk item marker. Bulk's generic email wording cannot establish Venmo email notification. The overview lists a linked bank account while setup allows a bank or credit card for verification."
+    },
+    {
+      "id": "G3",
+      "answer": "Only the `UNCLAIMED` item can be canceled. Check its status in the Business dashboard, open the transaction and choose Cancel, or POST `/v1/payments/payouts-item/{PAYOUT-ITEM-ID}/cancel` using a valid access token and the item ID from batch details. Then issue a new payout with corrected details. If still unclaimed after 30 days it expires automatically and PayPal returns the money to the sender’s PayPal account. Once claimed, the sender cannot cancel and PayPal cannot reverse a wrong-address payment. April’s processing guide separately describes a recipient-issued refund, with no guarantee of recovery.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-payouts-use-payouts-cancel-reverse-payouts.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-faqs.md",
+        "wiki/sources/paypal/source-paypal-portal-payouts-troubleshooting.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/payouts/use-payouts/cancel-reverse-payouts-2026-12-26.md",
+          "lines": [
+            [
+              19,
+              23
+            ],
+            [
+              27,
+              41
+            ],
+            [
+              95,
+              97
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/faqs-2026-12-26.md",
+          "lines": [
+            [
+              55,
+              57
+            ],
+            [
+              71,
+              73
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/payouts/troubleshooting-2026-12-26.md",
+          "lines": [
+            [
+              21,
+              27
+            ],
+            [
+              33,
+              39
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-payouts-payment-processing.md",
+          "lines": [
+            [
+              1,
+              3
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              33,
+              33
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "G4",
+      "answer": "No. Order `COMPLETED` begins the separate lifecycle of the individual Capture. Check that Capture’s status in the Order API response or a `PAYMENT.CAPTURE.*` webhook. Ship only when the Capture is `COMPLETED` and the money is available. For `PENDING`, hold fulfillment, inspect `status_details` if useful, and listen for `PAYMENT.CAPTURE.COMPLETED` or `PAYMENT.CAPTURE.DENIED`. If the capture is `DECLINED`, withhold shipment, update your order records and notify the payer. PayPal automatically reverses any funds already moved from the payer’s funding source.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-apm-reference-lifecycle.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/platforms/checkout/apm/reference/lifecycle-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              22
+            ],
+            [
+              73,
+              80
+            ],
+            [
+              97,
+              109
+            ],
+            [
+              116,
+              123
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "G5",
+      "answer": "Keep the server URLs for saving PayPal with purchase. In v2 the client took a URL scheme and the server supplied order experience URLs. For ordinary v3 session checkout, omit them from Orders v2 creation. Pass `ReturnToAppUrlConfig` with `returnAppUrl`, `cancelAppUrl` and `fallbackSchemeUrl` to `createPayPalSession()` before `start()`. Keep the manifest App Link and custom scheme. Saving with purchase uses the same `ORDER_ID` session, but the server must include `payment_source.paypal.attributes.vault` and both `return_url` and `cancel_url` under `payment_source.paypal.experience_context`. Placeholders are allowed there because the SDK’s App Link handles the actual return.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-sdk-android-update-android.md",
+        "wiki/sources/paypal/source-paypal-portal-sdk-android-add-payment-methods-paypal-checkout.md",
+        "wiki/sources/paypal/source-paypal-portal-sdk-android-install-and-setup.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/sdk/android/update-android-2026-12-26.md",
+          "lines": [
+            [
+              32,
+              36
+            ],
+            [
+              71,
+              89
+            ],
+            [
+              114,
+              116
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/sdk/android/add-payment-methods/paypal-checkout-2026-12-26.md",
+          "lines": [
+            [
+              82,
+              90
+            ],
+            [
+              109,
+              121
+            ],
+            [
+              217,
+              235
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/sdk/android/install-and-setup-2026-12-26.md",
+          "lines": [
+            [
+              63,
+              65
+            ],
+            [
+              78,
+              80
+            ],
+            [
+              91,
+              99
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "G6",
+      "answer": "No. July 15 Magento listed French Pay in 4X at €30–€2,000 and excluded digital/nonphysical goods from promotion. Both July and December overviews give €20–€3,000 for four payments. December 26 Magento covers 4X and 6/12/24X messaging on Magento 2.4.3+, gives no range and never confirms lifting that exclusion. The December overview gives €120–€2,900 for 6/12/24X. Eligibility depends on merchant status, sector and integration, plus buyer approval. France-based PayPal merchants need a France-facing site accessible in French, EUR, one-time payments, Acceptable Use Policy compliance and official unedited messaging. Reference Transactions and recurring payments are excluded.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-v5-pay-later-magento-2-paypal-fr.md",
+        "wiki/sources/paypal/source-paypal-portal-pay-later-overview.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/v5/pay-later/magento-2/paypal/fr-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              25
+            ],
+            [
+              52,
+              59
+            ],
+            [
+              61,
+              65
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/pay-later/overview-2026-12-26.md",
+          "lines": [
+            [
+              148,
+              155
+            ],
+            [
+              157,
+              169
+            ],
+            [
+              175,
+              175
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/v5/platforms/pay-later/magento-2/paypal/fr-2026-07-15.md",
+          "lines": [
+            [
+              5,
+              5
+            ],
+            [
+              13,
+              22
+            ],
+            [
+              51,
+              51
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/pay-later/overview-2026-07-15.md",
+          "lines": [
+            [
+              143,
+              149
+            ],
+            [
+              155,
+              163
+            ],
+            [
+              169,
+              169
+            ]
+          ]
+        }
+      ],
+      "issue": "July’s Magento range conflicts with both portal overviews. The concept table flags its €30–€2,000 row as historical. The December Magento page uses a different route and drops July’s US-only Pay Later button warning without confirming French button availability."
+    }
+  ]
+}

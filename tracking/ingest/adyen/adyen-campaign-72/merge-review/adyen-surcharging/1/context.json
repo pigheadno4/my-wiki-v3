@@ -1,0 +1,82 @@
+{
+  "prior": "---\ntitle: \"Adyen Surcharging\"\ntype: concept\ncategory: technology\ntags: [adyen, online-payments, surcharge, cards, compliance]\n---\n\n\n\n## POS methods and boundary\n\nAdyen's point-of-sale surcharge guide describes configuration-based rules at account, store, or terminal scope and dynamic surcharges calculated by the merchant or a third party for an integrated payment request. Standalone terminals support configuration-based surcharges only. When both methods are present, a dynamic request amount overrides the configured surcharge; they are not added together. The POS guide excludes surcharge plus DCC on one transaction, and its terminal confirmation screen is unavailable in the Mobile solution, where another disclosure form remains necessary. These POS methods and their hardware/settings boundaries are separate from the online API-only card surcharge pilot described above.\n## Definition\n\nAdyen's documented online-payments surcharge feature is a pilot for API-only card integrations using raw or encrypted card data. The merchant server retrieves card characteristics through `/cardDetails`, owns the decision and calculation logic, discloses the surcharge to the shopper, and submits `surcharge.value` while setting `amount.value` to the original amount plus the surcharge.\n\n\n\n## In-person configuration-based surcharge\n\nAdyen's separate point-of-sale guide configures automatic surcharge rules through Management API terminal settings at company, merchant-account, store or terminal scope for eligible Terminal API, Tap to Pay Mobile, or standalone solutions. The ordered rules use the first matching brand, funding-source, issuer-country, currency and optional commercial-card condition; fixed amounts and caps use minor units. The commercial-card check is unavailable on Mobile solutions and when a terminal is offline. Tap to Pay has no surcharge confirmation screen and requires Support-enabled single tap plus another form of disclosure. From terminal software v1.117, configured rules also cover MOTO/MKE, creating a double-surcharge risk when the merchant already charges those flows separately. Firmware gates, hardware exclusions, credential roles and applicable legal/scheme constraints remain qualified in the linked 2026-09-15 source; configuration is not proof of current eligibility or payment outcome. [[source-adyen-docs-point-of-sale-surcharge-configuration]]\n## Compliance and lifecycle boundaries\n\nThe feature does not automate global compliance enforcement. The retained snapshot says schemes require signage that tells customers which payment methods are subject to surcharges and the related costs, such as the surcharge percentage. Surcharging remains subject to applicable legal, regulatory, local, and card-scheme rules; the snapshot gives EEA-issued consumer cards in the EEA and US debit cards as examples where surcharging is not allowed. These statements are snapshot evidence, not exhaustive or current legal advice, and current scheme and local rules require verification.\n\nThe guide says surcharges cannot be applied to authorization adjustments or overcaptures, and the surcharge cannot exceed the amount disclosed at purchase. Capture and refund requests for a surcharged transaction use the full amount including the surcharge. Pilot documentation and API examples do not prove current availability, merchant eligibility, production enablement, compliant configuration, or transaction success.\n\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-development-resources-surcharge-compliance]] — Adyen general and regional surcharge-compliance guidance across ecommerce and in-person reporting, disclosure, notifications, and dated restrictions (webpage snapshot, 2026-09-15).\n\n",
+  "related": {
+    "in_scope": [
+      {
+        "job": "adyen-285",
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 24,
+        "source": null,
+        "links": [],
+        "passage": "The feature does not automate global compliance enforcement. The retained snapshot says schemes require signage that tells customers which payment methods are subject to surcharges and the related costs, such as the surcharge percentage. Surcharging remains subject to applicable legal, regulatory, local, and card-scheme rules; the snapshot gives EEA-issued consumer cards in the EEA and US debit cards as examples where surcharging is not allowed. These statements are snapshot evidence, not exhaustive or current legal advice, and current scheme and local rules require verification."
+      }
+    ],
+    "related": [
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-online-payments-surcharge.md",
+        "line": 25,
+        "source": null,
+        "links": [],
+        "passage": "- Surcharging remains subject to legal, regulatory, local, and card-scheme requirements. The snapshot says schemes require signage that identifies the payment methods subject to surcharges and related costs, such as the surcharge percentage. The page also gives jurisdiction-specific examples: no surcharge on an EEA-issued consumer card in the EEA, and no surcharge on US debit-card payments. These are statements in a 2026-09-15 documentation snapshot, not an exhaustive or current legal determination; the page recommends checking current scheme rules and consulting legal counsel."
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration.md",
+        "line": 21,
+        "source": null,
+        "links": [],
+        "passage": "- **Later lifecycle and currency:** optional refund/chargeback amounts and their fees may be assigned to liable/user balance accounts or follow the original payment split ratio. **Do not use `deductAccordingToSplitRatio` for refunds if the store processes multiple partial captures.** A `remainder` instruction books leftover value after currency conversion for **online** payments. DCC markup splitting is **in-person and pilot-only**; after Adyen's share, `dcc.accountHolderPercentage` is in basis points for the user balance account, with the rest for the liable balance account. Tip/surcharge booking is in-person; the page says surcharge configuration is available for payments initiated in Australia/New Zealand, with Canada/Europe/US pilots."
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api.md",
+        "line": 20,
+        "source": null,
+        "links": [],
+        "passage": "- A rule selects by currency, payment method, card usage type, card region, funding source, and shopper interaction; its split logic addresses commission and, where configured, fee booking, refund/chargeback allocation, remainder, in-person DCC markup, tips, and surcharges. The fee types have mutually exclusive groupings; `refundCostAllocation` requires `refund`, and `chargebackCostAllocation` requires `chargeback`. A store with multiple partial captures must not use `deductAccordingToSplitRatio` for refund logic. DCC allocation is an in-person pilot; surcharges are limited to Australia/New Zealand, with pilots elsewhere. See raw lines 515–575, 966–977, 1776–1788, 1853–1862."
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-platforms-in-person-payments-surcharge-dynamic.md",
+        "line": 19,
+        "source": null,
+        "links": [],
+        "passage": "- **Calculation and disclosure.** A Terminal API card-acquisition response supplies details such as brand, funding source, issuer country and transaction amount/currency for the platform's or third party's calculation. The guide recommends card acquisition, says an Australian flow can consider skipping it, and says Mobile solutions currently do not support card acquisition. Its worked payment path nevertheless requires a `PaymentData.CardAcquisitionReference`; it does not explain how to satisfy that reference when acquisition is skipped. The customer can accept the Adyen surcharge confirmation screen or cancel; when it is hidden or a Mobile solution is used, another form of disclosure is required. Check applicable country, scheme and legal requirements; this snapshot is not a current surcharge-permission determination. [Raw: How it works, lines 37–65; Show or hide the confirmation screen, lines 67–95; 1. Make a card acquisition request, lines 97–234]"
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-platforms-in-person-payments-surcharge.md",
+        "line": 18,
+        "source": null,
+        "links": [],
+        "passage": "- The guide adds method-specific solution and hardware conditions to the general Adyen for Platforms in-person requirements. Its dated availability list is Australia, Canada, Europe, Great Britain, New Zealand and the US; this list is not proof of current account, store, device or payment-method eligibility. Configuration-based rules calculate and apply surcharges automatically from settings such as card brand, funding source, issuing country and currency at company/merchant account, store or terminal scope. Dynamic surcharge uses the platform's own or a third party's calculation, optionally informed by card acquisition, and puts the calculated fee in the payment request. Standalone terminals support configuration-based surcharge only. Both methods can coexist; a surcharge amount passed in the payment request overrides the configured amount, including for an intended zero-surcharge transaction. See raw lines 23–75 for method-selection details."
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-platforms-in-person-payments-surcharge.md",
+        "line": 19,
+        "source": null,
+        "links": [],
+        "passage": "- Surcharges must satisfy legal, regulatory and card-scheme rules; the feature does not automatically enforce global compliance. The page gives EEA-issued consumer cards in the EEA and US debit-card payments as examples where surcharge is disallowed, and directs the platform to the compliance guide, scheme rules and its own legal advisor. A surcharge cannot be applied to an authorization adjustment or overcapture because it cannot exceed what the customer saw at the point of sale. These dated examples are not an exhaustive or current legal determination. See raw lines 31–50."
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-point-of-sale-surcharge-dynamic.md",
+        "line": 19,
+        "source": null,
+        "links": [],
+        "passage": "- **Card data and applicability:** the guide recommends a Terminal API `CardAcquisitionRequest` to obtain amount/currency, card brand, funding source, and issuer-country details for merchant or third-party calculation; issuer-country data must be enabled in responses. It says Australia can consider skipping card acquisition and Mobile solutions currently do not support it. The later worked payment path nevertheless requires a `PaymentData.CardAcquisitionReference`; the page does not resolve how that reference is supplied if acquisition is skipped. Assess region, method, card funding, maximum permitted fee, and disclosure through the linked surcharge-compliance guidance before applying an amount. [Raw: Requirements; How it works; 1. Make a card acquisition request]"
+      },
+      {
+        "job": "adyen-285",
+        "path": "wiki/sources/adyen/source-adyen-docs-point-of-sale-surcharge.md",
+        "line": 19,
+        "source": null,
+        "links": [],
+        "passage": "- The snapshot lists availability in Australia, Canada, Europe, Great Britain, New Zealand, and the United States, with local and scheme restrictions still applying. It gives EEA-issued consumer cards used in the EEA and US debit cards as examples where surcharge is disallowed. Adyen says the feature does not enforce global compliance automatically: merchants must review current law/scheme rules and disclose applicable methods and costs. The Terminal API receipt data include the surcharge on shopper and merchant receipts; a customized receipt puts disclosure responsibility on the merchant. Standalone built-in printing is described separately."
+      }
+    ],
+    "supplement_sha256": "e7e0a0d09b9362c0486b402a83fde9175e9734145175447c161b998ecfaa36fa"
+  }
+}

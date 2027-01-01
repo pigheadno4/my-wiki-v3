@@ -1,0 +1,146 @@
+{
+  "batch": "R2",
+  "started": "2026-12-29T11:39:26Z",
+  "ended": "2026-12-29T11:43:23Z",
+  "answers": [
+    {
+      "id": "D4",
+      "answer": "No. Both Payout Service variants request a third-party payout via Transfers API POST /transfers with source balanceAccountId, amount and currency, category=bank, priority or priorities, and counterparty.bankAccount. The guide requires accountHolder.fullName, address and reference, plus dateOfBirth for individuals. A one-off supplies country/currency-specific accountIdentification, such as an IBAN [1].\nFor reuse, an enabled merchant first tokenizes bank details through Checkout POST /payments with amount.value=0, enablePayOut=true, storePaymentMethod=true, recurringProcessingModel=Subscription and a shopperReference. After successful authorization, save storedPaymentMethodId with shopperReference. Tokenization does not validate the account. Cross-border payouts require a compatible format such as numberAndBic, excluding local details [2]. The transfer example supplies counterparty.bankAccount.storedPaymentMethodId and puts shopperReference in accountHolder.reference despite the table describing that field as a name. It omits accountIdentification and both priority fields, while the one-off omits holder reference. The guide gives no exemption. The API flags both priority fields optional but describes each as required for bank transfers [1][3].\nPlatforms instead creates an external-account resource via Legal Entity Management POST /transferInstruments with type=bankAccount, the contracting owner's legalEntityId (individual owner for sole proprietors) and location-specific bankAccount.accountIdentification. Check verification problems and capabilities. Use its id for a sweep or as counterparty.transferInstrumentId on a later POST /transfers. Creation moves no funds, and an accepted transfer still needs webhook tracking [4][3][1].",
+      "sources": [
+        "source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request",
+        "source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-manage-bank-details",
+        "source-adyen-api-explorer-transfers-latest-post-transfers",
+        "source-adyen-docs-platforms-manage-transfer-instruments"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payouts/payout-service/pay-out-to-bank-accounts/bank-payout-request/2026-12-27.md",
+          "lines": "21-35,40-55,62-74,87-120,816-854,3900-3904"
+        },
+        {
+          "path": "raw/adyen/docs/payouts/payout-service/pay-out-to-bank-accounts/manage-bank-details/2026-12-27.md",
+          "lines": "23-25,33-39,43-54,60-78,710-715,1147-1152"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/transfers/2026-12-27.md",
+          "lines": "9-25,44-58,64-65,295-316,399-400"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md",
+          "lines": "21-28,34-36,42-47,53-59,68-79,381-412"
+        }
+      ],
+      "gaps": "The manage-bank-details summary links only the September capture. The accepted December raw supplied the tokenization requirements."
+    },
+    {
+      "id": "D5",
+      "answer": "No. Both EU and US interest-bearing business account statements must show Annual Percentage Yield Earned (APYE), the number of days in the statement cycle and the interest earned during that cycle in the account currency. The overview says “dollar amount” but the country table specifies account currency (EUR for EU, USD for US). The interest row also repeats payer or payee name and balance after the transaction [1][2]. Keep Adyen API data unchanged, supply the platform details and submit the template for Adyen approval. Retain the EU Depositor Information Sheet reference and Dutch guarantee disclosure or the US non-FDIC-insurance disclosure with its conditional cash-sweep language, as applicable [1][2].",
+      "sources": [
+        "source-adyen-docs-business-accounts-compliance-guidelines-account-statements",
+        "source-adyen-docs-platforms-compliance-financial-products-account-statements"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/compliance-guidelines/account-statements/2026-12-27.md",
+          "lines": "19-27,45-50,61-67,74-94,252-265,273-297,299-301"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/compliance-financial-products/account-statements/2026-12-27.md",
+          "lines": "19-27,67-94,258-271,279-303,355-357"
+        }
+      ],
+      "gaps": "Both summaries abbreviate the interest requirements. The detailed rows also list cycle length, account currency, payer or payee name and post-transaction balance."
+    },
+    {
+      "id": "C1",
+      "answer": "No. Neither order.remainingAmount.value=0 nor an individual AUTHORISATION confirms closure. Match the Standard webhook to the order using merchantReference and pspReference and check the event-level eventCode=ORDER_CLOSED and success=true. December says full authorization coverage triggers this signal and permits fulfillment before capture or settlement [1][2]. September used “final payment status” without defining that as capture or settlement [3]. ORDER_CLOSED with success=false after cancellation or unpaid expiry signals scheduled cancellations or refunds, so do not deliver [1].\nIn Advanced flow create the full order via POST /orders. Each POST /payments includes amount, paymentMethod, order.pspReference from /orders (distinct from each payment reference) and order.orderData. Start with the creation value, then use the latest value returned by /payments or /payments/details, handling redirects where applicable. Some SDK examples omit required order fields [1].",
+      "sources": [
+        "source-adyen-docs-online-payments-partial-payments",
+        "source-adyen-docs-development-resources-webhooks-webhook-types"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/partial-payments/2026-12-27.md",
+          "lines": "21-23,41-46,55-65,70-76,629-655,659-666,725-734,1056-1065,1370-1391,1393-1415,1419-1421,1972-1982"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/webhooks/webhook-types/2026-12-27.md",
+          "lines": "43-57,68-83,130-140,146-150,158-159"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/partial-payments/2026-09-15.md",
+          "lines": "719-741"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "G1",
+      "answer": "Accept a missing userSettlementTimeZone and leave it unspecified. Neither schema documents UTC or any fallback. The Balance Platform v2 TEST 200 responses changed as follows.\n• GET /balancePlatforms/{balancePlatformId}/payoutSchedules requires the balancePlatformPayoutSchedules array. Each item's zone was required on 2026-11-02 [1] and optional on 2026-12-27 [2].\n• GET on the same path plus /{id} changed the single object's zone from required on 2026-11-02 [3] to optional on 2026-12-27 [4].\nIn both, userSettlementDelay (integer) and userSettlementTime (string) remain required, as do createdAt, balancePlatformId and payoutScheduleDescription. updatedAt and the returned id remain optional. These captures establish no production rollout date [1][2][3][4].",
+      "sources": [
+        "source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules",
+        "source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules-id"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/2026-11-02.md",
+          "lines": "5-10,28-38,46-54"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/2026-12-27.md",
+          "lines": "5-10,28-38,46-54"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/(id)/2026-11-02.md",
+          "lines": "5-10,16-17,22-31,39-47"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/(id)/2026-12-27.md",
+          "lines": "5-10,16-17,22-31,39-47"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "A5",
+      "answer": "No. After the contract addendum, Adyen Support enables exactly one giact option per account. Setup includes ACH Direct Debit in test and Standard webhook bank verification results [1].\n• Consumer ecommerce automatically validates only if the shopper's first payment itself has shopperInteraction=ecommerce and SEC WEB. The guide ties consumer WEB validation to the first transaction [1][2].\n• All ecommerce also requires the shopper's first payment itself to be ecommerce, with any SEC code, including corporate accounts. Neither rule promises a later first ecommerce payment qualifies [1].\n• Zero amount requires deliberately sending a USD authorization with amount.value=0. Every such ACH request triggers validation regardless of interaction or SEC, with no first-payment restriction. A pass allows a separate payment attempt and does not prove payment success [1].\nAPI-only can select any option. September expressly limited zero amount to API-only. December omits that restriction and shows /sessions and /payments, but recommends consumer ecommerce for Drop-in/Components and does not confirm their zero-amount eligibility [1][3].",
+      "sources": [
+        "source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact",
+        "source-adyen-docs-payment-methods-ach-direct-debit"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/ach-direct-debit/verification-with-giact/2026-12-27.md",
+          "lines": "19-23,25-38,42-49,55-58,71-75,81-85,97-101,121-144,502-506,522-524,869-880,1381-1401"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/ach-direct-debit/2026-12-27.md",
+          "lines": "35-37,47-59"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/ach-direct-debit/verification-with-giact/2026-09-15.md",
+          "lines": "34-47,128-142,217-228"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "A1",
+      "answer": "On 2026-09-15 Adyen described quarterly fraud calculations per merchant account, implying separate calculations for two merchant accounts [1]. On 2026-12-27 it specified the company account. If both belong to one company account, use that scope. Neither capture gives the aggregation formula across accounts or the operational switch date. The November 16 last-modified timestamp cannot establish it [1][2].\nBoth require, in the same quarter, fraud losses strictly above AUD 50,000 based on fraud chargebacks received that quarter AND a ratio of at least 0.2% by value (settled fraudulent online CNP divided by all settled online CNP). Scope covers Australian-issued and Australian-acquired CNP, excluding MOTO, corporate, gift and prepaid cards. One breach calls for fraud reduction. Two consecutive breaches require SCA for all non-exempt in-scope CNP. Adyen retains quarterly reporting as acquirer [1][2].",
+      "sources": [
+        "source-adyen-docs-online-payments-auspaynet-compliance-guide"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/auspaynet-compliance-guide/2026-09-15.md",
+          "lines": "2,10,22-33,35-55"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/auspaynet-compliance-guide/2026-12-27.md",
+          "lines": "2,10,22-33,35-55"
+        }
+      ],
+      "gaps": ""
+    }
+  ]
+}

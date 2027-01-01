@@ -11,7 +11,98 @@ tags: [adyen, github-repository, operations]
 - Full additive, focused reading. [Work item github-ab44847a0602f80384d4](tracking/github/repos/adyen/adyen-node-api-library/ingest-packets/github-ab44847a0602f80384d4/packet.md) covers `134f500` to the published `71f66e1` tag only. The notes' `HEAD` link was not used. No unreleased branch ingestion.
 - Reviewed the 21 additions and 28 modifications with affected prior code. Verified 538 unchanged files, both snapshot inventories and all 49 patch paths. Retained `32.0.0` through `32.2.0`. No SDK or live payment execution.
 - [[source-github-adyen-node-api-library]] and [[changelog-github-adyen-node-api-library]] distinguish session creation from the existing update call, payment-method mappings, OPI/forwarding results, Indian tax utilities and compatibility checks. Compared the SDK types and serializer against December 27 TEST references for Sessions, payments, tax verification/calculation and forwarding. Kept the amount, enum, token handoff and shopper-reference differences visible without inferring live acceptance.
-- Updated [[adyen-node-api-library]], [[adyen-online-payments]], [[adyen-tokenization]], [[adyen-webhooks]], [[adyen-terminal-api]], [[adyen]] and [[adyen-index]]. Recounted distinct repository/package releases from work items: 42 before, 43 now (not 33 in the stale aggregate). No new repository source: 16 GitHub repositories.
+- Updated [[adyen-node-api-library]], [[adyen-online-payments]], [[adyen-tokenization]], [[adyen-webhooks]], [[adyen-terminal-api]], [[adyen]] and [[adyen-index]]. Recounted distinct repository/package releases from work items: 42 before, 43 now (not 33 in the stale aggregate). No new repository source: 16 GitHub, 3,244 website, 3,260 total.
+
+## [2026-12-29] lint | C71–C77 corrections and repeat audit
+
+Rechecked 631 selections and their 1,208 dated files. The [review ledger](../tracking/ingest/adyen/audits/2026-12-29-c71-c77-recheck/report.md) separates the original controls from the revised text. Review covered 23 selected sources and four companion guides on capture splits and CashOut. Thirty more sources received navigation edits only. All 35 historical secondary links now appear in the applicable current sections. The historical raw links and approvals remain on their original versions.
+
+The benchmark repeats 48 questions and scores six new cases separately. The Platforms CashOut comparison surfaced during this pass. Its two changes were held until the timed reads ended. No collection or new campaign was opened.
+
+## [2026-12-28] ingest | Adyen C77 website refresh
+
+Added 54 guides and refreshed 36 existing API Explorer summaries from positions 542–631 of the December 27 shortlist. The 631 selected items comprise 577 revisions and 54 additions. Items 1054 and 1059 remain outside this selection.
+
+- [[adyen-meal-vouchers]], [[adyen-online-authentication]], [[adyen-fsa-hsa]] and [[adyen-managed-risk]] collect the new topic guides.
+- [[adyen-terminal-management]], [[adyen-terminal-api]], [[adyen-webhooks]] and [[adyen-3d-secure]] distinguish settings, payment operations, events and authentication stages.
+- Each revised source keeps both dated captures. Each new source cites its own current capture. The two Adyen catalogs now cover 3,244 website sources and 16 repository sources.
+- [C77 scope](../tracking/ingest/adyen/adyen-campaign-77/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-77/queries.csv) · [Validation](../tracking/ingest/adyen/adyen-campaign-77/validation.json)
+
+## [2026-12-28] correct | Adyen Management API reader instructions
+
+In [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings]], Afterpay uses a real customer support email address that you monitor. In [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings]], skipping tip confirmation requires your own tipping app on that terminal. The merchant ID identifies the settings scope.
+
+[Independently reviewed answers](../tracking/ingest/adyen/adyen-campaign-77/prior-corrections/queries.csv) supersede the C76 pairs for 2821 and 2857. The dated comparison on 2821 was corrected. The chapter on 2857 was already accurate.
+
+## [2026-12-28] ingest | C76 website refresh
+
+- Updated 29 guides and 71 API Explorer references in positions 442–541 of the December 27 shortlist. The 3,190 website and 16 repository sources keep their original identities. Each refreshed guide preserves its earlier chapter and links both snapshots.
+- See [[adyen-payment-terminals]], [[adyen-reporting]] and [[adyen-risk-management]] for operating instructions, settlement reports and dispute evidence. See [[adyen-unified-commerce]] for Pay by Link.
+- Follow [[adyen-issuing]], [[adyen-webhooks]] and [[adyen-online-payments]] for transaction rules, execution events and Checkout operations. Check the exact version, method, environment and response in each reference.
+- Retained the separate guide 2115 correction in both catalogs.
+- Independent reviewers checked all 100 sources and 200 fixed answers. The three preselected topics were the E280 user manual, dispute reason codes and the Checkout payments request. The shortlist has 90 entries left.
+- [C76 results](../tracking/ingest/adyen/adyen-campaign-76/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-76/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-76/queries.csv)
+
+## [2026-12-28] correct | Adyen Salesforce Commerce Cloud payment methods
+
+Merchants request payment methods for their whole merchant account or for selected stores when the account has stores. Updated the caption in [[adyen-salesforce-commerce-cloud]]. The guide and its two answers already stated this distinction. [Independent review](../tracking/ingest/adyen/adyen-campaign-76/prior-corrections/installed.json)
+
+## [2026-12-28] ingest | C75 website refresh
+
+- Updated 100 existing guides in positions 342–441 of the December 27 shortlist. The 3,190 website and 16 repository sources keep their original identities. Each refreshed guide preserves its earlier chapter and links both snapshots.
+- See [[adyen-platforms]], [[adyen-currencies-and-fx]] and [[adyen-reporting]] for verification, payment setup, refunds and reporting. See [[adyen-partners]] for integration routes.
+- Follow [[adyen-terminal-api]], [[adyen-terminal-management]] and [[adyen-mobile-pos]] for in-person payments, terminal releases and mobile integration guidance.
+- Independent reviewers checked 100 guides and 200 fixed answers. The three preselected audit topics are onboarding components, firmware releases and transaction status checks. The shortlist has 190 entries left.
+- [C75 results](../tracking/ingest/adyen/adyen-campaign-75/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-75/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-75/queries.csv)
+
+## [2026-12-28] correct | Adyen C74 follow-ups
+
+Clarified the gift card cancellation trigger, Google Pay one-click cryptograms and the PAD disclaimer with a merchant button in both Web integrations. Flagged the conflicting Czech CZK payout tables and specified how on-demand payouts try the ordered priorities.
+
+The C74 archive is unchanged. Eight answer texts have superseding versions. [Independent decisions and reviewed corrections](../tracking/ingest/adyen/adyen-campaign-75/prior-corrections/installed.json)
+
+## [2026-12-28] ingest | C74 website refresh
+
+- Updated 100 existing guides in positions 242–341 of the December 27 shortlist. The 3,190 website and 16 repository sources keep their original identities. Each refreshed guide preserves its earlier chapter and links both snapshots.
+- See [[adyen-platforms]], [[adyen-automatic-split-configuration]], [[adyen-multi-pay-in]] and [[adyen-payouts]] for account structure, automatic splits, payment allocation and payouts.
+- Follow [[adyen-online-payments]], [[adyen-tokenization]] and [[adyen-surcharging]] for payment method variants, recurring charges and in-person surcharge settings.
+- Independent reviewers checked 100 guides and 200 fixed answers. The three preselected audit topics are platform structure, API management of split configurations and the transfer statement. The shortlist has 290 entries left.
+- [C74 results](../tracking/ingest/adyen/adyen-campaign-74/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-74/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-74/queries.csv)
+
+## [2026-12-28] correct | Adyen C73 follow-ups
+
+Clarified cancellation and refund conditions in the Cash App Afterpay guide and dated correction. Identified the API credential that needs the Alipay+ setup role. Updated the Afterpay answer to cite the manual capture prerequisite directly.
+
+The C73 archive is unchanged. Two answer texts have superseding versions. [Independent decisions and reviewed corrections](../tracking/ingest/adyen/adyen-campaign-74/prior-corrections/installed.json)
+
+## [2026-12-28] ingest | C73 website refresh
+
+- Updated 100 existing guides in positions 142–241 of the December 27 shortlist. The 3,190 website and 16 repository sources keep their original identities. Each refreshed guide preserves its earlier chapter and links both snapshots.
+- See [[adyen-platforms]], [[adyen-issuing]] and [[adyen-capital]] for account structure, marketplace payouts, verification and offer requirements.
+- Follow [[adyen-online-payments]], [[adyen-3d-secure]], [[adyen-authorization-adjustment]] and [[adyen-tokenization]] for checkout flows, authentication, payment methods and authorization changes.
+- Independent reviewers checked 100 guides and 200 fixed answers. The three preselected audits cover the marketplace account structure, Advanced flow and ACH Direct Debit Web Component. The shortlist has 390 entries left after C73.
+- [C73 results](../tracking/ingest/adyen/adyen-campaign-73/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-73/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-73/queries.csv)
+
+## [2026-12-28] correct | Adyen C72 follow-ups
+
+The web SDK availability check throws `SCA_UNAVAILABLE` when the browser lacks SCA support. Corrected this attribution in three Business Accounts guides. Distinguished mandatory disclosure presentation from recommended point sizes in the Capital guide.
+
+The September chapters also clarify how the client forwards SDK output, which collateral changes require resubmission and when Irish disclosure wording applies. The archived C72 results remain unchanged. [Reviewed corrections and updated answers](../tracking/ingest/adyen/adyen-campaign-73/prior-corrections/installed.json)
+
+## [2026-12-28] ingest | C72 website refresh
+
+- Updated 100 existing guides in positions 42–141 of the December 27 shortlist. The 3,190 website and 16 repository sources keep their original identities. Each refreshed guide preserves its earlier chapter and links both snapshots.
+- Follow [[adyen-account-structure]], [[adyen-customer-area-iam]], [[adyen-sales-day-payout]], [[adyen-business-accounts]], [[adyen-capital]] and [[adyen-issuing]] for the related product and operational guidance.
+- Use [[adyen-payment-method-variants]], [[adyen-tokenization]], [[adyen-webhooks]] and [[adyen-online-payments]] to distinguish setup from transaction data, recurring imports, event semantics and provider responses.
+- The 100 independent approvals include 200 fixed answers. The preselected audits cover Customer Area payment management, raw acquirer responses and configuring a Capital grant. After C71 and C72, 490 of the 631 first-pass recommendations remain.
+- [C72 results](../tracking/ingest/adyen/adyen-campaign-72/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-72/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-72/queries.csv)
+
+## [2026-12-27] ingest | C71 website refresh
+
+- Refreshed 39 guides and two API Explorer references on 41 existing source pages, each with the December 27 capture and the preceding version. Retained 3,190 website sources and 16 repository sources.
+- Checked payment timing, wallet testing, account scope and setup details in [[adyen-online-payments]], [[adyen-payment-capture]], [[adyen-tokenization]], [[adyen-ios-sdk]], [[adyen-3d-secure]] and [[adyen-cegid-retail-y2]]. Follow [[adyen-platforms]], [[adyen-pos-shopper-engagement]] and [[adyen-risk-management]] for response fields, terminal input and dispute timing.
+- All 41 independent reviews covered two evidence questions each. The three fixed audits covered MB WAY, the Android SEPA Direct Debit Component and the Boost Wallet API-only integration. The other 590 first-pass recommendations remain outside C71.
+- [C71 results](../tracking/ingest/adyen/adyen-campaign-71/results.md) · [Exact selection](../tracking/ingest/adyen/adyen-campaign-71/manifest.json) · [Reviewed answers](../tracking/ingest/adyen/adyen-campaign-71/queries.csv)
 
 ## [2026-12-27] ingest | Adyen React Native `2.15.2`
 

@@ -1,0 +1,60 @@
+{
+  "prior": "---\ntitle: \"Adyen Business Accounts\"\ntype: concept\ncategory: technology\ntags: [adyen, business-accounts, platforms, financial-products]\n---\n\n## Definition\n\nAdyen Business accounts are a separate Adyen for Platforms financial product for eligible platform users' business-related incoming/outgoing third-party transfers and direct receipt of platform payouts into an Adyen account. The 2023-modified overview describes API or Hosted Onboarding integration and calls the feature in development. These are dated product descriptions, not evidence that a specific user has an opened account or that any transfer settled. [[source-adyen-docs-business-accounts]]\n\n## Evidence boundary\n\nThe captured overview conditions eligibility on user entity type, supported operating region, associated UBO/individual residence wording, and additional verification information. It lists US, mainland UK and Eurozone contexts with exclusions and US-specific onboarding detail, but those dated descriptions do not establish current regional availability, account approval, legal ownership, live balance, transfer completion or bank receipt. Keep Business accounts distinct from Capital grants and external-bank payouts; use child guides for verification, roles, consent and lifecycle.\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> **Transfer initiation.** The September 15 guide referred to users in the EEA and directed platforms to an authorised response header. December 27 explicitly includes the UK. In this SCA initiation flow, HTTP 2XX confirms authentication and Adyen’s receipt of the transfer request. Transfer authorization requires separate confirmation. Look for the `balancePlatform.transfer.updated` webhook with status `authorised`. The reviewer approval flow has its own header and webhook checks. [[source-adyen-docs-business-accounts-sca-for-funds-transfers]]\n>\n> **Device association.** September’s removal-before-retry remedy for an existing link belongs to the deprecated flow. The recommended December flow replaces the existing link automatically. Submit the first `POST /scaDevices/{deviceId}/scaAssociations` within three minutes of registration. Later associations are exempt from this deadline. [[source-adyen-docs-business-accounts-manage-sca-devices]]\n>\n> **Limit precedence.** The balance-account guide describes matching account limits overriding platform limits but also describes an unset platform limit applying. This inconsistency persists in both captures. Check the effective limit before assuming an override or a fallback. [[source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts]]\n>\n> **Transfer timing.** Both versions give 16:30 CET in the SEPA Wire example and 16:55 CET in the table. Verify the cutoff for the route. Processing and settlement estimates do not guarantee when the beneficiary will receive funds. [[source-adyen-docs-business-accounts-send-funds]]\n\n## Sources\n\n\n\n\n> [!warning] Contradiction\n> The API reference requires `transferLimits` and shows that key (assigned raw lines 29–35, 88–131), while the linked Business Accounts balance-platform guide's same-route example shows `transfer` (guide raw lines 119–123, 154–197). Verify the actual response contract before client parsing.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> The source describes limits that currently apply, while its response status enum also allows inactive, pending-SCA and scheduled values. It does not say whether such rows appear on this `current` route. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transferlimits-current]]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n## Related\n\n- [[adyen-financial-products]] — financial-products umbrella.\n- [[adyen-platforms]] — platform integration context.",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 14,
+        "passage": "The landing page lists supported regions with specific inclusions and exclusions and points to separate integration, resource, lifecycle and reporting guides. It does not establish current jurisdiction or user eligibility, verification/capability status, approved terms, acceptance, grant execution, amount owed, debt completion, bank receipt or legal characterization. Keep Capital distinct from ordinary payment settlement, a user bank payout, Issuing and Business accounts.",
+        "scope": [
+          "adyen-61"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-financial-products.md",
+        "line": 21,
+        "passage": "**UK platform communications.** In the specified issuing, Business accounts and Capital disclosures, September 15 named the London branch. December 27 names both the London and Manchester branches. December also limits the UK Capital row’s Consumer Credit Act disclosure to business loans and adds separate instructions for merchant cash advances. Check the specific product and communication before selecting wording. [[source-adyen-docs-platforms-compliance-financial-products-marketing-user-communication]]",
+        "scope": [
+          "adyen-61"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 14,
+        "passage": "The overview says an Issuing integration must accept and handle webhooks for asynchronous events, including payments, captures and refunds. Its EEA, UK and US support list is a dated snapshot; the page does not establish current availability, a particular platform's eligibility, PCI scope for a particular use case, an active issued card, successful authorization, capture or settled funds. Keep Issuing separate from Business accounts and Capital; their own guides govern those products.",
+        "scope": [
+          "adyen-61"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 17,
+        "passage": "The landing page does not define the detailed legal-entity/account-holder/balance/liable/reserve/transfer-instrument model, API roles, verification capabilities or status transitions. A platform and its users are distinct actors, but “on behalf of” does not identify a merchant of record, legal seller, payee or fund owner for a particular transaction. Country and acquiring-region lists are dated and distinct; the Channel Islands and Isle of Man are excluded for in-person payments and store creation. Issuing and business accounts have their own availability and verification conditions. The December verification guide describes Capital as invite-only with no additional verification checks. That statement does not waive grant requirements. Acceptance and verification requirements both apply to allowing `receiveGrants`. December requires acceptance for each grant after configuration and before payout. Payout requires approval as well as acceptance. See [[source-adyen-docs-platforms-verification-requirements]] and [[adyen-capital]]. The page is not proof of onboarding approval, payment authorization, split execution, payout or bank receipt.",
+        "scope": [
+          "adyen-61"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 237,
+        "passage": "- [[source-braintree-local-payment-methods-configuration-javascript-v3]] - JavaScript v3 Local Payment Methods configuration checklist for linked PayPal Business Account, server-generated client token, client integration, server transaction creation, webhooks and Sandbox-or-Production success, without treating setup as execution proof",
+        "scope": [
+          "adyen-61"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-platform.md",
+        "line": 24,
+        "passage": "PayPal transactions follow a separate collected funding route: by default PayPal funds them to the merchant's PayPal Business Account balance, after which the merchant can withdraw manually or have PayPal configure Settlement Withdrawal. The article says that feature sends the previous day's transactions to the bank within 2-3 business days and exposes a daily report for each withdrawal; this snapshot-scoped route is not evidence that an individual transaction funded or that a deposit arrived. [[source-braintree-payment-methods-paypal-funding-reconciliation]]",
+        "scope": [
+          "adyen-61"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-business-accounts-earn-returns": "ffadbf8a9447af17f6a487b61048ef6a3555d57e23cf7f37899edfd459cf3281"
+    },
+    "supplement_sha256": "ffadbf8a9447af17f6a487b61048ef6a3555d57e23cf7f37899edfd459cf3281",
+    "attribution": {}
+  }
+}

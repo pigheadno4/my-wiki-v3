@@ -116,6 +116,11 @@ The SDK can identify native iOS, React Native, or Flutter wrappers for analytics
 
 Evidence and exact file links: [[source-github-adyen-ios]] and [[changelog-github-adyen-ios]]. No SDK build, device, accessibility, wallet or payment execution was performed.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **TWINT in iOS Drop-in.** The September guide required no TWINT-specific configuration in Sessions or Advanced. The December website guide requires `callbackAppScheme` for both flows. Pass only the scheme, excluding the host and path. The ordinary Sessions `/sessions` and Advanced `/payments` requests still need no extra TWINT parameters. This is an integration guide change. The SDK snapshot above has its own version scope. [[source-adyen-docs-payment-methods-twint-ios-drop-in]]
+
 ## Related
 
 - [[source-adyen-docs-payment-methods-affirm-ios]] — iOS Affirm Drop-in/Redirect Component chooser (2026-09-15); child pages own flow-specific requirements.
@@ -142,7 +147,7 @@ Evidence and exact file links: [[source-github-adyen-ios]] and [[changelog-githu
 - [[source-adyen-docs-payment-methods-trustly-ios-component]] — 2026-09-15 Trustly iOS Redirect Component guide for v5 Sessions/Advanced and historical v4 setup, with TEST/live Customer Area gates and overview-linked funds warning.
 
 
-- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — TWINT iOS Drop-in method guide for existing Sessions/Advanced flows, Advanced redirect handling and separate recurring-token requests (2026-09-15 capture).
+- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — 2026-12-27 · The 2026-12-27 TWINT iOS Drop-in guide covers callback configuration and recurring payments for existing Sessions and Advanced integrations.
 
 
 - [[source-adyen-docs-payment-methods-duitnow-ios]] — 2019-modified, 2026-09-15-captured DuitNow iOS chooser for Drop-in and Components child guides plus iOS Sessions main integration routes.
@@ -157,7 +162,7 @@ Evidence and exact file links: [[source-github-adyen-ios]] and [[changelog-githu
 - [[source-adyen-docs-payment-methods-swish-ios]] — 2026-09-15 Swish iOS chooser linking Drop-in and InstantPaymentComponent child guides plus Sessions/Advanced main guides.
 
 
-- [[source-adyen-docs-payment-methods-alipay-plus-ios-drop-in]] — 2026-09-15 Alipay+ iOS Drop-in Sessions/Advanced add-on with Advanced redirect, no TEST environment and an unresolved Alipay-versus-Alipay+ live-request label.
+- [[source-adyen-docs-payment-methods-alipay-plus-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen Alipay+ iOS Drop-in guide covers Sessions and Advanced testing with the Adyen Payment Simulator after test Customer Area setup, while direct wallet testing uses a live penny payment.
 
 
 - [[source-adyen-docs-payment-methods-momo-wallet-ios-drop-in]] — 2026-09-15 MoMo iOS Drop-in Sessions/Advanced guide for base setup, Advanced redirect handling, recurring-token fields and test/live prerequisites.

@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1394",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Online banking Slovakia Android Component\"\ntype: source\ndate_ingested: 2026-10-29\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/online-banking-slovakia/android-component\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/online-banking-slovakia/android-component/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/online-banking-slovakia/android-component/2026-09-15.md\"\ntags: [adyen, online-banking-slovakia, android, component, redirect, online-payments]\n---\n\n## Overview\n\nThe 2026-12-27 Android Component guide covers Online banking Slovakia for Sessions and Advanced. Both requirements tables name iOS Components and link to iOS redirect handling. The Advanced integration link even targets iOS Drop-in. The imports and launch instructions still target Android. These conflicting references leave the intended platform prerequisites unresolved (lines 17–36, 48–64, 93, 152–174, 211).\n\n## Key takeaways\n\nBoth flows call for adding the method in Customer Area and handling redirect actions. Sessions specifies Checkout API v68 or later and no extra method-specific /sessions parameters, though its session creation link targets iOS (lines 33–42, 158–160).\n\nThe Android examples use OnlineBankingSKComponent with the method from the checkout session for Sessions or the /paymentMethods response for Advanced. Compose adds components-compose and uses a fresh key for each screen, payment session or reset. Submit-button visibility is optional (lines 48–141, 166–261).\n\nFor Advanced, the server must send the shopper’s selected bank in paymentMethod.issuer on /payments. The table gives no API minimum. The v72 test request and issuer cs are examples (lines 154–160, 266–296).\n\nFor both flows, Adyen advises testing with real payment details and small amounts, checking Payments > Payment list in the test Customer Area and adding the method in Customer Area for live acceptance (lines 144–150, 939–945).\n\n> [!warning] Contradiction\n> Conflict between the 2026-09-15 Android prerequisites and the 2026-12-27 iOS references affects both flows. September named Android Components and linked to Android redirect handling and session creation (lines 31–40, 156–159). December names iOS Components, links to iOS redirects and session creation, and points the Advanced integration link to iOS Drop-in (lines 33–42, 158–160), while retaining Android imports and launch instructions (lines 48–64, 93–141, 166–182, 211–261). This does not establish an iOS dependency for Android. September’s incomplete Advanced API row disappeared without establishing a minimum or removing a requirement. Sessions still specifies v68 or later and no extra method-specific /sessions parameters. Advanced still requires the shopper’s selected paymentMethod.issuer on /payments (2026-09-15 lines 31–40, 157, 265–271 and 2026-12-27 lines 33–42, 154–160, 266–272). The single set of server examples became separate latest and earlier versions. The newer Go example uses v21 imports, while the earlier v10.4.0 example retains September’s v9 imports (2026-09-15 lines 275–583, especially 453–458 and 2026-12-27 lines 276–625, 627–937, especially 491–496 and 807–812).\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15-captured Adyen guide adds Online banking Slovakia to an existing Android Components integration, with separate Sessions and Advanced server-side flows. It covers the bank-selection Component, redirect handling, the Advanced issuer field, and test/live setup. It is a method-specific supplement to [[adyen-online-payments]], not a complete base integration or evidence of payment success. [[adyen]]\n\n### Key takeaways · 2026-09-15\n\n- **Sessions prerequisites and request:** Start with an existing Android Components Sessions flow, Checkout API **v68 or later**, redirect handling for `action.type: redirect`, and Online banking Slovakia added in Customer Area. The page says no extra method-specific `/sessions` parameters are needed. Import `onlineBankingSKComponent`; add `components-compose` if using Jetpack Compose. The optional `setSubmitButtonVisible` configuration controls button visibility. [Raw: lines 23–84]\n- **Sessions Component:** Use `OnlineBankingSKComponent` with `PaymentMethodTypes.ONLINE_BANKING_SK` from the checkout session. The Compose example supplies a unique component key for each screen/payment session or reset, whereas the non-Compose example attaches the Component to a view. Those are distinct UI patterns, not server-side request fields. [Raw: lines 86–139]\n- **Advanced prerequisites and Component:** Start with an existing Android Components Advanced flow that handles redirect and has the method added in Customer Area. Its Checkout API row literally reads “v or later” with no number; do not infer an Advanced minimum from that row or carry over the Sessions v68 minimum. The Advanced Component examples select `ONLINE_BANKING_SK` from the `/paymentMethods` response, with Compose/non-Compose variants and the same optional submit-button setting. [Raw: lines 151–260]\n- **Advanced server request:** The method-specific `/payments` table marks `paymentMethod.issuer` required as the issuing bank selected by the shopper. The examples use `paymentMethod.type: onlineBanking_SK`, `issuer: cs`, EUR 1000 minor units and an HTTPS `returnUrl`; these are examples, not proof that `cs` is the only issuer or that every EUR request succeeds. The page does not provide a final result sequence beyond the redirect prerequisite. [Raw: lines 263–295]\n- **Example and environment caveats:** The request samples cover curl and Java v27.0.0, PHP v19.0.0, .NET v17.0.0, Node v18.0.0, Go v10.4.0, Python v12.5.1 and Ruby v9.5.1. The Go sample labels its library v10.4.0 but imports `.../v9/src/...`; treat the version/import mismatch as an unresolved sample conflict. The examples target test and say live use additionally needs `liveEndpointUrlPrefix`. They are illustrations, not executed calls. [Raw: lines 275–584]\n- **Test/live:** The guide says to test with real payment details and small amounts, check test-payment status in test Customer Area, and add the method in Customer Area to accept live payments. This is provider guidance, not an instruction here to conduct payments or a claim that a live account is enabled. [Raw: lines 142–148, 585–591]\n\n> [!WARNING] Incomplete Advanced version row\n> The Advanced requirements table says “Checkout API v or later” (raw line 157) without a version number. Only the Sessions table clearly states v68 or later (raw line 32). Verify the applicable base guide/API contract before relying on an Advanced version threshold.\n\n### Detail locators · 2026-09-15\n\n- Sessions requirements, module/configuration and Component variants: pinned raw lines 23–139.\n- Advanced requirements, module/configuration and Component variants: pinned raw lines 151–260.\n- Required issuer and sample request/library variants: pinned raw lines 263–584.\n- Test/live instructions: pinned raw lines 142–148 and 585–591.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — provider integration and method routes.\n- [[source-adyen-docs-payment-methods-online-banking-slovakia]] — approved overview for SK/EUR redirect journey and method-level capabilities, distinct from this Android guide.\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/online-banking-slovakia/android-component/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/online-banking-slovakia/android-component/2026-09-15|Online banking Slovakia Android Component guide, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "Make sure that you have an existing Sessions flow [iOS Components integration]",
+      "location": "line 33"
+    },
+    {
+      "text": "Make sure that you use Checkout API v68 or later.",
+      "location": "line 34"
+    },
+    {
+      "text": "Make sure that you have an existing Advanced flow [iOS Components integration]",
+      "location": "line 158"
+    },
+    {
+      "text": "The issuing bank that the shopper selected.",
+      "location": "line 272"
+    },
+    {
+      "text": "Adyen Go API Library v21.0.0 to latest",
+      "location": "line 491"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1394-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-online-banking-slovakia-android-component]] — 2026-12-27 · The 2026-12-27 Adyen Online banking Slovakia Android Component guide covers Sessions and Advanced redirect integrations and flags conflicting platform prerequisites.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the 2026-09-15 Android prerequisites and the 2026-12-27 iOS references affects both flows. September named Android Components and linked to Android redirect handling and session creation (lines 31–40, 156–159). December names iOS Components, links to iOS redirects and session creation, and points the Advanced integration link to iOS Drop-in (lines 33–42, 158–160), while retaining Android imports and launch instructions (lines 48–64, 93–141, 166–182, 211–261). This does not establish an iOS dependency for Android. September’s incomplete Advanced API row disappeared without establishing a minimum or removing a requirement. Sessions still specifies v68 or later and no extra method-specific /sessions parameters. Advanced still requires the shopper’s selected paymentMethod.issuer on /payments (2026-09-15 lines 31–40, 157, 265–271 and 2026-12-27 lines 33–42, 154–160, 266–272). The single set of server examples became separate latest and earlier versions. The newer Go example uses v21 imports, while the earlier v10.4.0 example retains September’s v9 imports (2026-09-15 lines 275–583, especially 453–458 and 2026-12-27 lines 276–625, 627–937, especially 491–496 and 807–812)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/online-banking-slovakia/android-component/2026-12-27.md",
+  "raw_sha256": "11de199c99e870767771bc06918bfea6ad2f52037af8a66585fa48228ddac269",
+  "status": "candidate_ready"
+}

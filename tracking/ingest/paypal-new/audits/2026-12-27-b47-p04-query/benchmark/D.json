@@ -1,0 +1,460 @@
+{
+  "started": 1798380161,
+  "finished": 1798380366,
+  "answers": [
+    {
+      "id": "D1",
+      "answer": "No. Capture collects the buyer’s money. PayPal automatically disburses it to the seller after 28 days, deducting fees from the seller’s funds. Live access requires an approved partner with a PayPal Business account. Unapproved live calls return 401, though sandbox testing is allowed. Obtain an access token, onboard sellers beforehand with DELAY_FUNDS_DISBURSEMENT in the developer dashboard and explain Seller Protection exclusions. Platform fees additionally require PARTNER_FEE onboarding. In server-side Orders v2, set disbursement_mode to DELAYED at order creation. Capture only after buyer approval. To release earlier, use the capture ID as reference_id in a referenced payout.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-delayed-disbursement.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-get-started.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-create-account.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-overview.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/platforms/checkout/delayed-disbursement-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              22
+            ],
+            [
+              24,
+              35
+            ],
+            [
+              139,
+              145
+            ],
+            [
+              227,
+              233
+            ],
+            [
+              272,
+              272
+            ],
+            [
+              360,
+              362
+            ],
+            [
+              372,
+              380
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/get-started-2026-12-26.md",
+          "lines": [
+            [
+              19,
+              21
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/create-account-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              17
+            ],
+            [
+              54,
+              60
+            ],
+            [
+              72,
+              76
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/overview-2026-12-26.md",
+          "lines": [
+            [
+              26,
+              26
+            ],
+            [
+              93,
+              100
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "D2",
+      "answer": "Start by showing a cancellation page and validating user input before form submission. The December 26 Platforms Standard directory links to “Authorize payment and capture funds later” at /platforms/checkout/standard/customize/auth-capture/. That two-step flow lets you check inventory between authorization and capture. The directory gives no authorization lifetime, honor period or capture deadline.",
+      "sources": [
+        "wiki/paypal-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/platforms/checkout/standard/customize-2026-12-26.md",
+          "lines": [
+            [
+              12,
+              16
+            ],
+            [
+              18,
+              22
+            ],
+            [
+              38,
+              42
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "D3",
+      "answer": "No. An embedded partner can grant transaction viewing while restricting refunds. The US partner defines organization-specific merchant roles and works with its PayPal account manager to select permissions per role. Permissions apply to individual components across transaction management, reporting, analytics, money movement, disputes and marketing. The merchant UI dynamically shows permitted actions and report types. The platform automatically assigns roles during PayPal Business account creation and maps existing page permissions during migration. Core money movement permissions such as View Balance and Add Funds remain enabled by default.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-platforms-embedded-integration-manage-merchant-services-configure-rbac.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-embedded-integration-manage-merchant-services.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-embedded-integration-overview.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/platforms/embedded-integration/manage-merchant-services/configure-rbac-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              32
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/embedded-integration/manage-merchant-services-2026-12-26.md",
+          "lines": [
+            [
+              11,
+              15
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/embedded-integration/overview-2026-12-26.md",
+          "lines": [
+            [
+              29,
+              31
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "D4",
+      "answer": "Expect CHECKOUT.PAYMENT-APPROVAL.REVERSED if capture misses the merchant-controlled window, which defaults to three hours after buyer approval. PayPal sends that webhook, cancels the order and refunds the buyer’s account. Subscribe to the event and handle it on your server. Notify the buyer of the cancellation and possible next steps, and update your order records as needed.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-v5-checkout-uncaptured-payments.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-new/v5/checkout/uncaptured-payments-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              19
+            ],
+            [
+              27,
+              31
+            ],
+            [
+              34,
+              36
+            ],
+            [
+              72,
+              74
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "D5",
+      "answer": "Check the HTTP status, response name and details[].issue and field. Orders v2 uses HTTP 400 INVALID_REQUEST for request validation failures, including malformed data or invalid field values. For INVALID_ARRAY_MIN_ITEMS on an empty purchase_units array, add the required purchase units and resubmit. Payments v1 uses the generic VALIDATION_ERROR name. HTTP 422 UNPROCESSABLE_ENTITY means the action failed semantic or business validation. For INVALID_PATCH_OPERATION caused by adding an existing property, the order stays unchanged. Use replace if the field supports it.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-api-rest-troubleshooting-rest-validation-error.md",
+        "wiki/sources/paypal/source-paypal-portal-api-rest-troubleshooting-rest-unprocessable-entity.md",
+        "wiki/sources/source-paypal-orders-api-troubleshooting.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-rest-api-common-errors-2025.md",
+          "lines": [
+            [
+              47,
+              57
+            ],
+            [
+              172,
+              184
+            ],
+            [
+              235,
+              247
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/api/rest/troubleshooting/rest_validation_error-2026-12-26.md",
+          "lines": [
+            [
+              13,
+              15
+            ],
+            [
+              51,
+              59
+            ],
+            [
+              61,
+              69
+            ],
+            [
+              77,
+              83
+            ],
+            [
+              137,
+              144
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/api/rest/troubleshooting/rest_unprocessable_entity-2026-12-26.md",
+          "lines": [
+            [
+              13,
+              13
+            ],
+            [
+              268,
+              275
+            ],
+            [
+              285,
+              298
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "D6",
+      "answer": "No. The 2025 Checkout table allowed saving Venmo during purchase and explicitly excluded purchase later. July 2026 Platforms listed only cards and PayPal. December 26 Platforms documents US-only saving without a purchase via JavaScript SDK v5 or v6 with a backend, or server-only Payment Method Tokens v3. Client-only JS saves PayPal Wallets only. Onboard sellers and obtain live Venmo vault approval. After payer consent, exchange the approved setup token server-side for a permanent payment token. Store its ID and customer.id. Use that payment token as payment_source.venmo.vault_id in Orders v2 with the same seller assertion and matching FraudNet CMID. Sandbox excludes subsequent charges.",
+      "sources": [
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo.md",
+        "wiki/sources/paypal/source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later.md",
+        "wiki/sources/paypal/source-paypal-portal-venmo-test.md",
+        "wiki/sources/source-paypal-pay-with-venmo.md",
+        "wiki/sources/source-paypal-save-payment-methods.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/paypal-pay-with-venmo.md",
+          "lines": [
+            [
+              1,
+              8
+            ],
+            [
+              57,
+              60
+            ],
+            [
+              67,
+              76
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-save-payment-methods.md",
+          "lines": [
+            [
+              105,
+              107
+            ],
+            [
+              114,
+              117
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-save-payment-methods-purchase-later.md",
+          "lines": [
+            [
+              1,
+              5
+            ],
+            [
+              14,
+              32
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later-2026-07-15.md",
+          "lines": [
+            [
+              9,
+              25
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              31
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-2026-12-26.md",
+          "lines": [
+            [
+              6,
+              11
+            ],
+            [
+              23,
+              25
+            ],
+            [
+              39,
+              45
+            ],
+            [
+              60,
+              68
+            ],
+            [
+              77,
+              79
+            ],
+            [
+              303,
+              319
+            ],
+            [
+              388,
+              390
+            ],
+            [
+              607,
+              607
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md",
+          "lines": [
+            [
+              15,
+              17
+            ],
+            [
+              25,
+              39
+            ],
+            [
+              45,
+              47
+            ],
+            [
+              56,
+              58
+            ],
+            [
+              79,
+              82
+            ],
+            [
+              316,
+              316
+            ],
+            [
+              331,
+              346
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md",
+          "lines": [
+            [
+              24,
+              26
+            ],
+            [
+              37,
+              39
+            ],
+            [
+              45,
+              52
+            ],
+            [
+              56,
+              62
+            ],
+            [
+              211,
+              211
+            ],
+            [
+              231,
+              235
+            ],
+            [
+              275,
+              275
+            ],
+            [
+              337,
+              339
+            ],
+            [
+              388,
+              396
+            ]
+          ]
+        },
+        {
+          "path": "raw/paypal-new/venmo/test-2026-12-26.md",
+          "lines": [
+            [
+              49,
+              54
+            ],
+            [
+              74,
+              78
+            ]
+          ]
+        }
+      ],
+      "issue": "The older Checkout feature table’s explicit exclusion conflicts with the later US Platforms guides. The July list alone is silent on Venmo. Neither older source establishes a blanket prohibition for the December routes."
+    }
+  ]
+}

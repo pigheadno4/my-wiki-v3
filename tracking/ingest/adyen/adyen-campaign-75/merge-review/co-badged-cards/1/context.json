@@ -1,0 +1,115 @@
+{
+  "prior": "---\ntitle: \"Co-badged Cards Compliance (EU Regulation 2015/751)\"\ntype: concept\ncategory: regulation\ntags: [co-badged, cartes-bancaires, girocard, eftpos, eu-regulation, psd2, card-brand-choice]\n---\n\n## Definition\n\nRegulation (EU) 2015/751 requires EEA businesses to let cardholders choose which network processes their co-badged card payment (e.g. a Cartes Bancaires card co-badged with Visa).\n\n## Applicability\n\n**Online**: EEA businesses that can process Cartes Bancaires; EUR transactions only.\n\n**In-person**: France (Cartes Bancaires) and Germany (Girocard).\n\nAdyen's POS application-selection guide captured 2026-09-15 says a cardholder using an EEA-issued co-badged card must be able to choose the brand when the merchant supports both brands, and it names terminal software 1.109 or later for that path. This provider-specific wording is broader than the France/Germany in-person summary above; keep both source-qualified and reconcile the legal scope with authoritative regulation before treating either as a current universal jurisdiction map. [[source-adyen-docs-point-of-sale-aid-selection-rules]]\n\n\n**Countries**: AT, BE, BG, CY, CZ, DE, DK, EE, ES, FI, FR, GR, HR, HU, IE, IS, IT, LI, LT, LU, LV, MT, NL, NO, PL, PT, RO, SE, SI, SK.\n\n## Three Requirements\n\n1. **Display all network logos** clearly and consistently at checkout\n2. **Honor the cardholder's choice** — use selected network for confirmation and saving credentials\n3. **Allow network updates** — when cardholder updates saved payment method, offer option to change preferred network\n\n## Stripe Integration\n\nIn Stripe's 2026-05-01 guide, hosted UIs (Checkout, Payment Links, Elements, Terminal) display a network selector when applicable and configured for the variant. For Connect platforms using `on_behalf_of` with separate charges and transfers or destination charges, the guide places `onBehalfOf` in the relevant UI configuration so Stripe can determine whether to display the selector; merchant-of-record applicability can attach to the platform or connected account. The 2026-11-07 default page is navigation only and does not revalidate those variant instructions.\n\n**Web Elements** (`preferredNetwork` / `defaultValues.card.network`): set default network if customer doesn't choose.\n\n**Mobile SDKs, May 2026 guide** (`preferredNetworks`): iOS 23.22.1+ / Android 20.37.4+ is the selection baseline shown for Payment Sheet, Embedded Payment Element, Customer Sheet and Card Element. For the specified Connect `on_behalf_of` flows, Payment Sheet and Embedded Payment Element put `onBehalfOf` in `IntentConfiguration`; Mobile Card Element puts it on the Card Element variant and requires iOS 23.27.1+ / Android 20.42.0+ for that path.\n\n**Terminal**: WisePad 3, S700/S710 auto-support; Tap to Pay on iPhone requires manual `requested_priority` integration.\n\n## Adyen Web implementation evidence\n\nThe retained `@adyen/adyen-web@6.41.0` source includes an accessible dual-brand selector whose options are keyboard-operable buttons with `aria-pressed`. Its Card and Drop-in stories also exercise `splitCardFundingSources`, with separate credit, debit, and prepaid presentation. Credit permits Click to Pay and installments, debit permits Click to Pay without installments, and prepaid permits neither in the retained scenario.\n\nIn `@adyen/adyen-web@6.44.0`, the dual-brand selector replaces its bespoke Enter-key selection handler with `onKeyDown={stopPropagationForActionKeys}`, retaining the existing click handler for brand selection. This isolates action keys from the root payment-submission handler and relies on native button activation for selection. This is a source-level keyboard-handling delta, not a change to network eligibility or regulation. See [[source-github-adyen-web]].\n\nThis is version-qualified SDK implementation evidence. It does not independently establish regulatory scope, merchant enablement, or the current Adyen integration procedure.\n\n## Adyen Android implementation evidence\n\nThe retained `adyen-android@5.20.0` Card Component performs BIN lookup, exposes detected brand information, and uses `DualBrandData.selectedBrand` when constructing the submitted card payment method. Its retained card delegate also suppresses installment options when the selected funding source is debit.\n\nThis proves a version-qualified Android selection and submission path, not current regulatory scope or merchant enablement. The backend response, supported brands, configuration, and shopper card still determine whether the dual-brand path is available.\n\n## Test Cards\n\n| Number | Brand |\n| --- | --- |\n| 4000 0025 0000 1001 | Cartes Bancaires / Visa |\n| 5555 5525 0000 1001 | Cartes Bancaires / Mastercard |\n\nTokens: `tok_visa_cartesBancaires`, `tok_mastercard_cartesBancaires`\n\n## Sources\n\n- [[source-adyen-docs-point-of-sale-aid-selection-rules]] — Adyen POS terminal/standalone application-selection guide captured 2026-09-15; it states an EEA-issued co-badged shopper-choice condition when both brands are supported and a terminal software 1.109 qualification.\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-autonomous-stores.md",
+        "line": 10,
+        "passage": "Adyen's autonomous-store guide describes an unattended-store entry and payment flow: a shopper presents a card at a payment terminal, the merchant's system uses Terminal API card acquisition and pre-authorization to decide entry, computes the basket after exit, optionally adjusts the authorization through an Adyen backend API, and manually captures. The merchant implements door and basket logic; the source does not define a separate seller or merchant-of-record model.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 10,
+        "passage": "Adyen's dated POS card-recognition overview describes using payment data to check which card a shopper presents for a specific journey. It lists parking entry/exit, a same-card check before unreferenced refund, gift-card detection and tax-free-shopping assessment as examples. The common preparation route is card acquisition, which can provide card and shopper identifiers before a next action without itself making a payment.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 21,
+        "passage": "- [[source-adyen-docs-point-of-sale-shopper-recognition-before-refund]] — Adyen same-card precheck before a Terminal API unreferenced refund (2021-modified, 2026-09-15 capture): alias/amount lookup, Refund card acquisition, separate referenced-to-acquisition payment request, and asynchronous refund outcome.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1393,
+        "passage": "- [[source-adyen-docs-payment-methods-bancontact-bancontact-card]] — 2023-modified, 2026-09-15-captured Bancontact card BE/EUR Debit Card overview: mandatory 3DS, co-badged CVC caveat, no separate capture, WIP-qualified recurring and Web/native/API-only routes.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1447,
+        "passage": "- [[source-adyen-docs-payment-methods-bancontact-bancontact-card-ios-drop-in]] — 2026-09-15 Bancontact card iOS Drop-in Sessions/Advanced guide: mandatory 3DS, no method-specific extra fields, v5 Sessions default, WIP-gated recurring and co-badged TEST routing.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3136,
+        "passage": "- [[source-adyen-docs-payment-methods-cards-raw-card-data]] — 2022-modified API-only raw-card guide for fully PCI-compliant merchant UI/server collection, co-badged choice, /payments outcome handling and token examples; SAQ D LIVE gate and example conflicts remain source-qualified.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 14,
+        "passage": "The request identifies a `StoredValue` instrument of `GiftCard` type, a gift-card provider, transaction currency and requested amount. For the partial flow, `AllowPartialAuthorisation` is passed in `SaleToAcquirerData`. A response's `Success` means full authorization in this guide; `Partial` means the gift card covered only `PaymentResult.AmountsResp.AuthorizedAmount`. Calculate any remainder from requested minus authorized amount before a subsequent tender, and check the follow-up response. `SaleReferenceID` links partial payments belonging to a merchant order; `ServiceID` is a terminal-scoped unique request identity for 48 hours, not a stated idempotency guarantee.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-loyalty.md",
+        "line": 10,
+        "passage": "Adyen's 2026-09-15 POS loyalty overview describes a merchant loyalty pattern in which card-acquisition or payment-response identifiers can be used to recognize a shopper without a physical loyalty card. A merchant may offer a recognized shopper a discount or purchase-history recommendation, or enroll an unrecognized shopper at a payment terminal. The merchant must create and maintain backend customer profiles containing the response data it uses for recognition and any other needed details. [[source-adyen-docs-point-of-sale-loyalty]]",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-loyalty.md",
+        "line": 36,
+        "passage": "- [[source-adyen-docs-point-of-sale-loyalty-payment-data]] — Adyen 2026-09-15 Terminal API loyalty guide for consented shopper IDs, card alias versus NFC-wallet account reference, pre-payment card acquisition, Estonia ID cards and after-payment webhook updates.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 38,
+        "passage": "> **Platforms dynamic surcharges.** In both September and December the platform obtains the calculation from its own system or a third party, then submits the Terminal API payment request itself. The guide suggests considering skipping card acquisition in Australia and says Mobile solutions lack acquisition support. Its documented payment request still requires an acquisition timestamp and transaction ID. The guide gives no alternative for that gap. Provide separate disclosure on Mobile or when hiding the confirmation screen. The December guide directs the platform to check the terminal settings PATCH response and allow time for the settings to take effect. A successful response alone cannot confirm activation at the terminal. [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]]",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 50,
+        "passage": "Adyen's US-only Quick Chip guide describes a card-acquisition interaction that lets a shopper remove an EMV chip card before the final sale amount is known, followed by a separate Terminal API Payment request. The acquisition can use a placeholder `TotalAmount`; the later payment supplies the final `RequestedAmount` and references the acquisition response's `POIData.POITransactionID` timestamp and transaction ID. Card acquisition is not payment authorization. The guide requires terminal software 1.95+ and Support enablement, and its sample request/response IDs and amounts conflict; see the source for the exact evidence boundary. [[source-adyen-docs-point-of-sale-quick-chip]]",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 78,
+        "passage": "- Payment messages can carry amounts, cashback, platform splits, tokenization data, MOTO/manual-entry conditions, tipping, or card-acquisition references.",
+        "scope": [
+          "adyen-2127"
+        ]
+      },
+      {
+        "path": "wiki/concepts/cartes-bancaires.md",
+        "line": 16,
+        "passage": "Under EEA regulations, businesses must offer customers a choice of which network processes their co-badged card at checkout. See [[source-stripe-cartes-bancaires]] for the co-badged cards compliance guide.",
+        "scope": [
+          "adyen-2127"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-point-of-sale-aid-selection-rules": "bcb2ce1a455db4f5d13a490bd925f473e66eb2fe3cf0f039bb4660cbacff4073"
+    },
+    "supplement_sha256": "bcb2ce1a455db4f5d13a490bd925f473e66eb2fe3cf0f039bb4660cbacff4073"
+  }
+}

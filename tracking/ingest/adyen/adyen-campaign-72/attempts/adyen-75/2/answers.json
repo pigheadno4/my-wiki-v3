@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for business-accounts/manage-sca-devices actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires an Adyen for Platforms integration supporting business accounts, the Bank SCA Webservice Role on the API credential, an SCA-compatible operating system or browser and the installed Authentication SDK (lines 28–37). In the recommended flow, a registered device needs an association before authentication. The server must submit the first POST /scaDevices/{deviceId}/scaAssociations within three minutes of registration or the request fails and the orphaned device must be registered again. Later associations are exempt. Each request takes up to five entities with type paymentInstrument and an id. All must succeed together, with active associations returned in scaAssociations. A device can serve unlimited accounts, each with one device at a time (lines 43–105). Server GET /scaAssociations requires entityType=paymentInstrument, entityId, pageNumber and pageSize of 1–10 (lines 716–748). Associating a replacement automatically supersedes the old link while preserving the previous device's registration and other associations. Contact Adyen if automatic replacement is unwanted (lines 47, 981–987). Successful DELETE /scaDevices/{deviceId} returns 204 without content and removes all links, disabling authentication with that device for all those accounts. Deprecated DELETE /registeredDevices/{id} requires paymentInstrumentId and a separate request per instrument for active or pendingApproval links (lines 989–1009, 1148–1190). An active association does not establish that a user authenticated a transaction.",
+    "owner": "[[source-adyen-docs-business-accounts-manage-sca-devices]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/manage-sca-devices",
+    "raw": [
+      "raw/adyen/docs/business-accounts/manage-sca-devices/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/manage-sca-devices/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "On 2026-09-15 the guide described GET /registeredDevices, server POST followed by a client Authentication SDK challenge and server PATCH, verification per instrument and DELETE per account (lines 33–45, 260–266, 474–488, 563–571, 817, 904–922, 1075). On 2026-12-27 these procedures appear under Deprecated (lines 107–113, 302–316, 397–405, 629, 775–783, 989–1009, 1173–1190). September did not label per-account deletion deprecated, and the captures do not establish when deprecation took effect. The credential role, one-device-per-instrument rule and five-instrument request limit persist. December adds explicit integration and setup requirements, recommended association by a single server POST, a three-minute first-association window, automatic replacement by default, all-or-nothing batches, GET /scaAssociations with required pagination and device-wide DELETE (2026-09-15 lines 27–31, 262, 2026-12-27 lines 28–105, 722–748, 981–987, 1150–1171). Applying the deprecated 422 deregistration remedy to recommended replacement could unnecessarily remove links (2026-09-15 lines 856–865, 2026-12-27 lines 668–677, 985–987). Both WebAuthn examples allow a timeout or disallowed operation. Troubleshooting describes cancellation and permits retry with the same sdkInput in the same session. The error alone cannot establish an explicit Cancel action or expiry of the recommended association window (2026-09-15 lines 549, 894–902, 2026-12-27 lines 51, 383, 706–714).",
+    "owner": "[[source-adyen-docs-business-accounts-manage-sca-devices]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/manage-sca-devices",
+    "raw": [
+      "raw/adyen/docs/business-accounts/manage-sca-devices/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/manage-sca-devices/2026-09-15.md"
+    ]
+  }
+]

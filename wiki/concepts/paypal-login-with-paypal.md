@@ -50,4 +50,6 @@ For payouts/withdrawal integrations, request: **Email**, **Account verification 
 
 ## Sources
 
+- [[source-paypal-portal-log-in-build-button]] - 2026-12-26 · Manual Log in with PayPal button guide covering the sandbox `/connect` template, required `openid` scope and encoded redirect URI matching the configured Return URL
+
 - [[source-paypal-login-with-paypal]] — Full integration guide: OAuth flow, token exchange, go-live steps

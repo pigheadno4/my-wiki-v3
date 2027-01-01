@@ -1,0 +1,27 @@
+{
+  "quotes": [
+    {
+      "line": 51,
+      "text": "call `createPayPalSession(tokenType, userIdentity, urlConfig, userAction)` in your button's `onClick`, before or alongside order creation."
+    },
+    {
+      "line": 67,
+      "text": "The SDK only requires at least one of `returnAppUrl` or `fallbackSchemeUrl` to be set, but setting both is the safer default."
+    },
+    {
+      "line": 72,
+      "text": "Remember that the `start()` callback only reports `PayPalPresentAuthChallengeResult` (`Success` or `Failure`), meaning whether checkout launched."
+    },
+    {
+      "line": 72,
+      "text": "A `null` result, meaning no matching `start()` or `vault()` call in this process, is a distinct case from `NoResult` and needs its own branch."
+    },
+    {
+      "line": 105,
+      "text": "persist `cardClient.instanceState` before the process dies and call `cardClient.restore(instanceState)` on recreation."
+    }
+  ],
+  "current": "PayPal’s December 26, 2026 troubleshooting guide helps Android developers diagnose and verify fixes for Mobile SDK v3.0.0 integration problems by symptom (lines 6–20).\n\n- Call `createPayPalSession()` before `start()` or `vault()`, in the button’s `onClick` before or alongside order creation. Check the sandbox or live environment and the required `merchantId`, which differs from the client ID (lines 48–58).\n- Configure at least one of `returnAppUrl` or `fallbackSchemeUrl`. PayPal recommends both. For App Links, verify the link and match return and cancel URLs to the registered host and path prefix (lines 64–68).\n- `start()` reports only whether checkout launched. Set the return activity to `singleTop` and call `finishStart(intent)` in `onNewIntent` for `Success`, `Canceled`, `Failure` or `NoResult`. Handle `null` separately when this process has no matching `start()` or `vault()` call (lines 70–74).\n- Browser fallback is expected if the buyer is ineligible for App Switch, lacks the PayPal app, is outside the US or supplies an identity email that differs from the signed-in PayPal account (lines 76–80).\n- For card 3D Secure, call `presentAuthChallenge()` on `AuthorizationRequired`, then `finishApproveOrder(intent)` in `onNewIntent` on return (lines 92–96).",
+  "change": "To resume an in-flight card 3D Secure challenge after Android kills the app process, persist `cardClient.instanceState` before process death and call `cardClient.restore(instanceState)` when the activity is recreated (lines 98–106).",
+  "caption": "PayPal Mobile SDK v3.0.0 for Android troubleshooting guide covering checkout launch versus return outcomes, separate handling for `null` and `NoResult`, App Switch eligibility and card 3D Secure recovery"
+}

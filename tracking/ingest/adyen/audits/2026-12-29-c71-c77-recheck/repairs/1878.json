@@ -1,0 +1,74 @@
+{
+  "id": 1878,
+  "source": "wiki/sources/adyen/source-adyen-docs-platforms-cash-out-instantly.md",
+  "rationale": "Retain both documented CashOut minimums and leave runtime enforcement unresolved.",
+  "files": {
+    "wiki/sources/adyen/source-adyen-docs-platforms-cash-out-instantly.md": {
+      "before": "d523c663fb292d627a94912b850abafc00b193a903f4d903e72aaf5d0d750327",
+      "after": "cefe60bb6060e49e0abce1a9d5f03c778cd6ee194ae123a0fbe92d5ab1096f72",
+      "diff": "--- a/wiki/sources/adyen/source-adyen-docs-platforms-cash-out-instantly.md\n+++ b/wiki/sources/adyen/source-adyen-docs-platforms-cash-out-instantly.md\n@@ -4,7 +4,7 @@\n date_ingested: 2026-10-18\n original_format: webpage\n canonical_url: \"https://docs.adyen.com/platforms/cash-out-instantly\"\n-date_updated: 2026-12-28\n+date_updated: 2026-12-29\n raw_files:\n   - \"adyen/docs/platforms/cash-out-instantly/2026-12-27.md\"\n   - \"adyen/docs/platforms/cash-out-instantly/2026-09-15.md\"\n@@ -19,7 +19,10 @@\n \n The cashout plus any optional fee must fit the pending available balance. Adyen transfers the fee from the user’s balance account to the platform’s liable balance account (lines 33–35 and 45).\n \n-The minimum is 0.01. The rolling 24-hour maximum per balance account requires balance-platform configuration and Adyen approval. There is no daily count limit. After a successful request, wait for processing before requesting another cashout on that account, usually about one minute and up to ten. Pass-through settlement proceeds are excluded (lines 65–69).\n+> [!warning] Contradiction\n+> **CashOut minimum.** The overview lists 0.01 (December 27, line 65). The request guide gives a minimum of 1 for EUR, USD, GBP and AUD (September 15, line 310 and December 27, line 934). The enforced minimum is unresolved. See [[source-adyen-docs-platforms-cash-out-instantly-cashout-request]].\n+\n+The rolling 24-hour maximum per balance account requires balance-platform configuration and Adyen approval. There is no daily count limit. After a successful request, wait for processing before requesting another cashout on that account, usually about one minute and up to ten. Pass-through settlement proceeds are excluded (lines 65–69).\n \n The guide lists Australia/AUD, EEA/EUR, US/USD and UK/GBP. If the receiving bank cannot support instant payouts, the cashout amount returns to the source account’s pending available balance. ANZ rail rate limiting can delay Australian payouts (lines 48–59).\n \n"
+    }
+  },
+  "quotes": [
+    {
+      "text": "for their balance account is one business day.",
+      "location": "line 29"
+    },
+    {
+      "text": "the funds are visible on the pending available balance of User A's balance account immediately after capture.",
+      "location": "line 31"
+    },
+    {
+      "text": "the sum of the cashout amount and the fee cannot be higher than the pending available balance.",
+      "location": "line 35"
+    },
+    {
+      "text": "When the funds from the payments that were captured settle (in this example, January 3), Adyen debits the cashout amount from your user's balance account",
+      "location": "line 46"
+    },
+    {
+      "text": "Payments from these payment methods are not included in the pending available balance of the balance accounts, so these funds cannot be cashed out.",
+      "location": "line 69"
+    }
+  ],
+  "quote_path": "raw/adyen/docs/platforms/cash-out-instantly/2026-12-27.md",
+  "caption": "- [[source-adyen-docs-platforms-cash-out-instantly]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms CashOut guide covers early access to pending available funds with an optional instant payout to the user’s transfer instrument.",
+  "topics": [
+    "adyen-platforms"
+  ],
+  "references": [
+    1879
+  ],
+  "revised_answers": [
+    {
+      "question": "Which actions, conditions and limits does the December 27 guide for platforms/cash-out-instantly actually establish? Give the decisive evidence and any important exceptions.",
+      "answer": "The 2026-12-27 guide lets the platform request a cashout for a user who needs funds before settlement. The amount plus any optional fee must fit the user’s pending available balance. Adyen credits the user’s balance account on the request day, pays out instantly only if the request specifies the user’s transfer instrument, transfers any fee from the user’s balance account to the platform’s liable balance account and debits the user’s balance account for repayment when the captured payments settle (lines 19–23, 33–35 and 41–46). The overview lists 0.01 (December 27, line 65). The request guide gives a minimum of 1 for EUR, USD, GBP and AUD (September 15, line 310 and December 27, line 934). The enforced minimum is unresolved. See [[source-adyen-docs-platforms-cash-out-instantly-cashout-request]]. The rolling 24-hour maximum per balance account is configured at balance-platform level with Adyen approval. There is no daily count limit, but after a successful request the platform must wait for processing before another request on that account, usually about one minute and up to ten. Other accounts can proceed. Pass-through settlement proceeds such as Affirm payments are excluded (lines 65–69). The guide lists Australia/AUD, EEA/EUR, US/USD and UK/GBP. An unsupported receiving bank causes the funds to return to the source account’s pending available balance. ANZ rail rate limiting can delay Australian payouts (lines 48–59). A request alone does not establish bank receipt. Transfer webhooks track transfers, and a full cashout means no scheduled payout or Payout report for that account that day (lines 81–87). For POST /cashouts success testing, use the cashout-priority test bank details only in TEST. The failure examples exceed the pending available balance or use an account holder lacking sendToTransferInstrument (lines 89–98).",
+      "owner": "[[source-adyen-docs-platforms-cash-out-instantly]]",
+      "canonical_url": "https://docs.adyen.com/platforms/cash-out-instantly",
+      "raw": [
+        "raw/adyen/docs/platforms/cash-out-instantly/2026-12-27.md",
+        "raw/adyen/docs/platforms/cash-out-instantly/2026-09-15.md"
+      ]
+    },
+    {
+      "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+      "answer": "The 2026-09-15 seller example showed January 1 sales appearing in the pending available balance after the sales day ended, a two-day delay and normal availability on January 3. It inconsistently dated repayment to January 1, before the January 2 request and funding (lines 29–33 and 43–46). The 2026-12-27 example shows January 2 sales visible immediately after capture, a one-business-day delay, January 2 funding and January 3 availability and repayment (lines 29–33 and 43–46). In both captures, settlement of the captured payments triggers repayment. Neither example establishes a universal delay, an operational change date or guaranteed bank receipt. Both retain the pending balance ceiling including any fee, conditional transfer-instrument payout, receiving-bank return rule, rolling maximum, same-account cooldown and exclusion of pass-through settlement proceeds (2026-09-15, lines 33–35, 43–50 and 65–69 and 2026-12-27, lines 33–35, 43–50 and 65–69). Both say a full cashout leaves no scheduled payout or Payout report for that account that day, a firmer consequence than the 2026-10-18 summary suggested (2026-09-15, lines 81–83 and 2026-12-27, lines 81–83).",
+      "owner": "[[source-adyen-docs-platforms-cash-out-instantly]]",
+      "canonical_url": "https://docs.adyen.com/platforms/cash-out-instantly",
+      "raw": [
+        "raw/adyen/docs/platforms/cash-out-instantly/2026-12-27.md",
+        "raw/adyen/docs/platforms/cash-out-instantly/2026-09-15.md"
+      ]
+    }
+  ],
+  "review": "tracking/ingest/adyen/audits/2026-12-29-c71-c77-recheck/reviews/1878/1/review.json",
+  "review_sha256": "e4bb49d2796694dc014c357837ea6557e4413e54f1ea6d488fdcac5aad158128",
+  "comparison": "Adyen-only correction. No cross-provider comparison.",
+  "installed": "2026-12-29T11:14:33.500231+00:00",
+  "raw_pins": {
+    "raw/adyen/docs/platforms/cash-out-instantly/2026-09-15.md": "22aa093f0f5c40a3dec8d09e2d78557b5a2faf0cf22325eefd15fad3a3e7b2d1",
+    "raw/adyen/docs/platforms/cash-out-instantly/2026-12-27.md": "226ee3e5da93522d4f5fca5e36e7735d652604e4ecb1c871c1e5fa0fe492b509",
+    "raw/adyen/docs/platforms/cash-out-instantly/cashout-request/2026-09-15.md": "b07df357b339bf79905769397448f8659ec95e34061e73d014d965fe204e2bd5",
+    "raw/adyen/docs/platforms/cash-out-instantly/cashout-request/2026-12-27.md": "175163a7cfd4b071e4efcd15f89c7707d2b65914c67c418f1f7b0a3eac46ec26"
+  }
+}

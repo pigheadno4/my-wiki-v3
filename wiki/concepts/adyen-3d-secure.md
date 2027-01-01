@@ -40,13 +40,13 @@ Both Challenge and DeviceFingerprint handlers remove their message listener when
 - [[source-adyen-api-explorer-payment-latest-post-getauthenticationresult]] — 2026-09-15-captured Classic Payment API v68 POST /getAuthenticationResult reference for transaction-keyed 3DS1/3DS2 authentication-only data; it does not establish payment authorization or later financial outcome.
 
 
-- [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]] — Captured inactive Payment API v68 test-server `POST /authorise3ds2` authorisation contract after 3DS2 authentication, with prose/table disagreement on required token and result; new integrations are directed to separate Checkout `/payments/details` (2026-09-15).
+- [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]] — 2026-12-27 · Adyen’s December 27, 2026 Payment API v68 test reference covers inactive POST /authorise3ds2 for continuing browser-based 3DS2 payments after fingerprinting or a shopper challenge.
 
 
-- [[source-adyen-api-explorer-payment-latest-post-authorise3d]] — 2026-09-15 Classic Payment API v68 test reference for inactive post-3DS `/authorise3d`, issuer `md`/`paResponse`, conditional 3DS2 fields and result-code boundaries; new integrations use Checkout `/payments/details`.
+- [[source-adyen-api-explorer-payment-latest-post-authorise3d]] — 2026-12-27 · The December 27, 2026 Classic Payment API v68 test reference covers inactive POST /authorise3d for continuing a 3DS1 payment after authentication.
 
 
-- [[source-adyen-docs-online-payments-3d-secure-native-3ds2]] — 2026-09-15 snapshot of the Checkout native 3DS2 guide for Web, iOS, Android, and Flutter Drop-in/Components, plus React Native Drop-in; consult the platform sections for Advanced-flow API/version qualifications, request fields, action handoffs, and redirect fallback.
+- [[source-adyen-docs-online-payments-3d-secure-native-3ds2]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout guide covers native 3DS2 card authentication with Web, iOS, Android and Flutter Drop-in or Components, plus React Native Drop-in.
 
 
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1-custom-3d-secure-implementation]] — 2019-modified Classic custom 3DS1 chooser for external versus acquirer-hosted/non-standard MPI SOAP routes; new Classic integrations no longer accepted (2026-09-15 snapshot).
@@ -109,22 +109,22 @@ Both Challenge and DeviceFingerprint handlers remove their message listener when
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-native-3ds2-authentication-only-integration]] — dated Classic Payment API authentication-only 3DS2 guide for web and native SDK channels, separate later authorization, and legacy-route prerequisites (2026-09-15 snapshot).
 
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component]] — Redirect Component v5.0.0 Advanced-flow Android guide for API-only card integrations, Card Component route distinction, redirect action, and live-region warning (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers redirect 3DS2 for API-only Android card integrations using Redirect Component v5.0.0 with the Advanced flow.
 
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component-earlier-versions]] — earlier-version Android Redirect Component guide (2026-09-15 webpage snapshot) for the Checkout API v66/v67 details transition and qualified v4.x.x integration route.
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component-earlier-versions]] — 2026-12-27 · Adyen’s December 27, 2026 earlier-version Android Redirect Component guide covers card payment authentication and the Checkout API v66/v67 handoff.
 
 
 - [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-component]] — iOS Components redirect 3DS2 guide for merchant-server Checkout API, app return and `didProvide` handoff, v67 result boundary, and live endpoint region consistency (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-drop-in]] — iOS Drop-in redirect 3DS guide for the app-return and advanced `/payments` → `/payments/details` route, with Checkout API version and live-region qualifications (webpage snapshot, 2026-09-15)
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 iOS Drop-in guide covers redirect 3DS2 card authentication and the Advanced flow for handling the shopper’s return to the app.
 
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-drop-in]] — Android Drop-in v4+ redirect 3DS2 integration, with Checkout API version-specific result handling and live endpoint region guidance (webpage snapshot, 2026-09-15)
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers redirect 3D Secure 2 card authentication and payment result handling with Android Drop-in v4.0.0 or later.
 
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-component]] — 2026-09-15 Web Card Component redirect 3DS guide for Checkout API v49+ Advanced `/payments` and `/payments/details`, including version-specific return handling and live-region consistency.
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-component]] — 2026-12-27 · Adyen’s December 27, 2026 Web Card Component guide covers redirect 3D Secure in the Checkout API v49+ Advanced flow, including server validation and version-specific return handling.
 
 
 - [[source-adyen-docs-online-payments-3d-secure-api-reference]] — Checkout API v41+ 3DS2 request-object, status, challenge, and third-party MPI parameter reference (webpage snapshot, 2026-09-15)
@@ -132,9 +132,9 @@ Both Challenge and DeviceFingerprint handlers remove their message listener when
 
 - [[source-adyen-docs-online-payments-3d-secure-authorize-mpidata]] — Checkout `/payments` v46+ guide for using third-party 3DS2 authentication data in a separate Adyen authorization request, including scheme-specific mapping and co-badged-card consistency warnings (webpage snapshot, 2026-09-15)
 
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]] — Web Drop-in redirect 3DS guide for the advanced `/payments` and `/payments/details` flow, including version-specific return handling and live-region consistency
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 Web Drop-in guide covers redirect 3DS2 for card payments in the Checkout API v49+ Advanced flow.
 
-- [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]] — Advanced-flow guide for separating 3DS2 authentication from later authorization, including cross-PSP and expiry limits (webpage snapshot, 2026-09-15)
+- [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]] — 2026-12-27 · Adyen’s December 27, 2026 Advanced-flow guide covers standalone 3DS2 authentication and separate payment authorization, including conditional cross-PSP retries.
 
 - [[source-adyen-docs-online-payments-3d-secure]] — unversioned website guide for purpose, routing, flow shapes, and material qualifications
 - [[adyen-3ds2-ios-sdk]] — separately versioned native iOS runtime
@@ -147,18 +147,42 @@ Both Challenge and DeviceFingerprint handlers remove their message listener when
 Adyen's regulation-compliance overview is region-, actor-, scheme-, period-, transaction-, issuer-, and flow-dependent. It says many surveyed regulations apply to issuers rather than directly to merchants, although issuer evaluation of non-compliance can reduce authorization rates. The page states a general fraud-liability shift after a successfully completed 3DS2 challenge and says some regions may also grant it after a successful frictionless flow, but its scheme tables contain material exceptions; for example, a rare US domestic Visa CAVV-validation failure can prevent liability shift even when ECI 05 is returned. Treat the regional rules and dated changes as snapshot guidance rather than universal current legal requirements or a guarantee for a transaction. [[source-adyen-docs-online-payments-3d-secure-for-regulation-compliance]]
 
 
+## December 2026 documentation changes
+
+> [!warning] Contradiction
+> For the covered Australian card-not-present transactions, the December 27 AusPayNet guide places Adyen’s quarterly merchant fraud-rate calculation at company account level. The September guide used merchant account level. The change in documentation does not establish when the calculation changed operationally. [[source-adyen-docs-online-payments-auspaynet-compliance-guide]]
+
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Japan acquiring, one-off CardOnFile payments.** Both dated guides call payments using tokens created before April 1, 2025 out of scope and describe SCA as preference-based for them. They also require SCA for positive-value one-off transactions, payments with previously unauthenticated tokens and high-risk transactions. Neither guide explains which instruction prevails in an overlap. Verify the case before relying on the default routing that skips 3DS for out-of-scope payments. Subscription and UnscheduledCardOnFile have separate rules requiring SCA initially and on subsequent payments only when the agreement terms change. [[source-adyen-docs-industries-markets-japan-credit-card-security-guidelines-compliance-guide]]
+
+> [!warning] Contradiction
+> **Web authentication.** For the covered Advanced Web Drop-in and Components payment requests, the December Native and Redirect guides require the merchant server to validate all `browserInfo` fields and match `origin` to the checkout page. Missing or invalid `browserInfo` or `origin` prevents 3DS2 from starting. Authorization may still proceed without liability shift. The separate standalone Web authentication table excepts `javaScriptEnabled`. [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]] Use the request tables where examples omit required fields. [[source-adyen-docs-online-payments-3d-secure-native-3ds2]] [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-component]] [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]]
+>
+> **Mobile redirects.** The December Android tables require channel `Android` even though the revised Java examples specify `IOS`. The earlier-versions page labels its steps Android Drop-in v4.x.x, but the prerequisites specify the Card Component or a merchant-built card collection UI. Check the integration-specific instructions. The iOS Drop-in guide now explicitly excludes WebViews during checkout. [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component]] [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component-earlier-versions]] [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-drop-in]] [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-drop-in]]
+>
+> **Standalone authentication.** September prohibited reuse across PSPs. December permits retrying a failed authorization through another PSP with the same unexpired authentication data unless the initial `refusalReasonRaw` was `04`, `07`, `12`, `14`, `15`, `41`, `43`, `46`, `57`, `R0`, `R1` or `R3`. Check scheme-specific expiry and use the authorization refusal code for this decision. [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]]
+>
+> **Visa DCAP.** September’s Canadian eligibility statements disagreed. December lists US and Canadian merchants for the data-only incentives on customer-initiated card-not-present transactions. Merchant-initiated payments are excluded from the incentive. Check the required fields by country before relying on a discount. [[source-adyen-docs-online-payments-3d-secure-data-only]]
+
+> [!warning] Contradiction
+> **Classic Payment API v68.** The October 30 wiki summaries repeated September’s general web `browserInfo` condition without distinguishing request stages. That wording did not establish a requirement to resend the object on continuation. The December 27 references put the complete object on the initial browser-based 3DS2 `/authorise` request. Neither continuation needs it. `/authorise3d` continues 3DS1. The retained authentication-only flags do not establish that it starts 3DS2. [[source-adyen-api-explorer-payment-latest-post-authorise3d]]
+>
+> On `/authorise3ds2`, send the original token with `threeDS2RequestData.threeDSCompInd` after fingerprinting or with `threeDS2Result` from the final CRes after a completed challenge. The wiki flags a tension between the general token-and-result instruction, the optional table markers and the fingerprint example without a result. Both continuation endpoints are inactive and unsupported for new integrations. Adyen directs new integrations to Checkout `/payments/details`. [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]]
+
 ## Sources
 
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1-3d-secure-1-authentication-only]] — 2026-09-15-captured legacy Classic Payment API 3DS1 authentication-only guide with issuer redirect, separate later authorization and Checkout migration warning; sample request snippets have gaps.
 
 
-- [[source-adyen-docs-industries-markets-japan-credit-card-security-guidelines-compliance-guide]] — 2023-modified, 2026-09-15-captured Adyen interpretation of Japan Credit Card Security Guidelines 5.0, with April 2025 Japan-acquiring credit-card scope, recurring/out-of-scope qualifications and versioned 3DS2 routing controls; dated guidance, not legal or merchant-compliance proof.
+- [[source-adyen-docs-industries-markets-japan-credit-card-security-guidelines-compliance-guide]] — 2026-12-27 · Adyen’s December 27, 2026 guide to Japan’s Credit Card Security Guidelines 5.0 covers 3DS2 for online credit card payments over Japan acquiring connections and the applicable exclusions.
 
 
-- [[source-adyen-docs-online-payments-auspaynet-compliance-guide]] — Adyen's dated Australian CNP framework guide to merchant fraud thresholds, conditional SCA exemptions, and 3D Secure control choices (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-online-payments-auspaynet-compliance-guide]] — 2026-12-27 · Adyen’s 2026-12-27 AusPayNet CNP compliance guide describes quarterly fraud calculations at company account level and requires SCA after two consecutive threshold breaches for all non-exempt CNP transactions within the framework’s scope.
 
 
 - [[source-adyen-docs-risk-management-dynamic-3d-secure]] — Adyen default and conditional 3DS2 authentication/challenge preferences, payment-request precedence, and Protect premium risk-based paths (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-online-payments-3d-secure-data-only]] — unversioned Adyen webpage snapshot for the Visa and Mastercard 3DS2 data-only flow (collected 2026-09-15)
+- [[source-adyen-docs-online-payments-3d-secure-data-only]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout guide covers the Visa and Mastercard 3DS2 data-only flow and Visa DCAP discount eligibility.

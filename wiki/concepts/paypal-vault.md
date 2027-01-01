@@ -34,6 +34,8 @@ At `cd61bc4`, the Braintree React sample uses that nonce for `paymentMethod.crea
 
 ## Flow
 
+This sequence illustrates a Buttons setup-token integration. The Venmo session contract differs by SDK and version.
+
 1. Merchant creates a setup token (with billing plan and `usage_pattern`)
 2. Buyer approves via PayPal pop-up (`createVaultSetupToken` JS SDK callback)
 3. `onApprove` fires with `data.vaultSetupToken`
@@ -96,6 +98,9 @@ The December 19 reviewed main-branch delta adds full-height CSS to saved-payment
 
 This package evidence establishes the public TypeScript contract at `10.0.3`; it does not independently prove production eligibility, account enablement, or runtime behavior owned by `paypal/paypal-checkout-components`.
 
+> [!warning] Venmo setup-token delivery varies
+> The [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6|December v6 platform guide]] says `start()` resolves when the setup token exists. Its `onApprove` payload has no `vaultSetupToken` property. Obtain the token as `orderId` or `session.vaultSetupToken`. Keep that guide separate from the package contract above and the [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo|v5 Buttons flow]] with `onApprove({ vaultSetupToken })`.
+
 ### React `10.6.0` Venmo vault integration
 
 At the October 5, 2026 shared SHA `cbec2ba`, core `11.2.1` adds optional `savePayment` to one-time Venmo session options, while React `10.6.0` explicitly forwards it when creating that session. The existing one-time button inherits the prop through its hook. This requests vaulting with a purchase; it does not replace server-owned order creation, finalization or vault-result verification.
@@ -114,7 +119,7 @@ The matching checkout runtime provides a Venmo `VAULT_WITHOUT_PURCHASE` funding 
 This closes the earlier package-only evidence gap at the source-code level, but it does not resolve merchant availability: both the package and runtime can expose staged or gated contracts. Current product documentation and account eligibility remain required before offering Venmo save-without-purchase.
 
 > [!warning] Contradiction — Venmo save without purchase
-> The 2025 Save Payment Methods and Pay with Venmo documentation says Venmo is not supported for save-for-purchase-later, while `@paypal/paypal-js@10.0.3` explicitly types a Venmo save-payment session for vault setup without a purchase. This may be a newer v6 capability, a staged/unreleased runtime contract, or a documentation lag. Do not promise merchant availability from the type declaration alone; verify current product documentation, account eligibility, and the matching runtime SDK.
+> The 2025 Checkout guidance excluded Venmo for purchase later. The [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6|December 26, 2026 v6 Platforms guide]] documents US platforms and marketplaces saving Venmo without a purchase in the seller’s vault. The server exchanges the setup token after payer approval. Live use requires seller onboarding and PayPal vetting. A session declaration in `@paypal/paypal-js@10.0.3` alone cannot confirm account eligibility or runtime behavior.
 
 ## `stored_credential` Fields (for subsequent charges via Orders API)
 
@@ -133,7 +138,7 @@ This closes the earlier package-only evidence gap at the source-code level, but 
 }
 ```
 
-`previous_network_transaction_reference.id` comes from `purchase_units[0].payments.captures[0].network_transaction_reference.id` in the first transaction response. Store it — it is required for all subsequent charges.
+`previous_network_transaction_reference.id` comes from `purchase_units[0].payments.captures[0].network_transaction_reference.id` in the first transaction response. The earlier guidance here required this ID for all subsequent charges. The December 26, 2026 [[source-paypal-portal-expanded-best-practices|Expanded Checkout guide]] distinguishes who processed the first customer-initiated transaction. For PayPal, it prioritizes `previous_transaction_reference` and says retrieval is automatic. For a different processor, it lists `previous_network_transaction_reference` as the second choice (lines 146–156).
 
 ## `payment_type` Values (Orders API `stored_credential`)
 
@@ -167,7 +172,7 @@ For current vaulting fields, check the [PayPal Developer Portal](https://develop
 
 - US buyers and merchants only (for recurring payments module)
 - Card vaulting requires **Expanded Checkout approval**; supported in 35 countries (AU, AT, BE, BG, CA, CN, CY, CZ, DK, EE, FI, FR, DE, HK, HU, IE, IT, **JP**, LV, LI, LT, LU, MT, NL, NO, PL, PT, RO, SG, SK, SI, ES, SE, GB, US)
-- **Venmo** can be vaulted during purchase. The older Vault Payment Methods guidance says save-for-purchase-later is unsupported, but the `@paypal/paypal-js@10.0.3` v6 type surface now declares a Venmo save-payment session; treat availability as unresolved pending matching runtime and product evidence.
+- **Venmo** can be saved during US checkout. The 2025 matrix excluded saving without purchase. The December 26, 2026 platform guides document US purchase-later flows for merchants and platforms through JavaScript SDK v5 and Payment Method Tokens v3, plus a seller-owned v6 flow for platforms and marketplaces. Check live approval, applicable seller onboarding and the deployed runtime. Package types alone do not establish availability.
 
 ## Relevant Companies
 
@@ -192,7 +197,7 @@ Uses `PayPalWebCheckoutClient` (browser-based web checkout) - not `CardClient`. 
 - **Finish**: `finishStart(intent)` reports `Success`, `Canceled`, `Failure`, or `NoResult`
 - **Returning payer**: pass saved `vault.id` as payment source in next Create Order — no `customer.id` in body
 - **Create Order payload**: identical to JS SDK PayPal vault (`store_in_vault: ON_SUCCESS`, `usage_type: MERCHANT`, `customer_type: CONSUMER`)
-- **APPROVED vs VAULTED** + webhook — same pattern as all other vault integrations
+- **APPROVED vs VAULTED** + webhook — check this purchase flow separately from setup-token exchange
 
 ## iOS Version 3 Vault Lifecycle
 
@@ -240,7 +245,7 @@ Same vault pattern as JS SDK but with Android-specific differences:
 - **PCI handling**: `CardClient.approveOrder()` handles card data and PCI compliance; requires `returnUrl` with custom app scheme
 - **Version 2 callback**: `approveOrder(request, CardApproveOrderCallback)` returns `Success`, `Failure`, or `AuthorizationRequired`
 - **3DS completion**: present the returned challenge, then pass the deep-link intent to `finishApproveOrder(intent)`
-- **APPROVED vs VAULTED** + `VAULT.PAYMENT-TOKEN.CREATED` webhook — same pattern as all other vault integrations
+- **APPROVED vs VAULTED** + `VAULT.PAYMENT-TOKEN.CREATED` webhook — check this purchase flow separately from setup-token exchange
 - **RTAU**: subsequent next step links to real-time account updater
 
 ## Save PayPal for Purchase Later (JS SDK)
@@ -251,7 +256,7 @@ Uses `window.paypal.Buttons({ createVaultSetupToken, onApprove })` — same Butt
 - Setup token: `POST /v3/vault/setup-tokens` with `payment_source.paypal` + `experience_context` (return/cancel URLs required)
 - Payer approves in PayPal pop-up → `onApprove({ vaultSetupToken })`
 - Server upgrades to payment token: `POST /v3/vault/payment-tokens`
-- `merchant-id` param included in SDK script tag (unique to this guide)
+- `merchant-id` param included in SDK script tag for this example
 
 ## Save PayPal for Purchase Later (iOS SDK)
 
@@ -343,6 +348,8 @@ No purchase transaction — pure vault flow using setup token → payment token:
 
 ## Save for Purchase Later (off-session)
 
+The December 26, 2026 platform guides cover US Venmo saving without purchase for direct merchants and platforms through [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo|JavaScript SDK v5]] or the [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo|server API]]. The [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6|v6 guide]] covers platforms and marketplaces saving on behalf of sellers. The server exchanges the approved setup token for a payment token. Confirm live approval and any required onboarding for your account.
+
 The 2025 integration matrix says all four paths (JS SDK, Payment Method Tokens API, Android SDK, and iOS SDK) support PayPal and cards, with no Venmo purchase-later path. The later `@paypal/paypal-js@10.0.3` declaration conflicts with that matrix by adding a v6 Venmo save-payment session; use package-qualified evidence and verify the deployed runtime before treating Venmo as supported.
 
 JS SDK caveat: client-side only integration saves PayPal Wallets only; client+server (Expanded Checkout) required to also save cards.
@@ -365,7 +372,7 @@ For merchants who are PCI SAQ D compliant. Raw card `number` + `expiry` passed d
 
 - **Single-step**: create + capture in one request (no separate approve step)
 - **3DS**: `payment_source.card.attributes.verification.method: SCA_WHEN_REQUIRED` inline; `PAYER_ACTION_REQUIRED` returned if triggered
-- **Limitation**: Orders API supports PayPal and card only — no Venmo
+- The December [[source-paypal-portal-api-orders-v2-save-with-purchase-cards|direct Orders API card guide]] limits saving to PayPal and cards. The separate [[source-paypal-portal-sdk-js-save-with-purchase-venmo|JavaScript SDK v6 Venmo guide]] uses Orders v2 with Venmo vault attributes for US buyers. That example does not establish standalone Venmo vaulting through the direct integration.
 - **Returning payer**: no `customer.id` shown in this guide (unlike SDK flows)
 - **APPROVED vs VAULTED** + webhook — same pattern
 
@@ -376,13 +383,13 @@ See [[source-paypal-save-cards-orders-api]] for full detail.
 Venmo vault follows the same pattern as PayPal Wallet but with key restrictions:
 
 - **US only** — no other countries supported
-- **No sandbox** — must test in the live environment; use [Venmo testing guidelines](https://developer.paypal.com/docs/checkout/pay-with-venmo/integrate/#link-testandgolive)
-- **payment_source field**: `venmo` (not `paypal`); `customer_type` field is absent from the payload
-- **Desktop fallback**: QR code shown if Venmo app not installed
-- **Incompatible callbacks**: `onShippingAddressChange`, `onShippingChange`, `onShippingOptionsChange` cannot be used
-- **Richer capture response**: includes `user_name` (Venmo handle) and full address (vs PayPal Wallet which returns only `country_code`)
+- The July guide called for live testing. The December [[source-paypal-portal-sdk-js-save-with-purchase-venmo|v6 guide]] includes sandbox examples. The [[source-paypal-portal-venmo-test|Venmo testing guide]] lists sandbox support for one-time checkout and vault setup. It excludes later vault purchases, desktop QR checkout and settlement, and gives no SDK version.
+- The July example uses `payment_source.venmo` and omits `customer_type`. The December JavaScript SDK v6 example sets `payment_source.venmo.attributes.vault.customer_type` to `CONSUMER`.
+- The July guide and December v5 guide describe a QR code on desktop or when Venmo is absent. The December v6 guide describes automatic popup or redirect selection.
+- The July and [[source-paypal-portal-sdk-js-v5-save-with-purchase-venmo|December v5]] guides exclude `onShippingAddressChange`, `onShippingChange` and `onShippingOptionsChange` when saving Venmo.
+- The December v5 Venmo capture example includes `user_name` and a full address. The v5 PayPal example shows only `country_code` in its address object.
 
-## Save PayPal Wallet (during purchase, JS SDK)
+## Save PayPal Wallet (during purchase, JavaScript SDK v5)
 
 A distinct vault path that uses the Orders v2 API rather than the setup token flow:
 
@@ -390,9 +397,11 @@ A distinct vault path that uses the Orders v2 API rather than the setup token fl
 2. For returning payers, include `target_customer_id` (PayPal-generated ID, not your internal ID)
 3. Load JS SDK with `data-user-id-token="YOUR-ID-TOKEN"` — triggers vault-aware button rendering
 4. Create order with `payment_source.paypal.attributes.vault.store_in_vault: ON_SUCCESS`
-5. After capture: `vault.id` + `customer.id` returned in response
+5. Check the vault status after authorization or capture. If `VAULTED`, store the returned vault and customer IDs. If `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` for `resource.id` and `resource.customer.id`. See the [[source-paypal-portal-sdk-js-v5-save-with-purchase-paypal|December v5 instructions and conflicting warning]].
 
 The `customer.id` is a PayPal-generated identifier — store it against the payer in your system. On return visits, pass it via `target_customer_id` in the token request; the SDK renders saved methods as one-click buttons automatically.
+
+The December [[source-paypal-portal-sdk-js-save-with-purchase-paypal|JavaScript SDK v6 guide]] initializes with `clientId`, requests `ON_SUCCESS` vaulting on the order and retrieves `payment_source.paypal.attributes.vault.id` via Get Order after checking capture success.
 
 ### Returning-buyer identity versus payment credentials
 
@@ -400,7 +409,30 @@ The `target_customer_id` above belongs in the server's ID-token request. In `@pa
 
 Neither the decoded ID nor the separate client-token access token is a saved `vault.id`. These helpers do not select a saved method, record consent or establish an equivalent v6 checkout option. Keep Braintree's `preferredPaymentMethodToken` flow separate (see [[paypal-braintree-integration]]). Source: [[source-github-paypal-sdk-client]]; history: [[changelog-github-paypal-sdk-client]].
 
+> [!info] Saving with or without a purchase
+> The [[source-paypal-portal-api-save-with-purchase-save-payment-methods|Payment Method Tokens guide]] says no purchase is required despite its URL. The [[source-paypal-portal-sdk-js-v5-save-with-purchase-paypal|JavaScript SDK v5 guide]] warns against saving during purchase but also describes an `ON_SUCCESS` flow for that case. Check the flow before using those instructions.
+
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-sdk-js-save-with-purchase-cards]] - 2026-12-26 · JavaScript SDK v6 Card Fields guide to opt-in card saving with a one-time Orders v2 purchase in listed markets, requiring an existing card integration, PayPal approval for advanced card processing and a `VAULT.PAYMENT-TOKEN.CREATED` subscription to retrieve the vault ID when vault status is `APPROVED`
+- [[source-paypal-portal-sdk-js-save-with-purchase-paypal]] - 2026-12-26 · JavaScript SDK v6 guide to saving a PayPal Wallet with a one-time purchase, enabling Save payment methods and checking server-side capture success before retrieving the Orders v2 vault token
+- [[source-paypal-portal-sdk-js-v5-save-with-purchase-apple-pay]] - 2026-12-26 · Apple Pay save-with-purchase guide for JavaScript SDK v5 and Orders v2 covering merchant-initiated recurring charges, live eligibility review, the required `VAULT.PAYMENT-TOKEN.CREATED` subscription for `APPROVED` vault status and conflicting returning-buyer checkout guidance
+- [[source-paypal-portal-sdk-js-v5-save-with-purchase-venmo]] - 2026-12-26 · JavaScript SDK v5 guide to saving Venmo during US checkout, with merchant eligibility review, live testing and a required `VAULT.PAYMENT-TOKEN.CREATED` subscription to retrieve the vault ID when vault status is `APPROVED`
+- [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo]] - 2026-12-26 · Venmo for purchase later with JavaScript SDK v5 · US only, approved business accounts and onboarded platform sellers, server-side token exchange after payer consent without a purchase, required risk data for later charges
+- [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6]] - 2026-12-26 · JavaScript SDK v6 guide for platforms saving US Venmo accounts in a seller’s vault without a purchase, with seller onboarding and PayPal vetting for live use, a client-token-only optional eligibility check and no sandbox support for subsequent purchases
+- [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo]] - 2026-12-26 · US-only Venmo saving without a purchase through Payment Method Tokens v3 and later charges through Orders v2, with live vault approval, required risk data and live-only testing of subsequent purchases
+
+### Earlier entries
+
+- [[source-paypal-portal-api-orders-v2-save-with-purchase-cards]] - 2026-12-26 · Orders v2 guide to saving cards during checkout with approved Expanded Checkout, PCI SAQ D for direct card data and `VAULT.PAYMENT-TOKEN.CREATED` subscription for vault IDs when vault status is `APPROVED`
+- [[source-paypal-portal-api-payment-tokens-save-without-purchase-cards]] - 2026-12-26 · Server-side Payment Method Tokens v3 guide to saving cards without a purchase in listed markets and charging later through Orders v2, with options including no verification and conditional 3D Secure payer action. Merchants need an existing Advanced Credit and Debit Card Payments integration, PayPal approval of their business account for that service and SAQ D PCI compliance
+- [[source-paypal-portal-api-save-with-purchase-save-payment-methods]] - 2026-12-26 · Payment Method Tokens v3 guide to saving cards and PayPal Wallets without a purchase for later Orders v2 payments, covering sandbox and production vaulting, PayPal consent, card authentication and required risk data for customer-initiated PayPal and Venmo token payments
+- [[source-paypal-portal-sdk-js-save-with-purchase-venmo]] - 2026-12-26 · JavaScript SDK v6 guide for saving US buyers’ Venmo accounts with a one-time purchase, enabling Save payment methods and retrieving the vault token after successful capture
+- [[source-paypal-portal-sdk-js-v5-save-with-purchase-paypal]] - 2026-12-26 · JavaScript SDK v5 guide to saving PayPal Wallets with a purchase, including live vetting, the conflicting warning against saving during purchase and the `VAULT.PAYMENT-TOKEN.CREATED` subscription needed to retrieve the vault ID when vault status is `APPROVED`
+- [[source-paypal-portal-sdk-save-without-purchase-paypal]] - 2026-12-26 · JavaScript SDK v6 guide to saving PayPal without a purchase, with sandbox and production vault setup, session eligibility checks and server-side token conversion after customer approval
+- [[source-paypal-portal-v5-checkout-best-practice-vaulted]] - 2026-12-26 · PayPal v5 mobile checkout best practices for vaulted payments averaging under $40 per transaction, with onboarding and login guidance and a recommendation to use one-time payments for customer-initiated, nonrecurring purchases
 
 - [[source-braintree-docs-guides-paypal-vault-ios-v7]] — Braintree iOS v7 website guide for PayPal vault-request tokenization and nonce handoff, preserving the dated certificate warning, required device data for non-recurring Vault transactions, and merchant-displayed amount/currency conditions; this Braintree nonce path is distinct from direct PayPal Payment Method Tokens or Orders API vaulting and is not current exact-package, enablement or payment-execution proof.
 

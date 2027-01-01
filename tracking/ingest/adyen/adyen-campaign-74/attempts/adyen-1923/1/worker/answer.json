@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 15,
+      "text": "Split specific transactions between balance accounts"
+    },
+    {
+      "line": 25,
+      "text": "The instructions you provide in your API requests override any"
+    },
+    {
+      "line": 40,
+      "text": "The standalone solution does not support adding split instructions to individual payments or refunds"
+    },
+    {
+      "line": 94,
+      "text": "Get the PSP reference of the payment authorization you want to capture."
+    },
+    {
+      "line": 109,
+      "text": "If you do not specify an `account` in your split instructions, the split amount is booked to your liable balance account."
+    }
+  ],
+  "overview": "The December 27, 2026 Adyen for Platforms guide explains how a platform can specify where to book funds and fees for individual in-person transactions. Request instructions override automatic split profiles applied to the user's store. The platform can distribute funds across any number of its balance accounts (lines 19–25, 55–57).",
+  "details": "Beyond the general in-person requirements, the guide requires a Terminal API integration with payment terminals or a Mobile solution. Standalone does not support individual payment or refund split instructions (lines 34–40).\n\nFor Terminal API payment authorizations and referenced refunds, send form-encoded key-value pairs or Base64-encoded JSON in `SaleToAcquirerData`. For Checkout API `/payments/{paymentPspReference}/captures`, use the authorization PSP reference and the `splits` array, despite the broader `SaleToAcquirerData` wording under Split types (lines 42–53, 83–95, 103–105).\n\nIdentify each split's purpose with `type`. An omitted `account` directs that split to the platform's liable balance account. The `BalanceAccount` type expressly requires `account`, `amount` and `reference`. `Commission` requires `amount` and recommends `reference` (lines 105–114). Lines 115–124 cover fees, VAT, surcharges and tips. The chargeback section lists disputed amounts and fees but links to online payment guidance (lines 76–81).",
+  "change": "On 2026-09-15, the guide explicitly described automatic splitting of all transactions through a user's store and said that without instructions from either a profile or an API request, the entire transaction amount and fees went to the platform's liable balance account (lines 15–26). On 2026-12-27, the title and introduction focus on specific transactions and omit that whole-transaction fallback (lines 15–32). Both captures retain request precedence over store profiles (2026-09-15 line 38, 2026-12-27 line 25) and the separate liable-account fallback for a split missing `account` (2026-09-15 lines 112–118, 2026-12-27 lines 107–113). Both distinguish Terminal API authorization and referenced refund instructions from Checkout API capture instructions despite broader wording under Split types (2026-09-15 lines 90–100 and 110, 2026-12-27 lines 85–95 and 105). The omission leaves the no-instructions outcome unconfirmed by the December guide and does not establish a change in booking behavior.",
+  "caption": "The December 27, 2026 Adyen for Platforms guide covers request-level splits for in-person payment authorizations, captures and referenced refunds.",
+  "answers": [
+    "The platform can override a user's store split profile for a specific in-person transaction. The guide requires the general in-person prerequisites and a Terminal API integration with payment terminals or a Mobile solution. Standalone cannot add splits to individual payments or refunds (2026-12-27 lines 19–25, 34–40). For a Terminal API payment authorization or referenced refund, specify each split of the full amount in `SaleToAcquirerData` as form-encoded key-value pairs or Base64-encoded JSON. For a Checkout API capture, use the payment authorization's PSP reference in `/payments/{paymentPspReference}/captures` and send the `splits` array. The capture-specific instructions qualify the broader `SaleToAcquirerData` wording (2026-12-27 lines 42–53, 83–95, 103–105). Funds can be split across any number of platform balance accounts. Omitting `account` directs that split to the platform's liable balance account, but `BalanceAccount` requires `account`, `amount` and `reference` (2026-12-27 lines 55–57, 107–113). The guide does not establish the outcome when neither a profile nor a request supplies instructions, or confirm that any requested booking succeeded.",
+    "On 2026-09-15, the guide described automatic splitting for all transactions through a user's store and said the entire amount and fees went to the platform's liable balance account if neither a profile nor a request supplied instructions (lines 21–26). On 2026-12-27, the guide focuses on individual requests and omits that default while retaining request precedence over store profiles (lines 15–32, compared with 2026-09-15 line 38). Both retain the Terminal API integration requirement, the standalone restriction on individual payment and refund splits, and the distinction between Terminal API authorizations and referenced refunds and Checkout API captures (2026-09-15 lines 28–34, 47–56, 92–100, 2026-12-27 lines 34–40, 42–51, 87–95). Both say an omitted `account` routes that split to the liable balance account and require an account for `BalanceAccount` splits (2026-09-15 lines 112–118, 2026-12-27 lines 107–113). That individual-split rule cannot establish the December outcome for a transaction with no instructions. The omission proves neither a change to the earlier default nor withdrawal of automatic profiles."
+  ]
+}

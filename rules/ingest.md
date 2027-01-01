@@ -134,6 +134,28 @@ attempt limits. Changing a route never waives a review or resets the budget.
 
 ### First-pass completeness
 
+For Adyen website refreshes, use the [Adyen first-pass checks](psp/adyen-ingest.md)
+in the original worker and review orders. [Check the rendered evidence](psp/adyen-ingest.md#verify-the-rendered-evidence)
+against an independently frozen order on every dispatch, including a retry,
+audit or authorized replacement. Block incorrect attachments. [Compare related
+claims](psp/adyen-ingest.md#compare-related-claims-early) in each draft, answer
+and shared change. Keep these prompts advisory. Before dispatch, verify the local
+role launch settings and resolve each existing reciprocal row under its
+actual heading on the frozen concept. Block a mismatched order before it
+enters the pool. Check retained claims before drafting either answer. Verify
+the actors, action, conditions and date again in each standalone answer.
+For reader-directed instructions, [check who is named](psp/adyen-ingest.md#check-who-is-named)
+in the exact passage before assigning an action, ownership or loss. Repeat
+in each source field, dated comparison and shared claim. Include risk tables,
+ordinary prose and captions. For thresholds and lifecycle branches, [compare
+the controlling instructions](psp/adyen-ingest.md#decision-changing-exceptions)
+before accepting a general rule. Retain unresolved conflicts on both routes.
+Check each caption against its own guide and show the proposed row in
+every pinned destination before accepting the source. Include those rows in
+the first audit packet. Repeat on the actual shared page. Render the exact Markdown for independent
+review. Compare related instructions and retained definitions across
+contributors before combined review. These checks do not authorize a campaign.
+
 For campaigns adopting this check, use the same full read and the same
 independent review. Before returning a classification answer, source draft
 or shared factual suggestion, check the retained action against its passage.
@@ -226,6 +248,16 @@ Use the round's approved limits. These controls grant no additional slots.
   next eligible contributor over unopened destinations. Keep manifest order
   within each path. A failure or route change blocks dependent drafts until
   the coordinator resolves the issue. Other destinations can continue.
+- For Adyen refreshes, apply the [contributor priority rule](psp/adyen-ingest.md#prioritize-outstanding-contributors)
+  only when choosing between eligible unopened sources. It cannot release a
+  shared page, bypass review, delay a required correction or change admission.
+  [Record each completed source review](psp/adyen-ingest.md#record-each-completed-source-review)
+  at release through the same coordinator path, including an authorized
+  replacement. Do not wait for unrelated topics or a separate polling turn.
+  [Prepare each approved contribution](psp/adyen-ingest.md#prepare-each-approved-contribution)
+  privately while siblings finish. Recheck every dependency before assembly
+  and dispatch. Invalidate affected contributions and dependent reviews on
+  a reopening. Only the coordinator can assemble and install the final page.
 - Record dispatch, completion, reservation, release, wait, fallback and
   recovery times. Report time above the reduced limit while draining and
   any admissions that exceeded it separately. If a control never triggered,

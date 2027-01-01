@@ -1,0 +1,178 @@
+{
+  "batch": "G",
+  "started": "2026-12-29T08:47:12Z",
+  "ended": "2026-12-29T08:53:48Z",
+  "answers": [
+    {
+      "id": "G1",
+      "answer": "Accept a missing userSettlementTimeZone and leave the zone unknown. Neither TEST /bcl/v2 reference specifies a UTC or other fallback. For GET /balancePlatforms/{balancePlatformId}/payoutSchedules, the schema required a zone for each entry in the mandatory balancePlatformPayoutSchedules array on 2026-11-02 and made it optional on 2026-12-27 [1][2]. GET /balancePlatforms/{balancePlatformId}/payoutSchedules/{id} made the same change to its single 200 response object [3][4]. Both retain required userSettlementDelay (integer) and userSettlementTime (string, e.g. 11:30:00), along with balancePlatformId, createdAt and payoutScheduleDescription. The returned id is optional even though the detail path requires it. The production rollout date, if any, is unknown [1][2][3][4].",
+      "sources": [
+        "source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules",
+        "source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules-id"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/2026-11-02.md",
+          "lines": "5-10,14-17,28-54"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/2026-12-27.md",
+          "lines": "5-10,14-17,28-54"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/(id)/2026-11-02.md",
+          "lines": "5-18,22-47"
+        },
+        {
+          "path": "raw/adyen/api-explorer/balanceplatform/latest/get/balancePlatforms/(balancePlatformId)/payoutSchedules/(id)/2026-12-27.md",
+          "lines": "5-18,22-47"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "G2",
+      "answer": "No. The 2026-09-15 /authorise3d table marked browserInfo optional but required a full object for web 3DS generally without saying to resend it. On 2026-12-27 the marker remained optional and the prose clarified that this 3DS1 continuation after issuer authentication needs no browserInfo and cannot initiate 3DS2. Supply issuer md (session ID), paResponse (PaRes) and merchantAccount. The example’s shopperIP is not universally required [1][2]. Browser 3DS2 starts at POST /authorise. Validate complete browserInfo server-side first. Missing or incomplete data prevents 3DS2 and authorization can occur without liability shift [3]. Continue at /authorise3ds2 without resending browserInfo. Use the /authorise threeDS2Token with threeDS2RequestData.threeDSCompInd after fingerprinting, or with threeDS2Result from the final CRes after challenge. Its table also requires amount (currency and value), merchantAccount and reference, with browser billingAddress, deviceChannel and notificationURL conditions [4]. These are inactive Classic v68 TEST references. Adyen directs new integrations to Checkout /payments and /payments/details [2][3][4].",
+      "sources": [
+        "source-adyen-api-explorer-payment-latest-post-authorise3d",
+        "source-adyen-api-explorer-payment-latest-post-authorise",
+        "source-adyen-api-explorer-payment-latest-post-authorise3ds2"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-09-15.md",
+          "lines": "5-18,81-90,130-131,152"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-12-27.md",
+          "lines": "5-18,81-90,130-131,152,165,184,206,259,263-273"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise/2026-12-27.md",
+          "lines": "5-18,84-100,319,332,376-406"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-12-27.md",
+          "lines": "5-18,49-51,74-81,130,158,182,206,219,236,257,272,277-294"
+        }
+      ],
+      "gaps": "The earlier wiki wording conflated stages. /authorise3d retains generic 3DS2 fields despite excluding initiation. On /authorise3ds2 token and result have No markers despite the introduction requiring both, and the fingerprint indicator has a No marker despite the stage-specific instruction. The app example omits the result [2][4]. These captures do not establish a runtime change."
+    },
+    {
+      "id": "G3",
+      "answer": "No. The status tables illustrate a deduction. Check the account, type, direction and signed balance mutation. The updated TEST examples show an outgoing bank payout debiting the source (−10,000 EUR minor units) and an incoming ordinary internalTransfer crediting the target (+1,000). Even direction alone can mislead for internalDirectDebit [1][2]. Authorised reserves funds. Booking does not prove beneficiary-bank receipt. POST /transfers is documented on TEST /btl/v4, with v1 and v2 deprecated. HTTP 200/202 indicates acceptance for processing only. Adyen reports outcomes by webhook [1][3]. On a status change, match optional data.id to balancePlatform.transfer.created and the transfer ID when present. Optional sequenceNumber starts at 1 per transfer and helps reorder deliveries. Use data.status for the transfer result and data.events[].status for each event. A transactionId is limited to balance-changing accounting events. A 2xx acknowledges delivery [2][4]. The balancePlatform.transfer.updated page uses latest with no numeric event version. Neither the /1/ link to created nor the Transfers API’s v4 establishes one [1][2][4].",
+      "sources": [
+        "source-adyen-api-explorer-transfers-latest-post-transfers",
+        "source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated",
+        "source-adyen-api-explorer-transfers-latest-overview",
+        "source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/transfers/2026-12-27.md",
+          "lines": "5-30,66-67,315-316,358-374,399-400,442-458,667-715"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "1-9,24-34,50-69,79,90-96,201-238,267-297,369-403,432-457,764-797,826-846,854-887,915-936,1283-1290,1326-1332,1371-1379"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/overview/2026-12-27.md",
+          "lines": "5-9,26-39,51-52"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.created/2026-12-27.md",
+          "lines": "1-7,77,93-94,121-126,166-174,300-325,346-360"
+        }
+      ],
+      "gaps": "The older POST and created wiki sections generalized the deduction example. The December event pages themselves give no numeric version. The historical v4 webhook-family label does not version an individual delivery."
+    },
+    {
+      "id": "G4",
+      "answer": "No automatic API submission. The guide starts with unresolved merchant contact and a check for an existing refund. For didAttemptToResolve=false, supply resolutionProhibitedByLaw. If it too is false the dispute cannot proceed. True indicates a legal bar to contact, without guaranteeing eligibility [1][2]. Both guides require evidenceOfNegotiationsWithMerchant when more than 120 days have passed since both dateReceived and transaction processing, yet omit a dateReceived field. POST /disputes uses lastExpectedDate (promised delivery, YYYY-MM-DD) and processing for the same >120-day test instead. Keep the dates distinct, follow the POST schema for creation and confirm divergent cases with Adyen. If evidence is true, include dateOfFirstNegotiations and describe negotiations [1][2][3]. The separate filing window is 120 days from expected delivery, with no extension established [4]. Within the 35-dispute cap over card possession, for an eligible captured purchase, POST the capture transactionId, type=notAsDescribed and notAsDescribedInfo. Only draft may be set at creation. Present it for cardholder review and confirmation before PATCH /disputes/{id} with status=submitted. This locks edits, attachments and closure and sends the case through Adyen for scheme review [1][2][4].",
+      "sources": [
+        "source-adyen-docs-issuing-raise-disputes-not-as-described",
+        "source-adyen-api-explorer-transfers-api-latest-post-disputes",
+        "source-adyen-docs-issuing-raise-disputes-manage-disputes",
+        "source-adyen-docs-issuing-raise-disputes"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/not-as-described/2026-12-27.md",
+          "lines": "21-27,38-91,108-124,128,172,245-268,293-299,316-340"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers-api/latest/post/disputes/2026-12-27.md",
+          "lines": "5-17,58-78,95-97"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/manage-disputes/2026-12-27.md",
+          "lines": "21-33,110-114,128-134,140-141,151,171-173"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/2026-12-27.md",
+          "lines": "28-47,62-71,77,101-110,124-141,153"
+        }
+      ],
+      "gaps": "The guides’ dateReceived and POST’s lastExpectedDate are not documented aliases. dateReturnReceived means the merchant received a return. For a completed return give both dateOfReturn and dateReturnReceived, and for an unsuccessful attempt use dateAttemptedToReturn. POST requires dateOfCancellation when whoCancelled=cardholder, while the guide describes charged, cancelled undelivered purchases [1][2]. The automatic submission mentioned in [4] is a separate Customer Area bulk-upload pilot."
+    },
+    {
+      "id": "G5",
+      "answer": "Neither is guaranteed. Only selected merchants join the pilot through their Adyen contact. Testing in TEST requires account-manager contact. Use Adyen for authentication and authorization, add the payment method in Customer Area and support redirect 3DS2 outside an iframe. Set nativeThreeDS=disabled in POST /sessions or send the applicable redirect 3DS2 parameters in Advanced POST /payments [1]. The pilot covers UK/EEA Mastercard network-tokenized Ecommerce and recurring customer-initiated payments, excluding recurring merchant-initiated subscriptions and unscheduled card-on-file. Require WebAuthn on a supported browser (Chrome 67+, Firefox 60+, Safari 13+, Edge 18+) [1]. After a successful first issuer 3DS2 challenge the shopper may register a passkey. Even with the same card and device, a challenge may be unnecessary. When required, the Authentication Engine offers PIN/biometric passkey authentication only if eligible and optimal. Merchants cannot force it and Adyen may select 3DS2 [1][2]. Success can shift fraud liability to the issuer. A 3DS2 ECI is indicative. The scheme can downgrade the shift during authorization, so only afterward is it final. Disputes and chargebacks remain possible [1][3].",
+      "sources": [
+        "source-adyen-docs-online-payments-authentication-scheme-passkeys",
+        "source-adyen-docs-online-payments-authentication",
+        "source-adyen-docs-online-payments-3d-secure-for-regulation-compliance"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/authentication/scheme-passkeys/2026-12-27.md",
+          "lines": "17-28,34-47,55-72,76-88,90-112"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/authentication/2026-12-27.md",
+          "lines": "19,29-30,39-49,55-68,72-82"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/3d-secure-for-regulation-compliance/2026-12-27.md",
+          "lines": "81-87,127-137"
+        }
+      ],
+      "gaps": "The opening promise of all future purchases and a liability shift [1] and the general overview [2] are qualified by [1]’s detailed selection and authorization rules."
+    },
+    {
+      "id": "G6",
+      "answer": "An undated online-banking screenshot is an expressly listed US bank-proof option, subject to review. The US bank table exempts screenshots, voided checks and deposit slips from the 12-month/date rule. The Hosted Onboarding FAQ confirms the screenshot exception. The US screenshot ban concerns personal ID [1][2]. But the US bank checklist and rejection list still demand a visible issue date. General bank guidance allows exceptions for some screenshots yet also rejects missing dates. No precedence is stated [1][2][3]. Use a clear, original, unedited screenshot showing the matching account-holder name, account number and bank name/logo, including the logo for the US checklist. To satisfy both size limits, use one JPG/JPEG/PNG of 100 KB–2 MB or PDF of 1 KB–2 MB. General/hosted guidance permits up to 4 MB [1][2][3]. Correct mismatches and resubmit first. If automatic checks still fail, supply bank proof for manual review. A hosted warning allows replacement or ‘Use this document’ for review. Feedback in seconds covers upload only. Manual review usually takes 24–48 hours. Promise neither a deadline nor approval or payout. Check the actual capability [1][2][4][5].",
+      "sources": [
+        "source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-states",
+        "source-adyen-docs-platforms-verification-requirements-upload-bank-document",
+        "source-adyen-docs-platforms-verification-requirements-document-requirements",
+        "source-adyen-docs-platforms-verification-requirements-onboarding-guidelines",
+        "source-adyen-docs-platforms-verification-overview"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/verification-requirements/onboarding-guidelines/united-states/2026-12-27.md",
+          "lines": "19-27,96-98,121-126,137-171,173-196"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-requirements/upload-bank-document/2026-12-27.md",
+          "lines": "19-39,57-79,95-109,115-129"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-requirements/document-requirements/2026-12-27.md",
+          "lines": "19-21,64-90,112-128"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-requirements/onboarding-guidelines/2026-12-27.md",
+          "lines": "19-25,49-55"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-overview/2026-12-27.md",
+          "lines": "21-25,169-175"
+        }
+      ],
+      "gaps": "The national checklist and document-specific exception conflict. The US size limit is stricter than the platform-wide and hosted limits. The hosted-upload and verification overview summaries still point to September. The dated raw pages [2][5] supply December evidence."
+    }
+  ]
+}

@@ -18,12 +18,22 @@ These fixtures exercise test integration behavior; they do not prove production 
 ## White POS test card v1 boundary
 
 Adyen's white physical POS test card v1 has currency-selected Mastercard/Maestro applications and amount/currency-selected CVM or decline simulations. It cannot test contactless payments or mobile Tap to Pay; the guide points to green-blue v2.4+ for those. Repeated incorrect PIN attempts can make the test card unusable. Simulation tables and raw refusal details are test fixtures, not live issuer or card-network behavior. The pinned v1 page does not state that the card is retired. [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v1]]
+## December 27, 2026 guide revisions
+
+For card payout tests the December guide identifies eligible Visa test cards and describes a `Y` result in `payoutEligible`. The September table lacked those labels. This is test evidence only. [[source-adyen-docs-development-resources-test-cards-and-credentials-test-card-numbers]]
+
+For Trustly, December directs testers to invent a login ID in the format requested by the bank. September directed them to Trustly-provided credentials. Use the displayed passcode when prompted in the test environment. [[source-adyen-docs-development-resources-test-cards-and-credentials-alternative-payment-method-credentials]]
+
+**In-person payment testing.** The October 13 summary overstated the September guide. Both captures call for checking transaction status during timeout and connection tests without prescribing recovery. They distinguish physical test card payments, gift-card simulations with Terminal API response fields and QR wallet test results. Cards from providers other than Adyen or B2 may be incompatible with Adyen test terminals.
+
+December clarifies that some QR methods in the Adyen Payment Simulator let testers select an outcome. The documented default timing applies to methods that automatically approve. Check the amount scenarios and the PIX and IRIS exceptions before interpreting a result. NFC wallet testing requires live testing. See [[source-adyen-docs-point-of-sale-testing-pos-payments]].
+
 ## Sources
 
 - [[source-adyen-docs-development-resources-test-cards-and-credentials]] — 2023-modified test-credentials landing page routing to card numbers, alternative-method credentials, and custom test-card creation (2026-09-15 snapshot; navigation only).
 
 
-- [[source-adyen-docs-development-resources-testing-result-codes-cvc-cvv-cid-result-codes]] — Checkout test guide for `paymentMethod.cvc` result-code triggers and returned CVC fields in Advanced or Sessions-with-additional-methods flows (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-development-resources-testing-result-codes-cvc-cvv-cid-result-codes]] — 2026-12-27 · Adyen Checkout guide to testing card CVC/CVV/CID results in the server-side Sessions and Advanced flows.
 
 
 - [[source-adyen-docs-development-resources-testing-risk-features]] — 2026-09-15 test-only routes for simulated chargebacks, configured RevenueProtect rules, AVS fixtures and Auto Rescue retry/link triggers; no live risk or payment outcome inference.
@@ -50,7 +60,7 @@ Adyen's white physical POS test card v1 has currency-selected Mastercard/Maestro
 - [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v2]] — 2026-09-15 Adyen webpage guide to the physical blue-green POS test card v2, application/currency and CVM triggers, offline counters, and simulated decline conditions; version 2.4+ for contactless/Tap to Pay.
 
 
-- [[source-adyen-docs-point-of-sale-testing-pos-payments]] — Adyen Docs website guide to POS test cards, gift-card and QR simulators, and live-only wallet test limits (2026-09-15 snapshot).
+- [[source-adyen-docs-point-of-sale-testing-pos-payments]] — 2026-12-27 · Adyen’s 2026-12-27 POS integration testing guide covers dummy card payments, gift-card simulation and payment-method-specific QR wallet tests.
 
 
 - [[source-adyen-docs-online-payments-donations-testing]] — Giving-specific test-card and environment verification guide (webpage snapshot, 2026-09-15), with separate live campaign and donation checks.
@@ -62,10 +72,10 @@ Adyen's white physical POS test card v1 has currency-selected Mastercard/Maestro
 - [[source-adyen-docs-risk-management-disputes-api-test-applicable-dispute-reasons]] — test-environment chargeback simulation through `holderName`, capture, dispute webhooks, and test accept/defend actions, with scenario and timing limits (webpage snapshot, 2026-09-15)
 
 
-- [[source-adyen-docs-development-resources-test-cards-and-credentials-test-card-numbers]] — Adyen test-platform card-number catalog, server-side `test_` fixture route, and 3D Secure 2 enrolled-card table (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-development-resources-test-cards-and-credentials-test-card-numbers]] — 2026-12-27 · Adyen’s online test card catalog identifies Visa cards for successful card payout testing on the Adyen test platform.
 
 
-- [[source-adyen-docs-development-resources-test-cards-and-credentials-alternative-payment-method-credentials]] — webpage snapshot (2026-09-15) with alternative-method test credentials and simulator routes, including method-specific TEST limits and live-only penny-test qualifications for iDEAL | Wero and MobilePay.
+- [[source-adyen-docs-development-resources-test-cards-and-credentials-alternative-payment-method-credentials]] — 2026-12-27 · Adyen’s December 27, 2026 alternative payment methods test credentials guide covers method-specific simulations and live payment checks for existing online payments integrations.
 
 
 - [[source-adyen-docs-development-resources-testing]] — webpage snapshot (2026-09-15) routing prerequisites and client/server/webhook coverage for full online-payments integration testing before live acceptance

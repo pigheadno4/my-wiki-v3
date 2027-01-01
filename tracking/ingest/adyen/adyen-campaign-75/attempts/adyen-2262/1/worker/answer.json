@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 35,
+      "text": "All offline \"Store and Forward\" transactions previously performed with the original passcode have been lost and cannot be recovered."
+    },
+    {
+      "line": 40,
+      "text": "If the date/time of the device was changed, you must change it back to continue transacting."
+    },
+    {
+      "line": 58,
+      "text": "Wait for the current transaction to finish before you start a new one."
+    },
+    {
+      "line": 90,
+      "text": "In SDK version 3.24.0 or later, wait for warm-up to finish before calling `resetSession()` again."
+    },
+    {
+      "line": 91,
+      "text": "Set `successScreenTimeout` to a value between 0.5 and 4 seconds (default is 4 seconds)."
+    }
+  ],
+  "overview": "Adyen’s 2026-12-27 guide covers device security messages and Swift AdyenPOSError handling for the iOS Mobile SDK, including Tap to Pay on iPhone and NYC1 card readers. Users must resolve security issues before reusing the device. Developers handle SDK errors in their app and can retrieve localized messages with String(describing: error) (lines 19–25, 43–49).",
+  "details": "For SYSTEM_CHANGE, the internet indicator conflicts with the network instruction. Restore a changed date or time and go online after a restart (line 40). PASSCODE_NOT_ENABLED cancels the transaction and blocks further offline transactions until resolved. Set a passcode. The required action says all previous Store and Forward transactions under the original passcode are irrecoverable, although the description and passcodeDisabled case say data may be lost (lines 35, 69).\n\nCheck malformed Terminal API requests and wait for an active transaction to finish before starting another (lines 51–58). Call warmUp() only in the foreground. For warmupInProgress in SDK 3.24.0 or later, wait for warm-up to finish before retrying resetSession(). The success screen timeout is 0.5–4 seconds, default 4 (lines 88–91). Back off excessive session requests (lines 93–99). Reader, Tap to Pay, education and firmware remedies appear at lines 60–80 and 101–124.",
+  "change": "Conflict within both captures persists for SYSTEM_CHANGE. The wiki’s 2026-10-14 summary of the 2026-09-15 guide grouped a date/time change and a restart under the instruction to connect. That overstated what connecting alone resolves. Both 2026-09-15 line 40 and 2026-12-27 line 40 show a crossed-out internet indicator yet direct the user to connect for security checks, explicitly require reversing a date/time change and require going online after a restart. The earlier wiki also grouped local-time tampering with network checks. Both captures mark internet as needed but specifically instruct the user to enable automatic date and time (line 31 in each).\n\nThe 2026-09-15 lifecycle table covered foreground warm-up and success screen timing without a warmupInProgress row (lines 82–90). The 2026-12-27 table adds the instruction for SDK 3.24.0 or later to wait for warm-up to finish before retrying resetSession() when that error occurs (lines 82–91). The timeout range and default remain unchanged (2026-09-15 line 90, 2026-12-27 line 91). The device-message heading now specifies the iOS SDK (line 23 in each capture). This does not establish a new eligibility rule or an effective date.",
+  "caption": "Adyen’s 2026-12-27 iOS Mobile SDK troubleshooting guide covers device security and Swift errors for Tap to Pay on iPhone and NYC1 card readers.",
+  "answers": [
+    "The 2026-12-27 guide requires users to resolve device security issues before reuse and developers to handle AdyenPOSError in their iOS Mobile SDK integration (lines 19–25, 43–49). For SYSTEM_CHANGE, follow the network instruction despite the crossed-out indicator, reverse any date/time change and go online after a restart (line 40). For PASSCODE_NOT_ENABLED, set a passcode before resuming offline transactions. The transaction is canceled and the required action says earlier Store and Forward transactions under the original passcode are irrecoverable, despite the weaker possible-loss wording in the description and passcodeDisabled case (lines 35, 69). Check malformed Terminal API requests and wait for an existing transaction to finish before starting another (lines 57–58). For Tap to Pay, distinguish unsupported hardware or iOS from a likely missing app entitlement, which the developer should request from Apple (lines 78–79). Call warmUp() only in the foreground. On warmupInProgress in SDK 3.24.0 or later, wait for warm-up to finish before retrying resetSession(). Set successScreenTimeout between 0.5 and 4 seconds, with 4 seconds the default. This setting governs the success screen and does not indicate an explicit Cancel action (lines 89–91). Wait and add backoff for excessive session-related requests (line 99). These remedies do not confirm payment status or establish that a payment can safely be replayed.",
+    "The 2026-09-15 lifecycle table gave foreground warm-up and success screen timing instructions (lines 82–90). The 2026-12-27 guide retains them and adds warmupInProgress for SDK 3.24.0 or later. If warm-up prevents a session reset, the app must wait for warm-up to finish before calling resetSession() again (lines 82–91). The earlier omission establishes neither older SDK behavior nor when the change took effect. The success screen timeout remains 0.5–4 seconds with a 4-second default. Neither row describes a user pressing Cancel or a payment cancellation (2026-09-15 line 90, 2026-12-27 line 91). The 2026-10-14 wiki summary understated the separate remedy for a changed clock. Both captures require restoring the changed date or time, explicitly require going online after a restart and give a network instruction despite a crossed-out internet indicator (2026-09-15 line 40, 2026-12-27 line 40). Both retain the irreversible Store and Forward loss warning for passcode removal and the weaker SDK wording (lines 35 and 69 in each). Session backoff still applies to excessive session requests and gives no general permission to retry payments (2026-09-15 line 98, 2026-12-27 line 99)."
+  ]
+}

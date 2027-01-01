@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 37,
+      "text": "Capture and refund failures also occur with Pass-through payout, but they never appear in the Settlement Details Report."
+    },
+    {
+      "line": 41,
+      "text": "Prefinancing is capped at 30 days."
+    },
+    {
+      "line": 47,
+      "text": "Adyen debits the prefinanced transaction amount from your current payable batch, which reduces your next payout."
+    },
+    {
+      "line": 63,
+      "text": "event types are disabled by default."
+    },
+    {
+      "line": 85,
+      "text": "Adyen does not send this message for automatic captures."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen guide explains merchant reconciliation when moving from Pass-through payout to Sales day payout. Pass-through books funds on scheme or payment method settlement. Sales day payout groups one sales day into one payable batch and pays it after a fixed, unspecified delay. Adyen can advance funds pending settlement (lines 19–25).",
+  "details": "Adyen books advances when the merchant initiates capture or refund. Pass-through failures never appear in the Settlement Details Report (SDR). Under Sales day payout, reversals before the value date leave no SDR entry. After that date, the SDR shows a CaptureFailed debit or, for a previously debited refund, a RefundFailed credit (lines 35–39, 47–48, 71–75, 93–97).\n\nAdyen automatically debits SettledReversed for funds missing 30 days after capture or credits RefundNotCleared for a refund the acquirer has not processed 30 days after initiation. The guide says the shopper has received the funds in the latter case. Late clearing restores the original booking. Definitive failure after reversal adds no SDR entry (lines 41, 49–50, 77–83, 99–105).\n\nEnable SETTLED_REVERSED and REFUND_NOT_CLEARED on the Standard webhook page to receive these events. Both are disabled by default. Neither CAPTURE nor REFUND confirms settlement (lines 63, 85, 108).",
+  "change": "Conflict. The 2026-09-15 tables showed no webhook for either 30-day reversal (lines 64, 68, 86, 90). The 2026-12-27 tables identify SETTLED_REVERSED and REFUND_NOT_CLEARED, both disabled by default and enabled on the Standard webhook page (lines 63, 78, 82, 100, 104). The September capture note named the acquirer as the CAPTURE recipient (line 71). December names the merchant endpoint, excludes automatic captures and instructs merchants using delayed automatic capture to enable CAPTURE on the Standard webhook page (line 85).\n\nSeptember described adjustment bookings against the next payout (lines 35–36). December specifies the current payable batch and says a capture failure reduces the next payout (lines 47–48). December also makes the prefinancing cap and Pass-through failure exclusion explicit (lines 35–41). The payout models, four adjustments, value-date distinction and late-clearing outcomes remain consistent (2026-09-15 lines 21–38, 57–69, 79–91 and 2026-12-27 lines 21–50, 71–83, 93–105).\n\nThe pre-value-date refund failure record in the Payment Accounting Report changed from CaptureFailed (2026-09-15 line 80) to RefundFailed (2026-12-27 line 94). Both versions still describe refund reversals as debits despite the after-date SDR credit and refer to funds already debited after a 30-day credit (2026-09-15 lines 79–83, 90–91 and 2026-12-27 lines 93–97, 104–105). The REFUND message still establishes request processing only (2026-09-15 line 94 and 2026-12-27 line 108).",
+  "caption": "Adyen’s 2026-12-27 guide explains how upgrading from Pass-through payout to Sales day payout changes merchant payable-batch reconciliation.",
+  "answers": [
+    "Adyen groups a sales day into one payable batch and pays it after a fixed delay. The 30-day limit applies to prefinancing. The guide gives no payout delay length. Capture or refund failures reversed before the value date leave no SDR entry. After that date, the SDR shows a CaptureFailed debit or a RefundFailed credit if Adyen already debited the refund (2026-12-27 lines 21–25, 37–48, 71–75, 93–97). Adyen automatically reverses missing settlement 30 days after capture or uncleared refunds 30 days after initiation. Late clearing produces another Settled or Refunded booking. Definitive failure after reversal produces no further SDR entry (lines 49–50, 77–83, 99–105). To receive SETTLED_REVERSED and REFUND_NOT_CLEARED, enable both on the Standard webhook page. They are disabled by default. Adyen excludes automatic captures from CAPTURE delivery and separately directs merchants using delayed automatic capture to enable CAPTURE there. CAPTURE reports capture and REFUND reports request processing. Neither proves settlement, and REFUND does not establish payment method acceptance (lines 63, 85, 108).",
+    "The 2026-09-15 guide showed no webhook for 30-day reversals and named the acquirer as the CAPTURE recipient (lines 64, 68, 71, 86, 90). The 2026-12-27 guide lists SETTLED_REVERSED and REFUND_NOT_CLEARED as disabled by default. Merchants must enable them on the Standard webhook page to receive them. It directs CAPTURE to the merchant endpoint, excludes automatic captures and specifies enablement for delayed automatic capture (lines 63, 78, 82, 85, 100, 104). December clarifies current-batch adjustments and changes the pre-value-date refund failure PAR record from CaptureFailed to RefundFailed (2026-09-15 lines 35–36, 80 and 2026-12-27 lines 47–48, 94). The fixed payout delay, 30-day reversal rules and value-date distinction remain, as do conflicts between refund debit prose and credit entries (2026-09-15 lines 23, 37–38, 57–69, 79–91 and 2026-12-27 lines 23, 41, 49–50, 71–83, 93–105). It would be unsafe to assume automatic event delivery, equate the 30-day cap with payout timing or treat REFUND as proof of successful external processing (2026-09-15 line 94 and 2026-12-27 lines 63, 108)."
+  ]
+}

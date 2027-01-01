@@ -1,0 +1,75 @@
+{
+  "prior": "---\ntitle: \"Recurring Payments\"\ntype: concept\ncategory: technology\ntags: [recurring-payments, subscriptions, stored-credentials, billing-cycles, dunning, merchant-initiated]\n---\n\n## Definition\n\nRecurring payments are **merchant-initiated charges** made on a schedule or based on usage, without requiring buyer interaction at the time of each charge. Common models: subscriptions, automatic bill payments, usage-based billing, and installments.\n\n## Core Mechanics\n\nAll recurring payment systems share the same 3-step pattern:\n\n1. **Buyer consent** — buyer agrees to future charges during an initial checkout (explicit authorization)\n2. **Credential storage** — merchant stores a token representing the buyer's payment method (never the raw card)\n3. **Merchant-initiated charge** — merchant triggers future charges using the stored token, without buyer present\n\nThe stored credential must be declared to card networks using standardized fields (see Stored Credentials below) so that authentication and liability rules apply correctly.\n\n## Recurring Payment Models\n\n| Model | Amount | Frequency | Examples |\n| --- | --- | --- | --- |\n| Fixed subscription | Fixed | Regular | Netflix, SaaS monthly |\n| Usage-based | Variable | Regular | Utilities, metered API |\n| Unscheduled | Fixed/variable | Irregular | Top-up when balance low |\n| Installment | Fixed | Defined schedule | BNPL, financing |\n\n## Stored Credentials Standard\n\nCard networks (Visa, Mastercard) require merchants to flag merchant-initiated transactions (MITs) with stored credential metadata. Key fields across platforms:\n\n- **payment_initiator**: MERCHANT (vs CUSTOMER for buyer-present)\n- **usage**: SUBSEQUENT (vs FIRST for initial consent)\n- **charge_type / usage_pattern**: nature of the recurring charge (subscription, unscheduled, installment)\n\nFailure to include these fields correctly can result in higher decline rates, wrong liability assignment, or SCA challenges on MIT charges.\n\n## Dunning & Retry Logic\n\nFailed recurring charges require dunning — a retry sequence to recover the payment:\n\n- **Smart retry**: use card network decline codes to decide when/whether to retry (e.g. `do_not_retry` codes should not be retried)\n- **Retry windows**: typically 3–7 days after initial failure, with 2–4 attempts before cancellation\n- **Subscriber notification**: email/SMS before retry; critical for reducing involuntary churn\n- **Account updater**: automatically fetch updated card details when cards expire or are replaced (Visa/Mastercard network service)\n\n## Key Considerations\n\n- **Buyer consent language**: must clearly disclose recurring charge amount, frequency, and cancellation terms (FTC requirements in US; PSD2 in EU)\n- **SCA (Strong Customer Authentication)**: EU regulations require strong auth on first setup; subsequent MITs are exempt if correctly flagged\n- **Currency**: most platforms require single currency per billing plan/subscription\n- **Cancellation**: must be as easy as sign-up (FTC Click-to-Cancel rule, 2024)\n- **Proration**: mid-cycle plan changes require calculating and crediting unused time\n\n## Platform Implementations\n\n| Platform | Approach | Token type |\n| --- | --- | --- |\n| PayPal | Vault (setup token → payment token) + `usage_pattern` | Payment Method Token |\n| Stripe | Setup Intents → Payment Methods + `setup_future_usage` | Payment Method ID |\n| Adyen | Checkout stored-payment-method endpoints and recurring processing models; legacy Recurring API remains for older token operations | Stored Payment Method / legacy Recurring Detail |\n| Braintree iOS PayPal | Vault or checkout-with-vault consent → Braintree nonce/server vault | Braintree payment-method nonce/token |\n\nSee platform-specific concept pages for integration details:\n\n- [[paypal-vault]] — PayPal tokenization lifecycle\n- [[paypal-subscriptions]] — PayPal Subscriptions API and billing plan structure\n\n## Key Players\n\n- [[paypal]] — Vault + Subscriptions API + Orders API recurring\n- [[stripe]] — Billing (subscriptions) + Payment Intents with `setup_future_usage`; SetupIntents API for saving payment methods without charging\n- **Adyen** — Recurring API, tokenization\n\n## Platform-Specific Implementation\n\n- **Braintree Apple Pay**: the collected payment-method guide says Apple Pay cards can be vaulted and used for recurring billing and split shipment transactions. Separately, it says vaulting should only be used when the customer consents during checkout to future merchant-initiated transactions. It warns not to reuse that vaulted card for a future transaction when the customer is present and can authorize the payment, saying that use results in declines. This establishes the page's consent and use guidance, not a subscription scheduler or complete later-charge lifecycle. See [[source-braintree-payment-methods-apple-pay]].\n\n- **Braintree subscription management**: [[source-braintree-recurring-billing-manage-node]] routes status-qualified updates, mid-cycle proration and failed-proration behavior, past-due balance and retry handling, manual-retry settlement boundaries, and transaction-based refunds. Canceled and Expired subscriptions cannot be changed; Past Due updates are limited to non-price fields. A refund does not itself cancel future subscription billing.\n\n- **Stripe**: See [[stripe-subscriptions]] for full Subscriptions API, Checkout integration, customer portal, flexible billing mode, and provisioning pattern\n- **PayPal**: See [[paypal-subscriptions]] for Subscriptions API + vault-based recurring\n- **Braintree iOS**: [[braintree-ios-sdk]] can collect PayPal billing-agreement consent and recurring-plan metadata, but the merchant server still owns token storage and later charges. An Apple Pay recurring request shown by the demo is not, by itself, a recurring-payment engine.\n- **Adyen**: The retained Checkout examples create, list, and delete stored payment methods and distinguish `Subscription`, `CardOnFile`, and unscheduled or one-click models. At Postman commit `78874d7`, all three stored-method operation descriptions explicitly name the `API tokenise payment details` API-credential role. This is a newly documented prerequisite in the comparison, not evidence that the permission or enforcement was newly introduced. The retained Recurring v68 Postman collection calls itself legacy and recommends Checkout recurring endpoints when possible. The PHP server SDK independently retains v68 operations for listing/disabling recurring details, shopper notification, Account Updater, and deprecated permits. See [[source-github-adyen-postman]] and [[source-github-adyen-php-api-library]].\n\n## Open Questions\n\n- How do Stripe's dunning/smart-retry features compare to PayPal's?\n- What are typical involuntary churn rates by payment method?\n\n## Sources\n\n- [[source-adyen-docs-online-payments-tokenization]] - Adyen tokenization overview covering consent-based Vault storage, Sessions and Advanced implementation routes, one-click/subscription/non-fixed-schedule models, shopper-reference scope, and the separate `/payments` requirement for shopper-not-present Sessions token payments\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-android-sdk.md",
+        "line": 29,
+        "passage": "The full additive `adyen-android@5.21.0` ingest (SHA `405b582a7b2060aceac756eae7b6bd3757e0c084`, released 2026-10-27) preserves the historical baseline above. The Card View now restores its store-payment-details switch from `outputData.shouldStorePaymentMethod` when restoring input fields after address lookup. This is UI-state restoration, not automatic tokenization or a change to merchant consent/server ownership.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 14,
+        "passage": "This overview does not define the identifiers' field semantics, prove a person's civil identity, establish consent/privacy or tax-refund compliance, or authorize a payment or refund. Use [[source-adyen-docs-point-of-sale-card-acquisition]] for the Terminal API acquisition and follow-up payment/cancellation mechanics. [[adyen-tokenization]] covers stored credentials for later payments, a separate use. The 2020-modified page captured 2026-09-15 does not prove current merchant, card, scheme or regional eligibility.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 579,
+        "passage": "- [[source-adyen-docs-payment-methods-cash-app-pay-web-component]] — 2023-modified, 2026-09-15-captured Cash App Pay Web Components Sessions/Advanced add-on for versioned setup, optional tokenization, stored-detail payments, $cashtag retrieval and disabled-token webhook; source flags incomplete examples.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3132,
+        "passage": "- [[source-adyen-docs-payment-methods-cards-ios-drop-in]] — 2026-09-15 iOS Card Drop-in guide for Sessions/Advanced setup, card form options, tokenization and live prerequisites; Advanced storage-checkbox and Sessions consent examples conflict.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3141,
+        "passage": "- [[source-adyen-docs-payment-methods-cards-web-drop-in]] — 2023-modified, 2026-09-15-captured cards Web Drop-in guide for existing Sessions/Advanced integrations, optional client card controls and tokenized recurring examples; version, consent, test-fixture and PCI qualifications remain in the source.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-php-api-library.md",
+        "line": 30,
+        "passage": "Tokenization webhook models and a parser cover created, updated, disabled, and already-existing recurring-token events. Webhook parsing does not replace signature validation or merchant-side event handling.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 26,
+        "passage": "- [[source-adyen-api-explorer-tokenization-webhooks-latest-post-recurring-token-disabled]] — 2026-09-15-captured `recurring.token.disabled` incoming token lifecycle event, with merchant/shopper/stored-method identity and 2xx receiver acceptance; disablement can follow stored-detail deletion or third-party action.",
+        "scope": [
+          "adyen-722"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 251,
+        "passage": "- [[source-adyen-docs-standard-integration-hosted-checkout-tokenization]] — 2026-09-15 Standard Hosted Checkout CardOnFile token creation and shopper-initiated reuse guide, including consent, lifecycle-webhook token receipt, zero-value limits and an unresolved Ecommerce-versus-ContAuth one-click example conflict.",
+        "scope": [
+          "adyen-722"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-online-payments-tokenization": "59be23be75898ebbd7dcac0dc11a43182ad5a602b4f3987281846dfb5b1d5b0e"
+    },
+    "supplement_sha256": "59be23be75898ebbd7dcac0dc11a43182ad5a602b4f3987281846dfb5b1d5b0e"
+  }
+}

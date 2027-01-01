@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 19,
+      "text": "allow your cardholders to add their Adyen-issued card to Apple Wallet from the Apple Wallet app."
+    },
+    {
+      "line": 33,
+      "text": "Your app must target iOS 13.4 or later."
+    },
+    {
+      "line": 94,
+      "text": "At the beginning of each step of the provisioning flow, you must initialize the **Adyen Apple Pay Provisioning SDK**"
+    },
+    {
+      "line": 330,
+      "text": "The time limit for your app to complete these steps is 100 milliseconds."
+    },
+    {
+      "line": 573,
+      "text": "The time limit for your app to complete these steps is 20 seconds."
+    }
+  ],
+  "overview": "This Adyen Issuing guide explains how to let cardholders start adding an Adyen-issued card from Apple Wallet. It covers the Apple Wallet and Authentication UI extensions, displaying available card passes and provisioning the selected card with the Adyen Apple Pay Provisioning SDK. Pull provisioning must be supported alongside in-app push provisioning for Apple Pay (lines 17–23, 44–54).",
+  "details": "Use an integration that supports Adyen Issuing and an API credential with the Bank Issuing PaymentInstrument Network Token Activation Data role. Target iOS 13.4 or later, use Xcode 14 or later and Swift 5.7 or later, and install the Adyen Apple Pay Provisioning SDK (lines 25–34).\n\nAdd separate Apple Wallet and Authentication UI extension targets. Apple Wallet authenticates the cardholder before provisioning. The authorization provider communicates the authentication result through its completion handler (lines 49–90).\n\nInitialize the SDK at the beginning of each provisioning step. For app availability, pass display and pass request generation, your server calls GET `/paymentInstruments/{id}/networkTokenActivationData` for each relevant payment instrument. Initialize `ExtensionProvisioningService` with the returned `sdkInput` or an array of inputs for multiple instruments (lines 92–102, 112–113, 289–309, 347, 523–543, 581–582, 758–778).\n\nApple Wallet checks the extension and shows your app if it has cards available to add. Implement `status` using `extensionStatus`. The `requiresAuthentication` flag indicates whether you provide authentication through the UI extension. If initialization fails, return `entriesUnavailableExtensionStatus`. The app has 100 milliseconds to complete the availability steps. If it exceeds that limit, repeat the activation-data GET to refresh `sdkInput` (lines 106–113, 311–330).\n\nProvide card art through the delegate. Use `passEntries` for Wallet on iPhone and `remotePassEntries` for the Watch app on iPhone and Wallet on Apple Watch. The app has 20 seconds to complete the pass-display steps. If it exceeds that limit, repeat the activation-data GET to refresh `sdkInput` (lines 332–347, 545–573).\n\nAfter the cardholder selects a card, the extension calls the SDK to generate a pass request with a provisioning delegate. The SDK sends the request to the extension. In the `provision(paymentInstrumentId, sdkOutput)` callback, make a POST to `/paymentInstruments/{id}/networkTokenActivationData` with the selected card's payment instrument ID in the path and SDK-generated `sdkOutput` in the body for Adyen to validate. Return the response's `sdkInput` to the SDK. The Apple Wallet extension then provisions the card (lines 575–582, 780–823, 828–837). The guide marks managing network tokens as a required next step (lines 839–845).",
+  "change": "The 100-millisecond limit applies to reporting app availability and the 20-second limit applies to displaying card passes. Neither establishes an end-to-end provisioning deadline. Generating a pass request precedes the validation exchange and the extension's provisioning of the card (lines 328–330, 571–577, 803–823, 837).",
+  "caption": "This Adyen Issuing guide covers pull provisioning of Adyen-issued cards initiated by cardholders in Apple Wallet.",
+  "answers": [
+    "You can let cardholders add an Adyen-issued card starting in Apple Wallet. The December 27 guide requires support for both Wallet pull provisioning and in-app push provisioning for Apple Pay (lines 17–23). You need an integration that supports Adyen Issuing, an API credential with the Bank Issuing PaymentInstrument Network Token Activation Data role, the Adyen Apple Pay Provisioning SDK, an app targeting iOS 13.4 or later, Xcode 14 or later and Swift 5.7 or later (lines 25–34). Add the Apple Wallet and Authentication UI extensions. Apple Wallet shows your app when it has cards available to add and authenticates the cardholder before provisioning (lines 49–54, 79–90, 106–108). Initialize the SDK at the beginning of each step using activation data from Adyen (lines 92–102). The guide does not establish that any particular card is available to add.",
+    "For Apple Wallet pull provisioning, apply the December 27 guide's 100-millisecond limit to the app availability check and its 20-second limit to displaying card passes. If the app exceeds either limit, make a new GET `/paymentInstruments/{id}/networkTokenActivationData` request to refresh `sdkInput`. If the provisioning service cannot initialize during the availability check, return `entriesUnavailableExtensionStatus` (lines 311–330, 545–573). A displayed pass or generated request does not confirm that the card was added. After selection, the extension obtains a pass request from the SDK. The provisioning callback must send the selected card's payment instrument ID in the POST path and `sdkOutput` in the body to Adyen for validation, then return the resulting `sdkInput` to the SDK. The extension then provisions the card. The capture gives no separate success notification or overall completion deadline (lines 575–582, 780–823, 828–837)."
+  ]
+}

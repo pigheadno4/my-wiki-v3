@@ -1,0 +1,215 @@
+{
+  "started": 1798380172,
+  "finished": 1798380318,
+  "answers": [
+    {
+      "id": "B1",
+      "answer": "No. Both fields are strings. `bin` is the first six digits of the device-specific account number (DPAN), its Bank Identification Number. Braintree explicitly says this differs from the underlying card’s BIN. `cardMemberNumber` contains the last four digits of the card number. Don’t combine them as fragments of one card number.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/amex-express-checkout-card/node-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              15
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B2",
+      "answer": "Read `mandateType` on the Node SEPA debit account response. `ONE_OFF` means a single use and `RECURRENT` means recurring use. Link the customer to `viewMandateUrl` to view their mandate. `bankReferenceToken` represents the tokenized payment source used to fund a payment. It isn’t the mandate URL.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/sepa-debit-account/node-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              11
+            ],
+            [
+              33,
+              35
+            ],
+            [
+              57,
+              59
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B3",
+      "answer": "No. `verifiable=true` means the underlying instrument can undergo verification. Display “verified” only when the separate Boolean `verified` is true, indicating the bank account has been verified. The `achMandate` string contains the customer’s authorization text allowing debits from that account. Consent alone doesn’t establish verification.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/us-bank-account/node-2026-12-26.md",
+          "lines": [
+            [
+              27,
+              29
+            ],
+            [
+              90,
+              96
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B4",
+      "answer": "Use GraphQL `search.transactions(input: $input)` with `$input: TransactionSearchInput!`. Search by the network used for optimized debit routing. Set `input.debitNetwork.is` to `\"STAR\"` and filter `input.createdAt` with `greaterThanOrEqualTo` set to `2022-03-20T11:52:26+00:00` and `lessThanOrEqualTo` set to `2022-03-30T11:52:26+00:00`. Both endpoints count. The query requests `id`, `createdAt` and `debitNetwork` on each returned node without requiring an ID as input.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/pinless-debit/optimized-debit-routing/transaction-search-with-debit-network-2026-12-26.md",
+          "lines": [
+            [
+              58,
+              80
+            ],
+            [
+              238,
+              249
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B5",
+      "answer": "No. A CVV-only nonce represents only the CVV. In `gateway.transaction.sale`, send the amount, the vaulted card’s `paymentMethodToken`, the CVV nonce as `paymentMethodNonce`, and `threeDSecureAuthenticationId` from client-side 3DS verification. The guide also instructs you to include client device data. Separately, passing a 3DS-enriched nonce to `Customer.create()` or `PaymentMethod.create()` without the `verify_card` flag loses its 3DS information. Default validation alone doesn’t verify the card. In Node, set `creditCard.options.verifyCard` for customer creation or `options.verifyCard` for payment method creation to `true`.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-3d-secure-applying-3ds-to-transactions-and-verifications-node.md",
+        "wiki/sources/braintree/source-braintree-transaction-sale-node.md",
+        "wiki/sources/braintree/source-braintree-customer-create-node.md",
+        "wiki/sources/braintree/source-braintree-payment-method-create-node.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/applying-3ds-to-transactions-and-verifications/node-2026-12-26.md",
+          "lines": [
+            [
+              20,
+              24
+            ],
+            [
+              55,
+              71
+            ],
+            [
+              80,
+              94
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/transaction/sale/node-2026-09-16.md",
+          "lines": [
+            [
+              17,
+              17
+            ],
+            [
+              269,
+              280
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/customer/create/node-2026-09-16.md",
+          "lines": [
+            [
+              155,
+              170
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/payment-method/create/node-2026-09-16.md",
+          "lines": [
+            [
+              172,
+              183
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B6",
+      "answer": "Android SDK v5 explicitly excludes Drop-in UI despite the overview’s URL. The client setup guide directs Drop-in users to the Android v4 documentation and recommends migrating to the Braintree Android SDK. The December 26 website gives October 1, 2026 for deprecation, ending features, improvements and bug fixes. Processing support continues until October 1, 2027, when Drop-in becomes unsupported, assistance ends and processing can be suspended at any time. An immediate shutdown isn’t guaranteed. The Android Drop-in default-branch README at 72c0586 instead gives September 1, 2026 and September 1, 2027 respectively.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-start-hello-client-android-v5.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-drop-in-overview-android-v5.md",
+        "wiki/sources/braintree/github/source-github-braintree-android-drop-in.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/start/hello-client/android/v5-2026-12-26.md",
+          "lines": [
+            [
+              25,
+              36
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/drop-in/overview/android/v5-2026-12-26.md",
+          "lines": [
+            [
+              1,
+              2
+            ],
+            [
+              17,
+              22
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/start/hello-client/android/v4-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              22
+            ],
+            [
+              33,
+              50
+            ]
+          ]
+        },
+        {
+          "path": "raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-20-72c0586/files/README.md",
+          "lines": [
+            [
+              5,
+              10
+            ]
+          ]
+        }
+      ],
+      "issue": "The wiki flags a real source conflict. The December 26 website places each milestone one month later than the unreleased default-branch README. The captures do not resolve which schedule governs actual processing."
+    }
+  ]
+}

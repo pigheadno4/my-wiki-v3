@@ -1,0 +1,911 @@
+{
+  "prior": "---\ntitle: \"Adyen for Platforms\"\ntype: concept\ncategory: technology\ntags: [adyen, platforms, onboarding, split-payments, payouts]\n---\n\n## Definition\n\nAdyen for Platforms is Adyen's current platform-integration overview for commerce, ordering/POS, retail-management and SaaS businesses that process online and/or in-person payments on behalf of their users. The 2026-09-15 snapshot routes to user onboarding and Adyen verification, split payment processing, managed/custom payouts, risk, and reports. It points to a separate marketplace integration guide when that model fits better. [[source-adyen-docs-platforms]]\n\n## Evidence boundary\n\nThe separate [[source-adyen-docs-marketplaces|Marketplaces guide]] is a route within Adyen for Platforms for a branded marketplace that processes online payments only; its buyers recognize the marketplace brand, while the platform processes on behalf of its users and can split funds before payout. This guide does not identify legal seller, merchant of record or fund ownership for a specific payment. Its dated regional footnote about in-person payments does not override the marketplace online-only criterion. Keep this modern route separate from [[adyen-classic-platforms|Classic Platforms]].\n\n\nThe landing page does not define the detailed legal-entity/account-holder/balance/liable/reserve/transfer-instrument model, API roles, verification capabilities or status transitions. A platform and its users are distinct actors, but “on behalf of” does not identify a merchant of record, legal seller, payee or fund owner for a particular transaction. Country and acquiring-region lists are dated and distinct; the Channel Islands and Isle of Man are excluded for in-person payments and store creation. Issuing, business accounts and Capital are separate optional products with additional availability and verification. The page is not proof of onboarding approval, payment authorization, split execution, payout or bank receipt.\n\n## December 2026 documentation changes\n\n> [!warning] Contradiction\n> In the December 27 Balance Platform API Explorer responses, `userSettlementTimeZone` is optional in each managed payout schedule returned by the list and individual retrieval operations. The November 2 tables marked it required. `userSettlementTime` remains required. These are response fields in the two GET operations. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules]] · [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules-id]]\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> **Multi pay-in refunds.** Before initiating a refund with Adyen, have a customer repayment process in place in the pay-in partner’s system. Adyen returns the funds to the multi pay-in account. The partner is responsible for repaying the customer. Adyen strongly recommends explicit splits for partial refunds. [[source-adyen-docs-marketplaces-multi-pay-in-payments]] [[source-adyen-docs-marketplaces-multi-pay-in-refunds]]\n>\n> **Requests without splits.** For a refund equal to the original payment amount, September 15 instructed that Adyen debit the accounts in the authorization split ratio, excluding capture instructions. If the authorization had no splits, Adyen debited the whole refund from the marketplace’s liable balance account. That logic can still apply outside the December pilot. [[source-adyen-docs-marketplaces-multi-pay-in-refunds]]\n>\n> **December 27 pilot.** For refund requests without split instructions, Adyen first applies any applicable default refund logic configured for the balance platform. In its absence, Adyen uses the capture ratio only when refunding one full capture in full, including an overcapture. Otherwise Adyen debits the whole refund from the marketplace’s liable balance account, including for refunds of partial captures. Verify pilot enrollment. This guidance establishes no new support for separate authorization and capture. [[source-adyen-docs-marketplaces-multi-pay-in-refunds]]\n>\n> **Payout examples.** For a future-dated on-demand payout through the Transfers API, supply `executionDate.date` within 30 days in `POST /transfers` even where SDK examples omit the date. The Customer Area procedure asks for a transfer date without specifying this API limit. For scheduled payouts, the December Wednesday example sends USD and shows EUR in the response. This discrepancy does not establish currency conversion. [[source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts]] [[source-adyen-docs-marketplaces-custom-payouts-scheduled-payouts]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> The PATCH table requires `sourceOfFunds.amount` for `type: business`, while its banking/business 200 example omits that amount. The example does not resolve the conditional requirement. [[source-adyen-api-explorer-legalentity-latest-patch-businesslines-id]]\n\n\n\n\n\n> [!warning] Contradiction\n> This source requires `sourceOfFunds.amount` when `type` is `business`, but its banking business-line example omits it. The example does not resolve the conditional requirement. [[source-adyen-api-explorer-legalentity-latest-get-businesslines-id]]\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> The source table types `capabilities` as an array of strings and the example uses strings, while the same field description calls them key-value pairs with object values. The snapshot does not reconcile the shape. [[source-adyen-api-explorer-legalentity-latest-post-legalentities-id-checkverificationerrors]]\n\n\n\n\n\n\n\n\n\n> [!warning] Contradiction\n> The source table requires `sourceOfFunds.amount` for `type: business`, but its sample banking business line omits it. The example does not resolve the conditional requirement. [[source-adyen-api-explorer-legalentity-latest-get-legalentities-id-businesslines]]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-paypal-setup-paypal-marketplaces]] — 2026-09-15 PayPal Marketplace setup guide for modern Adyen for Platforms, PayPal/Adyen account permission and TEST/LIVE separation, split/risk integration, and marketplace-owned disputes/refund routing; dated settlement-currency scope is qualified in the source.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-cash-out-instantly]] — 2020-modified, 2026-09-15-captured Platforms CashOut overview for pending-balance funding, optional instant-payout/fee legs, settlement repayment, bank-return limits and reporting routes.\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — 2026-09-15 Configuration API/Customer Area guide for custom-schedule execution records, success-to-transfer ID, skip/failure reasons and disabling; execution is not bank receipt.\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-managed-payouts-view-payout-executions]] — 2026-09-15 Platforms guide to scoped managed-schedule execution reads, Sent/Not sent/Failed and success/skipped/failed webhooks, then separate transfer lifecycle and bank-return tracking.\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts-approve-cancel-payouts]] — 2020-modified, 2026-09-15-captured Transfers API review guide for pending on-demand payout approval/cancellation, 30-day expiry, batch endpoints and webhook states; approval is not bank receipt.\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-09-15-captured Platforms cashout webhook guide for four transfer legs, subscription and status tracking, optional instant bank payout, and test-example envelope conflicts; booked balance-account debit is separate from payout credited tracking and bank receipt.\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]] — 2026-09-15 Platforms Configuration API/Customer Area guide to applying and managing managed payout schedules, conditional fallbacks and configuration evidence; not bank-receipt proof.\n\n\n- [[source-adyen-docs-platforms-custom-payouts]] — 2024-modified, 2026-09-15-captured Platforms custom-payout overview for scheduled/on-demand user-bank transfers, capability/role and route constraints, cutoffs and TEST scenarios; request or booking is not bank receipt.\n\n\n- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]] — 2022-modified, 2026-09-15-captured Platforms balance-account sweep scheduling guide for user-bank transfer-instrument destinations, conditions, routes and distinct configuration/execution webhooks; no bank-receipt proof.\n\n\n- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts]] — 2020-modified, 2026-09-15-captured Transfers API/Customer Area guide to off-schedule user bank payouts, capability/role gates, priority fallback, review/future-date failure and returned-bank-account limits; request or booking is not bank-receipt proof.\n\n\n- [[source-adyen-docs-platforms-managed-payouts]] — 2022-modified, 2026-09-15-captured Platforms managed-payout schedule overview for local same-location/currency balance-account payouts, Adyen-contact configuration, settlement-delay limits and estimated ETAs.\n\n\n\n\n- [[source-adyen-docs-platforms-multi-pay-in]] — 2026-09-15 multi pay-in service overview for third-party partner proceeds, Adyen-held source account, 24-hour allocation, split default and partner-side customer refunds; no financial-outcome proof.\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-in-person-payments-split-transactions]] — 2024-modified, 2026-09-15-captured Platforms POS split overview for store/profile precedence, Terminal authorization/refund versus Checkout capture formats, liable-account fallback and split types; operation outcomes require separate evidence.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-in-person-payments-surcharge]] — 2023-modified, 2026-09-15-captured Platforms POS surcharge guide for configuration/dynamic methods, liable/user booking, compliance and DCC limits, and per-split webhook/report reconciliation.\n\n\n\n\n- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — 2026-09-15-captured Platforms Terminal API guide to calculated in-person surcharge, user balance-account split, disclosure and response fields; no payment or fund-movement proof.\n\n\n- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-09-15 Platforms automatic-split overview for store-linked rule matching, hierarchy, liable-account fallback, per-request override and capture-time reevaluation; configuration is not financial-outcome proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-multi-pay-in-refunds]] — 2026-09-15 third-party multi pay-in refund guide for Adyen balance deductions, authorization-split fallback, asynchronous webhooks and partner-owned customer return; no shopper-receipt proof.\n\n\n- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-09-15 Platforms guide to role-gated conditional split-profile creation and store/balance-account linking, fee/refund/DCC/tip booking and no-instructions liable fallback; examples are test-only and include discrepancies.\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-multi-pay-in-payments]] — 2026-09-15 third-party multi pay-in payment-allocation guide for per-payment Checkout requests, split destinations/fee default, transfer/transaction event legs, accounting-report reconciliation and later payout routing; examples do not prove funds movement.\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-in-person-payments]] — 2023-modified, 2026-09-15-captured Platforms POS/Terminal API and Mobile prerequisites, split precedence, liable-account default and standalone profile-only limit; diagram values are illustrative, not financial outcomes.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-account-structure-resources-legal-entity-management]] — 2026-09-15 Platforms LEM resource orientation naming legal entities, transfer instruments, supporting documents and business lines for user verification; creation is not approval or payout proof.\n\n\n\n\n- [[source-adyen-docs-platforms-manage-reserve-account]] — 2026-09-15 Platforms reserve-account guide for liable-holder-linked collateral against transfer-caused negative user balances, distinct from refund/chargeback reserved compensation; request and block are not payout proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-account-structure-resources-platform-structure]] — 2026-09-15 Adyen for Platforms payment-facilitator structure example separating platform and user merchant, balance, liable, legal-entity and transfer-instrument resources, with an illustrative split-to-payout path.\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-manage-account-holder-risk]] — 2026-09-15-captured Platforms Score guide for role-gated account-holder cases, risk rules/actions, payout controls, irreversible identity exclusions and conditional risk webhooks; flags are not fraud or payout proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-kyc-verification-codes-general-verification-errors]] — 2023-modified, 2026-09-15-captured general KYC verification-error code mapping for Adyen for Platforms and Issuing, with possible suberrors, missing-data/contract categories, and illustrative error-object shape; no verification or eligibility proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-platforms-manage-stores]] — 2025-modified, 2026-09-15-captured Platforms Customer Area/Management API store guide for legal-entity business-line linking, country/role prerequisites, optional splits and irreversible store closure.\n\n\n\n\n- [[source-adyen-docs-platforms-manage-transfer-instruments]] — 2023-modified, 2026-09-15-captured Legal Entity Management API/Customer Area guide distinguishing user bank-account instruments from liable-account company payout accounts, verification state and deletion effects.\n\n\n\n\n- [[source-adyen-docs-platforms-manage-account-holders]] — 2023-modified, 2026-09-15-captured Configuration API/Customer Area guide for platform account-holder creation, status, closure and capabilities; legal entities and balance accounts remain distinct.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n## Related\n\n- [[adyen-payments]] — general channel orientation.\n- [[adyen-mirakl]] — connector using Adyen for Platforms; distinct from the platform overview.\n- [[adyen-reporting]] — reporting route.\n- [[adyen]] — provider profile.",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 10,
+        "passage": "Adyen's account-structure guide describes one company account with one or more merchant accounts, optional account groups when several merchant accounts exist, and optional stores under merchant accounts for in-person locations. This is an account and access hierarchy, not by itself a merchant-of-record, legal-entity, contractual-liability, ownership, or full funds-flow model.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 17,
+        "passage": "The defining-structure guide adds that each payment-processing legal entity needs at least one merchant account, a merchant account cannot span two legal entities, and each merchant account has one acquiring region. It links the merchant account to the legal entity owning the ultimate settlement bank account and permits only one bank account per settlement currency. These are Adyen account/settlement configuration rules in a dated guide; they do not determine the merchant of record or full funds flow. [[source-adyen-docs-account-define-account-structure]]",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 34,
+        "passage": "> **Additional merchant accounts.** For online payments integrations, September 15 required both roles for the company account. December 27 requires either **Merchant admin** or **Merchant additional merchant accounts**, without stating the account scope of those roles. For merchant accounts created from November 2026 the workflow starts by selecting the company account. The earlier form has no legal-entity selection or creation option. [[source-adyen-docs-account-manage-account-structure]]",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 70,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-payoutsettings]] — 2026-11-03-captured Management API v3 TEST request to add a merchant-account payout setting linked to a Legal Entity transfer instrument; Adyen bank verification determines `allowed`, while `enabled` and an optional effective date separately govern payout enablement. Configuration is not payout or bank-receipt proof.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 15,
+        "passage": "> The 2026-11-07 Management API description-PATCH response schema says `rules[].currency` must be a three-character ISO currency code, while its `200` example uses `ANY`. This response example does not settle accepted or returned currency values; the PATCH request itself changes only the profile description. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 18,
+        "passage": "All conditions of a rule must match. When several rules match, the documented priority is currency, payment method or variant, card usage type, card region, funding source, then shopper interaction; specificity breaks ties within a priority. A catch-all ANY rule is recommended because unmatched transactions otherwise default to the platform liable balance account. Payment, capture or refund request split instructions override the automatic split for that request. At capture, Adyen reevaluates the then-current profile and recalculates when the capture amount differs from the authorization. The source labels card usage type and in-person DCC markup allocation as pilots; those features are not generally available to every platform.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 26,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid-rules-ruleid-splitlogic-splitlogicid]] — 2026-11-07-captured Management API v3 TEST PATCH of one merchant split-configuration rule's split logic, including required commission, fee fallback and DCC pilot boundary.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 29,
+        "passage": "> Its 200 response rule-currency table calls for a three-character ISO currency code (raw line 86), while the 200 example uses `ANY` (raw line 226); the capture does not settle whether `ANY` is accepted as a rule currency. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid-rules-ruleid-splitlogic-splitlogicid]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 47,
+        "passage": "> This PATCH reference's request/response currency tables require a three-character ISO code, while its illustrative `200` response includes `\"currency\": \"ANY\"`. The sample does not establish that `ANY` is accepted in the request. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid-rules-ruleid]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 50,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid]] — 2026-11-07-captured Management API v3 TEST description-only PATCH for a merchant split profile; 200 may return rules but does not edit them through this request.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 53,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-splitconfigurations-splitconfigurationid]] — 2026-11-07-captured Management API `latest` v3 TEST read of a merchant split-configuration profile and its rules; profile readback does not prove store association or financial execution.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 56,
+        "passage": "> This GET response schema requires a three-character ISO `rules[].currency` value, but its illustrative `200` response uses `ANY`. The capture does not settle acceptance or meaning for that value. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-splitconfigurations-splitconfigurationid]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 59,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-splitconfigurations]] — 2026-11-07-captured Management API v3 TEST merchant profile list with optional `data`, rule conditions and split logic; it does not expose per-store association IDs or prove a financial outcome.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 62,
+        "passage": "> The list response table requires a three-character ISO rule `currency`, but its `200` example uses `ANY`; the snapshot does not settle acceptance of that value. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-splitconfigurations]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 65,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-splitconfigurations-splitconfigurationid]] — 2026-11-07-captured Management API v3 TEST rule creation within a merchant's existing split configuration; condition and split-logic schema, 200/204 response boundary, and an ISO-currency-versus-`ANY` example conflict.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 68,
+        "passage": "> This create-rule reference's currency tables require a three-character ISO currency code, while its 200 example contains `\"currency\": \"ANY\"`. The snapshot does not settle request acceptance of `ANY`. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-splitconfigurations-splitconfigurationid]]",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 74,
+        "passage": "- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations]] — 2026-09-15 management hub for Customer Area/API profile-rule edits, API-only description/card-region changes and capture-time reevaluation with request override.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 80,
+        "passage": "- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-customer-area]] — 2026-09-15 Customer Area profile/rule management guide for role-gated edits and deletion, Management API-only fields, at-least-one-rule limit, and capture-time effect on earlier authorizations.",
+        "scope": [
+          "adyen-1867",
+          "adyen-1868"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-business-accounts.md",
+        "line": 59,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transferlimits-transferlimitid]] — 2026-11-03-captured Balance Platform API v2 TEST readback of one balance-account transfer limit, including amount, scope, status and SCA state; readback does not prove transfer execution or bank receipt.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-business-accounts.md",
+        "line": 77,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-post-scadevices-deviceid-scaassociations]] — 2026-11-03-captured Balance Platform API v2 TEST POST for associating an SCA device with account-holder, legal-entity or payment-instrument IDs; creation can return pending approval, while conditional single-device replacement activates the new association and removes the old one.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 10,
+        "passage": "Adyen Capital is a separate embedded business-financing product for eligible platform or marketplace users. Adyen's 2026-09-15 landing page describes proactive offers presented through APIs or low-code components, possible funding to a balance account or transfer instrument, daily repayment based on a fixed percentage of Adyen-processed volume, and a fixed fee. These are product descriptions in a dated snapshot, not a financing offer or evidence of a particular user's funding or repayment. [[source-adyen-docs-capital]]",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 67,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-get-grantoffers-grantofferid]] — 2026-11-03-captured Balance Platform API v2 test-server reference for one grant offer by offer ID, with account-holder identity, optional amount/fee/repayment terms and validity; lookup is not acceptance, funding or repayment proof.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 109,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-get-grantoffers]] — 2026-09-15-captured Balance Platform API `/bcl/v2` test-server GET grant-offer list contract for required `accountHolderId`; query description conflicts with account-holder wording, and generic payment-instrument error examples are not offer-specific evidence.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 127,
+        "passage": "- [[source-adyen-docs-capital-download-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers the Customer Area CSV download of offer ranges for eligible account holders on a selected balance platform.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 214,
+        "passage": "- [[source-adyen-docs-capital-manage-user-capabilities]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers account holder capability management and the Terms of Service requirement for each new grant.",
+        "scope": [
+          "adyen-1949",
+          "adyen-1950"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-capital.md",
+        "line": 225,
+        "passage": "- [[source-adyen-docs-capital-integration-steps-components]] — 2026-09-15 Capital Overview/Offer component integration guide for account-holder-scoped session role, getGrantOffers prerequisite, versioned UI states/callbacks and balance-account-only component payout path.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-classic-platforms.md",
+        "line": 17,
+        "passage": "The Classic overview explicitly directs a new implementation to a separate new-integration guide. Keep Classic account-holder/account and workflow terminology separate from the current [[adyen-platforms]] balance-platform/API model; this overview does not establish that their resources or endpoints are interchangeable. Its country list and point-of-sale country condition are dated snapshot guidance, not current eligibility. Descriptions of immediate acceptance after signup, held funds, transfers and payout options do not prove verification approval, an executed split, payment capture, settlement, payout or bank receipt for a particular sub-merchant.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-classic-platforms.md",
+        "line": 201,
+        "passage": "- [[source-adyen-docs-classic-platforms-reports-and-fees]] — 2023-modified, 2026-09-15-captured Classic report/fee selection hub distinguishing Adyen-account payment/invoice reports from account-holder/liable platform reports and scheduled-payout-only Marketpay Payout.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-classic-platforms.md",
+        "line": 294,
+        "passage": "- [[source-adyen-docs-classic-platforms-verification-process-verification-codes]] — 2019-modified, 2026-09-15-captured Classic Platforms v5+ account-holder verification-code catalog for identity, document, bank and company errors, with internal-only descriptions and explicit no-retry cases.",
+        "scope": [
+          "adyen-1943",
+          "adyen-1945"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 10,
+        "passage": "Adyen Issuing is a platform-facing card program for creating virtual and physical cards for users. The 2023-modified overview captured 2026-09-15 describes a balance-platform model with an `accountHolder`, a funds-holding `balanceAccount`, and a card `paymentInstrument` associated with that balance account. It also describes platform-side authorization decisions or optional automatic transaction rules, plus a company liable balance account for loading cards and balance transfers. [[source-adyen-docs-issuing]]",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 124,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-delete-balanceaccounts-balanceaccountid-recurringtopups-topupid]] — 2026-11-02-captured Balance Platform API v2 TEST deletion of one balance-account recurring top-up configuration; bodyless 204 does not establish funds reversal or bank movement.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 133,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST GET for legal-entity IDs of authorized users linked to a card payment instrument; readback does not prove card activation, verification or transaction outcome.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 139,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-patch-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST PATCH for replacing a card's authorized legal-entity user list; `legalEntityIds` is marked optional, omitted/empty behavior is unspecified, and 204 is update success rather than card or payment outcome.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 142,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-latest-post-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST POST for assigning legal-entity users to a card payment instrument; card use requires `authorisedPaymentInstrumentUser` capability, and bodyless 204 does not prove activation or transaction outcome.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 268,
+        "passage": "- [[source-adyen-docs-issuing-components-overview-before-payment]] — 2026-09-15 Issuing before-payment component index: account-holder legal-entity verification context and Transfer Instrument bank-account/verification UI, with links to detailed guides.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 328,
+        "passage": "- [[source-adyen-docs-issuing-add-manage-funds-external-bank-transfer]] — 2026-09-15 Issuing push-funding guide: onboarded external bank account to Adyen funding account, then booking to the account holder's primary balance account after matching; verification and booked-webhook availability gates.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-issuing.md",
+        "line": 382,
+        "passage": "- [[source-adyen-docs-issuing-components-overview-before-payment-transfer-instrument-component]] — 2026-09-15 Issuing-path Transfer Instrument Configuration/Management component guide for bank-account onboarding, scoped sessions, user events, and verification/payout outcome boundaries.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-microsoft-dynamics.md",
+        "line": 10,
+        "passage": "Adyen's Dynamics 365 Payment Connector guide covers Dynamics 365 **Commerce** channels: MPOS and CPOS use local and cloud Terminal API communications respectively, while e-Commerce and Call Center use Checkout API. The 2023-modified, 2026-09-15-captured page requires separate merchant accounts and API credentials for each channel when several channels are used. It is a connector setup guide, not a general Dynamics ERP integration claim. [[source-adyen-docs-plugins-microsoft-dynamics]]",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-multi-pay-in.md",
+        "line": 14,
+        "passage": "The overview requires Checkout/Transfers API credentials, transfer and/or transaction webhooks, and account-holder send/receive balance-account capabilities. It says a request without split instructions books all funds and fees to the platform liable balance account. The pay-in partner generally handles the customer's external refund while Adyen handles the balance-account debit and multi pay-in offset. The overview does not prove account or partner enablement, Merchant-of-Record status, exact legal ownership of a particular payment, regional/currency support, successful allocation, payout or customer receipt. Its refund diagram mixes EUR deductions with a USD transfer; treat example values as illustrative.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1949",
+          "adyen-1950",
+          "adyen-1964",
+          "adyen-1965",
+          "adyen-1967"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 43,
+        "passage": "- [[source-adyen-docs-plugins-netsuite-supported-payment-methods]] — 2026-09-15 NetSuite bundle method/country availability matrix, merchant-account request route, product-page express exclusion and PayPal partial-capture limit; table status does not prove account enablement.",
+        "scope": [
+          "adyen-1502"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 129,
+        "passage": "- [[source-adyen-api-explorer-binlookup-latest-post-getcostestimate]] — 2026-09-15 BinLookup API v54 POST /getCostEstimate reference for region-scoped assumed interchange/scheme-fee estimates before authorisation; source flags absent named surcharging-policy response field.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2958,
+        "passage": "- [[source-adyen-docs-payment-methods-paypal-paypal-troubleshooting]] — 2026-09-15 PayPal Web Drop-in/Components `/payments` troubleshooting for overlay action, details callback, required smart button and currency/intent/merchant-ID errors; console errors leave an open offer.",
+        "scope": [
+          "adyen-1502"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payouts.md",
+        "line": 128,
+        "passage": "- [[source-adyen-docs-payouts-payout-service-balance-updates-use-cases]] — 2026-09-15 Payout Service pilot balance-webhook threshold examples for balance-platform, holder and account scope; JPY narrative, numeric setting and sample event conflict and need unit clarification.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 21,
+        "passage": "> **Marketplace payouts.** For a separate Payout Details view, the example placeholder suggests a payout ID. Both the September and December parameter tables specify the balance account ID, consistent with the selection callback. Pair it with the payout date. December documents optional `currencyCode` from library version 1.14.4 for distinguishing currencies on the same date. The underlying report covers automatic payouts with the default settlement delay and excludes manual, pass-through and sales day T+0 payouts. [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]]",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 34,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-before-payment]] — 2026-09-15 Marketplace before-payment Onboarding component hub linking Individual Legal Entity, Terms of Service and Transfer Instrument child guides; card text is navigation, not verification or payout proof.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 52,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-before-payment-transfer-instrument-component]] — 2026-09-15 Marketplace Configuration/Management bank-instrument UI guide for LEM v3/v4, legal-entity/role-scoped onboarding sessions, conditional US/CA property and submission events; other onboarding and verification outcomes remain separate.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 55,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-after-payment-reports-component]] — 2026-09-15 Marketplace Platform Experience Reports Overview guide for account-holder-scoped Payout report CSV access, automatic-payout coverage limits, UTC filters, session role and versioned UI customization.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 61,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]] — 2026-12-27 · The December 27, 2026 Adyen Marketplaces guide covers embedding Platform Experience Payouts Overview and Payout Details for automatic payout reporting.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 64,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-after-payment-transactions-component]] — 2026-09-15 Marketplace-path Platform Experience Transactions Overview/Details guide for account-holder-scoped sessions, balance-account views, first-100 CSV export and role-gated refund requests; UI status is not final refund proof.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 82,
+        "passage": "- [[source-adyen-docs-platforms-components-overview-before-payment]] — 2026-09-15 before-payment onboarding-components navigation hub linking the Transfer Instrument guide; child pages own integration and verification detail.",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 88,
+        "passage": "- [[source-adyen-docs-platforms-components-overview-after-payment-reports-component]] — 2026-09-15 Platform Experience Reports Overview guide for scoped Payout report downloads, automatic-payout coverage limits, session roles and optional dashboard customization.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 94,
+        "passage": "- [[source-adyen-docs-platforms-components-overview-before-payment-transfer-instrument-component]] — Transfer Instrument Configuration/Management, LEM v3/v4 and legal-entity-scoped onboarding session (2026-09-15).",
+        "scope": [
+          "adyen-1956"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-alternative-payment-methods.md",
+        "line": 14,
+        "passage": "The overview names routes and gives short descriptions. It does not establish current method, scheme, wallet, or provider availability; account or shopper eligibility; integration requirements; or payment success. Gift-card loading, cash-out, and disabling depend on provider. Follow method-specific guides for implementation details and current account checks.",
+        "scope": [
+          "adyen-1878",
+          "adyen-1880"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 18,
+        "passage": "This dated guide does not establish current scheme/account eligibility, successful transmission of a specific payload, authorization, capture or settlement. Its Terminal API response example does not echo the submitted sub-merchant data. It does not describe the facilitator's funds flow, payee account, split, payout or liability terms; those require separate contractual and provider evidence.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-reporting.md",
+        "line": 23,
+        "passage": "> **Balance Platform Payout Report for marketplaces.** September 15 mixed daily reporting with daily, weekly and monthly frequencies. December 27 separates the scheduled payouts (daily, weekly or monthly) from report generation (hourly, daily or both, with manual generation for a day). Adyen makes hourly report data available one to three hours after the reporting time. Hourly filenames use UTC intervals and the guide specifies CET for transaction timestamps. The daily instructions use CEST while the examples use CET. Confirm the reporting interval before reconciling. The sample also shows several entries for one balance account and currency despite the single-record description. A booked transfer alone does not confirm receipt by the bank. [[source-adyen-docs-marketplaces-reports-and-fees-payout-report]]",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-reporting.md",
+        "line": 135,
+        "passage": "- [[source-adyen-docs-issuing-reconcile-balances]] — 2026-09-15 Issuing-path guide to merchant-to-balance-platform internal-transfer matching with daily SDR/BPSR and monthly ASDR/BPIAR reports, timezone alignment, and a one-account-holder dashboard limit; its dashboard steps conflict on SDR versus ASDR.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-risk-management.md",
+        "line": 22,
+        "passage": "The Adyen POS guide fetched 2026-09-15, whose raw metadata says last modified 2022-12-26 and calls the engine RevenueProtect, describes a separate Customer Area switch for POS risk checks. It focuses on MOTO and Manual Key Entry (MKE), not routine in-person payments. At company scope the switch defaults across merchant accounts; a merchant account can override company settings. The guide says the company default profile applies once enabled and recommends a dedicated profile when that merchant account processes only POS, because ecommerce-oriented shared-IP and shopper-reference rules can wrongly decline terminal traffic. It also describes MOTO/MKE as having no liability shift and merchant fraud-chargeback liability. These dated POS claims do not establish current Protect account settings or the liability of other POS entry modes. [[source-adyen-docs-point-of-sale-risk-management-pos]]",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-standalone-terminals.md",
+        "line": 14,
+        "passage": "The 2026-09-15 source limits standalone use to terminals with a built-in printer because a customer must be able to receive a printed receipt. The listed models are S1F2, S1F2L, V210, V240m Plus (Brazil), V400c Plus and V400m; current model, region and merchant eligibility require separate confirmation. The overview lists payment, refund, tipping, cancellation, accessibility, surcharge, totals and receipt routes, but excludes shopper recognition and tax-free shopping and requires manual reconciliation with sales and returns. Feature procedures and account setup belong to the linked guides. This snapshot is neither security certification nor proof of a successful payment.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 12,
+        "passage": "Adyen's point-of-sale surcharge guide describes configuration-based rules at account, store, or terminal scope and dynamic surcharges calculated by the merchant or a third party for an integrated payment request. Standalone terminals support configuration-based surcharges only. When both methods are present, a dynamic request amount overrides the configured surcharge; they are not added together. The POS guide excludes surcharge plus DCC on one transaction, and its terminal confirmation screen is unavailable in the Mobile solution, where another disclosure form remains necessary. These POS methods and their hardware/settings boundaries are separate from online API-only card surcharging.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 15,
+        "passage": "Adyen’s December 27 online guide covers API-only card integrations using raw, encrypted or stored card details. The merchant server retrieves card characteristics through `/cardDetails`, determines eligibility and calculates the surcharge. The checkout page displays the amount before the shopper proceeds. The server then submits `surcharge.value` while setting `amount.value` to the original amount plus the surcharge.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 21,
+        "passage": "Adyen's separate point-of-sale guide configures automatic surcharge rules through Management API terminal settings at company, merchant-account, store or terminal scope for eligible Terminal API, Tap to Pay Mobile, or standalone solutions. The ordered rules use the first matching brand, funding-source, issuer-country, currency and optional commercial-card condition; fixed amounts and caps use minor units. The commercial-card check is unavailable on Mobile solutions and when a terminal is offline. Tap to Pay has no surcharge confirmation screen and requires Support-enabled single tap plus another form of disclosure. From terminal software v1.117, configured rules also cover MOTO/MKE, creating a double-surcharge risk when the merchant already charges those flows separately. Firmware gates, hardware exclusions, credential roles and applicable legal/scheme constraints remain qualified in the linked 2026-09-15 source; configuration is not proof of current eligibility or payment outcome. [[source-adyen-docs-point-of-sale-surcharge-configuration]]",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 24,
+        "passage": "The feature does not automate global compliance enforcement. The retained snapshot says schemes require signage that tells customers which payment methods are subject to surcharges and the related costs, such as the surcharge percentage. Surcharging remains subject to applicable legal, regulatory, local, and card-scheme rules; the snapshot gives EEA-issued consumer cards in the EEA and US debit cards as examples where surcharging is not allowed. These statements are snapshot evidence, not exhaustive or current legal advice, and current scheme and local rules require verification.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 26,
+        "passage": "The guide says surcharges cannot be applied to authorization adjustments or overcaptures, and the surcharge cannot exceed the amount disclosed at purchase. Capture and refund requests for a surcharged transaction use the full amount including the surcharge. Documentation and API examples do not prove current availability, merchant eligibility, production enablement, compliant configuration, or transaction success.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 29,
+        "passage": "> **Online scope.** September 15 described a pilot. December 27 adds stored cards and lists Canada, Europe, Great Britain, New Zealand and the United States. The missing pilot label does not establish individual eligibility or a rollout date. The online guide says the main Australian card networks no longer permit surcharging. The separate compliance guide below keeps prospective wording. Verify applicability before charging.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 31,
+        "passage": "> **Stored cards.** The `API tokenise payment details` role applies when sending `storedPaymentMethodId` to `/cardDetails`. For stored-card one-click payments include the encrypted CVC unless `skipCvcForOneClick` is enabled. Never store the CVC. [[source-adyen-docs-online-payments-surcharge]]",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 35,
+        "passage": "The September 15 guide attributed the Australian no-surcharge announcement to the main card networks. The December 27 guide attributes it to AusPayNet. Both give October 1, 2026 for the listed networks and card types. The December wording remains prospective and does not establish implementation or automatic enforcement by Adyen. [[source-adyen-docs-development-resources-surcharge-compliance]]",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 39,
+        "passage": "- [[source-adyen-docs-marketplaces-surcharge]] — 2023-modified, 2026-09-15-captured Marketplace-path pilot online-card surcharge guide for user/liable booking, API-only eligibility, compliance limits, split-field example discrepancy and transfer/report reconciliation.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 48,
+        "passage": "- [[source-adyen-docs-point-of-sale-surcharge]] — Adyen POS website overview of configuration-based and dynamic surcharge methods, device/region limits, disclosure, DCC exclusion, and optional reporting (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 57,
+        "passage": "- [[source-adyen-docs-development-resources-surcharge-compliance]] — 2026-12-27 · Adyen’s 2026-12-27 surcharge compliance guide covers merchant and platform responsibilities for API-only ecommerce and configured in-person surcharges.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 60,
+        "passage": "- [[source-adyen-docs-online-payments-surcharge]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers API-only online card surcharges for new card details and stored-card one-click payments.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 20,
+        "passage": "Cellular failover protects the terminal's Adyen-service internet path, subject to terminal/SIM configuration; it does not restore a cloud POS app's lost internet path or a local POS-to-terminal LAN link. Offline payment is a separate local-communications alternative with merchant liability for failed captures, chargebacks and disputes. The website's terminal models, firmware gates and dated cellular-fee language belong to the linked source and raw snapshot, not the versioned GitHub Terminal API examples.",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 101,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminalsettings]] — 2026-11-07-captured Management API v3 TEST read of store terminal settings by merchant ID and store reference, with credential roles, lower-level overrides and optional settings readback; this does not prove on-device application or payment readiness.",
+        "scope": [
+          "adyen-1955"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 110,
+        "passage": "- [[source-adyen-api-explorer-onboarding-on-invite-webhooks-latest-overview]] — 2026-09-15-captured v1 on-invite webhook catalog for balance-platform account-holder onboarding; event payload, response and verification/capability details require separate evidence.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1949",
+          "adyen-1950"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 284,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-score-triggered]] — 2026-09-15-captured Balance Platform Score signal webhook for opted-in merchants; optional account-holder, score and action data, with `2xx` receipt separate from risk-review outcomes.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1949",
+          "adyen-1950"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 299,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceplatformpayoutschedule-updated]] — 2026-09-15-captured platform-level managed payout schedule update event, with optional schedule settings and a schedule-ID field description that does not prove account-level application or payout execution.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 302,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-09-15-captured Balance Platform skipped managed-payout schedule execution event contract, with optional account/schedule, result/reason and transfer identifiers; an accepted notification is not payout or bank-receipt proof.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 311,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceplatformpayoutschedule-deleted]] — 2026-09-15-captured incoming balance-platform managed-payout-schedule deletion event contract, with optional schedule details and `2xx` acknowledgement; applied-account effects are unstated.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 314,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-failed]] — 2026-09-15-captured `balancePlatform.balanceAccountPayoutScheduleExecution.failed` event contract for failed scheduled payout execution, optional result details and `2xx` acknowledgement.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 323,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleautoapplication-failed]] — 2026-09-15-captured Balance Platform event for failed automatic application of a managed payout schedule to a balance account, with optional schedule/account/reason/counterparty identifiers; this is configuration failure, not payout execution.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 326,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutschedule-updated]] — 2026-09-15-captured Configuration webhooks v2 balance-account managed-payout-schedule update event contract, with required envelope fields, optional schedule details and `2xx` acknowledgement distinct from payout execution.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 335,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-accountholder-created]] — 2026-09-15-captured Balance Platform account-holder creation event contract, with optional nested resource, conditional identifier fields, status and pending-verification examples; event receipt is not capability approval or financial-outcome proof.",
+        "scope": [
+          "adyen-1865",
+          "adyen-1866",
+          "adyen-1949",
+          "adyen-1950"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 344,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-accountholder-updated]] — 2026-09-15-captured `balancePlatform.accountHolder.updated` event contract for account-holder updates, with optional holder/capability detail and `2xx` acknowledgement distinct from verification approval.",
+        "scope": [
+          "adyen-1949",
+          "adyen-1950"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 347,
+        "passage": "- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-09-15-captured Configuration webhooks v2 incoming-event catalog for platform resource changes, payout-schedule outcomes and score signals; event detail and delivery guarantees require separate evidence.",
+        "scope": [
+          "adyen-1906",
+          "adyen-1908",
+          "adyen-1909",
+          "adyen-1910",
+          "adyen-1911",
+          "adyen-1957",
+          "adyen-1958",
+          "adyen-1959"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-orchestration.md",
+        "line": 12,
+        "passage": "A collected Braintree Adyen integration guide documents a PayPal Orchestration route in which merchants keep their existing Braintree integration while transactions are processed through an Adyen processor connection. For this connection, transaction operations remain on Braintree; performing operations directly with Adyen can cause synchronization issues and data inconsistencies. The guide assigns settlement, chargebacks, reporting and reconciliation to the merchant's Adyen portal. This is distinct from [[braintree-forward-api]], which is the documented outbound request-construction and forwarding route. [[source-braintree-orchestration-adyen]]",
+        "scope": [
+          "adyen-1502"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 250,
+        "passage": "- [[source-braintree-local-payment-methods-pay-upon-invoice-javascript-v3]] - JavaScript v3 Pay Upon Invoice route for pilot-only Germany/EUR B2C scope, linked PayPal onboarding, `startPayment` and payment-ID correlation, no-capture transaction association, required outcome webhooks, and shipment/dispute safeguards",
+        "scope": [
+          "adyen-1502"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 279,
+        "passage": "- [[source-braintree-payment-methods-local-payment-methods]] - regional bank, wallet and other local-method scope; eligible-merchant and PayPal-account prerequisites; locality-based display; euro presentment and primary-currency PayPal settlement; redirect-qualified Payment Context visibility; and unsupported dispute, vaulting and recurring-transaction boundaries",
+        "scope": [
+          "adyen-1502"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-platform.md",
+        "line": 36,
+        "passage": "The same schema makes the subscription response's `paymentMethodId` nullable, but `CreateRecurringBillingSubscriptionInput.paymentMethodId` remains required. Refund surcharge attribution is already included in the refund total and is documented for US e-commerce credit-card transactions; do not add it to the total again. New external-processor/local-payment enum values are contract inventory, not proof of a working connector or merchant availability. Earlier `3a89f42` behavior remains historical evidence in [[changelog-github-graphql-api]].",
+        "scope": [
+          "adyen-1919",
+          "adyen-1923",
+          "adyen-1929",
+          "adyen-1931"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-platforms-managed-payouts-use-managed-payouts": "57fc8e2b0391f84e9f226c820dcf57ca26622a604b421555abff843d8e1c945e"
+    },
+    "supplement_sha256": "41cca1eab299acff80047d763a320e0f10655b0358f4f8cbb96c2b4bc481143c"
+  }
+}

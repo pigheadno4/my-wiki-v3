@@ -2,20 +2,30 @@
 title: "Braintree Forward API Hyperwallet Integration"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/extend/forward-api/hyperwallet"
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/hyperwallet-2026-12-26.md"
   - "braintree/docs/guides/extend/forward-api/hyperwallet-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, hyperwallet, bank-cards]
 ---
 
 ## Overview
 
+Braintree’s Forward API guide covers Hyperwallet REST v4 Bank Card Create and Update. Production use requires eligibility. Use `hyperwallet_sandbox` for sandbox-to-sandbox forwarding and `hyperwallet_integration` for sandbox-to-UAT or production-to-production forwarding (lines 17–29). The update example uses the card token returned by creation (lines 95–112). Hyperwallet rejects standard Braintree test nonces. Sandbox examples override the card number with supported test values. Normally omit `sensitive_data.number` to use the nonce’s number. UAT requires onboarding-assisted nonce-tokens representing vaulted debit cards (lines 122–131, 169).
+
+Since September, the non-US `transferMethodCountry` error example has removed trailing spaces from the `message` and `code` keys and the `EXTERNAL_ACCOUNT_TYPE_NOT_SUPPORTED` value (lines 153–160). Next-page navigation changed from Stripe to Worldpay (line 171). The forwarding instructions are unchanged.
+
+December 26, 2026 · [[braintree-payment-platform]] · [[raw/braintree/docs/guides/extend/forward-api/hyperwallet-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree developer guide documents a Forward API destination integration for sending payment-method data to Hyperwallet's Bank Card Create and Bank Card Update API routes. It is a Braintree-hosted guide for configuring and testing forwarding, not Hyperwallet-owned API authority and not proof that a card was tokenized, a payout was initiated or completed, or a customer payment was executed.
 
 The snapshot was collected on 2026-09-16. It preserves the guide's environment mapping, request examples, prerequisites and troubleshooting notes, but does not establish current production eligibility, account enablement, successful API execution or present Hyperwallet behavior.
 
-## Key takeaways
+### Key takeaways
 
 - The guide says production Forward API use is subject to eligibility and directs readers to an Account Manager or Business Development. Collection of this page and sandbox access do not establish production approval.
 - The documented environment mapping uses `hyperwallet_sandbox` for Braintree Sandbox to Hyperwallet Sandbox, and `hyperwallet_integration` for both Braintree Sandbox to Hyperwallet UAT and Braintree Production to Hyperwallet Production. The destination URL must also match the environment and configured URL pattern.
@@ -33,7 +43,7 @@ The snapshot was collected on 2026-09-16. It preserves the guide's environment m
 > [!warning] Protect both credential sets and payment data
 > The examples contain placeholders for Braintree keys, a merchant ID, a Hyperwallet user token, Hyperwallet API credentials, and sensitive card fields. Keep real values out of source, logs and evidence artifacts, and do not copy the literal sandbox test card values into production requests.
 
-## Detail locators
+### Detail locators
 
 - Production eligibility qualification and contact routes: `**AVAILABILITY**`, raw lines 17-18.
 - Destination identity and Bank Card Create/Update scope: introduction below `# Hyperwallet Integration`, raw line 20.
@@ -57,4 +67,5 @@ The snapshot was collected on 2026-09-16. It preserves the guide's environment m
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/extend/forward-api/hyperwallet-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/extend/forward-api/hyperwallet-2026-09-16|Braintree Forward API Hyperwallet integration guide]] - complete collected destination guide covering eligibility, environment mapping, sandbox prerequisites, create/update examples, nonce-versus-literal test-card handling, UAT onboarding and common issues

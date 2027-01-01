@@ -1,0 +1,492 @@
+{
+  "prior": "---\ntitle: \"Adyen Mobile POS\"\ntype: concept\ncategory: technology\ntags: [adyen, point-of-sale, mobile-pos, in-person-payments]\n---\n\n## Definition\n\nAdyen's Mobile POS documentation covers in-person payment solutions using a merchant mobile device. The 2026-09-15 Android overview describes accepting payment on an Android device such as a phone, or using the mobile device with a card reader. It names Tap to Pay on Android, Card reader on Android, and Android Payments app as distinct Android solution routes. This hub does not itself establish the implementation or eligibility conditions for any route.\n\n## Evidence boundary\n\nThe 2026-09-15 API Explorer overview labels **POS Mobile API v68** deprecated and points to the SoftPOS configuration API. Its Android/iOS SDK mutual-authentication and `POST /sessions` summary do not establish that every POS Mobile SDK version or payment route is deprecated, nor do they provide a session schema or successful payment outcome. [[source-adyen-api-explorer-possdk-latest-overview]]\n\n\nThe Android overview sends readers to separate requirements, security, checklist, build, management and error guides. It does not state device/OS or regional support, SDK/API versions, account eligibility, go-live approval, or successful payment execution. Keep this mobile-device route distinct from [[adyen-android-terminals]] (apps on Adyen payment terminals), [[adyen-android-sdk]] (native online checkout), and the device-specific [[adyen-mobile-card-readers]] concept. An iOS Mobile POS overview can contribute a separate source route after its own evidence review.\n\n## iOS Repository Baseline: `AdyenPOS@3.22.0`\n\nThe separately versioned `adyen/adyen-pos-mobile-ios` repository supplies binary SDK distribution metadata and SwiftUI/UIKit integration samples, not the SDK's internal implementation. Its 3.22.0 sample targets link `AdyenPOSTEST`; the manifest also declares LIVE products. This is merchant-device in-person payment evidence, distinct from [[adyen-ios-sdk]] for online checkout. See [[source-github-adyen-pos-mobile-ios]] and [[changelog-github-adyen-pos-mobile-ios]].\n\nThe shared model retains PaymentService and its delegate, obtains installationId, encodes a Terminal API payment request, selects tapToPay or cardReader and performs the transaction. SwiftUI uses viewModifier with transactionModal; UIKit presents from a view controller. Warm-up errors are suppressed and responses/errors are printed, not reconciled as a production payment outcome. The resolved TerminalAPIKit dependency belongs to another repository and is not part of this implementation evidence.\n\n> [!warning] Contradiction\n> The sample registration comment says to supply setupToken to the merchant backend, but the implementation does not put it in the request. It uses a placeholder URL and ignores HTTP status. Follow the backend session requirement, not this incomplete snippet as a working session integration. The exact code and evidence limits are retained in [[source-github-adyen-pos-mobile-ios]].\n\nThe 3.22.0 release notes announce language/fallback/UI corrections and an NYC1 PIN support expiry of 2027-04-13; that is not a universal Tap to Pay or all-version expiry. README links still target 3.21.0 documentation. Sample target iOS 18.4 settings, entitlement-file presence and binary checksums do not independently prove current SDK requirements, Apple provisioning, regional/live enablement or successful payments.\n\n## Independent TEST-Only iOS Repository: `AdyenPOS@3.22.0`\n\nThe separate `adyen/adyen-pos-mobile-ios-test` release at SHA `5e2234351d6164f11911d09efed4630fe82e0050` distributes only AdyenPOSTEST and ADYPOSTEST for the Adyen TEST environment. It shares the package name/version with the main repository, not its repository identity or evidence history. Its seven retained sample Swift files match the main repository's baseline; this is not a newer payment-flow implementation. See [[source-github-adyen-pos-mobile-ios-test]] and [[changelog-github-adyen-pos-mobile-ios-test]].\n\nThis TEST snapshot adds an important configuration distinction: its SwiftUI target declares Bluetooth/camera usage descriptions and has no target deployment override, leaving project-level iOS 17.0 applicable in the retained settings; UIKit explicitly sets 18.4. The main repository's four target configurations instead explicitly set 18.4. Neither snapshot proves the SDK's actual supported OS floor, successful signing or payment execution. Declared TEST binary checksums match across the manifests, but downloaded binary contents were not compared.\n\n> [!warning] Contradiction\n> This TEST repository has the same unfinished registration contract: comments require sending setupToken to a merchant backend, while the code never forwards it, uses a placeholder URL and ignores HTTP status. Its own source [[source-github-adyen-pos-mobile-ios-test]] retains the reciprocal warning; do not treat matching sample code as a working session integration.\n\nRelease announcements and stale 3.21.0 README documentation links are preserved separately for this exact TEST release. TEST-only metadata is not live-environment enablement evidence.\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[changelog-github-adyen-pos-mobile-ios-test]] - repository-qualified TEST release history, separate from the main distribution.\n\n- [[changelog-github-adyen-pos-mobile-ios]] — package-qualified initial baseline and version-specific release announcements.\n\n- [[source-adyen-docs-point-of-sale-firmware-release-notes]] — 2026-09-15 release-note snapshot with separate iOS SDK, Android SDK and Android Payments app histories; use version-specific expiry/removal or support cutoffs, transaction-blocking notices and breaking-change locators, not this route as proof of current integration eligibility.\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-security]] — iOS Mobile security guide (2026-09-15 snapshot) for Tap to Pay MPoC/iOS-version scope, shared SDK encryption/attestation and server-key practices, and SDK 3.18.0 passcode enforcement with offline-payment loss on removal.\n\n\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] — 2026-09-15 iOS Mobile POS requirements for device/passcode and offline-data risk, iOS/SDK floors, NYC1 PIN versus NYC1-SCR, dock firmware and separate region/payment-method gates.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] — iOS Mobile test/go-live checklist (2026-09-15 capture) for solution availability, test and live account gates, Tap to Pay Apple entitlement, scoped reader/dock steps, live SDK/API credential roles, expiry monitoring and penny-test route.\n\n\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — Adyen Android Mobile get-started/go-live checklists (2026-09-15 snapshot) for solution, test/live account, contract, SDK-versus-Payments-app credential, update, penny-test and optional dock gates.\n\n\n- [[source-adyen-docs-point-of-sale-ipp-mobile]] — Adyen Docs Mobile POS comparison captured 2026-09-15 for Android/iOS Tap-to-Pay and card-reader interfaces, SDK versus Android Payments app, and region/method/feature matrices.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — 2026-09-15 iOS Mobile POS device-attestation and Swift SDK error guide for Tap to Pay and NYC1 reader paths, including offline-data loss, session backoff and stage-specific remedies.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-troubleshooting]] — 2026-09-15 Android Mobile troubleshooting table for Android Mobile SDK device attestation and separate Android Payments app UI/App Link errors, including boarding, request and after-payment stages.\n\n\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-manage]] — 2026-09-15 iOS Mobile POS management guide for Tap to Pay terms, SDK expiry/removal, minimum iOS gating, and reader/dock firmware duties, each with solution-specific scope.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-manage]] — Android Mobile management guide (2026-09-15 capture) for live app registration, scoped SDK/Payments-app expiry effects, OS and reader/dock update conditions, and notification routes.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — iOS POS Mobile SDK card-reader build guide (2026-09-15 snapshot): Terminal API session/payment/refund integration, NYC1 Bluetooth or USB dock management, test/live separation and simulator limits.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] — Android Payments app build guide (2026-09-15 webpage snapshot): separate app and Terminal API App Link boarding/payment route, browser short response, reboarding and revocation; distinct from POS Mobile SDK and card-reader paths.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]] — 2026-09-15 iOS Mobile SDK Tap to Pay on iPhone build guide for the merchant POS app, Apple entitlement and terms, Terminal API/session setup, payment, refund, diagnosis and live-environment steps.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] — Tap to Pay on Android Mobile SDK build guide (2026-09-15 snapshot): COTS Android NFC, Terminal API/session credentials, payment/refund/diagnosis/session flows, and test/live boundaries.\n\n\n- [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] — Android Mobile SDK Card reader build guide (2026-09-15 snapshot) for NYC1 reader integration, session, device management, Terminal API transactions and refunds.\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 115,
+        "passage": "- [[source-adyen-docs-set-up-adyen-payments-application-requirements]] — 2025-modified, 2026-09-15-captured Adyen live-account application checklist for legal-entity/tax or VAT/identity/residency evidence, conditionally reviewed online-site content and ownership documentation; submission is not live approval.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 14,
+        "passage": "The 2026-09-15 overview's terminal-model and Android-version table is a snapshot. It warns that availability differs by region and points to the live Customer Area for regional checks. It does not establish current device or firmware support, app approval, certification, account eligibility, or successful deployment/payment execution. Adyen's merchant-phone Mobile SDK route and [[adyen-android-sdk]] native online-checkout SDK are separate from apps installed on these terminals.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 60,
+        "passage": "> The [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalthemes-id|theme GET reference]] introduction requires the Terminal themes read and write role, but its 403 example names Terminal settings read and write. The captured example does not settle the effective role requirement.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-cegid-retail-y2.md",
+        "line": 14,
+        "passage": "The overview lists in-store payment features and routes separately to setup, gift cards, optional Tap to Pay and Pay by Link for Cegid Retail Mobile POS on iOS or Retail Live Store on Android. It starts from Adyen onboarding and a test account while live credentials are pending. Child guides own merchant/terminal configuration, feature eligibility, supported market/method details and actual test/go-live procedure.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-mobile-card-readers.md",
+        "line": 10,
+        "passage": "Adyen's NYC1 is a card reader paired with an Android or iOS mobile device running a POS app. The app starts and shows the transaction while the shopper uses the reader for tap, chip, swipe or wallet presentation. Bluetooth is the general device link. The NYC1 manual limits a **direct USB-C cable from mobile device to reader** to Android devices supporting USB host mode; the separate iOS Mobile SDK path connects the mobile device by USB-C **through an NYC1 dock with the reader seated**. A docked reader can also charge while the mobile device still connects over Bluetooth without a USB-C device-to-dock connection. See [[source-adyen-docs-point-of-sale-user-manuals-nyc1]] and [[source-adyen-docs-point-of-sale-mobile-ios-understand]]. This reader path is distinct from direct standalone-terminal initiation, apps installed on Adyen Android payment terminals, and native online-checkout SDK flows.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-mobile-card-readers.md",
+        "line": 14,
+        "passage": "The dated NYC1 manual covers physical inspection, POS-app pairing, payment operation, PIN model differences, power, updates and device troubleshooting. A failed tamper check or tamper indicator calls for stopping use and contacting Adyen Support. US NYC1-SCR devices are marked unsuitable for PIN; current country, OS, merchant-account and SDK conditions require their own sources. The manual does not establish authorization, settlement or repair/return procedures.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-node-api-library.md",
+        "line": 10,
+        "passage": "The Adyen Node.js API Library is the merchant-server SDK for typed access to Adyen APIs. It complements, but does not replace, shopper-side Web or mobile SDKs. A typical checkout architecture creates payments or Sessions on the merchant server and presents payment methods or actions through an independently versioned client SDK.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2665,
+        "passage": "- [[source-adyen-docs-payment-methods-wechat-pay-wechat-pay-in-app-payments]] — 2026-09-15 WeChat Pay mobile-app overview for Android integration or WeChat mobile-SDK route, shopper app switch, historical capability matrix and iOS/Android/API-only child navigation; no provider-registration, device-version or payment-outcome procedure on this page.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2671,
+        "passage": "- [[source-adyen-docs-payment-methods-wechat-pay-wechat-pay-in-app-payments-enable-wechat-pay]] — 2020-modified, 2026-09-15-captured WeChat Pay in-app setup guide for WeChat developer/app registration, AppID/AppSecret handoff to Adyen Support and conditional own-integration mobile SDK steps; setup does not prove payment or settlement.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2740,
+        "passage": "- [[source-adyen-docs-payment-methods-wechat-pay-wechat-pay-in-app-payments-api-only]] — 2026-09-15 WeChat Pay in-app API-only guide for merchant-server `/payments`, WeChat mobile-SDK handoff, `/payments/details` and webhook-qualified outcome; TEST examples and details prose conflict with stated boundaries.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-php-api-library.md",
+        "line": 10,
+        "passage": "The Adyen PHP API Library is a merchant-server SDK for typed access to Adyen APIs. It complements shopper-side Web and mobile SDKs; it does not render checkout UI or prove that a payment method is enabled for a merchant.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 21,
+        "passage": "Adyen's separate point-of-sale guide configures automatic surcharge rules through Management API terminal settings at company, merchant-account, store or terminal scope for eligible Terminal API, Tap to Pay Mobile, or standalone solutions. The ordered rules use the first matching brand, funding-source, issuer-country, currency and optional commercial-card condition; fixed amounts and caps use minor units. The commercial-card check is unavailable on Mobile solutions and when a terminal is offline. Tap to Pay has no surcharge confirmation screen and requires Support-enabled single tap plus another form of disclosure. From terminal software v1.117, configured rules also cover MOTO/MKE, creating a double-surcharge risk when the merchant already charges those flows separately. Firmware gates, hardware exclusions, credential roles and applicable legal/scheme constraints remain qualified in the linked 2026-09-15 source; configuration is not proof of current eligibility or payment outcome. [[source-adyen-docs-point-of-sale-surcharge-configuration]]",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 38,
+        "passage": "> **Platforms dynamic surcharges.** In both September and December the platform obtains the calculation from its own system or a third party, then submits the Terminal API payment request itself. The guide suggests considering skipping card acquisition in Australia and says Mobile solutions lack acquisition support. Its documented payment request still requires an acquisition timestamp and transaction ID. The guide gives no alternative for that gap. Provide separate disclosure on Mobile or when hiding the confirmation screen. The December guide directs the platform to check the terminal settings PATCH response and allow time for the settings to take effect. A successful response alone cannot confirm activation at the terminal. [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]]",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 37,
+        "passage": "Adyen's dated in-person “Solutions” overview distinguishes POS-to-Adyen-terminal Terminal API integration from direct standalone-terminal transactions, mobile POS app paths, and partner-platform plugins. Its mobile path uses Mobile SDK for payment routing while retaining the Terminal API specification; its standalone and partner-plugin paths do not imply that a merchant POS app directly sends Terminal API messages. The overview is navigation and does not prove present-day device, SDK, market, or payment-method compatibility. [[source-adyen-docs-point-of-sale-what-we-support-solutions]]",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 92,
+        "passage": "- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — 2026-11-07 Cloud Device API v1 merchant-scoped list of terminal or Mobile SDK installation IDs with active cloud connections; optional store filter, not a payment outcome.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 95,
+        "passage": "- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] — 2026-11-07-captured Cloud Device API v1 GET connection-status reference for a merchant's payment terminal or Mobile SDK installation; optional `ONLINE`/`OFFLINE` readback describes cloud connectivity, not a payment outcome.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 350,
+        "passage": "- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-bluetooth-pan]] — 2026-09-15 Adyen webpage snapshot for mobile-POS-to-terminal Bluetooth PAN, terminal or mobile internet access, pairing and connectivity checks; requirement names e285p while setup names e285.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 10,
+        "passage": "Adyen terminal management uses Management API or the Customer Area to administer the physical terminal fleet. The 2026-09-15 overview routes API automation for ordering, assigning devices to stores, configuring features, and scheduling terminal actions; store staff board a configured terminal after delivery to its assigned store. This administration is distinct from [[adyen-terminal-api]] payment messaging and from [[adyen-pos-store-management]] store creation and payment-method settings.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 14,
+        "passage": "Management API requests need an API credential, API key, and operation-specific roles. A cloud Terminal API integration may reuse its API key, subject to those roles. Live terminal-management and store endpoints have group-based rate limits; the snapshot's figures are indicative and can change. This overview does not establish current account eligibility, a device's boarding or configuration state, successful actions, or payment execution. Consult the linked task guides and current API contract before acting.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 46,
+        "passage": "> This GET reference's access instructions name `Management API - Terminal themes read and write`, while its 403 example names `Management API - Terminal settings read and write`. The capture does not settle the enforced role. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalthemes-id]]",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 53,
+        "passage": "> The store terminal-settings PATCH Wi-Fi table labels `eapIntermediateCert` for TLS, while its PEAP request and response examples include it. The capture does not settle when the field is accepted. [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminalsettings]]",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 56,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminalsettings]] — 2026-11-07-captured Management API v3 TEST store terminal-settings PATCH: full containing-object changes and inheritance reset; individual-terminal overrides remain possible, and `200` readback does not prove on-device application.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 74,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminalsettings]] — 2026-11-07-captured Management API v3 TEST read of store-level terminal settings by store ID; individual terminal values can differ, sensitive settings need an Advanced role, and readback does not prove device application or payment readiness.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 80,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings]] — 2026-11-07-captured Management API `latest` v3 TEST merchant terminal-settings PATCH, with full-containing-object changes, inheritance reset, lower-level overrides and role gates; success does not prove on-device application or payment.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 101,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminalsettings]] — 2026-11-07-captured Management API v3 TEST read of store terminal settings by merchant ID and store reference, with credential roles, lower-level overrides and optional settings readback; this does not prove on-device application or payment readiness.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 107,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalsettings]] — 2026-11-07-captured Management API v3 TEST read of merchant-level terminal settings; store or terminal values can override them, sensitive settings need an Advanced role, and readback does not prove on-device application or payment readiness.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 113,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalsettings]] — 2026-11-05-captured Management API v3 TEST company terminal-settings PATCH: lower-level overrides, full-containing-object changes and PSP-inheritance reset rules; 200 does not prove on-device application or payment execution.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 122,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalsettings]] — 2026-11-05-captured Management API v3 TEST read of company terminal settings, with lower-level override scope and an additional Advanced role for sensitive settings; readback does not prove effective on-device configuration or payment readiness.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 200,
+        "passage": "- [[source-adyen-api-explorer-managementnotification-latest-post-terminalsettings-modified]] — 2026-09-15-captured Management notification for completed terminal-settings update request, with optional resource IDs and updater source; the event does not show settings or prove on-device application.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 218,
+        "passage": "- [[source-adyen-api-explorer-postfmapi-latest-post-getstoresunderaccount]] — 2026-09-15-captured deprecated POS Terminal Management API v1 TEST company/merchant store-list reference with store status and assigned-terminal IDs; it does not prove terminal readiness.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 272,
+        "passage": "- [[source-adyen-docs-point-of-sale-automating-terminal-management-assign-terminals-api]] — 2026-09-15 Adyen Management API guide for terminal reassignment, account/inventory states, boarding boundary, required roles, asynchronous response, and assignment-complete webhook.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 275,
+        "passage": "- [[source-adyen-docs-point-of-sale-automating-terminal-management-order-terminals-api]] — 2026-09-15 Management API guide to company/merchant terminal and accessory orders, prerequisite IDs, live-only creation, and Placed-only order changes.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 10,
+        "passage": "For POS, Adyen distinguishes platform-generated Standard transaction webhooks from platform-generated terminal-management webhooks for assignment, boarding, orders, and settings. Standard webhook event codes and optional `additionalData` are configured separately; terminal-management payloads have another structure and need only the Customer Area server/security configuration described by the guide. These backend platform webhooks are distinct from terminal-generated EventNotification and DisplayRequest messages and from an immediate Terminal API payment response.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 13,
+        "passage": "Adyen webhooks are event-driven HTTP POST messages sent by an Adyen service to a merchant-defined endpoint. The December 27 handling guide instructs the receiver to verify origin and integrity, store the message, acknowledge delivery and then apply business logic. Return a successful HTTP status within 10 seconds. The guide gives 200 and 202 as examples, but requires HTTP 200 alone for terminal assignment completed, terminal settings modified and terminal boarding triggered. Acknowledgement confirms delivery. [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] They support asynchronous resource flows whose final status is not immediately known, can carry a resource snapshot for updating merchant-held state, and provide automatic notification of external events.",
+        "scope": [
+          "adyen-2220"
+        ]
+      },
+      {
+        "path": "wiki/concepts/co-badged-cards.md",
+        "line": 35,
+        "passage": "**Mobile SDKs, May 2026 guide** (`preferredNetworks`): iOS 23.22.1+ / Android 20.37.4+ is the selection baseline shown for Payment Sheet, Embedded Payment Element, Customer Sheet and Card Element. For the specified Connect `on_behalf_of` flows, Payment Sheet and Embedded Payment Element put `onBehalfOf` in `IntentConfiguration`; Mobile Card Element puts it on the Card Element variant and requires iOS 23.27.1+ / Android 20.42.0+ for that path.",
+        "scope": [
+          "adyen-2228",
+          "adyen-2245",
+          "adyen-2246",
+          "adyen-2247",
+          "adyen-2248",
+          "adyen-2249",
+          "adyen-2252",
+          "adyen-2256",
+          "adyen-2257",
+          "adyen-2258",
+          "adyen-2259",
+          "adyen-2260",
+          "adyen-2261",
+          "adyen-2262"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-point-of-sale-ipp-mobile": "525718ac10cdf9255d92f31155345c4442c84390727ef4a74714392469ae8a30",
+      "source-adyen-docs-point-of-sale-mobile-android-build-card-reader": "d4f72bc5e58d350749f354fc0efdfa580f785949a5633e4e10b158622b0e98b5",
+      "source-adyen-docs-point-of-sale-mobile-android-build-payments-app": "e1b8146b7836208b4c363ef5f33a31e4f3c1ed1ea791de1e0318b7f9e61f8755",
+      "source-adyen-docs-point-of-sale-mobile-android-checklists": "aab5d5102415271764350380e06eff247eed69da328498b0fb0230998e323c7a",
+      "source-adyen-docs-point-of-sale-mobile-android-manage": "228a40a6e7ba5a966810d186398fb556f2857af35594e53b4b071d2c16d6a01d",
+      "source-adyen-docs-point-of-sale-mobile-ios-build-card-reader": "682f4127661e6d63c619e48bbfe54d8849cf0de544f1ef06b2a2885009639a38",
+      "source-adyen-docs-point-of-sale-mobile-ios-checklists": "7727bc71cae11ad8349d99041cfd8f506e737cd8e350c1bbc155ec394c990e88"
+    },
+    "supplement_sha256": "8f707b8f26e1aee59353f5726138acf124660769fd08c89978cce85e714dd166"
+  }
+}

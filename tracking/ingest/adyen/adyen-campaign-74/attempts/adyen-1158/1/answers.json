@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for payment-methods/gift-cards/android-drop-in actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires an existing Android Drop-in integration at version 5.0.0 or later and gift-card setup in Customer Area. Gift cards require no extra fields in Sessions /sessions or Advanced /payments and no extra Drop-in configuration (lines 19–59). For Sessions partial payments, the server sends only POST /sessions for the full purchase amount. Drop-in handles subsequent requests. If both balance and transaction limit cover the amount, no order is created. If either falls short, Drop-in opens an order for the full amount and the shopper can pay the remainder with another method (lines 61–63, 116–134, 144–165). Once authorizations cover the full amount, Adyen’s ORDER_CLOSED with success true permits fulfillment before capture. Shopper cancellation of the gift-card payment causes Drop-in to cancel the order. An unpaid remainder causes expiry. Both lead to ORDER_CLOSED with success false and scheduled cancellation or refund, without individual reversal webhooks (lines 136, 169–174). For Advanced partial payments, implement DropInService.onBalanceCheck to call /paymentMethods/balance from the server, onOrderRequest to create an order and onOrderCancel to cancel it server-side. The defaults throw exceptions. Use the order for partial payments (lines 65–73). Simulate with provider-specific test cards and check test Customer Area. For live use, onboard with a provider, add the variant in live Customer Area and contact Support to add the gift card. Small real-card tests are optional after live setup (lines 83–112).",
+    "owner": "[[source-adyen-docs-payment-methods-gift-cards-android-drop-in]]",
+    "canonical_url": "https://docs.adyen.com/payment-methods/gift-cards/android-drop-in",
+    "raw": [
+      "raw/adyen/docs/payment-methods/gift-cards/android-drop-in/2026-12-27.md",
+      "raw/adyen/docs/payment-methods/gift-cards/android-drop-in/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "On 2026-09-15, the Android Drop-in guide described base setup and directed Sessions users to create a checkout session and Advanced users to launch Drop-in. It gave no partial-payment procedure (lines 41–67, 98–104). On 2026-12-27, Sessions explicitly requires only a full-amount /sessions request from the server for partial payments. Advanced requires balance, order creation and order cancellation callbacks because their defaults throw exceptions (lines 61–73). The revised Sessions section explains when either insufficient balance or a transaction limit triggers an order, when full authorization and ORDER_CLOSED with success true permit fulfillment before capture, and how cancellation or expiry leads to scheduled reversals and success false (lines 114–174). Both captures retain the 5.0.0 minimum, Customer Area prerequisite, no extra base request fields or Drop-in configuration, and separate simulator and live setup instructions (2026-09-15 lines 19–59, 61–98 and 2026-12-27 lines 19–59, 75–112). It would be unsafe to apply Sessions automation to Advanced, infer a feature launch date from September’s silence or treat a simulated authorization as live approval.",
+    "owner": "[[source-adyen-docs-payment-methods-gift-cards-android-drop-in]]",
+    "canonical_url": "https://docs.adyen.com/payment-methods/gift-cards/android-drop-in",
+    "raw": [
+      "raw/adyen/docs/payment-methods/gift-cards/android-drop-in/2026-12-27.md",
+      "raw/adyen/docs/payment-methods/gift-cards/android-drop-in/2026-09-15.md"
+    ]
+  }
+]

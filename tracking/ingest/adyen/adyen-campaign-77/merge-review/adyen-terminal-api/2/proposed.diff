@@ -1,0 +1,85 @@
+--- wiki/concepts/adyen-terminal-api.md
++++ wiki/concepts/adyen-terminal-api.md
+@@ -8,5 +8,5 @@
+ ## Adyen Terminal API
+ 
+-Adyen Terminal API is a Nexo-based message interface between a point-of-sale system and an Adyen payment terminal. A request wraps a message header containing protocol, class, category, type, sale ID, service ID, and terminal `POIID`, followed by category-specific payment, reversal, input, display, print, reconciliation, or stored-value data.
++Adyen Terminal API is a Nexo-based message interface for point-of-sale transactions using Adyen payment terminals or Mobile solutions. A request header identifies the terminal or Mobile SDK instance and includes the protocol, class, category, type, sale ID and service ID. The body depends on the message category. The physical terminal delivery instructions apply to payment-terminal integrations. [[source-adyen-api-explorer-terminal-api-latest-overview]]
+ 
+ ## Integration boundary
+@@ -112,4 +112,15 @@
+ **Payment-method limits.** September 15 marked unreferenced refunds with an X for Accel, NYCE, PULSE and STAR. December 27 calls them “not recommended.” This wording does not establish successful processing. For BLIK code entry in Poland and MB WAY phone entry in Portugal the December guide explicitly calls for shopper app approval after terminal entry. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]]
+ 
++> [!warning] Contradiction
++> **Terminal API types.** The wiki’s comparison of September 15 with December 27 shows selected integer fields becoming strings, including array elements. Check the operation and message direction before changing a parser. The changes in the tables establish neither a deployment date nor how earlier integer values are handled.
++>
++> - For `/payment`, both request and response have changes. `OriginalPOITransaction` refers to the earlier transaction. The November 2 wiki misidentified the previous-transaction fields. In the optional `PaymentTransaction.OriginalPOITransaction`, `SaleID` identifies the sale system and `POIID` identifies the terminal when the original transaction came from another POI. Both the `POITransactionID` object and `HostTransactionID` are optional here. Distinguish them from the required current sale and response POI transaction identifiers. [[source-adyen-api-explorer-terminal-api-latest-post-payment]]
++> - The linked card acquisition, stored value, reversal, reconciliation and balance inquiry references identify the affected fields by direction. [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]]
++> - On `/gettotals` the response requires a string `POIReconciliationID`. The November 2 summary missed that `TotalDetails` is required for totals per selected value. On `/diagnosis` the optional `AcquirerID` request array contains strings. Each returned host object requires a string `AcquirerID`. Check the value of `HostDiagnosisFlag` before interpreting it as an affirmative request. [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]]
++>
++> **Delivery.** The November 2 overview generalized the key requirement to every cloud request. Both captures specify the role-bearing key for Cloud Device API requests and list legacy cloud endpoints separately. The December 27 directory omits `/cardreaderapdu`, which alone does not establish retirement. [[source-adyen-api-explorer-terminal-api-latest-overview]]
++>
++> **Regional host.** The wiki finds a difference between two December 27 overviews. The Cloud Device API comparison above lists Northeast Asia at `device-api-live-nea.adyen.com/v1`. The September 15 and December 27 Terminal API overviews retain East Asia at `device-api-live-apse.adyen.com/v1` for both synchronous and asynchronous delivery. These lists do not resolve retirement, migration or the right endpoint for an individual account. [[source-adyen-api-explorer-terminal-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]]
++
+ ## Related
+ 
+@@ -132,11 +143,11 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-post-payment]] — captured Terminal API `POST /payment` request/response schema with sale and POI transaction identities, payment result fields, and cloud test Device API v1/local server routes (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] — captured `latest` Terminal API Explorer `POST /storedvalue` request/response schema for stored-value transaction types, sale/POI identities, conditional account fields and qualified result/balance data (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] — 2026-09-15 Terminal API Explorer POST /reversal request/response contract for payment or loyalty reversal, original-transaction fields, amount default and result envelope.
++- [[source-adyen-api-explorer-terminal-api-latest-post-payment]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API latest POST /payment reference covers terminal payment initiation and the POI response, with cloud test Device API v1 routes and a local hosting placeholder.
++
++
++- [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] — 2026-12-27 · The December 27, 2026 Adyen Terminal API Explorer latest reference describes POST /storedvalue request and response schemas for stored-value transactions processed by the POI system.
++
++
++- [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer latest reference describes the POST /reversal request and response for reversing a previous payment or loyalty transaction.
+ 
+ 
+@@ -147,5 +158,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] — 2026-09-15 API Explorer latest Reconciliation request/response field reference for Sale-to-POI period identifiers, conditional transaction totals, and message-result boundaries; not financial settlement proof.
++- [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API latest POST /reconciliation reference covers the Sale System’s reconciliation request and the POI System’s processing result and conditional transaction totals.
+ 
+ 
+@@ -153,5 +164,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] — 2026-09-15 API Explorer GetTotals request and Reconciliation Response field reference for Sale-to-POI period totals; distinct from settlement reporting.
++- [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer latest POST /gettotals reference covers the Sale System’s request for POI-computed reconciliation totals and the response schema for test cloud and local hosting routes.
+ 
+ 
+@@ -159,8 +170,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]] — 2026-09-15 Terminal API Explorer POST /diagnosis contract for optional POI/host request selectors, response Result versus HTTP 200, and conditional terminal/host status fields.
+-
+-
+-- [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] — 2026-09-15 API Explorer CardAcquisition request/response body reference for Sale and POI transaction IDs, optional card/loyalty data, and acquisition-result limits; separate from payment authorization.
++- [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer reference covers POST /diagnosis requests for a target POI and the optional terminal and host status data in the response.
++
++
++- [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer reference for POST /cardacquisition describes the request and response for reading payment or loyalty cards before a possible follow-up transaction.
+ 
+ 
+@@ -171,5 +182,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]] — captured Terminal API `POST /balanceinquiry` API Explorer request/response schema, test cloud Device API v1 sync/async paths and local placeholder (2026-09-15 snapshot).
++- [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API POST /balanceinquiry reference documents account balance inquiry messages for cloud test Device API v1 sync and async routes and local hosting.
+ 
+ 
+@@ -180,5 +191,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-terminal-api-latest-overview]] — API Explorer Terminal API v1 overview (captured 2026-09-15): nexo JSON message envelope, local/cloud delivery, Cloud device API endpoints and legacy migration guidance.
++- [[source-adyen-api-explorer-terminal-api-latest-overview]] — 2026-12-27 · The December 27, 2026 API Explorer Terminal API v1 overview covers POS message delivery locally and through Cloud Device API v1 POST routes ending in /sync or /async.
+ 
+ 

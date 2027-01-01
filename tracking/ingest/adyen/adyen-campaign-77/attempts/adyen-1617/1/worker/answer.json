@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 90,
+      "text": "use the `InstantPaymentComponent` class."
+    },
+    {
+      "line": 130,
+      "text": "The token that you need to make recurring payments for this shopper."
+    },
+    {
+      "line": 459,
+      "text": "The response includes `action.type`: **redirect**."
+    },
+    {
+      "line": 556,
+      "text": "Because there is no test version of the Revolut retail app, some interactions are simulated rather than replicated exactly."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Revolut Pay to an existing iOS Components integration using Sessions or Advanced flow. It covers redirect handling, payment requests, recurring payments with shopper tokens, browser-based testing and the request for live access.",
+  "details": "Both flows require an existing iOS Components integration for the chosen flow, redirect handling and prior addition of Revolut Pay in the Customer Area. Sessions explicitly requires Checkout API v68 or later. The Advanced requirements give no API minimum (lines 27–38, 195–205).\n\nNeither flow needs additional Revolut Pay configuration parameters. The Swift examples check for `revolutpay` before showing the Component, initialize `InstantPaymentComponent` and call `initiatePayment()`. Sessions assigns `session` as the delegate. Advanced assigns `self` (lines 82–106, 209–232).\n\nSessions lists additional fields for `/sessions`. Advanced requires `paymentMethod.type` set to `revolutpay` in `/payments` and returns a redirect action. Both tables list `shopperName`, `telephoneNumber`, `shopperEmail` and `shopperStatement` without required marks. The statement descriptor uses the merchant name fixed when Revolut Pay was added, followed by a `shopperStatement` suffix of up to 19 characters. Adyen recommends at most 22 characters overall because banks may truncate longer descriptors (lines 42–51, 236–246, 459–473).\n\nBoth recurring sections specify `/payments` for token creation. Include `storePaymentMethod` set to `true`, a unique `shopperReference` of 3–256 characters and the shopper’s RFC-5322 email address. Configure your server to receive recurring token lifecycle webhooks. Once details are stored, `recurring.token.created` supplies `storedPaymentMethodId`. Its `eventId` identifies the initial payment by `pspReference` (lines 117–132, 484–499).\n\nFor subsequent `/payments` requests, use `paymentMethod.storedPaymentMethodId` from that webhook or `/listRecurringDetails`, the same `shopperReference`, `shopperInteraction` set to `ContAuth` and `recurringProcessingModel` set to `Subscription` or `UnscheduledCardOnFile` (lines 134–148, 501–515).\n\nIn the test Customer Area, add Revolut Pay, then create a payment request, follow the redirect and continue in the browser. The guide supplies test credentials and instructions for approving or rejecting the payment. Both choices return you to `returnUrl`. Check the test Customer Area under Payments > Payment list for status. Some interactions are simulated because the Revolut retail app has no test version. Before accepting live payments, submit a Revolut Pay request in the live Customer Area (lines 174–193, 541–560).",
+  "change": "The December 27 Sessions example contains two different `returnUrl` values, an app URL and an HTTPS URL. The wiki flags this as an ambiguity in the example. The guide requires redirect handling but does not establish which duplicate value takes precedence (lines 37, 53–78).",
+  "caption": "Adyen’s Revolut Pay iOS Component guide covers Sessions and Advanced checkout, recurring payments and redirect testing.",
+  "answers": [
+    "You can add Revolut Pay to an existing Sessions or Advanced iOS Components integration that handles redirects. Add Revolut Pay in your Customer Area first. Sessions requires Checkout API v68 or later, while the Advanced requirements specify no API minimum (December 27, 2026, lines 17–38, 195–205). Both flows use `InstantPaymentComponent` without extra Revolut Pay configuration. The examples check that the method is supported before showing it (lines 82–106, 209–232). Sessions lists additions to `/sessions`. Advanced requires `paymentMethod.type` set to `revolutpay` in `/payments` and returns a redirect action (lines 42–51, 236–246, 459–473). Before accepting live payments, submit a Revolut Pay request in the live Customer Area. The guide does not establish approval for any particular account (lines 189–193, 556–560).",
+    "For Revolut Pay iOS Components in either Sessions or Advanced flow, returning to `returnUrl` does not prove payment approval. In the December 27, 2026 test instructions, you follow the redirect, continue in the browser and choose Approve or Reject at the QR prompt. Either choice redirects you back. Check Payments > Payment list in the test Customer Area to determine the payment status (lines 174–191, 541–558). Some interactions are simulated because there is no test version of the Revolut retail app. A successful browser test cannot establish live app behavior or live eligibility. Submit a separate Revolut Pay request in the live Customer Area before accepting live payments (lines 189–193, 556–560)."
+  ]
+}

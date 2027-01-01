@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2607",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Checkout API PATCH /paymentLinks/{linkId}: expire a payment link\"\ntype: source\ndate_ingested: 2026-11-02\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-12-27.md\"\n  - \"adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-11-02.md\"\ntags: [adyen, checkout-api, pay-by-link, payment-links]\n---\n\n## Overview\n\nThe 2026-12-27 Checkout API Explorer reference documents PATCH /paymentLinks/{linkId} on the TEST v72 server. The API caller requests forced expiry of a specific payment link. The required path string linkId identifies the link. The request body marks status as required and lists only expired (lines 5–32).\n\n## Key takeaways\n\nHTTP 200 indicates request success. The response requires amount with currency and minor-unit value, id, merchantAccount, reference, status and url. The link status can be active, expired, completed or paymentPending. Expired prevents further use by shoppers. PaymentPending describes an asynchronous payment in progress. Link expiry establishes no payment reversal or capture outcome (lines 35–44, 157, 192, 200, 227, 244).\n\nThe response describes optional expiresAt with a default of 24 hours and a maximum of 70 days after creation. Reusable defaults to false, allowing one successful payment. Neither is a documented PATCH input (lines 20–23, 87, 203).\n\nThe optional response field fundRecipient.paymentMethod.storeClickToPayProfile concerns new-user enrollment. Its description requires shopperEmail, shopperName and telephoneNumber when true. This condition adds no expiry request fields (lines 102, 111, 137).\n\nErrors cover request parsing, authentication, permissions, validation and server failure. The generic 422 example does not establish a returnUrl requirement for PATCH (lines 202, 247–314, 376–387).\n\n> [!info] Documentation changes\n> The 2026-11-02 response schema proceeded directly from srcTokenReference to storedPaymentMethodId under fundRecipient.paymentMethod (lines 102–111, 133–138). The 2026-12-27 schema inserts the optional boolean storeClickToPayProfile there (lines 102–111, 133–139). For new-user enrollment, its description says true requires shopperEmail, shopperName and telephoneNumber. Neither capture lists these as expiry inputs. Both retain the TEST v72 operation, required linkId, required status property and sole request value expired (both dates, lines 5–32). The remaining response fields, status values, error contracts and examples are unchanged (2026-11-02 lines 35–136, 137–399 and 2026-12-27 lines 35–136, 138–400). The 2026-11-02 wiki summary cited a separate guide for the assertion that forced expiry sets expiresAt to the current time. That timing cannot be established from either API reference. Both describe optional expiresAt and show a sample timestamp without a corresponding request time (2026-11-02 lines 87, 315–336 and 2026-12-27 lines 87, 316–337). The addition documents a response field without establishing when enrollment behavior became available or whether any card was stored.\n\n## Related\n\n- [[adyen]] · [[adyen-unified-commerce]]\n\n## Historical snapshot · 2026-11-02\n\nThe following summary and its line numbers refer to the 2026-11-02 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-11-02\n\nThis 2026-11-02-captured Checkout API reference documents `PATCH /paymentLinks/{linkId}` on the listed TEST v72 server, `https://checkout-test.adyen.com/v72`. It changes a particular payment link's status to `expired`, forcing its expiry. The path `linkId` identifies the link; it is separate from the payment `reference` returned in the link details and any payment `pspReference` in a generic error body. See [[adyen]] and [[adyen-unified-commerce]].\n\n### Key takeaways · 2026-11-02\n\n- **Request:** `linkId` is a required path string. The request body requires `status`; `expired` is its only listed value. The basic request example contains only `{\"status\":\"expired\"}` (raw lines 12–32). The page does not define a request idempotency key/header or another update operation.\n- **Success:** HTTP 200 is described as a successful request and returns the payment-link object. Its required response fields are `amount` (with required `currency` and minor-unit `value`), `id`, `merchantAccount`, `reference`, `status`, and `url` (raw lines 35–44, 156, 191, 199, 226, 243). The response status vocabulary includes `active`, `expired`, `completed`, and `paymentPending`; the latter describes a shopper still making a payment in an asynchronous flow. The sample response has `status: \"expired\"` and `expiresAt` (raw lines 315–336). The linked [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-api|Pay by Link API guide]] says forced expiry also sets `expiresAt` to the current date/time and illustrates both updated fields (its raw lines 3644–3648, 3839–3858).\n- **Response detail, not PATCH inputs:** The large 200 schema describes link attributes, not additional request-body fields. It lists optional `expiresAt` with a 24-hour creation default and a 70-day maximum, optional `reusable` defaulting to `false` (one successful payment), and optional `updatedAt` (raw lines 87, 202, 242). These defaults and limits describe the link, not an ability to set them with this PATCH. Other response-only payment, shopper, split, tokenization and method fields, including nested or conditional requirements, are in raw lines 41–242.\n- **Errors and boundary:** The page lists 400 malformed/understood request, 401 authentication required, 403 insufficient permission, 422 validation and 500 server error, with generic error fields and examples (raw lines 246–398). The 422 example says `Return URL is missing.`, but this PATCH request schema does not list `returnUrl`; do not infer a PATCH `returnUrl` requirement from that generic example. The page gives no authentication mechanism, idempotency contract or final payment/capture/refund outcome. An expired link is no longer usable for new payments; it does not establish reversal of an existing payment.\n\n### Detail locators · 2026-11-02\n\n- Purpose, TEST v72 server, path/body and request example: raw lines 5–32.\n- Successful response schema, required/optional and conditional nested attributes: raw lines 33–243.\n- Error schema and examples: raw lines 246–398.\n- Successful example with link identity, status and expiry: raw lines 315–336.\n\n### Related · 2026-11-02\n\n- [[adyen]]\n- [[adyen-unified-commerce]]\n- [[adyen-online-payments]]\n- [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-api]]\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-11-02|Checkout API PATCH payment link status, captured 2026-11-02]]\n",
+  "quotes": [
+    {
+      "text": "force the expiry of a payment link",
+      "location": "line 7"
+    },
+    {
+      "text": "Unique identifier of the payment link.",
+      "location": "line 17"
+    },
+    {
+      "text": "Status of the payment link. Possible values:  - **expired**",
+      "location": "line 23"
+    },
+    {
+      "text": "When enrolling a new user, this field determines whether to store the shopper's card in their Click to Pay profile.",
+      "location": "line 137"
+    },
+    {
+      "text": "Shoppers can no longer use the link to make payments.",
+      "location": "line 227"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2607-route",
+        "target_path": "wiki/concepts/adyen-unified-commerce.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-checkout-latest-patch-paymentlinks-linkid]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer TEST v72 reference documents how an API caller requests forced expiry of a payment link through PATCH /paymentLinks/{linkId}.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-11-02 response schema proceeded directly from srcTokenReference to storedPaymentMethodId under fundRecipient.paymentMethod (lines 102–111, 133–138). The 2026-12-27 schema inserts the optional boolean storeClickToPayProfile there (lines 102–111, 133–139). For new-user enrollment, its description says true requires shopperEmail, shopperName and telephoneNumber. Neither capture lists these as expiry inputs. Both retain the TEST v72 operation, required linkId, required status property and sole request value expired (both dates, lines 5–32). The remaining response fields, status values, error contracts and examples are unchanged (2026-11-02 lines 35–136, 137–399 and 2026-12-27 lines 35–136, 138–400). The 2026-11-02 wiki summary cited a separate guide for the assertion that forced expiry sets expiresAt to the current time. That timing cannot be established from either API reference. Both describe optional expiresAt and show a sample timestamp without a corresponding request time (2026-11-02 lines 87, 315–336 and 2026-12-27 lines 87, 316–337). The addition documents a response field without establishing when enrollment behavior became available or whether any card was stored."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-12-27.md",
+  "raw_sha256": "8228d4adcc598a9f8782f7a85f9588bed64968a1a402120d8400264e47c8d6b8",
+  "status": "candidate_ready"
+}

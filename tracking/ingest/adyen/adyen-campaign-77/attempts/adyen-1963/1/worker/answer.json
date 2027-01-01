@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "Adyen holds the reserved funds until the end of the rolling reserve cycle, then releases them to your user's balance account."
+    },
+    {
+      "line": 25,
+      "text": "there are no additional requirements, limitations, or preparations."
+    },
+    {
+      "line": 95,
+      "text": "Updated reserve terms only affect future payments and do not affect previous reserves."
+    },
+    {
+      "line": 159,
+      "text": "we only send one"
+    },
+    {
+      "line": 328,
+      "text": "This tab is only visible if a rolling reserve is applied to the balance account."
+    }
+  ],
+  "overview": "Adyen’s Managed Risk guide explains how Adyen applies rolling reserves to higher-risk platform users’ daily sales, how you can track withheld and released funds through webhooks and the Customer Area, and when you can pay out available funds.",
+  "details": "If your user is considered higher risk because of their industry or behavior, Adyen withholds a percentage of daily sales from each sales day’s settlement batch. At the end of the rolling cycle, Adyen releases the funds to the user’s balance account. Once available, you can pay them out manually or on a preconfigured schedule. If you already have the Managed Risk roles and permissions, the guide lists no additional requirements, limitations or preparations (December 27, lines 19–25).\n\nTo receive configuration updates, subscribe to Configuration webhooks, Managed Risk webhooks and the release blocked balance webhook (lines 51–57). Adyen sends balancePlatform.managedRisk.rollingReserve.applied when it applies a reserve, .updated when terms change and .lifted when it removes the configuration. The applied and updated events report data.rollingReservePercentage and data.withHoldingPeriodInDays. Changes affect only future payments and leave previous reserves unchanged (lines 59–72, 93–106 and 127–138).\n\nAdyen sends balancePlatform.transfer.updated for each transaction when it allocates funds to the reserve. The example places blockedAmount, expectedReleaseDate and batchReference under data.categoryData.managedRisk. The expected date is a schedule. Adyen reports actual release into the current sales day’s settlement batch with one balancePlatform.balanceAccount.balance.block.released webhook per settlement batch. Its data includes the total amount released, valueDate and the release batch reference (lines 155–171, 245–253, 279–291 and 297–318). The paired examples show different batchReference values, so the guide does not establish that these references can be matched directly (lines 251, 291 and 313). The test transfer example includes sequenceNumber, but the guide prescribes neither a mandatory nor an optional ordering check (lines 270–275).\n\nIn the Customer Area, open Balance account and select Rolling reserves to see the current configuration, additions, releases and total held. The tab appears only when a reserve is applied to that balance account (lines 322–330). You can also enable the Managed Risk Blocked Amount column in the Balance Platform Accounting and Payout reports (line 173).",
+  "change": "Conflict identified by the wiki in the December 27 example. With a 10% reserve, a 30-day cycle and a two-day settlement delay, the prose describes day 33 availability, but the formula labels it D31. Using the stated sales figures, the formula gives $2,800, while the day 33 row shows $2,700 available and $300 released. The example does not establish a consistent calculation for day 33 (lines 29–33, 39–43 and 46–48).",
+  "caption": "This Adyen Managed Risk guide explains how Adyen reserves and releases platform users’ sales funds and how you can track those movements through webhooks and the Customer Area.",
+  "answers": [
+    "If you have the Managed Risk roles and permissions, Adyen lists no additional prerequisites for rolling reserves. Adyen applies the reserve when your user is considered higher risk because of their industry or behavior. It withholds a percentage of daily sales from the settlement batch and releases it to the user’s balance account at the end of the cycle. Once funds are available, you can pay them out manually or on a preconfigured schedule (December 27, lines 19–25). You can subscribe to Configuration, Managed Risk and release blocked balance webhooks (lines 51–57). In the Customer Area, the Rolling reserves tab under Balance account appears only when a reserve is applied. It shows the configuration, fund movements and total held (lines 322–330). The guide does not establish that you can choose the reserve terms or that a particular user qualifies.",
+    "For a Managed Risk rolling reserve, do not treat a change in terms or removal of the configuration as confirmation that previously withheld funds are available for payout. Updated terms apply only to future payments. The lifted webhook reports removal of the configuration and does not establish immediate release of existing reserves (December 27, lines 93–106 and 127–138). Adyen reports each transaction’s reservation through balancePlatform.transfer.updated, where expectedReleaseDate is scheduled. For actual release, look for balancePlatform.balanceAccount.balance.block.released once per settlement batch and check the released amount and valueDate (lines 155–171 and 279–289). You can pay out funds once available (line 21). The worked example cannot reliably determine the available amount on day 33 because its formula and table disagree (lines 29–33, 39–43 and 46–48)."
+  ]
+}

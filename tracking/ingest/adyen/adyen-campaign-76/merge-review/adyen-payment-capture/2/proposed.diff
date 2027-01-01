@@ -1,0 +1,28 @@
+--- wiki/concepts/adyen-payment-capture.md
++++ wiki/concepts/adyen-payment-capture.md
+@@ -8,9 +8,9 @@
+ ## Adyen payment capture
+ 
+-Adyen captures online payments automatically without delay by default. For payment methods that support separate capture, a merchant can use delayed automatic capture or manual capture after authorization.
++For most payment methods, Adyen captures online payments automatically without delay by default. For payment methods that support separate capture, a merchant can use delayed automatic capture or manual capture after authorization.
+ 
+ ## Manual and partial capture
+ 
+-A manual capture request identifies the authorization and the amount to capture. Its immediate `received` response is asynchronous acknowledgment, so webhook processing is required to determine the outcome. A single partial capture cancels the unclaimed amount; multiple partial captures retain the balance and require separate enablement.
++A manual capture request identifies the authorization and the amount to capture. Adyen acknowledges the request immediately with HTTP 201 and `received`. The `CAPTURE` webhook reports the outcome asynchronously. After a partial capture, Adyen cancels the unclaimed amount by default unless the merchant has enabled multiple partial captures on the account and the method supports them. [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]]
+ 
+ ## Outcome boundary
+@@ -23,7 +23,12 @@
+ > September 15 described timing overrides for methods supporting separate capture. December 27 makes the distinction explicit. Direct capture (`SALE`) is immediate at authorization, even if manual or delayed timing is configured. Only separate capture (`AUTH`) uses timing settings. A payment-level setting overrides the account default for that payment. Timing alone never changes the flow. PayPal and, in Adobe Commerce, SEPA payments are the documented exceptions to the restriction on switching flows. [[source-adyen-docs-online-payments-capture]]
+ 
++> [!warning] Contradiction
++> The November 2 wiki wording could suggest that `received` arrives asynchronously and that merchants can always omit `enhancedSchemeData`. Both Checkout v72 TEST references show the immediate acknowledgment and the later webhook. Both mark the object optional but warn that processing may require it. [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]]
++>
++> The documented limit for `enhancedSchemeData.temporaryServices.hourRate` did change. November 2 gave a maximum of 10,000,000,000 minor units. December 27 gives a range of 1 to 9,999,999 minor units. Neither capture dates a change in enforcement. [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]]
++
+ ## Related
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]] — 2026-11-02 Checkout API v72 TEST endpoint reference for full or partial capture requests, payment versus capture references, required amount and merchant account, conditional split data, and asynchronous `received` boundary.
++- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]] — 2026-12-27 · 2026-12-27 Adyen Checkout API v72 TEST reference for merchants requesting full or partial capture of an authorised payment through POST /payments/{paymentPspReference}/captures.
+ 
+ 

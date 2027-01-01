@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 1219,
+      "text": "The IBAN of the bank account. Make sure that you do not encrypt this value."
+    },
+    {
+      "line": 1584,
+      "text": "If you do not use automatic capture, you must capture the payment in one of the following ways:"
+    },
+    {
+      "line": 1589,
+      "text": "SEPA Direct Debit authorizations expire after 60 days, so make sure you capture the payment before the authorization expires."
+    },
+    {
+      "line": 2104,
+      "text": "Only use tokenised payments in scenarios where the shopper is not present, that is, `UnscheduledCardOnFile` and `Subscription` payments."
+    }
+  ],
+  "overview": "The 2026-12-27 guide adds SEPA Direct Debit to existing Web Drop-in integrations. Both flows require Customer Area setup. Sessions requires Checkout API v68 or later and no extra SEPA-specific session parameters. Advanced requires handling the direct action (lines 17–43, 1184–1194).",
+  "details": "For Advanced POST /payments using bank account details, supply paymentMethod.sepa.ownerName and unencrypted paymentMethod.sepa.ibanNumber. Billing address is required for the listed non-EEA SEPA IBAN countries and territories. Some SDK examples omit the required account fields. The example resultCode of Received alone does not establish authorization, capture or settlement (lines 1210–1246, 1275–1283, 1572–1580).\n\nCapture before the 60-day authorization expires. Contact Support to enable multiple partial captures (lines 1582–1591).\n\nAdyen strongly recommends explicit shopper permission for recurring payments and encourages transparency about schedule and amount. The recurring.token.created webhook supplies storedPaymentMethodId. Subsequent shopper-absent Subscription and UnscheduledCardOnFile payments use POST /payments with that ID and standard tokenization parameters, without additional SEPA-specific fields (lines 59–67, 416–420, 1595–1603, 2102–2133, 2479–2506).\n\nTest with the supplied accounts and request SEPA Direct Debit in the live Customer Area before accepting live payments (lines 1170–1182, 2854–2866).",
+  "change": "The 2026-09-15 Web Drop-in Advanced flow capture instructions said SEPA Direct Debit authorizations did not expire and merchants could capture any time after authorization (lines 972–981, especially 979). The 2026-12-27 instructions for the same flow say authorizations expire after 60 days and merchants must capture before expiry (lines 1582–1591, especially 1589). Both versions specify delayed automatic or manual capture when automatic capture is not used. The earlier unlimited capture window conflicts with the December guidance. Neither snapshot establishes when the change took effect or how it applies to existing authorizations.",
+  "caption": "The 2026-12-27 Adyen SEPA Direct Debit Web Drop-in guide covers Sessions and Advanced flows and directs merchants in the Advanced capture section to capture before the 60-day authorization expires.",
+  "answers": [
+    "The 2026-12-27 Web Drop-in Advanced flow guide says SEPA Direct Debit authorizations expire after 60 days and merchants must capture before expiry. If they do not use automatic capture, they must use delayed automatic capture or manually submit a POST /payments/{paymentPspReference}/captures request. The expiry statement is not limited to manual capture. Merchants must contact Support to enable multiple partial captures (2026-12-27, lines 1582–1591).",
+    "The 2026-09-15 Web Drop-in Advanced flow guide said SEPA Direct Debit authorizations did not expire and allowed capture any time after authorization (2026-09-15, lines 972–981). The same section in December specifies a 60-day expiry and capture before expiry (2026-12-27, lines 1582–1591). Do not rely on the earlier unlimited window or infer an effective date, retroactive application, or a mandate or token lifetime. The example Received response alone does not confirm authorization, capture or settlement (2026-12-27, lines 1572–1580)."
+  ]
+}

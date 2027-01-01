@@ -16,13 +16,13 @@ tags: [paypal, github-repository, operations]
 
 - Registered `paypal/ruleshub` as Tier 2 monthly developer tooling. The [main snapshot](../raw/github/paypal/ruleshub/snapshots/2026-12-31-f46b10a/manifest.json) is a commit baseline, not a tagged `1.0.0` release.
 - Full ingest [github-0d144f56140f690dbe01](../tracking/github/repos/paypal/ruleshub/ingest-packets/github-0d144f56140f690dbe01/packet.md) with focused reading. Read all 193 retained files: seven pack instructions, 83 mappings, 98 JavaScript-folder examples and references, and five repository files. Checked Git blobs, hashes and generated inventories mechanically and reviewed the relevant shared sections. No installer, SDK or payment execution.
-- Added [[source-github-ruleshub]], [[changelog-github-ruleshub]] and [[paypal-ruleshub]]. Flagged conflicting guidance on [[source-github-ai-toolkit]], [[source-github-paypal-js]] and [[source-github-v6-web-sdk-sample-integration]] without changing their ingest dates. Updated [[ai-developer-tools]], [[paypal-ai-toolkit]], [[paypal-checkout]], [[paypal-vault]], [[paypal-fastlane]], [[paypal]] and [[paypal-index]].
+- Added [[source-github-ruleshub]], [[changelog-github-ruleshub]] and [[paypal-ruleshub]]. Flagged conflicting guidance on [[source-github-ai-toolkit]], [[source-github-paypal-js]] and [[source-github-v6-web-sdk-sample-integration]] without changing their ingest dates. Updated [[ai-developer-tools]], [[paypal-ai-toolkit]], [[paypal-web-sdk]], [[paypal-checkout]], [[paypal-vault]], [[paypal-fastlane]], [[paypal]] and [[paypal-index]]. The company lists 415 summaries, excluding changelogs.
 
 ## [2026-12-31] ingest | PayPal AI Toolkit `default-branch@89ac03f`
 
 - Added `paypal/AI-Toolkit` as Tier 2 monthly developer tooling. Collected [main at 89ac03f](../raw/github/paypal/ai-toolkit/snapshots/2026-12-31-89ac03f/manifest.json) as an unreleased baseline, not a `1.2.0` release. The collector recognizes the three root plugin descriptors and the hook configuration.
 - Full ingest [github-14aa5db61af2c1acbcf5](../tracking/github/repos/paypal/ai-toolkit/ingest-packets/github-14aa5db61af2c1acbcf5/packet.md) with focused reading: read all 38 retained files, checked their Git blobs and hashes, verified the generated inventories and reviewed the relevant company, index and log sections. No plugin or sandbox execution.
-- Added [[source-github-ai-toolkit]], [[changelog-github-ai-toolkit]] and [[paypal-ai-toolkit]]. Updated [[ai-developer-tools]], [[paypal-checkout]] and [[paypal-fastlane]]. Flagged the funding-helper discrepancy on [[source-paypal-javascript-sdk-reference]]. Updated [[paypal]] and [[paypal-index]].
+- Added [[source-github-ai-toolkit]], [[changelog-github-ai-toolkit]] and [[paypal-ai-toolkit]]. Updated [[ai-developer-tools]], [[paypal-checkout]] and [[paypal-fastlane]]. Flagged the funding-helper discrepancy on [[source-paypal-javascript-sdk-reference]]. Updated [[paypal]] and [[paypal-index]]: 414 summaries, with changelogs counted separately.
 
 ## [2026-12-30] ingest | Direct PayPal v6 sample `54e132e`
 
@@ -43,9 +43,25 @@ tags: [paypal, github-repository, operations]
 - PayPal directs readers to the [Developer Portal](https://developer.paypal.com/api/rest/) for current REST contracts. Use [[source-github-paypal-rest-api-specifications]] for historical schemas and [[changelog-github-paypal-rest-api-specifications]] for the exact comparison. No API or SDK release is implied.
 - Updated [[paypal-checkout]], [[paypal-vault]] and the company and catalog entries. Qualified the links in [[source-github-postman-collections]] and [[source-paypal-rest-api-get-started]] without changing their ingest dates. PayPal source count unchanged.
 
+## [2026-12-27] ingest | PayPal developer portal P04
+
+Added 63 reviewed sources across 15 topics including [[paypal-commerce-cart]], SDK migration, checkout, vaulting, subscriptions, payouts and platforms. Compared 16 related July routes with the December 26, 2026 guides. See [[paypal-index]].
+
+## [2026-12-27] ingest | PayPal developer portal P03
+
+Added 84 reviewed sources for 28 payment methods under [[paypal-apm]]. The December 26, 2026 guides cover eligibility, client and server integrations and Pay Upon Invoice risk checks. Compared one earlier BLIK version and six related July guides at other URLs. See [[paypal-index]].
+
+## [2026-12-27] ingest | PayPal developer portal P02
+
+Compared the July 15 and December 26 captures of 48 updated portal guides. Added 48 reviewed sources and 0 direct reference routes in [[paypal-index]]. New topics cover [[paypal-order-tracking]], [[paypal-partner-reports]], [[paypal-reports]] and [[paypal-reconciliation]]. Earlier PayPal documentation and repository evidence remain separate.
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Focused delta `github-778e7166ff88660a4341`, `develop` from `0fc759a` to `95a481d`. Read both German-market offer templates, `locale.js` and `Calculator.jsx` against the prior files; verified 723 unchanged files. Recorded the net credit amount labels and Backspace handling for currency suffixes in [[paypal-pay-later]], [[source-github-paypal-messaging-components]] and [[changelog-github-paypal-messaging-components]]. Tagged `1.101.0`, prior checkpoints and source count unchanged.
+
+## [2026-12-27] ingest | PayPal developer portal P01
+
+Compared the July 15 and December 26 captures of 53 updated portal guides. Added 52 independently reviewed sources and one direct checkout directory in [[paypal-index]]. New topics cover [[paypal-web-sdk]], [[paypal-platforms]], [[paypal-embedded-integration]] and [[paypal-developer-integration]]. Kept the earlier PayPal documentation and repository evidence separate.
 
 ## [2026-12-27] ingest | PayPal SDK Client `@paypal/sdk-client@4.0.206`
 

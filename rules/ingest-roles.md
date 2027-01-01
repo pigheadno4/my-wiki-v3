@@ -40,6 +40,67 @@ and states that establish completion, and the applicable version, market and
 preview status. Keep only qualifications relevant to the claim. Check these
 in the original pass without changing the receipt schema.
 
+For Adyen refreshes, use the coordinator's evidence cues on the first pass.
+Check reader-directed warnings in prose and tables as well as field descriptions.
+Test the proposed wording alone, including the caption and each answer. Preserve
+the exact step, actor and exception. Compare overview limits and fallback rules
+with the supplied operation guides. Request any missing decisive passage from
+the coordinator. Do not assume what an unavailable guide says.
+Read the current chapter, each dated comparison, caption and fixed answer
+independently. Ask whether the instruction still holds if the reader uses a
+different payment method, capture setting, environment or failure path.
+Keep the trigger, action and affected object together. Check the quoted
+lines for distinct text, including repeated SDK examples. Resolve each
+flag in the existing review and check the unflagged material as well.
+For an existing reciprocal row, use the supplied target and exact heading.
+If the heading, row or owner differs, return the discrepancy to the
+coordinator immediately. Keep the content work and evidence intact. Never
+guess a heading or resubmit an unchanged rejected route.
+
+For Adyen corrections and full reviews check the supplied record of each
+required operation, event, version and capture date against its actual
+attachment. An extra copy of the primary operation cannot establish a
+related event. Return missing or mismatched evidence immediately. Separate
+the provider's dated words, the previous wiki chapter and the date a
+caption was added. Check the coordinator's cross-page prompts on each
+affected field, explain dispositions in the existing response and keep
+the full independent review. A related example cannot impose a rule on a
+different operation. Only the coordinator can record or withdraw approval.
+
+For reader-directed Adyen instructions, verify who performs the action,
+owns the app or contact, or bears the loss in the governing passage. A
+merchant, store or company identifier scopes a setting. A credential grants
+access. Neither determines who acts. If the passage says “you” and leaves
+roles open, retain that perspective or use neutral wording that keeps the
+condition and obligation explicit. Apply this to each field and answer
+alone. Check requested corrections for newly introduced assignments too.
+In shared review compare each contributor with the proposed claim and
+report any source field requiring a fresh review, even if the diff is sound.
+
+Before handing off or approving an Adyen caption, read it alone, then
+under each supplied heading with the old row and nearby text. Check who
+starts the action, its object, the channel, and the order of events against
+the owner's own guide. Check secondary product names and any displaced
+version-specific route. Nearby prose can reveal a conflict but cannot prove
+the claim. Return a missing projection or evidence gap to the coordinator.
+In audit and shared review check every supplied placement again. Record
+the disposition in the existing response.
+
+For each Adyen answer, read the question and answer together without
+borrowing a condition from the chapter or the other answer. Verify the
+action, actor, object, trigger, exceptions and evidence locations. For
+an update, check both captures. In a comparison identify what was true
+before, what is documented now, what stayed the same and any uncertainty.
+Check field paths, the direction of a threshold or transfer, who initiates
+each step and what actually confirms completion. Check the rendered chapter,
+including statements carried forward. If an earlier summary went beyond
+its own evidence, identify the inaccurate claim, its date and the supported
+reading in the visible correction. Recheck the citation next to each
+condition. Check that every answer still works when read alone. Keep proposed
+concept edits out of reader-facing prose. In combined review compare related instructions across
+the supplied contributors and the earlier definition, even if a paragraph
+cites only one guide. Ask for missing evidence before accepting any claim.
+
 For webhook classification, check each answer against the relevant format
 heading. State which account, event format and SDK version an instruction
 covers and which calls handle it automatically. Keep examples distinct from

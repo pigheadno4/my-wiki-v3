@@ -1,0 +1,156 @@
+{
+  "batch": "H",
+  "started": "2026-12-29T08:47:23Z",
+  "ended": "2026-12-29T08:53:50Z",
+  "answers": [
+    {
+      "id": "H1",
+      "answer": "No. Download reports alone cannot generate either report. Merchant Report is the role both report guides list for generation, provided it covers the relevant accounts. [1][2]\nFor MIDs, generate the Account Configuration Report CSV at company level to include every merchant, store and payment method. Merchant level covers just the selected merchant and its stores and methods. Only owned MIDs appear in Payment Method MID Number. Others show <internal>. Merchant admin, Merchant report or Generate reports can generate and download it. Download reports can retrieve an existing file. [1]\nFor per-transaction costs, use Settlement details for one or more merchant accounts, by default per merchant and batch. Date filtering permits current, all accessible or selected accounts. Single batch requires Current account. The guide requires Merchant Report or Generate key financial reports on every included account for manual or scheduled generation and even for downloading an existing file. With interchange detail, read Markup, Scheme Fees and Interchange. Otherwise read Commission. [2]\nThe generic manual guide lists the financial-report roles [4], while the role catalog describes all-report access for Download reports (download) and Generate reports (both actions) [3]. The narrower Settlement details rules [2] leave actual download-only access uncertain.",
+      "sources": [
+        "source-adyen-docs-reporting-account-configuration-report",
+        "source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report",
+        "source-adyen-docs-account-user-roles",
+        "source-adyen-docs-reporting-manually-get-reports"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/reporting/account-configuration-report/2026-12-27.md",
+          "lines": "19-31,39-42,47-52,95-103,116-119,148,210-226"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/settlement-reconciliation/transaction-level/settlement-details-report/2026-12-27.md",
+          "lines": "19,27,33-37,49-58,80-91,103-109,229-234"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "135-143,151-153"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/manually-get-reports/2026-12-27.md",
+          "lines": "19,25-29"
+        }
+      ],
+      "gaps": "The general role catalog describes broader access than the Settlement details guide. Generic manual-generation instructions also differ from Account Configuration’s specific role list [4]."
+    },
+    {
+      "id": "H2",
+      "answer": "No. Both the September 15 and December 27, 2026 guides give the same general deadline of 13 days after authorization. Clearpay charges the first installment at authorization. If capture is missed, it cancels before the second installment and refunds the first. Merchant settings determine automatic or manual capture. [1][2][3][4]\nAPI-only [1][2] and both Web Drop-in flows, Sessions and Advanced [3][4], changed the test authorization expiry and manual test capture deadline together, from one day after authorization in September to 13 days in December. This documents revised sandbox guidance. It establishes no production change or effective date. Live acceptance still requires a separate Clearpay request in the live Customer Area. [2][4]",
+      "sources": [
+        "source-adyen-docs-payment-methods-clearpay-api-only",
+        "source-adyen-docs-payment-methods-clearpay-web-drop-in"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/api-only/2026-09-15.md",
+          "lines": "188-196,256-259,271"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/api-only/2026-12-27.md",
+          "lines": "1162-1170,1230-1233,1245"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/web-drop-in/2026-09-15.md",
+          "lines": "25,130-138,219,221,344-352,433"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/clearpay/web-drop-in/2026-12-27.md",
+          "lines": "27,796-804,885,887,1711-1719,1800"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "H3",
+      "answer": "No. On November 7, 2026 the v1 server list named “East Asia” at https://device-api-live-apse.adyen.com/v1 and listed only “200 Success” under responses. [1] On December 27 it listed “Northeast Asia” at https://device-api-live-nea.adyen.com/v1, kept 200 and added “308 Response” with “The resource is located in a different region”. The test, Australia, Europe and US URLs were unchanged. [1][2]\nBoth describe the same async POST. HTTP 200 means the device was online and Adyen’s backend sent the request. The actual Terminal API result arrives separately by event notification webhook. A 200 cannot establish payment success. The edits establish neither retirement of the old host nor automatic redirection, migration or a runtime change date. [1][2]",
+      "sources": [
+        "source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/cloud-device-api/latest/post/merchants/(merchantAccount)/devices/(deviceId)/async/2026-11-07.md",
+          "lines": "5-15,17-32,34-45"
+        },
+        {
+          "path": "raw/adyen/api-explorer/cloud-device-api/latest/post/merchants/(merchantAccount)/devices/(deviceId)/async/2026-12-27.md",
+          "lines": "5-15,17-32,34-49"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "H4",
+      "answer": "No. Authorization only reserves funds. An operator acting for a cardholder needs a captured Adyen-issued card payment, an Issuing integration and both Manage issuing disputes and Balance platform base role. The single-case Customer Area flow needs no Raise disputes API integration or webhook subscription. [1][2][3]\nThe limit is 35 disputes over the cardholder’s possession of the card. File within 120 days of authorization for fraud or duplicate charges, or of expected delivery for cancellation, non-delivery or goods/services not as described. Duplicates must match in amount and all charges must be on Adyen-issued cards. Close a suspected lost or stolen card immediately. [4]\nStart from Financial products → Issuing disputes or Balances → Transfers. Select the capture, enter the amount (defaults to and cannot exceed total captured, potentially lower after reauthorization or partial capture), reason and reference of up to 50 characters. Continue creates an editable, deletable draft. Complete the reason questionnaire and review with the cardholder. Optional supporting receipts, statements or correspondence are recommended before submission. Use JPEG, TIFF or PDF, up to 2 MB each, filenames of 4–17 characters including extension, without selecting an attachment type. [1][4][5]\nSave and exit keeps the draft unsent. On Initiate dispute, Adyen sets submitted and sends it for scheme review. The operator can add evidence but can no longer close or delete the case. Track the read-only timeline or subscribe to Dispute and Transfer webhooks (balancePlatform.dispute.created at draft, balancePlatform.dispute.updated on changes). [1] Submission alone does not guarantee a refund. A chargeback credits the Disputes balance account. Only won ends challenges (Mastercard 45 days, Visa 30 days after chargeback). Second presentment returns funds to the acquirer. The guides disagree on second-presentment event naming. [4][6]",
+      "sources": [
+        "source-adyen-docs-issuing-raise-disputes-customer-area",
+        "source-adyen-docs-issuing-payment-stages",
+        "source-adyen-docs-account-user-roles",
+        "source-adyen-docs-issuing-raise-disputes",
+        "source-adyen-docs-issuing-raise-disputes-attach-supporting-information",
+        "source-adyen-docs-issuing-webhook-types"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/customer-area/2026-12-27.md",
+          "lines": "19-24,32-38,42-50,60-90,100-114,120-134,142-150"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/payment-stages/2026-12-27.md",
+          "lines": "38-40,66-74"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "116"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/2026-12-27.md",
+          "lines": "19-34,42-47,51-73,77-81,91-101,111-120,124-130,136-145,153-164"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/attach-supporting-information/2026-12-27.md",
+          "lines": "21-23"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/webhook-types/2026-12-27.md",
+          "lines": "78-79,87-88"
+        }
+      ],
+      "gaps": "The overview lists a Bank disputes webservice role and webhook subscriptions, but the single-case guide explicitly permits UI-only tracking [1][4]. For the acquirer return, the overview gives dispute status secondPresentment and transfer type secondChargeback. The webhook catalog gives dispute status secondChargeback and transfer type chargeback. Both give transfer status secondChargeback [4][6]."
+    },
+    {
+      "id": "H5",
+      "answer": "In the pilot, refund-request splits take priority. Without them, Adyen looks for a matching refund rule in the store profile active on the refund booking date. If that profile cannot be found, it uses the currently linked profile. A profile can assign the whole refund to the user or platform, or use the captured ratio where supported. That ratio option excludes refunds of partial captures. [1][2]\nIf no rule applies, the balance platform’s default refund logic takes priority over earlier splits. The platform must contact Adyen Support to enable it. [1] Only if no default applies does Adyen reuse the capture’s split ratio, and only for a refund of the entire amount of one full capture, including an overcapture, with split data. At that fallback, the platform’s liable balance account bears the entire refund in every other case, including partial refunds, refunds of partial captures and missing capture splits. [1][3]\nThe capture itself follows capture request, then authorization request, then store profile. Outside this limited pilot, refunds equal to the original payment may still use the authorization ratio directly, with the liable account covering everything when authorization splits are absent. Adyen strongly recommends explicit splits for supported partial refunds. [1][3]",
+      "sources": [
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions",
+        "source-adyen-docs-platforms-automatic-split-configuration",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-refunds"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,34-42,44-70"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/automatic-split-configuration/2026-12-27.md",
+          "lines": "266-282,288-289,294"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-refunds/2026-12-27.md",
+          "lines": "32-35,47-51,550-558"
+        }
+      ],
+      "gaps": "The split-refunds source summary covers September’s authorization-based fallback only. The December raw explicitly distinguishes that older rule from the pilot [3]."
+    },
+    {
+      "id": "H6",
+      "answer": "No. The December reference marks the webhook type (top-level type), queued timestamp and transfer ID (data.id) optional. Use data.id when present to correlate with balancePlatform.transfer.created. The transfer kind data.type and event-history type are separate optional fields. [1]\nThe unconditional requirements are environment (test or live), data, data.amount with currency (three-character ISO code) and value (integer minor units), data.category and data.status. Within optional data.ultimateParty, the descriptions require fullName for bank, firstName, lastName and type individual for card, and reference with cardIdentification.storedPaymentMethodId. Accept delivery with any HTTP 2xx. 200 is shown and the notificationResponse string is optional. Acknowledgment says nothing about transfer success. [1]\nThe page gives no exhaustive reason enum. Both reason fields are optional strings. Its refused status description lists transfer-limit and transaction-rule violations, but its refused payout example uses notEnoughBalance. Other examples use approved and unknown. The prose therefore does not cover all examples and cannot serve as a closed list. [1]",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "5-9,13-23,34,52,64-69,79,89,95-96,104-119,184-197,743-752,1283-1289,1326-1332,1365-1379"
+        }
+      ],
+      "gaps": "The discrepancy is between the refusal explanations and an example, not a formal reason enum. The refused payout also omits timestamp [1]."
+    }
+  ]
+}

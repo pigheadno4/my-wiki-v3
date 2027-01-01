@@ -143,6 +143,9 @@ Older iOS product guidance uses `usage_type: PLATFORM`. Treat this as a context-
 
 ## Save During Purchase
 
+> [!warning] Check the wallet guide and version
+> The earlier [[source-paypal-save-paypal-ios-sdk|iOS wallet guide]] warns against saving PayPal during purchase while documenting that flow. The [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout|December v3 guide]] describes saving with purchase. The earlier guide requires live wallet vetting and distinguishes payment completion from vault completion. An `attributes.vault.status` of `APPROVED` leaves the vault ID pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` to obtain it. A `VAULTED` result can include vault and customer IDs.
+
 For PayPal or card save-during-purchase, the merchant includes `store_in_vault: ON_SUCCESS` in the Orders API payment source. The client still runs the normal checkout or card approval flow, and the merchant stores returned vault/customer identifiers after the server completes the order.
 
 Availability, country support, reference-transaction approval, and card PCI obligations must be verified independently from the SDK source.
@@ -190,6 +193,19 @@ See [[source-github-paypal-messages-ios]] for its versioned API evidence.
 | Buttons | UIKit plus SwiftUI wrappers | Views/Compose surfaces vary by module version |
 
 ## Sources
+
+### December 2026 developer portal guides
+
+- [[source-paypal-portal-sdk-ios-add-payment-methods-card]] - 2026-12-26 · PayPal Mobile SDK v3 for iOS Advanced Credit and Debit Card payments and optional vaulting, with merchant-built input validation, SDK-managed 3D Secure, server-side Orders v2 capture and PayPal account team enablement for production
+- [[source-paypal-portal-sdk-ios-add-payment-methods-payment-buttons]] - 2026-12-26 · PayPal Mobile SDK v3.0.0 for iOS guide to PayPal, Pay Later and PayPal Credit buttons, rendering without an order or session and starting checkout on tap in SwiftUI or UIKit, without establishing financing eligibility
+- [[source-paypal-portal-sdk-ios-add-payment-methods-paypal-checkout]] - 2026-12-26 · iOS Mobile SDK v3 PayPal Checkout guide covering US App Switch eligibility, browser fallback, server capture and vaulting, with Pay Later and PayPal Credit limited to one-time checkout and saving with purchase for eligible buyers
+- [[source-paypal-portal-sdk-ios-install-and-setup]] - 2026-12-26 · PayPal Mobile SDK v3 for iOS setup, including the recommended PayPal Checkout fallback when Universal Links fail and the Card (ACDC) exemption from Associated Domains and custom-scheme registration
+- [[source-paypal-portal-sdk-ios-overview]] - 2026-12-26 · PayPal Mobile SDK v3 for iOS checkout and vaulting — start a PayPal session first, skip it for cards, and capture approved orders on the server through Orders v2
+- [[source-paypal-portal-sdk-ios-troubleshooting]] - 2026-12-26 · PayPal Mobile SDK v3.0.0 for iOS troubleshooting covers PayPal checkout and vault session setup, app-switch eligibility and return handling, cancellation checks, and weaker Card 3D Secure URL validation for `vault()` than for `approveOrder()`
+- [[source-paypal-portal-sdk-ios-update-ios]] - 2026-12-26 · PayPal iOS SDK v2 to v3.0.0 migration guide covering the required merchant ID, session creation before PayPal Checkout starts and mandatory Universal Links for App Switch with an optional fallback scheme
+- [[source-paypal-portal-sdk-ios-update-ios-v2]] - 2026-12-26 · PayPal iOS SDK v1 to v2.0.0 GA migration guide for card payments and PayPal web checkout, covering country availability checks, the web checkout method rename, cancellation errors and when to avoid async/await
+
+### Earlier entries
 
 - [[source-github-paypal-ios]] - cumulative package-qualified source through full additive `3.2.0` with Venmo supplement, retaining all earlier history
 - [[changelog-github-paypal-ios]] - major-version and patch release ledger

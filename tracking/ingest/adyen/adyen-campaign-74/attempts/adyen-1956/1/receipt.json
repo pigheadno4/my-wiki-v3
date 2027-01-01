@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1956",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Platforms manage transfer instruments\"\ntype: source\ndate_ingested: 2026-10-16\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/platforms/manage-transfer-instruments\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md\"\n  - \"adyen/docs/platforms/manage-transfer-instruments/2026-09-15.md\"\ntags: [adyen, platforms, transfer-instruments, payouts, bank-accounts]\n---\n\n## Overview\n\nThe December 27, 2026 Adyen for Platforms guide distinguishes account holders’ external bank accounts from company payout accounts connected to the platform’s liable account. The Legal Entity Management API manages both. The Customer Area supports viewing users’ instruments and managing company payout accounts (lines 21–47, 617–627, 1133–1137).\n\n## Key takeaways\n\nThe API requires a Legal Entity Management web service user with Manage LegalEntities via API and Balance Platform BCL Legal Entity role. Customer Area roles include Manage account holders & legal entities and, for payout account management, Merchant manage bank accounts (lines 30–38).\n\nPOST /transferInstruments requires type bankAccount, the contracting bank account owner’s legalEntityId and location-specific bank details. For sole proprietorships, use the individual owner’s legal entity ID. The returned instrument ID can target a sweep or manual transfer. The example shows sendToTransferInstrument requested but still pending and disallowed (lines 49–59, 381–412).\n\nGET and PATCH /transferInstruments/{id} use the instrument ID. PATCH only the fields to change. The bank account update preserves the ID. Check create and update responses for verification problems (lines 410, 418–422, 633, 932–953).\n\nCompany payout accounts become usable when verified and valid. Before irreversible deletion, redirect payouts and confirm the replacement receives funds. Future payouts targeting the deleted ID fail (lines 1131–1162).\n\n> [!info] Documentation changes\n> On 2026-09-15, the guide described API retrieval of users’ transfer instruments and limited Customer Area management to company payout accounts (lines 376–384, 529–548, 990–992). On 2026-12-27, it adds a Customer Area viewing procedure for account holders, one balance platform at a time, showing instrument IDs and account numbers or IBANs (lines 617–627). The restriction on managing users’ instruments remains (line 1137). The earlier management restriction does not establish that viewing was unavailable in September. Both captures retain the same access requirements, pending capability example, ID-preserving bank account update and irreversible deletion consequences (2026-09-15 lines 28–36, 361–374, 834–836, 986, 1005–1017 and 2026-12-27 lines 30–38, 399–412, 951–953, 1131, 1150–1162). SDK examples also changed. For example, the September .NET v32.0.1 create example directly constructs a service, while December’s .NET v34.0.0 to latest example resolves it through dependency injection and awaits the asynchronous call (2026-09-15 lines 156–192 and 2026-12-27 lines 165–216). These examples do not establish a mandatory migration or a production rollout date.\n\n## Related\n\n- [[adyen]] · [[adyen-platforms]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen for Platforms guide (last modified 2023-03-28; captured 2026-09-15) defines a transfer instrument as an API resource representing an external bank account. It covers Legal Entity Management API create/view/update/delete for users' bank accounts and platform payout accounts, plus Customer Area management of the platform's own payout accounts. A user's bank account belongs to an account holder's legal entity; the platform payout account is its own company's bank account linked to the liable account. These are distinct from an account holder, legal entity, balance account and actual fund transfer. See [[adyen]] and [[adyen-platforms]].\n\n### Key takeaways · 2026-09-15\n\n- **Ownership and identifiers:** A create request uses bankAccount type and the legalEntityId of the entity with the contractual relationship to the platform that owns the bank account; for sole proprietorships, the guide names the individual owner's legal entity. Bank details depend on bank location. The response supplies a separate transfer-instrument id that a sweep or manual transfer may target. Do not substitute the legal-entity, account-holder, balance-account or liable-account ID for that target.\n- **Access and state:** The stated prerequisite is Adyen for Platforms with a Legal Entity Management web service user holding Manage LegalEntities via API and Balance Platform BCL Legal Entity role. Customer Area lists Manage account holders & legal entities and, to manage payout accounts, Merchant manage bank accounts. The create example has sendToTransferInstrument requested true, allowed false and verificationStatus pending; problems can report bank-verification issues. The Customer Area payout account is usable when its status is valid after verification. Creating or viewing an instrument does not establish enabled payout capability or bank receipt.\n- **Updates and deletion:** PATCH modifies supplied fields and, in the guide's bank-account update example, retains the transfer-instrument ID, so schedules and requests aimed at that ID remain associated with it. DELETE cannot be undone; future scheduled or on-demand payouts referencing the deleted ID fail. The guide's payout-account rotation sequence is add a new instrument, update schedules or requests, verify receipt, then delete the old one. This is a documented sequence, not evidence that any payout occurred.\n- **Company payout accounts:** The platform's payout accounts connect to its liable account for settlement to company bank accounts. The Customer Area path Balances > Payout accounts manages only these platform accounts, not users' transfer instruments; the page mentions adding accounts in additional currencies. It does not establish country/currency eligibility or a particular platform's settlement result.\n- Dated examples show test hosts and mixed Legal Entity Management API versions (create curl v3; later operations v4). Check the relevant API Explorer and current account configuration before implementing; these examples do not prove current availability or authorization.\n\n### Detail locators · 2026-09-15\n\n- Definition, two account types, scope and role prerequisites: pinned raw lines 15-40.\n- Create fields, owner legalEntityId, location-dependent bank details, response id and pending capability, verification problems: pinned raw lines 47-57 and 343-374.\n- GET details and PATCH behavior: pinned raw lines 376-548 and 815-836.\n- Irreversible deletion and future payout references: pinned raw lines 838-986.\n- Liable-account company payout accounts, Customer Area scope, valid status and rotation sequence: pinned raw lines 988-1017.\n\n### Related · 2026-09-15\n\n- [[adyen-platforms]] — platform-integration concept and reciprocal source route.\n- [[source-adyen-docs-platforms-manage-account-holders]] — separate platform user and legal-entity identity.\n\n## Raw Sources\n\n- [[raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/platforms/manage-transfer-instruments/2026-09-15|Adyen Manage transfer instruments, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "You can view account holders from one balance platform at a time.",
+      "location": "line 623"
+    },
+    {
+      "text": "The details of each transfer instrument appear, including the ID and the account number or IBAN.",
+      "location": "line 627"
+    },
+    {
+      "text": "The result is an updated bank account that has the same transfer instrument ID.",
+      "location": "line 953"
+    },
+    {
+      "text": "Any future scheduled or on-demand payouts that use the deleted ID will fail.",
+      "location": "line 1131"
+    },
+    {
+      "text": "The Customer Area is only available to manage your platform's payout accounts, not your users' transfer instruments.",
+      "location": "line 1137"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1956-route",
+        "target_path": "wiki/concepts/adyen-platforms.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-platforms-manage-transfer-instruments]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers Legal Entity Management API operations, Customer Area viewing of users’ transfer instruments and management of company payout accounts.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, the guide described API retrieval of users’ transfer instruments and limited Customer Area management to company payout accounts (lines 376–384, 529–548, 990–992). On 2026-12-27, it adds a Customer Area viewing procedure for account holders, one balance platform at a time, showing instrument IDs and account numbers or IBANs (lines 617–627). The restriction on managing users’ instruments remains (line 1137). The earlier management restriction does not establish that viewing was unavailable in September. Both captures retain the same access requirements, pending capability example, ID-preserving bank account update and irreversible deletion consequences (2026-09-15 lines 28–36, 361–374, 834–836, 986, 1005–1017 and 2026-12-27 lines 30–38, 399–412, 951–953, 1131, 1150–1162). SDK examples also changed. For example, the September .NET v32.0.1 create example directly constructs a service, while December’s .NET v34.0.0 to latest example resolves it through dependency injection and awaits the asynchronous call (2026-09-15 lines 156–192 and 2026-12-27 lines 165–216). These examples do not establish a mandatory migration or a production rollout date."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md",
+  "raw_sha256": "e9431b963d13e4eacf8e25f8f9edc2ea04284a03a5d0085dd5fc4ef1f18650bb",
+  "status": "candidate_ready"
+}

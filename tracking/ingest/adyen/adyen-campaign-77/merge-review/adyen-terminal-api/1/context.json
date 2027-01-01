@@ -1,0 +1,212 @@
+{
+  "prior": "---\ntitle: \"Adyen Terminal API\"\ntype: concept\ncategory: technology\ntags: [adyen, terminal-api, in-person-payments, point-of-sale, nexo]\n---\n\n## Adyen Terminal API\n\nAdyen Terminal API is a Nexo-based message interface between a point-of-sale system and an Adyen payment terminal. A request wraps a message header containing protocol, class, category, type, sale ID, service ID, and terminal `POIID`, followed by category-specific payment, reversal, input, display, print, reconciliation, or stored-value data.\n\n## Integration boundary\n\nAdyen's POS timeout guide separates a confirmed issuer-processing timeout (platform cancellation and `PaymentResponse` `Failure`/`Communication timeout`) from a request timeout that can leave the terminal payment active. A device interaction timeout usually cancels but can instead advance the screen, as with tipping. Missing payment results and request-timeout `Reject` notifications call for `TransactionStatusRequest` before retry, because the original payment may still progress or complete. The guide's 120-second local and 150-second cloud windows describe specific timeout types, not a general safe-retry timer. [[source-adyen-docs-point-of-sale-error-scenarios-pos-timeouts]]\n\n\nThe Adyen website Terminal API checklist frames merchant implementation as test-account and terminal setup, architecture/payment-feature choice, test transactions and reconciliation, then a separate live-account application and signed contract. It says to consult Adyen before building a cloud integration and to inform Adyen if P2PE is required because different terminal software is supplied. These website setup gates are distinct from the exact-commit Postman request examples; the checklist does not establish account-specific enablement or current SDK-version behavior.\n\n\nCellular failover protects the terminal's Adyen-service internet path, subject to terminal/SIM configuration; it does not restore a cloud POS app's lost internet path or a local POS-to-terminal LAN link. Offline payment is a separate local-communications alternative with merchant liability for failed captures, chargebacks and disputes. The website's terminal models, firmware gates and dated cellular-fee language belong to the linked source and raw snapshot, not the versioned GitHub Terminal API examples.\n\n\nEnable Terminal API for local and cloud integrations. Cloud operation also requires WebSockets. A terminal feature’s availability through Terminal API depends on POS app support. These website instructions are separate from the retained Postman repository baseline. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]]\n\n> [!warning] Cloud enablement and connection status\n> September’s connection guide instructed operators to enable WebSockets in Customer Area. December’s connection and configuration guides assign enablement to Adyen. Check the setting and contact Support if disabled. Enablement alone does not establish an active connection. [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]]\n>\n> The wiki finds a difference between the architecture and offline guides. Both architecture captures exclude offline EMV and store-and-forward through cloud communications. The December offline guide separately considers a request that reached the terminal before internet loss. That exception cannot start a new cloud transaction during an outage or guarantee completion of a delivered request. [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] [[source-adyen-docs-point-of-sale-offline-payment]]\n\n**Standalone fallback.** The October 13 cellular-failover summary incorrectly limited offline payments to local communications. September allowed a standalone backup terminal with a built-in printer and either cellular connectivity or enabled offline payments. December’s general alternatives require a built-in printer and configured offline payments for both a standalone backup and standalone use on an integrated terminal. The wiki finds weaker wording in December’s local network-loss scenario, which only suggests considering offline payments. Do not rely on cellular connectivity alone to meet the December requirements. [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]]\n\n**Transaction status.** A status result of `Success` means processing ended. Read the repeated response for the original transaction outcome. Give the status request its own `ServiceID`. In the September and December request tables and examples, `MessageHeader` contains `POIID`. The original `SaleID`, `ServiceID` and `MessageCategory` go in `MessageReference`. The wiki flags a discrepancy with the `NotFound` troubleshooting text, which also places `POIID` in the reference. [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]]\n\n**Offline payments.** December lists Android Mobile SDK 2.18.0 or later for store-and-forward on Android Tap to Pay and Android readers, with limited availability. Request enablement from the account manager or Support and add the module to the POS app. The September Android payment-terminal test example did not establish Android Mobile SDK eligibility. For the tender reference in both captures, the wiki finds `POIData.POITransactionID.TransactionID` in JSON and `POIData.POITransactionID.Transaction.ID` in the field lists. The offline response omits the PSP reference. [[source-adyen-docs-point-of-sale-offline-payment]]\n\n**Tipping.** The October 13 wiki summary treated reaching the configured threshold as sufficient for a high-tip warning. On both dates the prose says the tip must exceed the percentage of the original purchase, but the 50% example includes EUR 50 on EUR 100. Equality remains unresolved. [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]]\n\n\nFor local communications, the merchant POS sends Terminal API requests over the LAN to an Adyen terminal, which routes shopper-completed transactions to Adyen and returns a synchronous response. Live local processing requires terminal-certificate validation against Adyen's root and shared-key protection between POS and terminal; the guide describes test as unenforced while building. Missing or timed-out payment responses call for a transaction-status check before operators risk a duplicate transaction. This website architecture guide is separate from the exact-commit Postman examples and independently versioned SDK implementations.\n\n\nThe retained Postman collection demonstrates Terminal API operations for terminal-present payments, refunds, shopper input, display and printing, reconciliation, card acquisition, tipping, instalments, and gift cards. It explicitly routes capture, recurring token charges, and authorization adjustments to Checkout API, and store or terminal-fleet administration to Management API.\n\nThe retained payment-terminal cloud examples require an API key and a terminal ID. For Cloud Device API v1 synchronous and asynchronous requests, match `deviceId` to `MessageHeader.POIID`. For Mobile solutions, use the SDK installation ID. Both November 7 and December 27 references make that distinction. [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] Merchant implementations must keep credentials private, generate unique request identities, correlate asynchronous or in-process operations, handle result and error fields, and avoid treating Postman test scripts as a production POS state machine.\n\n\n\n## POS solution route\n\nAdyen's dated in-person “Solutions” overview distinguishes POS-to-Adyen-terminal Terminal API integration from direct standalone-terminal transactions, mobile POS app paths, and partner-platform plugins. Its mobile path uses Mobile SDK for payment routing while retaining the Terminal API specification; its standalone and partner-plugin paths do not imply that a merchant POS app directly sends Terminal API messages. The overview is navigation and does not prove present-day device, SDK, market, or payment-method compatibility. [[source-adyen-docs-point-of-sale-what-we-support-solutions]]\n\n\n## Terminal tipping amount boundary\n\nAn optional Terminal API tip-base override keeps `PaymentTransaction.AmountsReq.RequestedAmount` as the full purchase amount while `AmountToTipOn` controls the amount on which the terminal offers tip suggestions; the chosen tip increases the response's `AuthorizedAmount`. This per-payment override also replaces configured Customer Area tipping options and requires `AskGratuity` plus an encoded `Operation` with `TipSuggestions`. The 2026-09-15 guide limits it to terminal software 1.103+ and excludes pay-at-table split checks.\n\n\nAdyen's 2026-09-15 website guide describes `AskGratuity` in a Terminal API payment request whose `RequestedAmount` is the original purchase amount. After the shopper enters a tip or a higher total at the terminal, the terminal sends the original amount plus tip for authorization; the response separates `TipAmount` from the total `AuthorizedAmount`. This is terminal tipping during payment, not a separate capture operation. After-card tipping and total-entry mode require Support enablement; details and configuration scope remain in the source. [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]]\n\n\n## Quick Chip acquisition boundary\n\nAdyen's US-only Quick Chip guide describes a card-acquisition interaction that lets a shopper remove an EMV chip card before the final sale amount is known, followed by a separate Terminal API Payment request. The acquisition can use a placeholder `TotalAmount`; the later payment supplies the final `RequestedAmount` and references the acquisition response's `POIData.POITransactionID` timestamp and transaction ID. Card acquisition is not payment authorization. The guide requires terminal software 1.95+ and Support enablement, and its sample request/response IDs and amounts conflict; see the source for the exact evidence boundary. [[source-adyen-docs-point-of-sale-quick-chip]]\n\n\n## Payment-network application penalty box\n\nAdyen's dated POS guide describes a temporary penalty box for a card application when its payment-network route is unavailable. The platform informs a terminal on an authorization attempt; the terminal then checks configured offline EMV followed by Store and Forward, or selects another application when available. A single-branded card still gets an authorization attempt in case the outage has cleared, then conditional offline processing. If no alternative or offline path is available, the payment declines. This is application/payment-network routing, not local POS-terminal connectivity or a license to retry an unresolved transaction; the four-hour duration belongs to the test fixture. [[source-adyen-docs-point-of-sale-error-scenarios-penalty-box]]\n\n\n## POS cashback amount boundary\n\nAdyen's dated Terminal API cashback guide distinguishes cash with a purchase from no-purchase cashout. The `PaymentRequest` uses `AmountsReq.RequestedAmount` for purchase plus cash and `CashBackAmount` for the cash portion. On `PaymentResponse.Response.Result=Success`, the issuer authorized both and the merchant pays the response `CashBackAmount` in cash; `Partial` authorizes the purchase but not the cashback. Support enablement and card/region restrictions apply, with several listed card routes purchase-only. This POS cash handoff is separate from online capture or payout mechanics. [[source-adyen-docs-point-of-sale-cashback-and-cash-out]]\n## Payment and interaction patterns\n\nA merchant POS can override Customer Area terminal tipping suggestions for one Terminal API payment by sending `AskGratuity` with a version-appropriate Base64 `Operation` object. The shopper chooses among the presented tip/no-tip options; `RequestedAmount` is the purchase base, while the payment response's `AuthorizedAmount` includes any selected tip. The website guide requires terminal software 1.97+ and changes the `Operation` shape at 1.101; exact formats stay in its source/raw snapshot.\n\n\nA merchant POS `AbortRequest` is for an unfinished terminal payment: it carries a new request ID while `MessageReference` identifies the original Payment request. The abort HTTP acknowledgement is separate from the original payment's `Failure`/`Aborted` response and optional transaction-status confirmation. A completed or already-authorized payment requires its condition-specific authorization-cancel or refund path; pressing Cancel on an already-authorized signature screen does not undo the payment. [[source-adyen-docs-point-of-sale-basic-tapi-integration-cancel-a-transaction]]\n\n\nFor a basic in-person Terminal API payment, the merchant POS supplies a per-terminal request `ServiceID` (1–10 alphanumeric characters, unique for the preceding 48 hours for that `POIID`) and its own sale-transaction reference; the `PaymentResponse` supplies a distinct terminal transaction ID to retain for lookup, reconciliation, or later operations. Asynchronous cloud-terminal communication delivers the response through an event notification. A missing response calls for transaction-status verification before staff retry or refund, since the payment may still be in progress. This website request/response guide does not establish capture or settlement, and its examples do not update versioned SDK baselines.\n\n\nAdyen's website basic-flow hub frames a viable integrated POS flow around payment, refund, in-progress cancellation, receipts, application details, and transaction-status recovery when a response is missing. It links PaymentRequest, ReversalRequest, AbortRequest, and TransactionStatusRequest as routes, but the hub does not specify all refund variants or the API ownership of optional industry features. Detailed behavior belongs to each linked operation/source and independently versioned implementation evidence.\n\n\nFor a configured POS signature check, the Terminal API transaction is already authorized when the signature screen appears; the terminal approves that screen even if the shopper cancels it. The merchant POS can use `CapturedSignature` from `PaymentResponse` for staff review; a declined check then requires refund, or cancellation of the authorization if a suitable capture delay was arranged. This website guide also has conflicting summary/detail wording about whether every contactless transaction above the CVM limit requires online PIN: its detailed NFC passage makes online PIN conditional on the card selecting PIN. [[source-adyen-docs-point-of-sale-cardholder-verification-methods]]\n\n\n- Payment messages can carry amounts, cashback, platform splits, tokenization data, MOTO/manual-entry conditions, tipping, or card-acquisition references.\n- Reversal supports referenced full or partial refund examples; an unreferenced refund is represented as a refund payment.\n- Abort and transaction-status messages control or inspect an in-process request.\n- Input, display, print, barcode/QR, and admin messages let a POS coordinate shopper-terminal interactions outside the payment payload itself.\n- Stored-value examples cover gift-card activation, payment, balance inquiry, loading, reversing a load, and refund.\n\nThese are exact-commit examples. Supported hardware, merchant enablement, regional rules, and current schema behavior must be confirmed from current Adyen documentation and live/test responses.\n\n## Cloud Device distinction\n\nTerminal API defines terminal messages. Adyen's Cloud Device API, represented separately by the Node.js library baseline, is a newer cloud transport and device-management surface using generated `tapi` models. Local Terminal API communication and legacy cloud Terminal clients remain distinct architectures; do not merge their version histories.\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> The wiki’s November 2 summary overgeneralized Cloud Device API v1 targeting. The September 15 and December 27 overviews list `connectedDevices` under the merchant account alone. The status, synchronous and asynchronous routes include a device ID. For the listing’s 200 schema, November 7 marked `uniqueDeviceIds` optional. December 27 requires the array without specifying a minimum length. [[source-adyen-api-explorer-cloud-device-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]]\n\n**Region and response.** The September overview and November operation references listed East Asia at `device-api-live-apse.adyen.com/v1`. December lists Northeast Asia at `device-api-live-nea.adyen.com/v1` in its place. These lists do not establish retirement of the earlier host or migration of any account. The December operations add HTTP 308 for a resource in another region. A 308 alone supplies no automatic retry procedure. Keep the synchronous response separate from asynchronous delivery. [[source-adyen-api-explorer-cloud-device-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]]\n\nFor the device status GET, December adds optional `lastSeenOnlineAt` only for an offline device with a recorded previous connection. The November wiki inferred that the error body was optional from its field markers. Both captures specify optional individual properties without settling omission of the body. [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]]\n\n**Payment-method limits.** September 15 marked unreferenced refunds with an X for Accel, NYCE, PULSE and STAR. December 27 calls them “not recommended.” This wording does not establish successful processing. For BLIK code entry in Poland and MB WAY phone entry in Portugal the December guide explicitly calls for shopper app approval after terminal entry. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]]\n\n## Related\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-payment]] — captured Terminal API `POST /payment` request/response schema with sale and POI transaction identities, payment result fields, and cloud test Device API v1/local server routes (2026-09-15 snapshot).\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] — captured `latest` Terminal API Explorer `POST /storedvalue` request/response schema for stored-value transaction types, sale/POI identities, conditional account fields and qualified result/balance data (2026-09-15 snapshot).\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] — 2026-09-15 Terminal API Explorer POST /reversal request/response contract for payment or loyalty reversal, original-transaction fields, amount default and result envelope.\n\n\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] — 2026-09-15 API Explorer latest Reconciliation request/response field reference for Sale-to-POI period identifiers, conditional transaction totals, and message-result boundaries; not financial settlement proof.\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] — 2026-09-15 API Explorer GetTotals request and Reconciliation Response field reference for Sale-to-POI period totals; distinct from settlement reporting.\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]] — 2026-09-15 Terminal API Explorer POST /diagnosis contract for optional POI/host request selectors, response Result versus HTTP 200, and conditional terminal/host status fields.\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] — 2026-09-15 API Explorer CardAcquisition request/response body reference for Sale and POI transaction IDs, optional card/loyalty data, and acquisition-result limits; separate from payment authorization.\n\n\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]] — captured Terminal API `POST /balanceinquiry` API Explorer request/response schema, test cloud Device API v1 sync/async paths and local placeholder (2026-09-15 snapshot).\n\n\n\n\n\n\n- [[source-adyen-api-explorer-terminal-api-latest-overview]] — API Explorer Terminal API v1 overview (captured 2026-09-15): nexo JSON message envelope, local/cloud delivery, Cloud device API endpoints and legacy migration guidance.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[changelog-github-adyen-postman]] - commit-qualified collection history\n- [[adyen-node-api-library]] - Checkout v72 and Cloud Device API v1\n- [[adyen]] - company and knowledge-status page",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 10,
+        "passage": "Adyen-provided Android payment terminals are in-person payment devices that can run Android apps. In the dated Android terminals overview, a payment may be initiated from a POS app on the terminal, a POS app on another device, or an eligible standalone terminal without a POS app. The overview applies to Terminal API and standalone integrations. App availability follows an app-requirements check, upload to Adyen, and distribution to terminals through a schedule, profiles or API requests. The linked guides own exact app, deployment and security conditions. [[source-adyen-docs-point-of-sale-android-terminals]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 21,
+        "passage": "- [[source-adyen-docs-point-of-sale-shopper-recognition-before-refund]] — Adyen same-card precheck before a Terminal API unreferenced refund (2021-modified, 2026-09-15 capture): alias/amount lookup, Refund card acquisition, separate referenced-to-acquisition payment request, and asynchronous refund outcome.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 10,
+        "passage": "Adyen's dated POS gift-card payment guide uses Terminal API `Payment` messages for an activated gift card with a loaded balance. The merchant must have the method added to its Adyen account and complete provider onboarding. The guide describes two payment flows: request a partial authorization for the whole purchase when balance is unknown, or inquire about the balance first and request no more than the available amount. In either flow, another card payment or cash can cover a remainder. [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-payment]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 14,
+        "passage": "The request identifies a `StoredValue` instrument of `GiftCard` type, a gift-card provider, transaction currency and requested amount. For the partial flow, `AllowPartialAuthorisation` is passed in `SaleToAcquirerData`. A response's `Success` means full authorization in this guide; `Partial` means the gift card covered only `PaymentResult.AmountsResp.AuthorizedAmount`. Calculate any remainder from requested minus authorized amount before a subsequent tender, and check the follow-up response. `SaleReferenceID` links partial payments belonging to a merchant order; `ServiceID` is a terminal-scoped unique request identity for 48 hours, not a stated idempotency guarantee.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 14,
+        "passage": "The guide covers Terminal API payment terminals and Mobile solutions, plus standalone terminals. A sub-merchant's store can hold `subMerchantData` through Management API. Standalone terminals must use this store route. Integrated terminals can use store configuration, per-request Terminal API fields, or both; request fields override store data when both are present. Request-supplied fields belong to Terminal API payment and referenced/unreferenced refund requests. Non-Terminal-API modifications use data from the initial payment. The source distinguishes store-configured `subMerchantData.id` (15-character maximum) from Terminal API `subMerchantId` (19-character maximum); details and requiredness stay in the source.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-shopper-engagement.md",
+        "line": 89,
+        "passage": "- [[source-adyen-docs-point-of-sale-shopper-engagement-display-data-display-receipt]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API guide covers pre-payment virtual receipts with or without a QR code on supported terminal displays using DisplayRequest.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-sdk-automation.md",
+        "line": 70,
+        "passage": "- [[source-adyen-docs-development-resources-libraries]] — merchant-facing webpage snapshot (2026-09-15) for optional server API libraries, language installation and TEST request examples, and Terminal API cloud/local library choices; version-specific runtime claims remain with downstream SDK sources.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 38,
+        "passage": "> **Platforms dynamic surcharges.** In both September and December the platform obtains the calculation from its own system or a third party, then submits the Terminal API payment request itself. The guide suggests considering skipping card acquisition in Australia and says Mobile solutions lack acquisition support. Its documented payment request still requires an acquisition timestamp and transaction ID. The guide gives no alternative for that gap. Provide separate disclosure on Mobile or when hiding the confirmation screen. The December guide directs the platform to check the terminal settings PATCH response and allow time for the settings to take effect. A successful response alone cannot confirm activation at the terminal. [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 14,
+        "passage": "Management API requests need an API credential, API key and operation-specific roles. A cloud Terminal API integration may reuse its API key subject to those roles. The earlier wiki summary of the September 15 automation guide grouped live limits too broadly. In both captures, each combined limit applies across the rows under its own caption. Terminal reassignment has its own limit of 160 requests per minute. Only the other listed endpoints under `/terminals` share that group’s 2,000 requests per minute. For example, the store-level terminal logo PATCH shares the store-level 160-request limit. December also lists a combined 210 requests per rolling 60 seconds for the two Android theme asset POST operations at company level and a separate combined limit of 210 at merchant level. These limits are indicative and can change. This overview cannot establish account eligibility, device status or payment execution. [[source-adyen-docs-point-of-sale-automating-terminal-management]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 10,
+        "passage": "For POS, Adyen distinguishes platform-generated Standard transaction webhooks from platform-generated terminal-management webhooks for assignment, boarding, orders, and settings. Standard webhook event codes and optional `additionalData` are configured separately; terminal-management payloads have another structure and need only the Customer Area server/security configuration described by the guide. These backend platform webhooks are distinct from terminal-generated EventNotification and DisplayRequest messages and from an immediate Terminal API payment response.",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 79,
+        "passage": "> This POST lists a TEST `/v3` server but `/v1` links in its 200 example. Its request type list includes `rreq-notification` while its response list instead includes `terminal-api-notification`. The snapshot does not resolve either difference. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 85,
+        "passage": "> This operation lists a Test `/v3` server, but its `200` example resource links use `/v1`. Its request `type` options also omit `terminal-api-notification`, which appears in the response options. The snapshot does not reconcile these differences. [[source-adyen-api-explorer-management-latest-post-companies-companyid-webhooks]]",
+        "scope": [
+          "adyen-2712",
+          "adyen-2717",
+          "adyen-2718",
+          "adyen-2719",
+          "adyen-2720",
+          "adyen-2721",
+          "adyen-2722",
+          "adyen-2723",
+          "adyen-2726"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-api-explorer-terminal-api-latest-overview": "50cfce620b6141980bff5d142d4ea7a37a87db984f6fc0e278c605df9f8c89ac",
+      "source-adyen-api-explorer-terminal-api-latest-post-payment": "c676c53bb9d379aa5095ef6ba379026192f37f6d5b63575595494924a084556e",
+      "source-adyen-api-explorer-terminal-api-latest-post-cardacquisition": "8fd995772787e23b42596a839299d6f8396cc336e98849bf22b735b3decd08e5",
+      "source-adyen-api-explorer-terminal-api-latest-post-storedvalue": "01176d4b4071b4187ca4112d5484525cec46816ee1a18dd0cc46e42297643dd8",
+      "source-adyen-api-explorer-terminal-api-latest-post-reversal": "13f015d6ce73dbdc2c44e5be8a63e99ab51533be1c77146e833a3754c1289a16",
+      "source-adyen-api-explorer-terminal-api-latest-post-reconciliation": "5d02c644636de22aedf135a60b57545118816787e43cf5700c70361130db8e5c",
+      "source-adyen-api-explorer-terminal-api-latest-post-gettotals": "90f2587b8838e084691c3824549ddd08516c1821d6603a6d8faa2b170b56848c",
+      "source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry": "dd1c500d09dae80c5800e0366fab861003df3f8fdfd6bea64f1eac615ea1eb30",
+      "source-adyen-api-explorer-terminal-api-latest-post-diagnosis": "876a82f8ef11b28a1884ee85537a6f16228f5b843c69cdc95d2512af95594d28"
+    },
+    "supplement_sha256": "66a56a535d46d7d64cd2de42c155136a79d3711052f068ef733b909b6acfaa89",
+    "attribution": {}
+  }
+}

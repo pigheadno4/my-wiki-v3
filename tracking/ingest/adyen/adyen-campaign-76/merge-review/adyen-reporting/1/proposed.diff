@@ -1,0 +1,81 @@
+--- wiki/concepts/adyen-reporting.md
++++ wiki/concepts/adyen-reporting.md
+@@ -27,4 +27,18 @@
+ **Balance Platform Payout Report for Platforms.** September mixed report and payout frequencies. December separates daily, weekly or monthly payout sweeps from hourly or daily report generation, or both. The standard columns are included by default on both dates. Platforms can add optional columns such as Payment Method. Hourly filenames use UTC intervals. Check the daily time zone before reconciliation because the December instructions use CEST and the examples use CET. The wiki also finds several rows for one account and currency in both samples despite the one-record description. Booking alone does not prove receipt by the beneficiary bank. See [[source-adyen-docs-platforms-reports-and-fees-payout-report]].
+ 
++> [!warning] Contradiction
++> For Dispute transaction details, Received payment details, Aggregate settlement details and Settlement details, the September 15 guides used **Settings → Report columns → Configure**. December 27 points to **Reports → Reports overview**, then the selected report’s **Column configuration**. Check downstream imports before changing the columns. [[source-adyen-docs-reporting-disputed-transactions]] [[source-adyen-docs-reporting-received-payment-details-report]] [[source-adyen-docs-reporting-settlement-reconciliation-batch-level-aggregate-settlement-details-report]] [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report]]
++>
++> For the Accounts receivable dashboard transaction CSV, September disabled some columns by default, including Installment Reference and Booking Date. December says all columns are enabled by default and users can still change the selection and order. Its table adds Value Date, Transfer ID, Description and BalancePlatform, but its example omits all four headers. Do not infer export defaults from the example. [[source-adyen-docs-reporting-closing-your-fiscal-period-account-receivable-position-dashboard]]
++
++**Time zones.** The September guide directed users to Support without distinguishing environments. The earlier wiki presented that route too broadly. December allows a Merchant admin to change the test account’s time zone in Customer Area. For live, give Support the merchant account name and requested zone. A test change leaves live unchanged. Existing reports stay unchanged. To address possible gaps or overlaps, generate, download and save the reports before the change, repeat afterwards, then merge corresponding files and remove duplicates. [[source-adyen-docs-reporting-time-zone-setting]]
++
++**Automated downloads.** Both captures already warn that migration can affect imports of Received payment details, Interactive payment accounting and Settlement details, including manually downloaded files. December explicitly points to the migration overview to decide whether action is needed. `REPORT_AVAILABLE` can trigger an authenticated download. The earlier wiki generalized the credential warning. Both captures specifically say the API key cannot be restored and separately instruct users to copy the Basic auth password. [[source-adyen-docs-reporting-automatically-get-reports]]
++
++> [!warning] Contradiction
++> **Monthly Payment Processing invoice.** The wiki previously described the processing-fee sum too broadly. Both guides use the Interactive Payment Accounting Report to check fees already deducted from payouts. Reconcile that sum against the deducted subtotal and check the final calculation, including discounts, if it differs from Summary Processing Fees. The wiki also found a conflict in December’s payment-method fee guidance. September’s settled-only instruction recurs there, yet December explicitly includes non-settled Interchange++ authorization scheme fees. Use Settled for the settled component, now including Commission. Check the event-specific instructions for other fees. [[source-adyen-docs-reporting-invoice-reconciliation]]
++
++**Batch reconciliation.** The earlier wiki was too categorical about grouped rows. Read `Num Txs` on each Aggregate Settlement Details entry. The Amex example has a count of one in both captures. December adds checks for discrepancies with acquirer reports, distinguishing direct external-acquirer payments under the merchant’s own agreement from Adyen-acquired transactions. Take any unexplained difference to Support after those checks. [[source-adyen-docs-reporting-settlement-reconciliation-batch-level]]
++
+ ## Sources
+ 
+@@ -233,11 +247,11 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-time-zone-setting]] — 2026-09-15 Adyen guide to report-period time zones, fixed/CET report exceptions, payable-batch-triggered generation, and gap/overlap handling when account time zone changes; generation timing does not prove payment or payout outcome.
+-
+-
+-- [[source-adyen-docs-reporting-invoice-reconciliation]] — 2026-09-15 Adyen guide to matching Payment accounting report transaction costs against a monthly Payment processing invoice, with an exact CET month window, distinct processing/acquiring fee comparisons, rounding caveat, and next-payout invoice-deduction route; it does not prove bank receipt or accounting finality.
+-
+-
+-- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level]] — 2022-modified, 2026-09-15-captured Aggregate Settlement Details workflow for batch-number matching and Settled-entry gross/fee/net totals, preserving multi-row/multi-currency grain and bank-statement comparison boundary.
++- [[source-adyen-docs-reporting-time-zone-setting]] — 2026-12-27 · The 2026-12-27 Adyen reporting guide distinguishes test Customer Area time zone changes from live Support requests and explains report coverage and generation timing.
++
++
++- [[source-adyen-docs-reporting-invoice-reconciliation]] — 2026-12-27 · Adyen’s 2026-12-27 guide explains how to reconcile a monthly Payment Processing invoice using the company-level or individual merchant account Interactive Payment Accounting Report.
++
++
++- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level]] — 2026-12-27 · Adyen’s 2026-12-27 batch-level settlement reconciliation guide explains how merchants use the Aggregate Settlement Details Report to compare payout batches with bank statements and investigate differences from acquirer reports.
+ 
+ 
+@@ -257,5 +271,5 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level-aggregate-settlement-details-report]] — 2026-09-15 Adyen Aggregate settlement details report for payout-batch credits, debits and counts by merchant/store/terminal/method/journal/date, with separate gross/net currencies, fee fields and report time zone; a payout reference is not bank-receipt proof.
++- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level-aggregate-settlement-details-report]] — 2026-12-27 · The 2026-12-27 Adyen Aggregate settlement details report guide covers batch-level settlement reconciliation for company and merchant accounts.
+ 
+ 
+@@ -266,8 +280,8 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-automatically-get-reports]] — 2026-09-15 snapshot of scheduled Customer Area report generation, REPORT_AVAILABLE filename/URL notification, Report service user and authenticated download, optional PGP encryption, and migration warning; notification is not the report file.
+-
+-
+-- [[source-adyen-docs-reporting-closing-your-fiscal-period-account-receivable-position-dashboard]] — 2026-09-15 Accounts receivable dashboard guide for Company/Merchant open positions, scheduled or historical views, distinct receivable/reserve/deposit balances, and dashboard-downloaded transaction CSV; reporting evidence, not bank receipt or accounting finality.
++- [[source-adyen-docs-reporting-automatically-get-reports]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers scheduling Customer Area reports and using REPORT_AVAILABLE to trigger authenticated HTTP GET downloads by the merchant’s integration.
++
++
++- [[source-adyen-docs-reporting-closing-your-fiscal-period-account-receivable-position-dashboard]] — 2026-12-27 · The December 27, 2026 Adyen Accounts receivable dashboard guide covers Company and Merchant open positions and Customer Area transaction CSV downloads, including Adyen for Platforms revenue splits.
+ 
+ 
+@@ -275,5 +289,5 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-disputed-transactions]] — 2026-09-15 Adyen Dispute transaction details report snapshot for entry-level dispute events, distinct payment and dispute references, amount/currency and date meanings, optional dispute indicators, and column-configuration roles; entries do not establish a final financial outcome.
++- [[source-adyen-docs-reporting-disputed-transactions]] — 2026-12-27 · The 2026-12-27 Adyen guide covers generating the daily Dispute transaction details report and its Monthly variant in the Customer Area.
+ 
+ 
+@@ -287,5 +301,5 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-received-payment-details-report]] — 2026-09-15 Adyen Docs snapshot of the Received payment details transaction report for authorised/refused payments, including report grain, authorisation Amount, acquirer response and column-configuration boundaries; it does not evidence settlement.
++- [[source-adyen-docs-reporting-received-payment-details-report]] — 2026-12-27 · Adyen’s 2026-12-27 Received payment details report guide covers transaction details for authorised and refused payments and Customer Area column configuration.
+ 
+ 
+@@ -296,5 +310,5 @@
+ 
+ 
+-- [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report]] — 2026-09-15 Adyen webpage snapshot of merchant-account Settlement details report entry grain, gross/net and fee columns, journal debit/credit meanings, generation roles, and reconciliation limits.
++- [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report]] — 2026-12-27 · Adyen’s 2026-12-27 Settlement details report guide covers merchant-account transaction reconciliation and optional Sales day payout adjustment webhooks.
+ 
+ 

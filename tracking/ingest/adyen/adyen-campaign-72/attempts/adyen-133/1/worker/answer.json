@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Currently, only one disbursement per grant is allowed."
+    },
+    {
+      "line": 52,
+      "text": "If you do not provide `transferInstrumentId`, the funds stay in the balance account."
+    },
+    {
+      "line": 115,
+      "text": "Your user can accept only after you configure the grant, because Adyen determines the required Terms of Service type at that point."
+    },
+    {
+      "line": 117,
+      "text": "Adyen pays out the grant after acceptance and approval."
+    },
+    {
+      "line": 126,
+      "text": "The `SignTermsOfService` action is currently only available for platforms in the merchant cash advance pilot."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen Capital guide puts grant configuration after the user selects a capital offer and before the user accepts the Terms of Service for each business loan or merchant cash advance. Adyen determines the terms type at configuration and pays out after acceptance and approval. Active grant renewal has separate instructions (lines 21, 43, 113–117).",
+  "details": "The platform needs a Capital-enabled Adyen for Platforms integration, a Balance Platform API key with Capital Configuration and Capital Grant Initiation roles, Capital and Transfer webhook subscriptions, and compliance preparations. The user needs getGrantOffers and receiveGrants. Only one disbursement per grant is allowed (lines 29–39).\n\nPOST /grants requires grantAccountId from Adyen and grantOfferId from the selected static offer, including one created from a dynamic offer. Omitting counterparty.balanceAccountId defaults to the account holder’s primary balance account. Without counterparty.transferInstrumentId, funds stay in the balance account. The transfer instrument must belong to the account holder’s legal entity (lines 47–54).\n\nWait for the asynchronous result. Both the response and configured-grant example show Requested with zero balances. Grant updates can report required actions, but SignTermsOfService is limited to merchant cash advance pilot platforms. Transfer receipt, authorization and booking are distinct from the transaction webhook reporting payout (lines 88–111, 125–165, 407).",
+  "change": "Conflict between the 2026-09-15 and 2026-12-27 instructions. On 2026-09-15 the user signed before configuration and a successful request prompted Adyen to initiate a transfer (lines 19, 36–37). On 2026-12-27 the user can accept only after configuration for each business loan or merchant cash advance, and payout follows acceptance and approval (lines 21, 37–39, 113–117). The December guide expands grants.updated to cover status and required-action changes, with SignTermsOfService limited to merchant cash advance pilot platforms (2026-09-15 lines 117–121, 434–460 and 2026-12-27 lines 125–129, 442–468). It adds the static offer ID sources and clarifies that funds remain in the balance account without a transfer instrument ID (2026-09-15 lines 49–52 and 2026-12-27 lines 51–54). The supported-country requirement appears on 2026-09-15 at line 34 and is absent from the 2026-12-27 limitations at line 36. That omission establishes no expansion of eligibility. Integration, credential, capability and webhook prerequisites, one disbursement per grant, asynchronous processing and separate transfer and payout events remain (2026-09-15 lines 27–35, 109–123 and 2026-12-27 lines 29–36, 111, 125–131).",
+  "caption": "The 2026-12-27 Adyen Capital guide covers POST /grants configuration, subsequent Terms of Service acceptance and payout updates for business loans and merchant cash advances.",
+  "answers": [
+    "After the user selects a capital offer, the platform configures the grant with POST /grants using the Adyen grant account ID and the selected static offer ID, including an ID obtained by converting a dynamic offer. The platform needs the specified Capital integration, API roles, webhook subscriptions and compliance preparations, and the user needs getGrantOffers and receiveGrants. Only one disbursement per grant is allowed. The primary balance account is the default when balanceAccountId is omitted, and funds stay in the balance account without transferInstrumentId (2026-12-27 lines 29–39, 47–54). The user must accept terms after configuration for each business loan or merchant cash advance. Payout requires acceptance and approval. Only merchant cash advance pilot platforms have the SignTermsOfService action (2026-12-27 lines 113–117, 125–126). Wait for the asynchronous result. balancePlatform.grants.created reports configuration, transfer events report receipt, authorization or booking, and balancePlatform.transaction.created reports payout. A grants.updated event alone cannot establish repayment because it also covers other changes (2026-12-27 lines 99–111, 125–135, 442–468). The authorization prose says authorized while the test payload says authorised. Positive 2025 incoming transfers and a negative payout example with 2023 booking and creation dates and a 2025 value date cannot establish a matched payment or bank receipt (2026-12-27 lines 178–198, 232–245, 319–341, 405–438).",
+    "The 2026-09-15 guide required signing before the grant request and described transfer initiation after a successful request (lines 19, 36–37). The 2026-12-27 guide requires configuration first because Adyen determines the terms type then. Each business loan or merchant cash advance requires user acceptance, and payout follows acceptance and approval (lines 21, 37–39, 115–117). December adds static offer ID sourcing, explains the effect of omitting transferInstrumentId and expands grants.updated to include required-action changes. Only the SignTermsOfService action is restricted to merchant cash advance pilot platforms (2026-09-15 lines 49–52, 117–121 and 2026-12-27 lines 51–54, 125–129). The platform and user prerequisites, single-disbursement limit, primary balance account default and asynchronous webhook flow remain. December’s omission of September’s explicit country condition does not establish broader availability. Neither a Requested response nor a booked transfer proves payout to a particular user (2026-09-15 lines 27–35, 49, 97–121 and 2026-12-27 lines 29–36, 51, 99–111, 125–129, 150–164, 312, 407)."
+  ]
+}

@@ -1,0 +1,81 @@
+--- wiki/concepts/adyen-issuing.md
++++ wiki/concepts/adyen-issuing.md
+@@ -30,4 +30,11 @@
+ > **US onboarding.** The September 15 and December 27 verification guides both say existing Adyen for Platforms or Issuing integrations have no additional requirements. December also specifies a US Customer Identification Program disclosure for all financial products. For US users outside hosted onboarding, present the disclosure before collecting any personal information. If the disclosure shares a location with those fields, put it first. Adyen checks the onboarding flow. The general statement does not waive this specific requirement. [[source-adyen-docs-issuing-verification-requirements]]
+ 
++> [!warning] Contradiction
++> In the Balance Platform v2 TEST references, the September 15 creation tables and November 3 single-rule read, update and delete tables allowed `enforceSCA` only for `requestType` set to `authentication`. December 27 also allows `authorization`. The references retain the 3D Secure prompt on a rule match with that outcome and decline on authentication failure or timeout. A returned configuration does not establish a particular card transaction’s outcome. [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]]
++>
++> The lists for a balance platform, account holder and payment instrument (November 2) and a payment instrument group (November 3) show the same expansion on December 27 and add `limitUsage` to the types. These documentation dates do not establish rollout timing. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
++
++For authorized card users, the November wiki overstated the ID distinction. Both November 2 and December 27 name the path parameter `paymentInstrumentId` and describe the returned IDs as legal entity IDs. Neither specifies cross-resource constraints on account-holder or balance-account IDs. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]]
++
+ ## Sources
+ 
+@@ -80,5 +87,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST PATCH reference for an existing transaction rule; status-only changes retain other fields, while other updates remove omitted parameters. A 200 response is configuration readback, not transaction-outcome proof.
++- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference covers updating an existing transaction rule by ID through PATCH /transactionRules/{transactionRuleId}.
+ 
+ 
+@@ -86,14 +93,14 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — 2026-11-03-captured Balance Platform API v2 TEST GET for rules associated with a payment instrument group; returned configuration and status do not prove rule evaluation or transaction outcome.
+-
+-> [!warning] Contradiction
+-> This source's response table describes `ruleRestrictions` as containing one or more condition objects, while its `bypass` description instructs an empty object with `overridesRule`. The GET reference does not resolve valid bypass input. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
+-
+-
+-- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST DELETE reference for one transaction rule by path ID; 200 includes a rule representation, while propagation, future rule evaluation and payment outcomes are not established.
+-
+-
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST GET for one transaction rule's configuration; the bypass restriction wording conflicts within the schema, and readback does not prove rule evaluation or a transaction outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference documents GET /paymentInstrumentGroups/{id}/transactionRules for retrieving group rules and omits the bypass-specific instructions documented on 2026-11-03.
++
++> [!warning] Contradiction
++> The November 3 wiki overstated the ambiguity in the payment instrument group GET reference. Its general `ruleRestrictions` description called for one or more conditions, but its specific `bypass` instruction required the overridden rule ID in `overridesRule` and an empty `ruleRestrictions` object. December 27 retains the optional override field and general description but drops that specific instruction. Neither GET reference establishes valid write inputs or a change in runtime enforcement. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
++
++
++- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference covers DELETE /transactionRules/{transactionRuleId} for deleting one transaction rule by ID.
++
++
++- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /transactionRules/{transactionRuleId} for retrieving one transaction rule’s configuration.
+ 
+ 
+@@ -110,5 +117,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET for rules associated with a payment instrument and their scoped configuration, with conflicting bypass restriction wording; list readback does not prove rule evaluation or a transaction outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{id}/transactionRules for retrieving rule configurations associated with a payment instrument.
+ 
+ 
+@@ -131,5 +138,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST GET for legal-entity IDs of authorized users linked to a card payment instrument; readback does not prove card activation, verification or transaction outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{paymentInstrumentId}/authorisedCardUsers for retrieving the legal entity IDs of a card’s authorized users.
+ 
+ 
+@@ -143,5 +150,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET reference for account-holder transaction-rule readback, returned rule scope/conditions/status and generic-error sample caveat; readback is not rule activation or transaction outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes GET /accountHolders/{id}/transactionRules for retrieving an account holder’s associated transaction rules.
+ 
+ 
+@@ -149,5 +156,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET reference for listing a platform's transaction rules; the response is rule configuration/state, not proof of rule execution or payment outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balancePlatforms/{id}/transactionRules for listing a balance platform’s transaction rule configurations.
+ 
+ 
+@@ -200,5 +207,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — 2026-09-15-captured Balance Platform API v2 TEST POST transaction-rule reference for scoped conditions, intervals and outcomes; schema also lists bank-transfer request type, and creation does not prove a transaction result.
++- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes how a platform creates scoped transaction rules through POST /transactionRules.
+ 
+ 

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 50,
+      "text": "By default, the shopper has five days to complete the payment."
+    },
+    {
+      "line": 114,
+      "text": "use the `BoletoComponent` class."
+    },
+    {
+      "line": 201,
+      "text": "`action.type`: **voucher**."
+    },
+    {
+      "line": 360,
+      "text": "In the test environment, you can simulate a Boleto payment by promoting the pending payment to a sale."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Boleto Bancário, an offline payment method, to an existing Android Components integration using Sessions or Advanced flow. It covers the Android Component, flow-specific server requests, voucher handling and reconciliation testing (lines 17–27, 174–194, 342–374).",
+  "details": "For either flow, add Boleto Bancário in your Customer Area before beginning. Sessions requires an existing Sessions Android Components integration and Checkout API v68 or later. Advanced requires an existing Advanced Android Components integration configured to handle the additional `voucher` action (lines 31–37, 194–202).\n\nUse `BoletoComponent`. With Jetpack Compose, import both the `boleto` and `components-compose` modules and use a distinct Component key for each screen or payment session. Generate a new key when resetting the Component. Without Compose, the examples import `boleto` and attach the Component to a view. Sessions obtains the payment method from `checkoutSession`, while Advanced selects it from the `/paymentMethods` response. The submit button is visible by default and the email-copy controls are hidden by default (lines 65–172, 206–315).\n\nSend `shopperName` with first and last names, `billingAddress` and the shopper’s CPF or CNPJ in `socialSecurityNumber` in `/sessions` for Sessions or `/payments` for Advanced. Advanced also requires `paymentMethod.type` set to `boletobancario` (lines 41–49, 319–328).\n\nThe optional payment due date is `deliverAt` for Sessions and `deliveryDate` for Advanced. Use ISO 8601 in UTC. The shopper has five days by default and can pay on the next working day if the due date falls on a weekend or national holiday. Optional `shopperEmail` is used to send a copy of the payment form. If you supply `shopperStatement`, state that you do not accept payments above or below the original amount or after the due date. An empty statement receives default Portuguese instructions, including processing the order only after payment confirmation and an amount match (lines 50–61, 329–340).\n\nThe Advanced `/payments` response includes `PresentToShopper`, a PSP reference and a `voucher` action with the PDF download link, expiry, issuing bank, barcode reference and amount due. The voucher is payment information and does not establish that the shopper has paid (lines 342–358).\n\nFor either flow, simulate payment and test reconciliation in the test Customer Area under Payments > Offers. Select the pending Boleto’s PSP reference and choose Promote this offer to a sale. Pending and expired Boletos appear under Offers. Paid Boletos, including manually promoted test offers, appear under Payments > Payment list. Before accepting live payments, submit a Boleto Bancário request in the live Customer Area (lines 174–192, 356–374).",
+  "change": "The December 27 Android Components guide specifies Checkout API v68 or later for Sessions. The Advanced requirements specify voucher-action handling and give no Checkout API minimum. The two flows also use different due-date fields (lines 31–37, 50, 194–202, 329).",
+  "caption": "Adyen’s Boleto Bancário Android Component guide covers Sessions and Advanced integration, offline vouchers and reconciliation testing.",
+  "answers": [
+    "You can add Boleto Bancário to an existing Android Components integration after adding the method in your Customer Area. For Sessions, use Checkout API v68 or later and send the shopper’s first and last names, billing address and CPF or CNPJ in `/sessions`. For Advanced, configure handling for `action.type` equal to `voucher` and send those shopper details plus `paymentMethod.type` equal to `boletobancario` in `/payments`. The Advanced requirements do not specify the Sessions API minimum. Use `BoletoComponent` in the Android app. Before accepting live payments, submit a request for Boleto Bancário in the live Customer Area. The guide does not establish approval for a particular account (December 27, 2026, lines 17–37, 41–49, 112–114, 192–202, 253–255, 319–328, 374).",
+    "For Boleto Bancário on Android Components, do not treat the Advanced `/payments` result `PresentToShopper` as confirmation of payment. It returns a voucher with the amount due and payment instructions. Boleto is offline, and the default shopper statement says the order will be processed only once payment is confirmed and the paid amount matches the amount due. In either flow, the shopper has five days by default and may pay the next working day when the due date falls on a weekend or national holiday. To test reconciliation, select the pending Boleto’s PSP reference under Payments > Offers in the test Customer Area and promote the offer to a sale. It then appears in the Payment list alongside paid Boletos. Pending and expired Boletos remain under Offers. This simulation does not establish a live payment, and the guide does not identify a live confirmation webhook (December 27, 2026, lines 50–61, 174–192, 329–354, 356–374)."
+  ]
+}

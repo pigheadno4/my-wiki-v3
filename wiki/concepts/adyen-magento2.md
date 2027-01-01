@@ -39,9 +39,18 @@ Adyen recommends extending the plugin through documented extension points. Editi
 
 The standard retained capsule is checkout-focused. For rough questions about other module areas, use the retained manifest first; detailed questions outside the assigned evidence should trigger a focused temporary clone or approved supplement.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Adobe Commerce v11.0.0 release notes
+> The September notes said the Multishipping Billing template stopped setting `window.customerData`. December says it still sets that global and existing readers continue to work, while the plugin reads email, gender and date of birth from `window.checkoutConfig.customerData`. This corrects the earlier wiki warning for the same release. A documentation revision alone cannot date a deployment or change the repository snapshot. [[source-adyen-docs-plugins-release-notes]]
+
+The October 16 wiki summary incorrectly made a payment method request mandatory. Both captures describe an option to request payment methods for the whole merchant account. December also allows requests for selected stores when the account has stores. A request does not establish approval. [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]]
+
+Before enabling payment methods in Adobe Commerce, add them in Customer Area. For MOTO, obtain a MOTO merchant account before configuring MOTO in Adobe Commerce. December specifies entering `MOTO transactions` as the reason when requesting that account in Customer Area. Match phone settings for PayPal Express. Both captures specifically warn about order creation when Adobe Commerce requires a phone number and PayPal Express omits it because PayPal Business makes it optional. [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]]
+
 ## Related
 
-- [[source-adyen-docs-plugins-release-notes]] — 2019–2026 captured cross-plugin release chronology; Adobe Commerce v10/v11 and separate Express/Hyvä entries provide version-specific migration and breaking-change locators, with technical minor/patch details routed to GitHub.
+- [[source-adyen-docs-plugins-release-notes]] — 2026-12-27 · Adyen’s December 27, 2026 release notes cover Adobe Commerce and its Express and Hyvä modules, Salesforce SFRA and Composable Storefront migrations, NetSuite Payments and Reconciliation Bundles, and Cegid Retail Y2 CPOS fixes.
 
 
 - [[source-adyen-docs-plugins-adobe-commerce-upgrade]] — 2026-09-15-captured default/customized `adyen/module-payment` Composer, database-upgrade and cache-flush procedure with custom-code compatibility checks; target-major prerequisites remain in the separate migration guide.
@@ -77,10 +86,10 @@ The standard retained capsule is checkout-focused. For rough questions about oth
 - [[source-adyen-docs-plugins-adobe-commerce-set-up-the-plugin-in-adobe-commerce]] — 2024-modified, 2026-09-15-captured Adobe Commerce plugin install/configuration guide for Composer/module setup, cron or queue processing, automated/manual credentials, destructive reconfiguration, capture and webhook order-status settings; no installed-package or live-outcome proof.
 
 
-- [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]] — 2024-modified, 2026-09-15-captured Adobe Commerce Standard/Headless method-country support matrix and merchant-account request route, with Trustly country and express-module qualifications; no exact package version or merchant eligibility proof.
+- [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]] — 2026-12-27 · The 2026-12-27 Adobe Commerce guide covers Standard and Headless support by market and explains how merchants can request payment methods for their whole merchant account or, if it has stores, for selected stores.
 
 
-- [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]] — 2025-modified, 2026-09-15-captured Adobe Commerce payment-method configuration guide for Customer Area prerequisite, card/alternative/headless/express settings, admin-order roles and Giving; configuration is not payment or capture proof.
+- [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]] — 2026-12-27 · The 2026-12-27 Adyen Adobe Commerce plugin guide covers checkout payment-method configuration and admin orders using Pay by Link or MOTO.
 
 
 - [[source-adyen-docs-plugins-adobe-commerce-headless-integration]] — Adyen Adobe Commerce headless PWA guide captured 2026-09-15 (metadata last modified 2024), covering REST and plugin-v8.2.0+ GraphQL checkout, shopper actions, conditional gift-card/token flows, and version-specific field/security cautions; examples do not prove a live payment.

@@ -2,7 +2,7 @@
 title: "Braintree"
 type: company
 tags: [braintree, payments, checkout, graphql, javascript-sdk, node-js-sdk, php-sdk, ruby-sdk, android-sdk, ios-sdk, popup-bridge, webview, card-brand-detection, input-formatting, uuid, secure-random, developer-tooling, github-actions]
-source_count: 797
+source_count: 877
 ---
 
 ## Overview
@@ -11,9 +11,92 @@ Braintree is represented in this wiki by seventeen independently tracked reposit
 
 ## Website Documentation
 
-780 independently reviewed website sources complement the seventeen repository
+860 independently reviewed website sources complement the seventeen repository
 sources. Their collected documentation scope remains separate from exact-SHA
 implementation evidence:
+
+### December 2026 website guides and API references (B48)
+
+- [[source-braintree-docs-guides-3d-secure-step-by-step-integration-javascript-v3]] - 2026-12-26 · JavaScript v3 3DS integration with Hosted Fields (SDK 3.92.0 or higher) and server-side GraphQL lookup requiring device data and potentially consuming the payment method
+- [[source-braintree-docs-guides-ach-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 ACH Direct Debit guide for eligible merchants outside Drop-in UI, covering required checkout mandates, client tokenization and server-side vaulting and verification before charging
+- [[source-braintree-docs-guides-apple-pay-client-side-javascript-v3]] - 2026-12-26 · Braintree Apple Pay web integration with JavaScript v3 (3.4.0+), merchant validation, server nonce handoff, required MPAN support for Visa recurring payments and Safari 16.5+ limits on recurring, automatic reload and deferred requests
+- [[source-braintree-docs-guides-client-sdk-setup-javascript-v3]] - 2026-12-26 · JavaScript v3 client setup guide comparing Drop-in and custom Hosted Fields, with required client loading, optional payment components and guidance to update each component
+- [[source-braintree-docs-guides-disputes-evidence-requirements-node]] - 2026-12-26 · Unversioned Node.js dispute evidence guide for merchants with Control Panel dispute access, covering reason codes, evidence categories and required finalization before the reply-by date
+- [[source-braintree-docs-guides-drop-in-setup-and-integration-javascript-v3]] - 2026-12-26 · JavaScript v3 Web Drop-in setup, PayPal Vault and Checkout, wallet prerequisites, Venmo redirect risks and nonce submission to the server. Migrate to the Braintree JavaScript SDK before support ends and payment processing may be suspended starting October 1, 2027
+- [[source-braintree-docs-guides-fxaas-overview]] - 2026-12-26 · FXaaS overview for eligible UK and EU merchants with Braintree approval and an FXaaS contract, covering access by request, expiring SDK or GraphQL quotes and SDK transaction submission
+- [[source-braintree-docs-guides-fxaas-integration-node]] - 2026-12-26 · Node.js FXaaS server integration for eligible UK and EU merchants with a signed contract and activated account, covering quote reuse, settlement rate risk and sandbox limits
+- [[source-braintree-docs-guides-fxaas-reference]] - 2026-12-26 · FXaaS presentment and settlement currencies, conversion rules, account and country restrictions, and required EUR use for all transactions involving Bulgaria
+- [[source-braintree-docs-guides-google-pay-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 custom Google Pay web integration covering the SDK 3.40.0 minimum for Google Pay v2, HTTPS and merchant ID requirements, browser readiness and nonce handoff to the server
+- [[source-braintree-docs-guides-hosted-fields-setup-and-integration-javascript-v3]] - 2026-12-26 · JavaScript v3 Hosted Fields setup and card tokenization guide covering nonce handoff to the server, tokenization errors and recommended verification when vaulting, with a 3.147.0 sample and 3.92.1 API references
+- [[source-braintree-docs-guides-local-payment-methods-client-side-custom-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 custom local payment checkout, required webhooks and mobile app fallback, redirects from 3.111.0 and iframe redirects from 3.115.0 with domain registration in both sandbox and production
+- [[source-braintree-docs-guides-paypal-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 guide to PayPal SDK v5 and v6 checkout, vaulting and billing agreements, with a required client token for v6 and transaction eligibility checks for Pay Later
+- [[source-braintree-docs-guides-paypal-paypal-credit-javascript-v3]] - 2026-12-26 · Deprecated Braintree JavaScript v3 PayPal Credit guide for eligible merchants using Vault or Checkout, superseded by Pay Later Offers. SDK minimum 3.14.0, examples 3.90.0 or later
+- [[source-braintree-docs-guides-paypal-vault-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 PayPal Vault guide with SDK 3.90.0+ examples, consent and nonce handling, and required device data collection for non-recurring transactions from Vault records
+- [[source-braintree-docs-guides-unionpay-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 guide to the deprecated UnionPay integration, credit card processing through Discover, customer network choice and enrollment before tokenization with or without Hosted Fields
+- [[source-braintree-docs-guides-venmo-client-side-javascript-v3]] - 2026-12-26 · Braintree Venmo JavaScript v3 custom checkout guide covering mobile return limitations, desktop flows from 3.88.4, multi-site profile selection, single-use vaulting restrictions and 3.96.1 requirements for address collection and purchase amounts, with `totalAmount` optional for vaulting alone
+- [[source-braintree-docs-reference-request-dispute-add-file-evidence-node]] - 2026-12-26 · Unversioned Braintree Node.js request reference for merchants with Control Panel dispute access to attach an `EVIDENCE_DOCUMENT` upload to an open dispute, including compelling evidence categories and file size limits
+- [[source-braintree-docs-reference-request-report-transaction-level-fees-node]] - 2026-12-26 · Unversioned Braintree Node.js Transaction Level Fees report request reference covering the required disbursement date and default merchant account when `merchantAccountId` is omitted
+- [[source-braintree-docs-reference-request-transaction-update-details-node]] - 2026-12-26 · Unversioned Braintree Node.js transaction update request reference covering the required `transactionId`, eligibility limited to `submitted_for_settlement`, dynamic descriptor enablement and PayPal invoice number uniqueness
+- [[source-braintree-docs-reference-response-add-on-node]] - 2026-12-26 · Node.js server-side Add On response reference for billing cycle increments on successful application and fields that are always null depending on subscription attachment
+- [[source-braintree-docs-reference-response-address-node]] - 2026-12-26 · Unversioned Braintree Node.js server-side Address response reference for Create, Find and Update, including the 50-address limit per Vault customer and the `phoneNumber` deprecation notice recommending `international_phone` where the response map is named `internationalPhone`
+- [[source-braintree-docs-reference-response-discount-node]] - 2026-12-26 · Node.js server-side `Discount` response reference for `Discount: All`, including how successful application increments `currentBillingCycle` and which fields are always null depending on subscription attachment
+- [[source-braintree-docs-reference-response-document-upload-node]] - 2026-12-26 · Unversioned Braintree Node.js server-side Document Upload response reference for `Document Upload: Create`, including file deletion after the date in `expiresAt`
+- [[source-braintree-docs-reference-response-paypal-account-node]] - 2026-12-26 · Unversioned Node.js PayPal Account response reference covering third-party payment details and when a declined PayPal transaction leaves `email` unpopulated for a payment method not previously vaulted
+- [[source-braintree-docs-reference-response-plan-node]] - 2026-12-26 · Node.js server-side Plan response reference for All, Create, Find and Update, including billing intervals and API overrides of subscription plan details for trial duration unit and trial period
+- [[source-braintree-docs-start-hello-client-javascript-v3]] - 2026-12-26 · JavaScript v3 client setup with Drop-in 1.48.0, server-generated client tokens and nonce submission. Migrate to the Braintree JavaScript SDK following Drop-in deprecation on October 1, 2026. Support ends October 1, 2027, when payment processing may be suspended at any time
+- [[source-braintree-docs-start-tutorial-hosted-fields-node]] - 2026-12-26 · JavaScript 3.147.0 Hosted Fields and Node.js/Express sandbox tutorial for a $10 sale with submission for settlement, with an unspecified Node SDK version and outdated test data
+- [[source-braintree-graphql-integration-guides-paypal-checkout-with-vault]] - 2026-12-26 · Braintree GraphQL PayPal checkout-with-vault guide for immediate payment and future reuse with `requestBillingAgreement: true`, including conflicting charge mutation and response examples
+- [[source-braintree-graphql-integration-guides-paypal-features-app-switch]] - 2026-12-26 · Braintree GraphQL PayPal App Switch guide for native apps and mobile web, including US merchant web fallback, verified native links and approval checks before vaulting or charging
+- [[source-braintree-graphql-integration-guides-paypal-one-time-payments]] - 2026-12-26 · Braintree GraphQL guide to PayPal one-time payments without vaulting, covering redirect and unversioned `braintree.paypalCheckout` button tokenization, distinct risk IDs and capture through `chargePaymentMethod`
+- [[source-braintree-graphql-integration-guides-paypal-overview]] - 2026-12-26 · Braintree GraphQL APIs-only PayPal guide covering single-use tokens, one-time and recurring payments, vaulting with or without an immediate payment, and same-country sandbox linking
+- [[source-braintree-graphql-integration-guides-paypal-recurring-payments]] - 2026-12-26 · Braintree GraphQL guide to PayPal recurring billing agreements, prior vaulting and payer approval, with a conflicting one-time payment example
+- [[source-braintree-graphql-integration-guides-paypal-risk-fraud-management]] - 2026-12-26 · Braintree GraphQL guide to passing `clientMetadataId` for PayPal risk evaluation when saving or charging a payment method and supplying device data except for recurring transactions initiated from Vault records
+- [[source-braintree-graphql-integration-guides-paypal-test-go-live]] - 2026-12-26 · Braintree GraphQL PayPal testing and go-live guide covering linked sandbox testing for end-to-end checks, mock incompatibility with JavaScript v3 PayPal Checkout, and real charges and applicable fees on settled production tests
+- [[source-braintree-graphql-integration-guides-paypal-transaction-management]] - 2026-12-26 · Braintree GraphQL PayPal guide to immediate capture and settlement after a successful `chargePayPalAccount` call, authorization without immediate capture, partial captures for multiple shipments and conditional seller protection
+- [[source-braintree-graphql-integration-guides-paypal-vaulted-payments]] - 2026-12-26 · Braintree GraphQL guide to payer-approved PayPal vaulting without an immediate charge and later server-side payments using the vaulted ID, with conflicting tokenization inputs in the instructions and example
+- [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-frequently-asked-questions]] - 2026-12-26 · Braintree monitoring FAQ covering chargeback ratios, fines and exit after one compliant month for Visa VAMP or three consecutive months below applicable thresholds for Mastercard ECP or EFM
+- [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-mastercard-programs-excessive-chargeback-program]] - 2026-12-26 · Mastercard Excessive Chargeback Program guide covering monthly merchant account count and ratio thresholds, fine extensions and the three consecutive months below ECM thresholds required for exit
+- [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-mastercard-programs-excessive-fraud-merchant-program]] - 2026-12-26 · Mastercard Excessive Fraud Merchant Program global and Australian flagging criteria, fine extensions and three consecutive months below thresholds for exit
+- [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-visa-programs-visa-dispute-monitoring-program]] - 2026-12-26 · Visa Acquirer Monitoring Program guide covering portfolio fines, merchant enumeration and differing VAMP ratios of 1.50% in the main list and 2.20% in the FAQ for an unflagged acquirer BID
+- [[source-braintree-articles-risk-and-security-card-brand-monitoring-programs-visa-programs-visa-fraud-monitoring-programs]] - 2026-12-26 · Visa Secure Excessive Fraud Program guide covering both monthly 3DS thresholds, loss of liability shift protection at Standard and three consecutive months below Standard to exit
+- [[source-braintree-docs-guides-3d-secure-3ri-android-v5]] - 2026-12-26 · Android v5 initial 3DS setup and merchant-initiated authentication via Java SDK 3.35+, .NET SDK 5.26.0+ or GraphQL, with recurring 3RI limited to Mastercard
+- [[source-braintree-docs-guides-3d-secure-3ri-javascript-v3]] - 2026-12-26 · JavaScript v3 customer authentication and subsequent 3RI via Java SDK 3.35+, .NET SDK 5.26.0+ or GraphQL only, with MasterCard-only recurring 3RI and CAVV reuse restrictions
+- [[source-braintree-docs-guides-3d-secure-applying-3ds-to-transactions-and-verifications-node]] - 2026-12-26 · Node.js 3DS sales, verifications and recurring payments, including the authentication ID required with a CVV-only nonce and bypass and skip statuses that do not trigger rejection when 3DS is required
+- [[source-braintree-docs-guides-3d-secure-authentication-insight-android-v5]] - 2026-12-26 · Android v5 Authentication Insight guide for card tokenization and vaulted payment methods, including when `psd2` requires 3D Secure for the supplied nonce and merchant account
+- [[source-braintree-docs-guides-3d-secure-authentication-insight-javascript-v3]] - 2026-12-26 · JavaScript v3 Authentication Insight guide for requesting SCA scope during Hosted Fields tokenization or server-side nonce creation for vaulted methods and identifying when `psd2` requires 3D Secure for the nonce and merchant account
+- [[source-braintree-docs-guides-3d-secure-onboarding]] - 2026-12-26 · 3D Secure onboarding guide covering automatic sandbox enablement for all merchants, nonautomatic production enablement without regional qualification, eligibility checks and setup confirmation
+- [[source-braintree-docs-guides-3d-secure-step-by-step-integration-android-v5]] - 2026-12-26 · Android v5 3DS integration guide covering client challenge handling and server GraphQL lookup that requires device data and may consume the payment method
+- [[source-braintree-docs-guides-3d-secure-step-by-step-integration-ios-v7]] - 2026-12-26 · iOS v7 3DS integration with required `onLookupComplete` and `next()` to continue, mandatory server lookup device data and CocoaPods migration for updates beyond 7.13.1
+- [[source-braintree-docs-guides-3d-secure-testing-node]] - 2026-12-26 · Node.js 3DS sandbox guide covering test cards by brand, lookup and challenge outcomes, soft decline simulation and the required `dataOnlyRequested` flag for Mastercard data-only success
+- [[source-braintree-docs-guides-apple-pay-decrypted-server-side-node]] - 2026-12-26 · Node.js guide to decrypted Apple Pay transactions requiring ECI when present, with vaulting without tokenization limited to Python SDK `Customer.create` and `Customer.update`
+- [[source-braintree-docs-guides-apple-pay-server-side-node]] - 2026-12-26 · Braintree Apple Pay Node.js server guide covering nonce-based transaction creation after user authorization, client device data and vaulting limited to supported use cases
+- [[source-braintree-docs-guides-drop-in-overview-android-v5]] - 2026-12-26 · Drop-in overview on the Android v5 documentation path. Android SDK v5 excludes Drop-in UI. See the Hello Client guide for the v4 setup route and the migration warning.
+- [[source-braintree-docs-guides-drop-in-overview-ios-v7]] - 2026-12-26 · Drop-in overview for iOS v7 excludes v7 support, directs Drop-in users to the v5 guide and calls for migration to the Braintree iOS SDK before Drop-in support ends October 1, 2027
+- [[source-braintree-docs-guides-drop-in-overview-javascript-v3]] - 2026-12-26 · JavaScript v3 Drop-in overview covering checkout setup, nonce handoff, Finnish payment method ordering and migration to the Braintree JavaScript SDK before support ends October 1, 2027
+- [[source-braintree-docs-guides-hosted-fields-overview-android-v5]] - 2026-12-26 · Android v5 Hosted Fields overview limits Hosted Fields to JavaScript, directs Android developers to Card Fields and requires the PayPal privacy disclosure at or before collection
+- [[source-braintree-docs-guides-hosted-fields-overview-ios-v7]] - 2026-12-26 · iOS v7 Hosted Fields overview limits Hosted Fields to JavaScript, directs iOS developers to Card Fields and requires merchants to present their privacy notice to buyers at or before collection
+- [[source-braintree-docs-guides-hosted-fields-overview-javascript-v3]] - 2026-12-26 · JavaScript v3 Hosted Fields overview covering iframe hosting for SAQ A eligibility, Drop-in comparison and the required PayPal privacy notice to buyers at or before collection
+- [[source-braintree-docs-guides-paypal-features-app-switch-android-v5]] - 2026-12-26 · Braintree Android v5 PayPal App Switch guide for US merchants using Pay Now, covering buyer eligibility, web fallback, App Link return requirements and production enablement through PayPal support
+- [[source-braintree-docs-guides-paypal-features-app-switch-ios-v7]] - 2026-12-26 · Braintree iOS v7 PayPal App Switch guide for US merchants covering one-time Pay Now, saved payments, saving with purchase and web fallback, excluding one-time Continue
+- [[source-braintree-docs-guides-paypal-features-app-switch-javascript-v3]] - 2026-12-26 · Braintree PayPal App Switch availability guide for JavaScript v3, excluding web integrations and limiting support to native iOS and Android apps integrated with Braintree mobile SDKs
+- [[source-braintree-docs-guides-paypal-overview-android-v5]] - 2026-12-26 · Braintree Android v5 PayPal overview comparing one-time, vaulted and recurring payments, with guidance to migrate from Drop-in to the Braintree Android SDK before support ends October 1, 2027 and processing may be suspended
+- [[source-braintree-docs-guides-paypal-overview-ios-v7]] - 2026-12-26 · Braintree PayPal iOS v7 guide to one-time, vaulted and recurring payments, with Drop-in migration guidance before support ends and processing may be suspended from October 1, 2027
+- [[source-braintree-docs-guides-paypal-overview-javascript-v3]] - 2026-12-26 · Braintree PayPal JavaScript v3 overview comparing one-time checkout without storage, vaulted purchases, upfront recurring billing authorization and automatic vaulting when the first payment is complete
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-additional-options-node]] - 2026-12-26 · Braintree Node.js reference for server-side PayPal Order payment method options, including the fixed tokenization currency and capture invoice numbers that must be unique within the PayPal business account
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-client-side-android-v5]] - 2026-12-26 · Braintree PayPal Order client guide for Android v5 covering nonce handoff to the merchant server for payment method association, country support and currency presentment, with no Android code or nonce creation steps
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-client-side-ios-v7]] - 2026-12-26 · Braintree PayPal Order client guide for the iOS v7 route, covering Swift `.order` intent and server-side nonce association, with v6 setup linked and Swift sample compatibility with v7 unverified
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 PayPal Order guide for select merchants, with SDK 3.90.0+ examples showing how to match order intent and currency and pass the nonce to the server
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-overview-android-v5]] - 2026-12-26 · Braintree PayPal Order overview for Android v5 covering limited access for select merchants, validation without a funds hold, separate authorization and settlement, and forfeiture of uncaptured funds after 90 days
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-overview-ios-v7]] - 2026-12-26 · Braintree iOS v7 PayPal Order overview for select merchants, covering validation without a funds hold, separate authorization and settlement, and forfeiture of uncaptured funds after 90 days
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-overview-javascript-v3]] - 2026-12-26 · Braintree PayPal Order overview for JavaScript v3 covering limited-release Checkout access for select merchants, the client-side Vault flow exclusion and separate server-side customer association, separate authorization and settlement, capture limits and forfeiture after 90 days
+- [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-testing-go-live-node]] - 2026-12-26 · Braintree PayPal Order Node.js guide to linked sandbox testing, avoiding declines from using the merchant’s own PayPal business account as the test customer, choosing a designated API user for production and testing with real payment methods that incur debits and fees upon settlement
+- [[source-braintree-docs-reference-general-proxy-servers-node]] - 2026-12-26 · Unversioned Braintree Node.js server SDK guide stating that proxy configuration is unavailable in the Node SDK
+- [[source-braintree-docs-reference-general-validation-errors-overview-node]] - 2026-12-26 · Unversioned Braintree Node.js server SDK guide to validation error hierarchy, attribute and base errors, and zero-based add-on and discount error lookup by request order, with a Ruby link for error result objects
+- [[source-braintree-docs-start-go-live-node]] - 2026-12-26 · Braintree Node.js go-live guide covering production server setup, a gateway example described in the capture as using the latest Node SDK without a numeric version, unchanged client configuration for server-issued client tokens and real debits and fees on settled production tests
+- [[source-braintree-docs-start-hello-client-android-v5]] - 2026-12-26 · Android v5 client setup guide excluding Drop-In UI, directing developers to v4 setup documentation and covering certificate upgrades and Drop-in migration deadlines
+- [[source-braintree-docs-start-hello-client-ios-v7]] - 2026-12-26 · Braintree iOS v7 client setup guide excluding Drop-In UI, pointing to iOS v5 setup documentation and directing Drop-in SDK users to migrate to the Braintree iOS SDK
+- [[source-braintree-docs-start-hello-server-node]] - 2026-12-26 · Unversioned Braintree Node.js server setup guide covering client token generation, nonce-based sales with client device data and sandbox testing before live processing
+- [[source-braintree-in-person-post-launch-activities-reader-management-system-rms-available-in-beta-only]] - 2026-12-26 · Braintree In-Person limited-beta Reader Management System guide covering the required Control Panel role permission, location management, reader pairing and firmware update initiation
 
 ### Remaining SDK routes, availability and response references (C46)
 
@@ -102,7 +185,7 @@ implementation evidence:
 - [[source-braintree-docs-guides-local-payment-methods-wechat-pay]] - Braintree WeChat Pay Local Payment Method
 - [[source-braintree-docs-guides-masterpass-configuration]] - Braintree Masterpass Configuration
 - [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-eligibility]] - Braintree PINless Debit Optimized Debit Routing Eligibility
-- [[source-braintree-docs-guides-paypal-mobile-checkout-ios-v7]] - Braintree PayPal Mobile Checkout - iOS v7 Route
+- [[source-braintree-docs-guides-paypal-mobile-checkout-ios-v7]] - 2026-12-26 · PayPal Mobile Checkout eligibility for custom client integrations on Android v4.13+ and iOS v5.11+, regional web fallback and Drop-in UI and JavaScript exclusions
 - [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-code-samples-sdk-node]] - Braintree PINless Debit Optimized Routing Node SDK Code Sample
 - [[source-braintree-docs-guides-paypal-commerce-ios-barcode-scanning]] - Braintree PayPal Commerce iOS Barcode Scanning
 - [[source-braintree-docs-reference-response-settlement-batch-summary-node]] - Braintree Settlement Batch Summary Response (Node.js)
@@ -129,7 +212,7 @@ implementation evidence:
 - [[source-braintree-docs-guides-paypal-commerce-ios-product-cards]] - Braintree PayPal Commerce iOS Product Cards
 - [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-code-samples-graphql]] - Braintree PINless Debit Optimized Routing GraphQL Code Sample
 - [[source-braintree-docs-guides-unionpay-testing]] - Braintree UnionPay Testing
-- [[source-braintree-docs-guides-sepa-direct-debit-client-side-ios-v7]] - Braintree SEPA Direct Debit Client-Side Implementation (iOS v7)
+- [[source-braintree-docs-guides-sepa-direct-debit-client-side-ios-v7]] - 2026-12-26 · Braintree SEPA Direct Debit iOS v7 client guide for eligible merchants using custom integrations (iOS v5.11+), mandate display, tokenization and CocoaPods migration
 - [[source-braintree-in-person-about-solution-coverage]] - Braintree In-Person Solution Coverage
 - [[source-braintree-docs-reference-general-association-filtering-node]] - Braintree Association Filtering (Node.js)
 - [[source-braintree-docs-guides-network-tokens-getting-started]] - Braintree Getting Started with Network Tokens
@@ -172,7 +255,7 @@ implementation evidence:
 ### SDK, payment-method and In-Person integration guides (C43)
 
 - [[source-braintree-docs-guides-ach-overview]] - Braintree ACH Direct Debit Overview
-- [[source-braintree-docs-guides-paypal-client-side-ios-v7]] - Braintree PayPal Client-Side Implementation for iOS v7
+- [[source-braintree-docs-guides-paypal-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 PayPal client setup, SDK button authentication and nonce handling, CocoaPods migration and certificate warning
 - [[source-braintree-docs-deprecated-client-side-encryption-javascript-library]] - Braintree Deprecated Client-Side Encryption JavaScript Library
 - [[source-braintree-docs-guides-disputes-testing-go-live-node]] - Braintree Dispute Testing and Go Live (Node.js webpage)
 - [[source-braintree-in-person-post-launch-activities-contact-us]] - Braintree In-Person Support and Contact Routes
@@ -204,7 +287,7 @@ implementation evidence:
 - [[source-braintree-docs-guides-disputes-overview]] - Braintree Disputes Overview
 - [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-integration]] - Braintree PINless Debit Optimized Debit Routing Integration
 - [[source-braintree-docs-guides-venmo-overview]] - Braintree Venmo Overview
-- [[source-braintree-docs-guides-paypal-commerce-ios-launch-checklist]] - Braintree PayPal Commerce iOS Launch Checklist
+- [[source-braintree-docs-guides-paypal-commerce-ios-launch-checklist]] - 2026-12-26 · Unversioned PayPal Commerce iOS SDK launch checklist covering setup priorities, credential obfuscation and OAuth clients for multiple apps sharing one store
 - [[source-braintree-docs-guides-paypal-checkout-with-vault-ios-v7]] - Braintree PayPal Checkout with Vault - iOS v7
 - [[source-braintree-in-person-post-launch-activities-troubleshooting]] - Braintree In-Person Troubleshooting
 - [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-test-and-go-live]] - Braintree PINless Debit Optimized Routing: Test and Go Live
@@ -216,7 +299,7 @@ implementation evidence:
 - [[source-braintree-docs-guides-google-pay-testing-go-live-android-v5]] - Braintree Google Pay Testing and Go Live for Android v5
 - [[source-braintree-in-person-post-launch-activities-managing-firmware-updates]] - Braintree In-Person Managing Firmware Updates
 - [[source-braintree-docs-guides-package-tracking-server-side-node]] - Braintree Package Tracking Server-Side Configuration (Node.js)
-- [[source-braintree-docs-start-drop-in]] - Braintree Drop-in UI Overview
+- [[source-braintree-docs-start-drop-in]] - 2026-12-26 · Braintree Drop-in UI overview, client and server SDK roles, and lifecycle notice with Android, iOS and JavaScript migration guidance
 - [[source-braintree-docs-start-example-integrations-drop-in-using-the-examples]] - Braintree Drop-in Example Integrations
 - [[source-braintree-in-person-reference-verifone-p400-reference]] - Braintree In-Person Verifone P400 Device Reference
 - [[source-braintree-docs-guides-amex-express-checkout-amex-brand-requirements]] - Braintree Amex Express Checkout Brand Requirements
@@ -239,31 +322,31 @@ implementation evidence:
 - [[source-braintree-docs-guides-paypal-recurring-payments-javascript-v3]] - Braintree PayPal Recurring Payments - JavaScript v3
 - [[source-braintree-docs-guides-paypal-testing-go-live-ios-v7]] - Braintree PayPal Testing and Go Live (iOS v7)
 - [[source-braintree-docs-guides-paypal-recurring-payments-android-v5]] - Braintree PayPal Recurring Payments (Android v5)
-- [[source-braintree-docs-guides-venmo-client-side-ios-v7]] - Braintree Venmo Client-Side Implementation for iOS v7
+- [[source-braintree-docs-guides-venmo-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 Venmo client guide covering button eligibility, Sandbox setup, tokenization, vaulting and CocoaPods migration
 - [[source-braintree-docs-guides-paypal-recurring-payments-ios-v7]] - Braintree PayPal Recurring Payments for iOS v7
 - [[source-braintree-docs-guides-paypal-paypal-sdk-migration-guide-javascript-v3]] - Braintree PayPal checkout.js to PayPal JS SDK Migration - JavaScript v3
 - [[source-braintree-docs-guides-paypal-checkout-with-paypal-ios-v7]] - Braintree PayPal One-Time Payments for iOS v7
 - [[source-braintree-docs-guides-sepa-direct-debit-client-side-javascript-v3]] - Braintree SEPA Direct Debit Client-Side Implementation (JavaScript v3)
 - [[source-braintree-docs-guides-paypal-testing-go-live-android-v5]] - Braintree PayPal Testing and Go Live for Android v5
 - [[source-braintree-docs-guides-paypal-vault-android-v5]] - Braintree PayPal Vaulted Payments for Android v5
-- [[source-braintree-docs-guides-apple-pay-client-side-ios-v7]] - Braintree Apple Pay Client-Side Implementation for iOS v7
+- [[source-braintree-docs-guides-apple-pay-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 Apple Pay client guide covering PassKit tokenization, server-side nonce processing, recurring payment MPAN requirements and CocoaPods migration
 - [[source-braintree-docs-reference-general-lodging-data-node]] - Braintree Lodging Industry Data (Node.js)
 - [[source-braintree-docs-guides-fastlane-client-side-node]] - Braintree Fastlane Client-side Integration (Node route)
 - [[source-braintree-docs-guides-ach-server-side-node]] - Braintree ACH Direct Debit Server-side Implementation (Node.js)
 - [[source-braintree-docs-guides-paypal-app-switch-ios-v7]] - Braintree PayPal App Switch (Beta) for iOS v7
 - [[source-braintree-docs-guides-paypal-server-side-node]] - Braintree PayPal Server-Side Implementation (Node.js)
-- [[source-braintree-docs-reference-general-level-2-and-3-processing-required-fields-node]] - Braintree Level 2 and 3 Required Fields (Node.js)
+- [[source-braintree-docs-reference-general-level-2-and-3-processing-required-fields-node]] - 2026-12-26 · Braintree Node.js Level 2 and 3 sale fields, Visa and Mastercard amount validation, and settlement overrides requiring internal approval
 - [[source-braintree-docs-guides-sepa-direct-debit-testing-go-live-node]] - Braintree SEPA Direct Debit Testing and Go Live (Node.js)
 - [[source-braintree-docs-guides-amex-express-checkout-client-side-javascript-v3]] - Braintree Amex Express Checkout Client-Side Implementation (JavaScript v3)
 - [[source-braintree-docs-guides-paypal-client-side-android-v5]] - Braintree PayPal Client-Side Implementation for Android v5
 - [[source-braintree-docs-guides-payment-request-setup-and-integration-javascript-v3]] - Braintree Payment Request Setup and Integration (JavaScript v3)
 - [[source-braintree-docs-guides-apple-pay-configuration-ios-v7]] - Braintree Apple Pay Configuration for iOS v7
 - [[source-braintree-docs-guides-disputes-paypal-disputes-node]] - Braintree Managing PayPal Disputes via the API (Node.js)
-- [[source-braintree-docs-guides-paypal-pay-later-offers-ios-v7]] - Braintree PayPal Pay Later Offers for iOS v7
-- [[source-braintree-docs-guides-paypal-pay-later-offers-android-v5]] - Braintree PayPal Pay Later Offers for Android v5
+- [[source-braintree-docs-guides-paypal-pay-later-offers-ios-v7]] - 2026-12-26 · Braintree iOS v7 guide to eligibility-dependent PayPal Pay Later offers using PayPalPayLaterButton or a manual checkout request
+- [[source-braintree-docs-guides-paypal-pay-later-offers-android-v5]] - 2026-12-26 · Android v5 guide to PayPal Pay Later eligibility, the XML and Compose checkout button from SDK 5.35.0, and the manual request flag
 - [[source-braintree-docs-reference-general-paypal-advanced-options-paypal-order-server-side-node]] - Braintree PayPal Order: Server-Side Implementation (Node.js)
 - [[source-braintree-docs-guides-paypal-vault-ios-v7]] - Braintree PayPal Vaulted Payments for iOS v7
-- [[source-braintree-docs-guides-paypal-messaging-ios-v7]] - Braintree PayPal Pay Later Messaging for iOS v7
+- [[source-braintree-docs-guides-paypal-messaging-ios-v7]] - 2026-12-26 · Braintree iOS v7 guide to PayPal Pay Later messaging for eligible native SDK merchants, Drop-in exclusion and CocoaPods migration
 - [[source-braintree-docs-guides-paypal-messaging-android-v5]] - Braintree PayPal Pay Later Messaging — Android v5
 - [[source-braintree-docs-guides-server-side-tokenization-node]] - Braintree Server-Side Tokenization (Node.js)
 - [[source-braintree-docs-guides-masterpass-client-side-javascript-v3]] - Braintree Masterpass Client-Side Implementation (JavaScript v3)
@@ -458,7 +541,7 @@ implementation evidence:
 
 - [[source-braintree-orchestration-adyen]] - Braintree PayPal Orchestration Adyen Integration Guide
 - [[source-braintree-orchestration-ebanx]] - Braintree EBANX Orchestration Integration Guide
-- [[source-braintree-orchestration-fatzebra]] - Braintree Orchestration: Fat Zebra Integration Guide
+- [[source-braintree-orchestration-fatzebra]] - 2026-12-26 · Braintree’s Fat Zebra integration guide for Australia and New Zealand covering PayPal Orchestration Platform setup, transaction reconciliation and retry codes
 - [[source-braintree-orchestration-flutterwave]] - Braintree Orchestration Flutterwave Integration Guide
 - [[source-braintree-orchestration-stripe]] - Braintree PayPal Orchestration Stripe Integration
 - [[source-braintree-orchestration-dlocal]] - Braintree dLocal Payment Orchestration Integration Guide
@@ -470,15 +553,15 @@ implementation evidence:
 - [[source-braintree-reference-forward-api-tokenization]] - Braintree Forward API Tokenization Reference
 - [[source-braintree-reference-forward-api-overview]] - Braintree Forward API Overview
 - [[source-braintree-reference-forward-api-direct-tokenization]] - Braintree Forward API Direct Tokenization Reference
-- [[source-braintree-reference-forward-api-forward]] - Braintree Forward API Forward Request Reference
-- [[source-braintree-reference-forward-api-tokenization-errors]] - Braintree Forward API Tokenization Errors Reference
-- [[source-braintree-reference-forward-api-validation-errors]] - Braintree Forward API Validation Errors
+- [[source-braintree-reference-forward-api-forward]] - 2026-12-26 · Forward API incoming request reference covering the sandbox POST endpoint, production eligibility, Trace-Id logging and missing parameter definitions
+- [[source-braintree-reference-forward-api-tokenization-errors]] - 2026-12-26 · Forward API tokenization errors, HTTP status mappings, network PAN eligibility, risk disclosure warning and negative tests for an API subject to production eligibility
+- [[source-braintree-reference-forward-api-validation-errors]] - 2026-12-26 · Braintree Forward API validation errors, production eligibility and restrictions, Discover cryptograms, device data and inline configuration URLs
 - [[source-braintree-reference-forward-api-functions]] - Braintree Forward API Functions Reference
 - [[source-braintree-reference-forward-api-variables]] - Braintree Forward API Variables Reference
-- [[source-braintree-reference-forward-api-transformation-errors]] - Braintree Forward API Transformation Errors
+- [[source-braintree-reference-forward-api-transformation-errors]] - 2026-12-26 · Braintree Forward API transformation errors, type checks, cryptographic failures, write-path restrictions and production eligibility
 - [[source-braintree-reference-forward-api-config]] - Braintree Forward API Config
 - [[source-braintree-reference-forward-api-vault-errors]] - Braintree Forward API Vault Errors
-- [[source-braintree-reference-forward-api-server-errors]] - Braintree Forward API Server Errors
+- [[source-braintree-reference-forward-api-server-errors]] - 2026-12-26 · Forward API server errors, production eligibility, direct tokenization access denial (403), timeout and TLS failures, and destination 5xx errors carried in HTTP 200 responses
 
 ### Extend OAuth and Forward API website guides
 
@@ -486,42 +569,42 @@ implementation evidence:
 - [[source-braintree-extend-oauth-client-side-ios-v7]] - Braintree Extend OAuth Client-side Connect Flow for iOS v7
 - [[source-braintree-extend-oauth-access-tokens-node]] - Braintree Extend OAuth Access Tokens (Node.js)
 - [[source-braintree-extend-oauth-client-side-android-v5]] - Braintree Extend OAuth Client-side Connect Flow for Android v5
-- [[source-braintree-extend-oauth-reference]] - Braintree Extend OAuth Reference
+- [[source-braintree-extend-oauth-reference]] - 2026-12-26 · Braintree Extend OAuth scope catalog with facilitator restrictions, a Shared Vault settlement link and a separate Shared Vault scope, closed beta in production and open beta in sandbox
 - [[source-braintree-extend-oauth-connect-urls-node]] - Braintree Extend OAuth Connect URLs (Node.js)
 - [[source-braintree-extend-oauth-client-side-javascript-v3]] - Braintree Extend OAuth Client-side Connect Flow for JavaScript v3
 - [[source-braintree-extend-oauth-configuration]] - Braintree Extend OAuth Configuration
 - [[source-braintree-extend-oauth-overview]] - Braintree Extend OAuth Overview
-- [[source-braintree-extend-oauth-shared-vault-node]] - Braintree Extend OAuth Shared Vault (Node.js)
+- [[source-braintree-extend-oauth-shared-vault-node]] - 2026-12-26 · Braintree Extend OAuth Shared Vault (Node.js) guide to platform Vault tokens, connected-merchant transactions and required settlement scopes
 
 - [[braintree-forward-api]] - Forward API request-construction and security retrieval hub
-- [[source-braintree-extend-forward-api-examples]] - Braintree Forward API Examples
-- [[source-braintree-extend-forward-api-cryptography]] - Braintree Forward API Cryptography
-- [[source-braintree-extend-forward-api-hyperwallet]] - Braintree Forward API Hyperwallet Integration
-- [[source-braintree-extend-forward-api-configuration]] - Braintree Extend Forward API Configuration
-- [[source-braintree-extend-forward-api-tokenization-support]] - Braintree Forward API Tokenization Support
-- [[source-braintree-extend-forward-api-transformations]] - Braintree Forward API Transformations
+- [[source-braintree-extend-forward-api-examples]] - 2026-12-26 · Forward API sandbox calls for transformations, overrides, multiple payment methods and CVV handling for vaulted cards, plus field-level and message-level JWE configurations. Production use requires eligibility
+- [[source-braintree-extend-forward-api-cryptography]] - 2026-12-26 · Forward API cryptography guide covering AES-GCM key requirements, RSA encryption, mutual TLS by environment and production eligibility
+- [[source-braintree-extend-forward-api-hyperwallet]] - 2026-12-26 · Braintree Forward API guide to Hyperwallet Bank Card Create and Update, production eligibility and sandbox and UAT testing
+- [[source-braintree-extend-forward-api-configuration]] - 2026-12-26 · Braintree Extend Forward API configuration guide covering production eligibility and config review, first-match URL selection and sandbox debug responses
+- [[source-braintree-extend-forward-api-tokenization-support]] - 2026-12-26 · Braintree Forward API TPAN forwarding guide for Visa, Mastercard, American Express and Discover, production eligibility and network-specific authorization controls
+- [[source-braintree-extend-forward-api-transformations]] - 2026-12-26 · Braintree Forward API ordered transformations, conditional fields and response filtering under production eligibility requirements
 - [[source-braintree-extend-forward-api-pgp-key]] - Braintree Forward API PGP Public Key
 - [[source-braintree-extend-forward-api-adyen]] - Braintree Forward API Adyen Destination Example
 - [[source-braintree-extend-forward-api-braintree-api-forwarding]] - Braintree Extend Forwarding Braintree API Payment Tokens
-- [[source-braintree-extend-forward-api-stripe]] - Braintree Forward API Stripe Destination Example
-- [[source-braintree-extend-forward-api-worldpay]] - Braintree Forward API Worldpay Destination Guide
+- [[source-braintree-extend-forward-api-stripe]] - 2026-12-26 · Braintree Forward API shared Stripe configurations, sandbox Payment Methods, Tokens and Charges requests, production eligibility and override logging
+- [[source-braintree-extend-forward-api-worldpay]] - 2026-12-26 · Braintree Forward API Worldpay Payment Service XML guide covering `worldpay_shared`, sandbox token creation, production eligibility and override logging risks
 
 ### Braintree Auth documentation
 
 - [[braintree-auth]] - provider-specific connection and authorization retrieval hub
 - [[source-braintree-auth-overview]] - closed-beta product purpose, connected-merchant roles and service/payment use-case routes
-- [[source-braintree-auth-connect]] - hosted merchant login/signup, OAuth consent, return redirect and Finish Later boundaries
+- [[source-braintree-auth-connect]] - 2026-12-26 · Closed-beta Braintree Auth Connect flow for existing merchant accounts, OAuth consent and allowlisted return redirect
 - [[source-braintree-auth-configuration]] - platform OAuth application, merchant-facing metadata, redirects and environment-specific credentials
 - [[source-braintree-auth-oauth-flow-node]] - Node authorization-code exchange, granted permissions, token lifetimes, refresh and revocation
-- [[source-braintree-auth-server-side-node]] - Node Connect URL generation, least-privilege scopes and secure state handling
+- [[source-braintree-auth-server-side-node]] - 2026-12-26 · Closed-beta Braintree Auth Node.js guide to merchant Connect URLs, OAuth scopes, redirect and state checks, and login-only controls
 - [[source-braintree-auth-merchant-api-node]] - Node merchant-scoped gateway, transaction/customer examples and revoked-access errors
 - [[source-braintree-auth-multi-currency-node]] - Auth-signup merchant currency creation/listing, payment-method and Amex qualifications
-- [[source-braintree-auth-reference-node]] - Node signup/login controls, scope catalog inconsistency, merchant identity and credential safety
+- [[source-braintree-auth-reference-node]] - 2026-12-26 · Closed-beta Braintree Auth Node.js reference for merchant signup and login, transaction and dispute scopes, merchant ID and downloadable software credential safety
 - [[source-braintree-auth-webhooks-node]] - Node connected-merchant events, disputes, OAuth revocation and notification boundaries
-- [[source-braintree-auth-testing-go-live-node]] - Node sandbox/production testing, underwriting, credit-check and device-data prerequisites
+- [[source-braintree-auth-testing-go-live-node]] - 2026-12-26 · Braintree Auth closed-beta Node.js guide to sandbox OAuth test scopes, production Connect underwriting and checkout device data
 - [[source-braintree-auth-client-side-ios-v7]] - iOS v7 Connect client route, custom-scheme security conflict and historical certificate notice
 - [[source-braintree-auth-client-side-android-v5]] - Android v5 Connect client route, server-owned OAuth and historical certificate conditions
-- [[source-braintree-auth-client-side-javascript-v3]] - JavaScript v3 Connect button, server-generated URL and Finish Later return
+- [[source-braintree-auth-client-side-javascript-v3]] - 2026-12-26 · Closed-beta Braintree Auth JavaScript v3 Connect button setup with a server-generated URL and required page container
 - [[source-braintree-auth-branding-ios-v7]] - iOS-routed branding guidance and Connect button asset, not SDK or modal behavior
 - [[source-braintree-auth-branding-android-v5]] - Android-routed branding guidance and Connect button asset, not SDK or modal behavior
 - [[source-braintree-auth-branding-javascript-v3]] - JavaScript branding, copy variants, modal/redirect distinctions and post-authorization display
@@ -534,7 +617,7 @@ implementation evidence:
 - [[source-braintree-client-sdk-deprecation-policy-android-v5]] - historical Android platform/version policy and missing captured category definitions
 
 - [[source-braintree-client-sdk-migration-android-v5]] - historical Android v4-to-v5 migration guide and consequential upgrade warnings
-- [[source-braintree-client-sdk-migration-ios-v7]] - historical iOS v6-to-v7 migration guide; website and exact-SHA PayPal replacement wording remain distinct
+- [[source-braintree-client-sdk-migration-ios-v7]] - 2026-12-26 · Braintree iOS SDK v6-to-v7 migration guide covering installation options, initializer changes, Venmo fallback and PayPal Native Checkout removal
 - [[source-braintree-client-sdk-setup-android-v5]] - Android v5 setup guide, client authorization and dated certificate notice
 - [[source-braintree-client-sdk-setup-ios-v7]] - iOS v7 setup guide, universal-link return and location-permission qualifications
 
@@ -550,7 +633,7 @@ implementation evidence:
 - [[source-braintree-credit-cards-submit-for-partial-settlement-node]] - limited-release Node.js credit-card partial-settlement guide with unresolved eligibility and refund-authority conflicts
 - [[source-braintree-credit-cards-overview]] - unversioned card-integration overview with version-specific Card Fields/Hosted Fields qualification
 - [[source-braintree-credit-cards-configuration]] - card configuration guide and qualified account/fraud-tool routes
-- [[source-braintree-credit-cards-client-side-android-v5]] - Android v5 client card-entry and tokenization guide
+- [[source-braintree-credit-cards-client-side-android-v5]] - 2026-12-26 · Android v5 Card Fields for XML views and Jetpack Compose, the guide’s `ui-components` 5.29.0+ requirement and nonce handoff
 - [[source-braintree-credit-cards-client-side-ios-v7]] - iOS v7 client card-entry and tokenization guide
 
 ### Drop-in setup and customization website guides
@@ -568,10 +651,10 @@ implementation evidence:
 
 ### 3D Secure advanced options and Rules Manager website guides
 
-- [[source-braintree-3d-secure-overview]] - unversioned authentication overview with conditional liability and integration boundaries
-- [[source-braintree-3d-secure-advanced-options-javascript-v3]] - JavaScript v3 advanced options, risk warnings and qualified authentication routes
-- [[source-braintree-3d-secure-advanced-options-android-v5]] - Android v5 advanced options, liability qualifications and captured native lifecycle notice
-- [[source-braintree-3d-secure-advanced-options-ios-v7]] - iOS v7 advanced authentication options and qualified option routes
+- [[source-braintree-3d-secure-overview]] - 2026-12-26 · Unversioned Braintree 3DS and SCA overview covering checkout options, authentication handoff and conditional liability shift
+- [[source-braintree-3d-secure-advanced-options-javascript-v3]] - 2026-12-26 · JavaScript v3 guide to 3DS liability, vaulted cards, eligible Google Pay cards, SCA exemptions and data-only verification
+- [[source-braintree-3d-secure-advanced-options-android-v5]] - 2026-12-26 · Android v5 advanced 3DS guide covering issuer challenge requests, client liability flags, eligible Google Pay cards, SCA exemptions and data-only verification
+- [[source-braintree-3d-secure-advanced-options-ios-v7]] - 2026-12-26 · iOS v7 3D Secure advanced options for liability shifts, vaulted cards, challenge requests, Brazilian combo cards, SCA exemptions and data-only eligibility
 - [[source-braintree-3d-secure-rules-manager-android-v5]] - Android v5-routed Control Panel rules policy and client verification boundary
 - [[source-braintree-3d-secure-rules-manager-javascript-v3]] - JavaScript v3-routed Rules Manager policy, overrides and custom-field routes
 
@@ -584,12 +667,12 @@ implementation evidence:
 
 ### Premium Fraud Management Tools integration website guides
 
-- [[source-braintree-premium-fraud-management-tools-client-side-javascript-v3]] - JavaScript v3 client device-data collection and server handoff
+- [[source-braintree-premium-fraud-management-tools-client-side-javascript-v3]] - 2026-12-26 · JavaScript v3 Premium Fraud Management Tools device-data collection, merchant-server handoff and FraudNet initialization callback
 - [[source-braintree-premium-fraud-management-tools-server-side-node]] - Node server submission, product-qualified risk responses and unresolved bypass conflict
 - [[source-braintree-premium-fraud-management-tools-testing-go-live-node]] - Node sandbox scenarios and qualified production transition
 - [[source-braintree-premium-fraud-management-tools-client-side-android-v5]] - Android v5 client collection, consent and historical lifecycle warning
 - [[source-braintree-premium-fraud-management-tools-webhooks-node]] - Advanced-only Node reviewed-transaction notification and lookup boundary
-- [[source-braintree-premium-fraud-management-tools-client-side-ios-v7]] - iOS v7 client collection and qualified historical certificate directions
+- [[source-braintree-premium-fraud-management-tools-client-side-ios-v7]] - 2026-12-26 · Premium Fraud Management Tools for iOS v7, device-data handoff, automatic-vault verification limits, PayPal Vault requirements and CocoaPods migration
 - [[source-braintree-premium-fraud-management-tools-overview]] - Umbrella fraud-tool purpose, applicability and qualified chargeback-evidence workflow
 - [[source-braintree-premium-fraud-management-tools-configuration]] - Umbrella configuration responsibilities and sandbox-first qualification
 
@@ -605,7 +688,7 @@ implementation evidence:
 - [[source-braintree-local-payment-methods-configuration-android-v5]] - Android v5 configuration checklist and historical certificate qualification
 - [[source-braintree-local-payment-methods-configuration-ios-v7]] - iOS v7-routed configuration checklist, historical certificate and execution boundary
 - [[source-braintree-local-payment-methods-client-side-custom-android-v5]] - Android v5 custom-client request/nonce handoff and dependency/webhook qualifications
-- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - iOS v7 custom-client request/nonce handoff, sample defect and currency/webhook tensions
+- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - 2026-12-26 · iOS v7 custom Local Payment Methods requests, Swift sample defect, webhook requirement and CocoaPods migration
 - [[source-braintree-local-payment-methods-server-side-node]] - Node server transaction/notification responsibilities and Payment Context alternative boundary
 - [[source-braintree-local-payment-methods-testing-go-live-node]] - Node local-payment sandbox fixtures, linked PayPal test account and production cautions
 - [[source-braintree-local-payment-methods-pay-upon-invoice-javascript-v3]] - JavaScript v3 Pay Upon Invoice flow, prerequisites and payment/funding qualifications
@@ -652,13 +735,13 @@ The collected Marketplace overviews and recurring-billing overview state incompa
 
 ### Control Panel, historical network updates and GraphQL website guides (C40)
 
-- [[source-braintree-articles-control-panel-transactions-declines]] - Braintree Transaction Declines and Retry Guidance
+- [[source-braintree-articles-control-panel-transactions-declines]] - 2026-12-26 · Braintree authorization and settlement decline codes, PayPal duplicate invoice IDs, and Visa and Mastercard retry guidance with unresolved Visa conflicts
 - [[source-braintree-articles-control-panel-users-roles-scim-scim-integration]] - Braintree SCIM Integration Guide
 - [[source-braintree-articles-risk-and-security-compliance-network-updates-2024-s-2024-all]] - Braintree Spring 2024 Network Updates
 - [[source-braintree-articles-control-panel-users-roles-scim-scim-faq]] - Braintree SCIM FAQ
 - [[source-braintree-articles-risk-and-security-compliance-network-updates-2023-f-2023-all]] - Braintree Fall 2023 Visa and Mastercard Network Updates
 - [[source-braintree-articles-risk-and-security-compliance-network-updates-2024-f-2024-all]] - Braintree April 2025 Network Release Guide
-- [[source-braintree-articles-guides-single-sign-on-sso]] - Braintree Single Sign-On (SSO) Onboarding Guide
+- [[source-braintree-articles-guides-single-sign-on-sso]] - 2026-12-26 · SAML 2.0 Control Panel SSO onboarding, login testing, MFA attribution, pre-SCIM user conversion and IdP migration
 - [[source-braintree-graphql-integration-guides-ach-direct-debit]] - Braintree GraphQL ACH Direct Debit Integration Guide
 - [[source-braintree-graphql-guides-transactions]] - Braintree GraphQL Transactions Guide
 - [[source-braintree-articles-risk-and-security-compliance-network-updates-2023-s-2023-all]] - Braintree All Spring 2023 Network Updates
@@ -724,7 +807,7 @@ The collected Marketplace overviews and recurring-billing overview state incompa
 - [[source-braintree-payment-methods-apple-pay]] - conditional Apple Pay platform scope, DPAN model, consent guidance and certificate setup
 - [[source-braintree-payment-methods-google-pay]] - Android/web eligibility and method-specific card, fraud and vaulting boundaries
 - [[source-braintree-payment-methods-local-payment-methods]] - regional methods, PayPal-account prerequisite, redirect contexts and unsupported recurring/dispute routes
-- [[source-braintree-payment-methods-secure-remote-commerce]] - Click to Pay guide with unresolved end-of-support versus limited-release conflict
+- [[source-braintree-payment-methods-secure-remote-commerce]] - 2026-12-26 · Visa Click to Pay (SRC) end of support, transaction error and decline risk, and JavaScript v4 Hosted Fields guidance for card payments
 - [[source-braintree-payment-methods-paypal-credit]] - deprecated credit-line guide and separate Pay Later successor route
 - [[source-braintree-payment-methods-unionpay]] - dedicated integration deprecation/limited-release tension, SMS verification and qualified card behavior
 - [[source-braintree-payment-methods-paypal-pay-later-offers]] - country-qualified offers, Checkout with Vault enablement and messaging restrictions
@@ -796,7 +879,7 @@ The collected Marketplace overviews and recurring-billing overview state incompa
 - [[source-braintree-control-panel-transaction-issues]] - separate issue category, notification/recipient routes and absent investigation workflow
 - [[source-braintree-control-panel-descriptors]] - soft, hard and dynamic descriptors with bank, region and Control Panel/API boundaries
 
-- [[source-braintree-best-practices-node]] - Node server-SDK response-code, timeout-uncertainty and transport-security guidance with historical version and certificate-table qualifications
+- [[source-braintree-best-practices-node]] - 2026-12-26 · Node.js best practices for response codes, SDK versions, timeout recovery, TLS and browser testing
 - [[source-braintree-authorization-responses]] - processor authorization response classes, gateway-rejection distinction and card-network retry restrictions
 - [[source-braintree-exceptions-node]] - Node server-SDK exception categories and distinct timeout boundaries without inferred transaction failure or retry safety
 - [[source-braintree-result-objects-node]] - Node result-wrapper versus collection behavior, and validation-only error details distinct from other failed results
@@ -1013,7 +1096,7 @@ PayPal and Venmo are separate Braintree modules. Venmo can launch the Venmo app 
 The v6 Drop-in UI is **Deprecated**. SDK updates ended October 1, 2026. Processing is supported for one year; on October 1, 2027 assistance ends and processing may be suspended at any time. Migrate to the modular Android SDK before then. The December 11 README at `default-branch@279ec67` changes no payment code or dependencies. [[source-github-braintree-android-drop-in]] [[changelog-github-braintree-android-drop-in]]
 
 > [!warning] Contradiction
-> The October dates now agree with the [[source-braintree-drop-in-setup-and-integration-android-v5|setup guide]]. The September schedule and Inactive label below are historical. The October 20 tooling commit still postdates deprecation; it does not imply renewed maintenance of the released SDK.
+> The October dates now agree with the [[source-braintree-docs-guides-drop-in-overview-android-v5|Drop-in overview]]. The September schedule and Inactive label below are historical. The October 20 tooling commit still postdates deprecation; it does not imply renewed maintenance of the released SDK.
 
 ### Earlier Android Drop-in evidence
 

@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2616",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Checkout API POST /storedPaymentMethods (captured v72)\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Checkout/latest/post/storedPaymentMethods\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Checkout/latest/post/storedPaymentMethods/2026-12-27.md\"\n  - \"adyen/api-explorer/Checkout/latest/post/storedPaymentMethods/2026-09-15.md\"\ntags: [adyen, checkout-api, tokenization, stored-payment-methods]\n---\n\n## Overview\n\nThe December 27, 2026 Checkout API Explorer documents POST /storedPaymentMethods on the v72 test server. A merchant uses this operation to create a token for a shopper’s future payments. The merchant’s API credential must have the API tokenise payment details role. A 201 response confirms resource creation, without establishing payment authorization or a successful future charge (lines 5–14, 92–93).\n\n## Key takeaways\n\nThe request requires merchantAccount, paymentMethod, recurringProcessingModel and a unique shopperReference. The optional Idempotency-Key has a 64-character maximum. The card fields are individually optional, although the type description specifies scheme. Collect raw card data only with full PCI compliance (lines 18–49).\n\nOptional Oracle Payment Interface flags request an issuer ID or, when the payment creates a stored payment method, a transaction token. Send the original Mastercard paymentMethod.transactionLinkId unchanged as 22 printable ASCII characters. Adyen ignores it for other methods, invalid formats or missing or invalid paymentMethod.networkTxReference (lines 28–30, 42–44, 145–147).\n\nThe response id is optional. For UPI mandates, previousMandateId can identify the original mandate number after a provider move. Purpose code 14 restricts debits to the registering provider and AZ permits any provider. The response shopperReference description requires at least three characters, case sensitivity and no personal information (lines 117, 120–142, 150).\n\n> [!warning] Contradiction\n> Conflict within both captures concerns the response examples. The wiki’s October 30, 2026 summary described masked card details without flagging that the response table specifies a two-digit expiryYear while both examples show 2030. The table also describes holderName as a payment method code while the examples show a person’s name (2026-09-15 lines 102, 106, 147–153, 160–166 and 2026-12-27 lines 111, 115, 162–168, 175–181). The earlier summary’s singular description of creation was too narrow. Both 201 descriptions allow one or more new resources, and neither guarantees an id (2026-09-15 lines 83–84, 108 and 2026-12-27 lines 92–93, 117).\n>\n> The September 15 reference listed no credential role. December 27 explicitly requires API tokenise payment details for the same Checkout v72 test operation (2026-09-15 lines 5–17 and 2026-12-27 lines 5–21). December adds optional OPI request flags and response fields, request paymentMethod.networkTxReference and paymentMethod.transactionLinkId, response transactionLinkId and mandate.previousMandateId and mandate.purposeCode. The top-level response networkTxReference already existed (2026-09-15 lines 20–40, 111–138 and 2026-12-27 lines 24–49, 120–153). The four required request properties, recurring models, PCI restrictions and encrypted and unencrypted examples remain unchanged (2026-09-15 lines 20–80, 140–168 and 2026-12-27 lines 24–89, 155–183). These additions establish documentation changes without dating enforcement or proving live eligibility.\n\n## Related\n\n- [[adyen]] · [[adyen-tokenization]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis captured [[adyen]] Checkout API Explorer reference describes `POST /storedPaymentMethods`: creating a shopper-linked token for stored payment details that can be used for future payments. Its listed server is `https://checkout-test.adyen.com/v72`; the `latest` URL is not evidence of a newer or current version. This is a token-creation contract, not a payment authorization or future-payment result. See [[adyen-tokenization]].\n\n### Key takeaways · 2026-09-15\n\n- The request schema marks `merchantAccount`, `paymentMethod`, `recurringProcessingModel`, and `shopperReference` required. The model distinguishes `Subscription`, `CardOnFile`, and `UnscheduledCardOnFile`; see the source's request-body table for their definitions. The card fields nested under `paymentMethod` are individually shown as optional in this capture, while its `type` description says to set `scheme`.\n- Raw `cvc`, `expiryMonth`, `expiryYear`, and `number` fields each carry the fully PCI-compliant collection qualification. The encrypted and unencrypted card examples are examples, not an expanded required-property list.\n- `201 Success` says a resource was created. The response schema's optional `id` is the stored payment method identifier; its examples show that ID with masked card details and `shopperReference`. This response alone does not establish a payment authorization, settlement, or later successful token charge.\n- This endpoint capture does not state shopper-consent or account-eligibility rules. Consult the broader [[adyen-tokenization]] guides for those separate conditions before treating a stored-token flow as complete.\n\n### Detail locators · 2026-09-15\n\n- Server and idempotency header: raw lines 9–17.\n- Request properties, recurring models, PCI qualification, and request examples: raw lines 20–80.\n- `201` response and optional stored-method fields, including `id`, mandate details, and supported models: raw lines 81–138; response examples: lines 140–168.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Checkout/latest/post/storedPaymentMethods/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Checkout/latest/post/storedPaymentMethods/2026-09-15|Checkout API Explorer POST /storedPaymentMethods capture]]\n",
+  "quotes": [
+    {
+      "text": "API tokenise payment details",
+      "location": "line 11"
+    },
+    {
+      "text": "When set to true, includes an OPI transaction token in the response when the payment creates a stored payment method.",
+      "location": "line 30"
+    },
+    {
+      "text": "Must be 22 printable ASCII characters.",
+      "location": "line 44"
+    },
+    {
+      "text": "The previous value of the `mandateId`, if the scheme has replaced it.",
+      "location": "line 133"
+    },
+    {
+      "text": "The mandate can only be debited by the payment provider that registered it.",
+      "location": "line 135"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2616-route",
+        "target_path": "wiki/concepts/adyen-tokenization.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — 2026-12-27 · The December 27, 2026 Adyen Checkout API Explorer documents the v72 test-server POST /storedPaymentMethods request and 201 response for creating a shopper’s stored payment method token.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict within both captures concerns the response examples. The wiki’s October 30, 2026 summary described masked card details without flagging that the response table specifies a two-digit expiryYear while both examples show 2030. The table also describes holderName as a payment method code while the examples show a person’s name (2026-09-15 lines 102, 106, 147–153, 160–166 and 2026-12-27 lines 111, 115, 162–168, 175–181). The earlier summary’s singular description of creation was too narrow. Both 201 descriptions allow one or more new resources, and neither guarantees an id (2026-09-15 lines 83–84, 108 and 2026-12-27 lines 92–93, 117).\n\nThe September 15 reference listed no credential role. December 27 explicitly requires API tokenise payment details for the same Checkout v72 test operation (2026-09-15 lines 5–17 and 2026-12-27 lines 5–21). December adds optional OPI request flags and response fields, request paymentMethod.networkTxReference and paymentMethod.transactionLinkId, response transactionLinkId and mandate.previousMandateId and mandate.purposeCode. The top-level response networkTxReference already existed (2026-09-15 lines 20–40, 111–138 and 2026-12-27 lines 24–49, 120–153). The four required request properties, recurring models, PCI restrictions and encrypted and unencrypted examples remain unchanged (2026-09-15 lines 20–80, 140–168 and 2026-12-27 lines 24–89, 155–183). These additions establish documentation changes without dating enforcement or proving live eligibility."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Checkout/latest/post/storedPaymentMethods/2026-12-27.md",
+  "raw_sha256": "12e82c56f6bf0fd0cdd099a10a825dde78cd5c371528e7121195ee5df434ba9c",
+  "status": "candidate_ready"
+}

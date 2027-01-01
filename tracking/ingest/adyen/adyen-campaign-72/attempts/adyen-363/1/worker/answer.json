@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 57,
+      "text": "Limits that are aggregated at higher levels are not returned in the response."
+    },
+    {
+      "line": 63,
+      "text": "The calculation includes all transactions in the interval, including transactions that occurred before you created the rule."
+    },
+    {
+      "line": 68,
+      "text": "If an authorization expires or is fully canceled, Adyen releases both the amount and the transaction count back to the available limit."
+    },
+    {
+      "line": 68,
+      "text": "Partially canceled and refunded transactions continue to count toward the count limit."
+    },
+    {
+      "line": 74,
+      "text": "Make a GET `/paymentinstruments/{id}/limits` request"
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen Issuing guide describes checking a user's card limits during their active interval. Transaction rules govern amounts and counts. Capability levels can limit ATM withdrawals, spending or withdrawals in restricted countries, and spending in restricted industries (lines 21–40).",
+  "details": "The integration needs Configuration API access with the Bank Manage TransactionRules role. The setup specifies a rule using totalAmount or matchingTransactions. Only payment-instrument-level limits qualify. The calculation excludes matchingValues combined with matchingTransactions. The blockList rule type has no limits (lines 50–59).\n\nAdyen counts authorized amounts and transactions throughout the interval, including activity before rule creation, regardless of capture. Expiry or full cancellation restores both amount and count. Partial cancellation or refund restores only the canceled or refunded amount. The transaction still counts (lines 61–68).\n\nGET /paymentinstruments/{id}/limits requires the card ID. Without the optional transactionRuleId, Adyen uses the rule hierarchy. The response reports calculation time and may include amount and count limits with usage, remainder, source and interval (lines 74–110).\n\nRolling and sliding durations have a 90-day maximum or equivalent. The table lists timezone with a UTC default and fixed resets in CET. Both sample intervals use timeZone with CST and show timeOfDay for weeks despite the table specifying hours (lines 116–133, 163–171, 185–193).",
+  "change": "The 2026-09-15 guide counted authorizations regardless of capture and described expiry or cancellation as releasing the amount or count without distinguishing partial cancellation or refunds (lines 59–66). The 2026-12-27 guide explicitly includes transactions earlier in the same interval than rule creation. It specifies that expiry or full cancellation restores both counters, while partial cancellation and refunds restore only the affected amount and leave the transaction counted (lines 61–68). The access requirements, supported restrictions, aggregation exclusions and hierarchy fallback remain unchanged (2026-09-15 lines 48–57, 72–77 and 2026-12-27 lines 50–59, 74–79). Neither capture establishes when the calculation behavior took effect.",
+  "caption": "The 2026-12-27 Adyen Issuing guide explains how to look up available amount and count limits for an individual issued card.",
+  "answers": [
+    "An Adyen Issuing integration with Configuration API access and the Bank Manage TransactionRules role can request GET /paymentinstruments/{id}/limits with the issued-card ID. An optional transactionRuleId selects a rule, otherwise the hierarchy determines the applicable limit. The guide describes capability limits but specifies rule setup using totalAmount or matchingTransactions. Higher-level aggregates, matchingValues combined with matchingTransactions, and blockList are excluded (2026-12-27 lines 21–40, 50–59, 74–79). Authorized activity across the interval counts even before rule creation or without capture. Expiry or full cancellation restores amount and count. Partial cancellation or refund restores only the affected amount and preserves the count. The result reflects the calculation time and cannot establish future authorization or settlement (2026-12-27 lines 63–68, 94–110).",
+    "The 2026-09-15 guide said expiry or cancellation released the amount or count without distinguishing partial cancellations or refunds (lines 61–66). The 2026-12-27 guide explicitly includes earlier transactions in the same interval and distinguishes expiry or full cancellation, which restores both counters, from partial cancellation or refund, which restores only the affected amount (lines 63–68). Both captures count uncaptured authorizations and retain the same card-level restrictions and optional rule selection (2026-09-15 lines 54–57, 63–66, 72–77 and 2026-12-27 lines 56–59, 65–68, 74–79). It is unsafe to assume a new rule starts with unused limits, a refund restores transaction count, or the documentation date marks a runtime change."
+  ]
+}

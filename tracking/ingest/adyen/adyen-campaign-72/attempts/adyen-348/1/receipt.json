@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-348",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Issuing: Funds transfers\"\ntype: source\ndate_ingested: 2026-10-20\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/issuing/add-manage-funds/funds-transfers\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/issuing/add-manage-funds/funds-transfers/2026-12-27.md\"\n  - \"adyen/docs/issuing/add-manage-funds/funds-transfers/2026-09-15.md\"\ntags: [adyen, issuing, balance-accounts, transfers, funding]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen Issuing guide describes two ways to fund balance accounts linked to issued cards. For external funding, create a transfer instrument for the balance account, obtain Adyen’s bank details from your Adyen contact and send funds from the verified bank account. Adyen settles the funds to the linked balance account after receipt (lines 21–37).\n\n## Key takeaways\n\nInternal transfers require both accounts to belong to the same balance platform. A push credits the target and a pull debits it. To fund another account from the company’s liable balance account, first fund the liable account by external bank transfer, then push funds to the target (lines 39–48).\n\nAsk Adyen to add a role to the Transfers API credential and enable transfers for the source account. POST /transfers requires amount, the initiating balanceAccountId, counterparty.balanceAccountId and category set to internal. The table’s target-credit wording fits the illustrated EUR 100 test push but conflicts with the pull definition. The table lists only letters and digits for referenceForBeneficiary, yet the example uses hyphens (lines 43–44, 52–98).\n\nRecord the transfer ID, current status and reason. The internalTransfer example shows received with pending. Check completion through webhooks or GET /balanceAccounts/{id}. This guide specifies no internal webhook sequence (lines 427–470).\n\n> [!warning] Contradiction\n> Conflict within both captures persists. The target-credit wording in the request table fits a push, while the pull definition says the target is debited. The beneficiary reference example uses hyphens outside the table’s listed character set (2026-09-15 lines 39–42, 63–69, 90 and 2026-12-27 lines 41–44, 67–73, 94). On 2026-09-15, the guide called status the transfer result and gave notEnoughBalance as a possible reason for refused (lines 384–389). On 2026-12-27, it describes the current status, gives received as an example and links to the status reference without repeating the refusal example (lines 427–431). This omission does not establish that the refusal reason became unavailable. Both retain the received/pending sample and subsequent completion check (2026-09-15 lines 411–428 and 2026-12-27 lines 453–470). Funding routes, prerequisites, required fields and the test push remain unchanged (2026-09-15 lines 19–94 and 2026-12-27 lines 21–98). December replaces fixed SDK example labels with newer versions marked “to latest” and revises examples, including Java configuration, asynchronous .NET and Node calls, Go imports and Ruby request keys (2026-09-15 lines 96–382 and 2026-12-27 lines 100–425). These examples establish no mandatory upgrade. December also adds related navigation (lines 472–476).\n\n## Related\n\n- [[adyen]] · [[adyen-issuing]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2020-modified, 2026-09-15-captured Issuing guide describes funding balance accounts linked to Adyen-issued cards. It distinguishes a transfer from a verified external bank account to Adyen's bank account, followed by Adyen settlement to the linked balance account after receipt, from an internal transfer among balance accounts on the same balance platform. [[adyen]] [[adyen-issuing]]\n\n### Key takeaways · 2026-09-15\n\n- For external funding, create a transfer instrument for the balance account and send the bank transfer from that verified bank account to Adyen's bank account. The page directs readers to their Adyen contact for Adyen's bank details and to a separate external-bank-transfer guide for preparation and webhooks. Its settlement statement is conditional on Adyen receiving the funds; the guide does not evidence receipt of a particular transfer.\n- For internal transfers, the balance accounts must belong to the same balance platform. A push credits the target balance account; a pull debits the target. To fund a user's balance account from the company-owned liable balance account, the page describes first depositing into the liable account by external bank transfer, then pushing funds from it to the user's account.\n- Before an internal transfer, the guide says to contact Adyen for a Transfers API credential role and to enable transfers for the source balance account. POST `/transfers` uses an amount, initiating `balanceAccountId`, `counterparty.balanceAccountId`, and `category: internal`; the example pushes EUR 100 from the liable to the user balance account on a test host. It is an example, not proof of a completed movement.\n- The sample response has `status: received` and `reason: pending`. This guide says to follow webhooks or GET `/balanceAccounts/{id}` to know whether the internal transfer completed; a refused result can have reason `notEnoughBalance`. Its linked fund-transfer webhook guide describes bank transfers (`category: bank`, `type: bankTransfer`), so do not apply that guide's sample event/status sequence to this `internalTransfer` example. The response here alone does not prove completion.\n\n### Detail locators · 2026-09-15\n\n- Card/balance-account relationship and two funding routes: raw lines 19–35. Same-platform push/pull definitions and liable-account funding direction: raw lines 37–46.\n- Contact-led role and source enablement: raw lines 48–53. Transfer request fields, source/target IDs and test-host push example: raw lines 55–94. Language SDK samples and version labels: raw lines 96–381.\n- `referenceForBeneficiary` table allows only a-z, A-Z, 0-9 at line 67, but the example value has hyphens at line 90; the guide does not reconcile this field-format conflict.\n- Response ID/status/reason, possible refusal and `received`/`pending` sample: raw lines 383–425. This guide's completion instruction: raw line 428. The linked webhook guide's bank-transfer scope appears in its raw `Webhook types` table (`category: bank`, `type: bankTransfer`, lines 28–38), while this guide's example says `category: internal` and `type: internalTransfer` (lines 411–424).\n\n### Related · 2026-09-15\n\n- [[adyen]] — provider.\n- [[adyen-issuing]] — Issuing card and balance-account context.\n- [[source-adyen-docs-issuing-webhook-types-fund-transfers-webhooks]] — bank-transfer webhook guide; its event sequence is not established for the internal transfer here.\n\n## Raw Sources\n\n- [[raw/adyen/docs/issuing/add-manage-funds/funds-transfers/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/issuing/add-manage-funds/funds-transfers/2026-09-15|Funds transfers — 2026-09-15 snapshot]]\n",
+  "quotes": [
+    {
+      "text": "After Adyen receives the funds from your bank transfer, we settle these funds to the linked balance account.",
+      "location": "line 35"
+    },
+    {
+      "text": "You can transfer funds internally between balance accounts, as long as the balance accounts belong to the same balance platform.",
+      "location": "line 41"
+    },
+    {
+      "text": "Enable transfers for the source balance account.",
+      "location": "line 55"
+    },
+    {
+      "text": "the current status of the transfer, for example **received**.",
+      "location": "line 430"
+    },
+    {
+      "text": "To know if the transfer has been completed, keep track of",
+      "location": "line 470"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-348-route",
+        "target_path": "wiki/concepts/adyen-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-issuing-add-manage-funds-funds-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers verified external bank funding and internal push and pull transfers between balance accounts on the same balance platform.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict within both captures persists. The target-credit wording in the request table fits a push, while the pull definition says the target is debited. The beneficiary reference example uses hyphens outside the table’s listed character set (2026-09-15 lines 39–42, 63–69, 90 and 2026-12-27 lines 41–44, 67–73, 94). On 2026-09-15, the guide called status the transfer result and gave notEnoughBalance as a possible reason for refused (lines 384–389). On 2026-12-27, it describes the current status, gives received as an example and links to the status reference without repeating the refusal example (lines 427–431). This omission does not establish that the refusal reason became unavailable. Both retain the received/pending sample and subsequent completion check (2026-09-15 lines 411–428 and 2026-12-27 lines 453–470). Funding routes, prerequisites, required fields and the test push remain unchanged (2026-09-15 lines 19–94 and 2026-12-27 lines 21–98). December replaces fixed SDK example labels with newer versions marked “to latest” and revises examples, including Java configuration, asynchronous .NET and Node calls, Go imports and Ruby request keys (2026-09-15 lines 96–382 and 2026-12-27 lines 100–425). These examples establish no mandatory upgrade. December also adds related navigation (lines 472–476)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/issuing/add-manage-funds/funds-transfers/2026-12-27.md",
+  "raw_sha256": "a832e774f6b90311ae4b8514e38f67f56301011122f9e4cd88a33f37d02968cb",
+  "status": "candidate_ready"
+}

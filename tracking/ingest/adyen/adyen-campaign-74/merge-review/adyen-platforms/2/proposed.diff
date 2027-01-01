@@ -1,0 +1,208 @@
+--- wiki/concepts/adyen-platforms.md
++++ wiki/concepts/adyen-platforms.md
+@@ -33,5 +33,15 @@
+ > **Payout examples.** For a future-dated on-demand payout through the Transfers API, supply `executionDate.date` within 30 days in `POST /transfers` even where SDK examples omit the date. The Customer Area procedure asks for a transfer date without specifying this API limit. For scheduled payouts, the December Wednesday example sends USD and shows EUR in the response. This discrepancy does not establish currency conversion. [[source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts]] [[source-adyen-docs-marketplaces-custom-payouts-scheduled-payouts]]
+ 
++> [!warning] Contradiction
++> **Changing a balance account with an active managed payout schedule.** The September testing instructions required deletion of the active schedule before changing the balance account time zone. December permits changes to the balance account’s `timeZone` or `salesDayClosingTime` that keep the closing time within the schedule maximum. If the change would exceed that maximum, first delete the schedule applied to that balance account. This does not require deleting a platform-level schedule. Deactivating it is insufficient. [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]]
++
++> [!warning] Contradiction
++> **Multi pay-in without refund splits.** The December 27 Platforms guide includes a step before the balance platform default described above for Marketplaces. In the Platforms refund split logic pilot, Adyen first checks for applicable split instructions in the store’s split configuration profile, then for default refund logic on the balance platform. Only if neither applies does Adyen use the full-capture ratio rule above, with the liable account covering the entire refund in the other cases. The September authorization rule can still apply outside the pilot. Check the guide for the specific integration. [[source-adyen-docs-platforms-multi-pay-in-refunds]]
++
++For scheduled custom payouts, every priority supplied at configuration must yield a valid route. At execution Adyen uses the first priority in the configured order that yields a valid route for the transfer amount. Both dated guides offer Customer Area or webhook tracking. The webhook route requires acknowledgement. [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]]
++
+ ## Sources
++
++- [[source-adyen-docs-platforms-kyc-verification-codes-sub-errors]] — 2026-12-27 · Adyen for Platforms and Adyen Issuing KYC suberror reference for identifying verification causes and applicable remediating action codes.
+ 
+ - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] — 2026-11-07-captured incoming failed sweep-execution webhook with optional execution IDs and reason fields; 2xx accepts delivery without proving recovery, transfer booking or bank receipt.
+@@ -416,5 +426,5 @@
+ 
+ 
+-- [[source-adyen-docs-payment-methods-paypal-setup-paypal-marketplaces]] — 2026-09-15 PayPal Marketplace setup guide for modern Adyen for Platforms, PayPal/Adyen account permission and TEST/LIVE separation, split/risk integration, and marketplace-owned disputes/refund routing; dated settlement-currency scope is qualified in the source.
++- [[source-adyen-docs-payment-methods-paypal-setup-paypal-marketplaces]] — 2026-12-27 · The 2026-12-27 guide covers online PayPal setup for marketplaces using Adyen for Platforms and excludes Classic Platforms.
+ 
+ 
+@@ -722,5 +732,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-cash-out-instantly]] — 2020-modified, 2026-09-15-captured Platforms CashOut overview for pending-balance funding, optional instant-payout/fee legs, settlement repayment, bank-return limits and reporting routes.
++- [[source-adyen-docs-platforms-cash-out-instantly]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms CashOut guide covers early access to pending available funds with an optional instant payout to the user’s transfer instrument.
+ 
+ 
+@@ -740,5 +750,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — 2026-09-15 Configuration API/Customer Area guide for custom-schedule execution records, success-to-transfer ID, skip/failure reasons and disabling; execution is not bank receipt.
++- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — 2026-12-27 · Adyen for Platforms guide to viewing custom payout schedule executions in Customer Area and through the Configuration API and tracking resulting transfers.
+ 
+ 
+@@ -752,5 +762,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-managed-payouts-view-payout-executions]] — 2026-09-15 Platforms guide to scoped managed-schedule execution reads, Sent/Not sent/Failed and success/skipped/failed webhooks, then separate transfer lifecycle and bank-return tracking.
++- [[source-adyen-docs-platforms-managed-payouts-view-payout-executions]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers viewing managed payout schedule executions on a balance account and tracking resulting transfers.
+ 
+ 
+@@ -761,5 +771,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts-approve-cancel-payouts]] — 2020-modified, 2026-09-15-captured Transfers API review guide for pending on-demand payout approval/cancellation, 30-day expiry, batch endpoints and webhook states; approval is not bank receipt.
++- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts-approve-cancel-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers Transfers API approval and cancellation of on-demand payouts pending additional review.
+ 
+ 
+@@ -779,5 +789,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-09-15-captured Platforms cashout webhook guide for four transfer legs, subscription and status tracking, optional instant bank payout, and test-example envelope conflicts; booked balance-account debit is separate from payout credited tracking and bank receipt.
++- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms cashout webhook guide covers balance-account transfers and tracking an optional payout to the user's transfer instrument.
+ 
+ - [[source-adyen-docs-platforms-cash-out-instantly-cashout-request]] — 2026-09-15-captured Platforms `/cashouts` request guide for pending-balance cashout with optional transfer-instrument payout, capability/route/fee checks, asynchronous outcome and failure reversal; request success is not bank-receipt proof.
+@@ -788,17 +798,17 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]] — 2026-09-15 Platforms Configuration API/Customer Area guide to applying and managing managed payout schedules, conditional fallbacks and configuration evidence; not bank-receipt proof.
+-
+-
+-- [[source-adyen-docs-platforms-custom-payouts]] — 2024-modified, 2026-09-15-captured Platforms custom-payout overview for scheduled/on-demand user-bank transfers, capability/role and route constraints, cutoffs and TEST scenarios; request or booking is not bank receipt.
+-
+-
+-- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]] — 2022-modified, 2026-09-15-captured Platforms balance-account sweep scheduling guide for user-bank transfer-instrument destinations, conditions, routes and distinct configuration/execution webhooks; no bank-receipt proof.
+-
+-
+-- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts]] — 2020-modified, 2026-09-15-captured Transfers API/Customer Area guide to off-schedule user bank payouts, capability/role gates, priority fallback, review/future-date failure and returned-bank-account limits; request or booking is not bank-receipt proof.
+-
+-
+-- [[source-adyen-docs-platforms-managed-payouts]] — 2022-modified, 2026-09-15-captured Platforms managed-payout schedule overview for local same-location/currency balance-account payouts, Adyen-contact configuration, settlement-delay limits and estimated ETAs.
++- [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]] — 2026-12-27 · Adyen for Platforms guide to applying and managing managed payout schedules on users’ balance accounts through the Customer Area, Configuration API and eligible automatic application.
++
++
++- [[source-adyen-docs-platforms-custom-payouts]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms custom payouts guide covers scheduled and on-demand transfers to users' verified bank accounts.
++
++
++- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers configuring and tracking custom scheduled payouts from balance accounts to users' verified bank accounts.
++
++
++- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts]] — 2026-12-27 · Adyen for Platforms’ December 27, 2026 guide covers initiating on-demand user bank payouts through POST /transfers or Customer Area and tracking them through Customer Area or webhooks.
++
++
++- [[source-adyen-docs-platforms-managed-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers managed payout schedules for local payouts from users' balance accounts.
+ 
+ 
+@@ -806,5 +816,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-multi-pay-in]] — 2026-09-15 multi pay-in service overview for third-party partner proceeds, Adyen-held source account, 24-hour allocation, split default and partner-side customer refunds; no financial-outcome proof.
++- [[source-adyen-docs-platforms-multi-pay-in]] — 2026-12-27 · The 2026-12-27 guide describes the Adyen for Platforms online multi pay-in pilot for consolidating third-party and Adyen-processed payments.
+ 
+ 
+@@ -818,5 +828,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-in-person-payments-split-transactions]] — 2024-modified, 2026-09-15-captured Platforms POS split overview for store/profile precedence, Terminal authorization/refund versus Checkout capture formats, liable-account fallback and split types; operation outcomes require separate evidence.
++- [[source-adyen-docs-platforms-in-person-payments-split-transactions]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers request-level splits for in-person payment authorizations, captures and referenced refunds.
+ 
+ 
+@@ -842,5 +852,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-in-person-payments-surcharge]] — 2023-modified, 2026-09-15-captured Platforms POS surcharge guide for configuration/dynamic methods, liable/user booking, compliance and DCC limits, and per-split webhook/report reconciliation.
++- [[source-adyen-docs-platforms-in-person-payments-surcharge]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers in-person surcharge methods, regional restrictions and balance-account reconciliation.
+ 
+ 
+@@ -848,8 +858,8 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — 2026-09-15-captured Platforms Terminal API guide to calculated in-person surcharge, user balance-account split, disclosure and response fields; no payment or fund-movement proof.
+-
+-
+-- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-09-15 Platforms automatic-split overview for store-linked rule matching, hierarchy, liable-account fallback, per-request override and capture-time reevaluation; configuration is not financial-outcome proof.
++- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide explains how to submit a dynamic in-person surcharge through Terminal API and direct it to one of the platform user's balance accounts.
++
++
++- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide explains automatic split configuration for transactions processed through users’ stores and how Adyen selects applicable split instructions.
+ 
+ 
+@@ -892,8 +902,8 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-multi-pay-in-refunds]] — 2026-09-15 third-party multi pay-in refund guide for Adyen balance deductions, authorization-split fallback, asynchronous webhooks and partner-owned customer return; no shopper-receipt proof.
+-
+-
+-- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-09-15 Platforms guide to role-gated conditional split-profile creation and store/balance-account linking, fee/refund/DCC/tip booking and no-instructions liable fallback; examples are test-only and include discrepancies.
++- [[source-adyen-docs-platforms-multi-pay-in-refunds]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers third-party multi pay-in refunds through Checkout API and the pilot rules for omitted splits.
++
++
++- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers creating automatic split configuration profiles and linking them to users’ stores and balance accounts.
+ 
+ 
+@@ -904,5 +914,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-multi-pay-in-payments]] — 2026-09-15 third-party multi pay-in payment-allocation guide for per-payment Checkout requests, split destinations/fee default, transfer/transaction event legs, accounting-report reconciliation and later payout routing; examples do not prove funds movement.
++- [[source-adyen-docs-platforms-multi-pay-in-payments]] — 2026-12-27 · Adyen’s 2026-12-27 multi pay-in guide explains how platforms allocate and reconcile individual payments processed by third-party pay-in partners.
+ 
+ 
+@@ -913,5 +923,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-in-person-payments]] — 2023-modified, 2026-09-15-captured Platforms POS/Terminal API and Mobile prerequisites, split precedence, liable-account default and standalone profile-only limit; diagram values are illustrative, not financial outcomes.
++- [[source-adyen-docs-platforms-in-person-payments]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers in-person payment splits for Terminal API integrations and standalone payments.
+ 
+ 
+@@ -934,5 +944,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-account-structure-resources-legal-entity-management]] — 2026-09-15 Platforms LEM resource orientation naming legal entities, transfer instruments, supporting documents and business lines for user verification; creation is not approval or payout proof.
++- [[source-adyen-docs-platforms-account-structure-resources-legal-entity-management]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Legal Entity Management guide covers user verification resources and how business lines affect store payment method eligibility.
+ 
+ 
+@@ -940,5 +950,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-manage-reserve-account]] — 2026-09-15 Platforms reserve-account guide for liable-holder-linked collateral against transfer-caused negative user balances, distinct from refund/chargeback reserved compensation; request and block are not payout proof.
++- [[source-adyen-docs-platforms-manage-reserve-account]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide explains how to monitor and fund the platform’s reserve account for transfers that leave users’ balances negative.
+ 
+ 
+@@ -964,5 +974,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-account-structure-resources-platform-structure]] — 2026-09-15 Adyen for Platforms payment-facilitator structure example separating platform and user merchant, balance, liable, legal-entity and transfer-instrument resources, with an illustrative split-to-payout path.
++- [[source-adyen-docs-platforms-account-structure-resources-platform-structure]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide illustrates payment-facilitator account structure and the path from an in-person payment to user payout.
+ 
+ 
+@@ -979,5 +989,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-manage-account-holder-risk]] — 2026-09-15-captured Platforms Score guide for role-gated account-holder cases, risk rules/actions, payout controls, irreversible identity exclusions and conditional risk webhooks; flags are not fraud or payout proof.
++- [[source-adyen-docs-platforms-manage-account-holder-risk]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms Score guide covers Customer Area account-holder risk reviews and the reasons required for suspension or closure.
+ 
+ 
+@@ -1003,5 +1013,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-kyc-verification-codes-general-verification-errors]] — 2023-modified, 2026-09-15-captured general KYC verification-error code mapping for Adyen for Platforms and Issuing, with possible suberrors, missing-data/contract categories, and illustrative error-object shape; no verification or eligibility proof.
++- [[source-adyen-docs-platforms-kyc-verification-codes-general-verification-errors]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms and Adyen Issuing reference maps general KYC verification errors to possible suberrors or remediating action codes.
+ 
+ 
+@@ -1039,5 +1049,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-manage-stores]] — 2025-modified, 2026-09-15-captured Platforms Customer Area/Management API store guide for legal-entity business-line linking, country/role prerequisites, optional splits and irreversible store closure.
++- [[source-adyen-docs-platforms-manage-stores]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers store management through the Customer Area and Management API, including precautions for closing POS stores with terminals.
+ 
+ 
+@@ -1045,5 +1055,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-manage-transfer-instruments]] — 2023-modified, 2026-09-15-captured Legal Entity Management API/Customer Area guide distinguishing user bank-account instruments from liable-account company payout accounts, verification state and deletion effects.
++- [[source-adyen-docs-platforms-manage-transfer-instruments]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers transfer instrument management through the Legal Entity Management API and Customer Area viewing of users’ instruments and management of company payout accounts.
+ 
+ 
+@@ -1051,5 +1061,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-manage-account-holders]] — 2023-modified, 2026-09-15-captured Configuration API/Customer Area guide for platform account-holder creation, status, closure and capabilities; legal entities and balance accounts remain distinct.
++- [[source-adyen-docs-platforms-manage-account-holders]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers managing platform account holders through the Configuration API and Customer Area.
+ 
+ 

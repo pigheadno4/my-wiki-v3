@@ -1,0 +1,25 @@
+--- wiki/concepts/adyen-pos-store-management.md
++++ wiki/concepts/adyen-pos-store-management.md
+@@ -15,5 +15,12 @@
+ 
+ 
+-The 2026-09-15 Adyen guide uses a platform-unique store ID for store updates; a human-readable reference is unique only within its merchant account. In the Management API automation guide, new stores start active without payment methods, and terminals still need assignment and boarding to transact. Inactive stores block new transactions while outstanding captures remain possible. Closing requires an inactive store, moves its terminals to merchant inventory immediately, and cannot be undone; terminals must be reassigned and boarded to process again. See the source for credential roles, endpoint scope, regional fields, payment-method caveats, live rate limits, and versioned examples.
++For a store update, use the platform-unique store ID. The human-readable reference is unique within the merchant account. In a store PATCH request include only the intended changes, including nested parameters. The earlier wiki summary overstated the API’s enforcement of that instruction. A new store starts active without payment methods. Assign and board its terminals before processing. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
++
++> [!warning] Closing a store through the Management API
++> The earlier wiki summary omitted the API scope. In December, before closure, stop terminal use and run a diagnosis on every terminal. If `unconfirmedBatchCount` is positive, check connectivity to Adyen and repeat the diagnosis until the count is zero. Closure loses unsent store-and-forward payments. PATCH the store to `inactive` and then to `closed` in separate requests. Inactivity is reversible and blocks new transactions while permitting outstanding captures. Closure is permanent and prevents initiating payments or refunds on the store’s terminals. Reports stay available and past data is retained.
++>
++> September specified an immediate return of the terminals to merchant inventory. December describes the return without specifying its timing. Reassign and board terminals before using them elsewhere. The separate API requests apply to this channel. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
++
++**Customer Area.** The December guide moves merchant account requests from Account to Settings > Merchant accounts. For store creation, editing and closure it specifies a POS integration and the Merchant POS Terminal Management Admin role. Apply the same checks for unsent payments on every terminal before closing a store. Under Devices > Stores, select the store or stores, choose Close store, review the impact and confirm. The Customer Area procedure does not prescribe an inactive-first step. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]
+ 
+ ## Sources
+@@ -63,6 +70,6 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — Adyen Docs guide to company/merchant/store hierarchy, settlement and reporting trade-offs, terminal assignment, and Customer Area store creation (2026-09-15 snapshot).
++- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — 2026-12-27 · The 2026-12-27 Adyen point-of-sale guide covers account structure and Customer Area store creation, editing and permanent closure.
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-09-15 Adyen POS Management API guide for store retrieval, creation, updates, status changes, and payment-method settings, identity, and status changes.
++- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-12-27 · The 2026-12-27 Adyen POS Management API guide covers merchant store administration, store-specific payment methods and precautions for permanent store closure through the API.

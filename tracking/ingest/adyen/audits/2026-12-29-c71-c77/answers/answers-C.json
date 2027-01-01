@@ -1,0 +1,146 @@
+{
+  "batch": "C",
+  "started": "2026-12-29T08:46:25Z",
+  "ended": "2026-12-29T08:51:12Z",
+  "answers": [
+    {
+      "id": "C1",
+      "answer": "No. Zero remainingAmount.value alone is insufficient. Fulfill on ORDER_CLOSED with success=true, sent when authorized payments cover the full order. You need not wait for capture or settlement. AUTHORISATION covers one payment. Cancellation or expiry with money still due instead gives success=false and schedules cancellations or refunds [1]. Create the full order via POST /orders. For each POST /payments send that payment’s amount and paymentMethod, the original order.pspReference and the latest order.orderData. Start with /orders data, handle any redirect, then use the refreshed value from the preceding /payments or /payments/details order object. Keep the order reference distinct from a payment’s top-level pspReference [1].",
+      "sources": [
+        "source-adyen-docs-online-payments-partial-payments"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/partial-payments/2026-12-27.md",
+          "lines": "21-23,41-46,629-633,659-666,690-694,727-734,1370-1395,1400-1415,1419-1421,1972-1976"
+        }
+      ],
+      "gaps": "Some SDK examples omit the order object, e.g. Java at lines 727-734. The required-fields table and curl example include it [1]."
+    },
+    {
+      "id": "C2",
+      "answer": "No. For standalone 3DS2 set authenticationData.authenticationOnly=true on POST /payments and again with the returned details on POST /payments/details. The generic v72 field defaults to false. The separate threeDSAuthenticationOnly flag changes an earlier value. Incomplete SDK snippets do not authorize omission [1][2]. Use Advanced with native or redirect 3DS2, a Checkout webservice API key and Standard webhooks with AUTHENTICATION. Enable 3D Secure result and 3DS2 Additional Fields. Trigger authentication via Dynamic 3DS or authenticationData.attemptAuthentication=always. Neither /sessions nor Hosted Checkout can start it [1]. AuthenticationNotRequired allows standard authorization. Otherwise follow the action for ChallengeShopper, IdentifyShopper (fingerprint) or RedirectShopper. AuthenticationFinished indicates completion and AUTHENTICATION reports the authentication outcome. Check threeDS2Result.transStatus=Y for success or additionalData.threeDAuthenticatedResponse on redirects. Refused indicates incomplete authentication after error [1]. Authorization still requires a separate request to Adyen or another PSP before expiry (Amex 45 days, CUP and Visa 90, Mastercard 95). With Adyen send a new /payments with mpiData including authenticationValue as cavv, preserve the authenticating co-badged brand and include applicable returned Cartes Bancaires fields. Authorised confirms payment authorization [1].",
+      "sources": [
+        "source-adyen-docs-online-payments-3d-secure-standalone-authentication",
+        "source-adyen-api-explorer-checkout-latest-post-payments-details"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/3d-secure/standalone-authentication/2026-12-27.md",
+          "lines": "19-21,29-43,49-55,63-74,118-123,880-890,960-965,974-984,1293-1338,1340-1348,1456-1462,1483-1503,2069,2081-2094,2113"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/details/2026-12-27.md",
+          "lines": "5-10,20-25,46-47,114"
+        }
+      ],
+      "gaps": "The earlier PHP and .NET details examples call an unconstructed request [1]. They do not show that the SDK supplies the flag. The API marks it optional in general but required to trigger authentication-only [2]."
+    },
+    {
+      "id": "C3",
+      "answer": "Send the new total 120 (100 + 20). POST /payments/{paymentPspReference}/amountUpdates with the original pre-authorization PSP reference, merchantAccount and currency plus value in minor units (12000 for EUR 120.00) [1]. This requires an unexpired Adyen-acquired pre-authorization (additionalData.authorisationType=PreAuth), eligible scheme and MCC, issuer acceptance and manual capture enabled per request or account. Card final authorizations cannot be adjusted [1][2]. Asynchronous status=received only acknowledges the update. Wait for AUTHORISATION_ADJUSTMENT confirming 120. Synchronous adjustment requires Support enablement and the latest adjustAuthorisationData blob, first from pre-authorization and then each response. A status of Authorised immediately confirms the new total. Missing a blob permanently switches this payment to asynchronous adjustment [1][2]. Finish all adjustments first, then manually POST the confirmed 120 to /payments/{paymentPspReference}/captures using the original reference. The capture’s received status only acknowledges the asynchronous request. Check CAPTURE, fixing and resubmitting failed requests where possible. Even success=true confirms submission only. CAPTURE_FAILED can follow [1][3].",
+      "sources": [
+        "source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth",
+        "source-adyen-docs-online-payments-adjust-authorisation",
+        "source-adyen-docs-online-payments-capture"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/adjust-authorisation/adjust-with-preauth/2026-12-27.md",
+          "lines": "32-34,45-61,481-484,502-516,519-535,823-845,851-865,1171-1197,1221-1237,1532-1557"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/adjust-authorisation/2026-12-27.md",
+          "lines": "27-35,59-65,71-79,87,101-114"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/capture/2026-12-27.md",
+          "lines": "177-186,203-209,996-1010,1306-1310,1332-1351,1428-1439"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "C4",
+      "answer": "No. Even at POS the later charge goes to online Checkout with an API key, bypassing the terminal and its cloud endpoint. Send the receipt yourself [1]. Obtain opt-in for specific future charges before the initial Terminal API payment and apply SCA where required. From terminal software 1.85 send one agreed recurringProcessingModel with a unique, case-sensitive, non-PII shopperReference (3+ characters) in SaleData.SaleToAcquirerData. Enable Recurring details. Save tokenization.storedPaymentMethodId (recurring.recurringDetailReference) and that reference together. PaymentToken.TokenValue is only a recognition alias [1]. Both POST /payments requests use paymentMethod.storedPaymentMethodId (v49+), the same shopperReference and shopperInteraction=ContAuth, within one merchant account unless Token Groups is enabled [1][2][3]. Shopper-selected one-click uses recurringProcessingModel=CardOnFile after listing methods via /paymentMethods. Supply encrypted CVC for cards unless Support enables skipCvcForOneClick. Never store CVC. Some issuers require SCA. General online one-click also supports /sessions. Merchant-initiated scheduled billing requires /payments with recurringProcessingModel=Subscription. Adyen-stored Apple Pay, Google Pay and Samsung Pay tokens can serve subscriptions but are excluded from one-click. Check Authorised and track AUTHORISATION [1][2][3].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-recurring-payments",
+        "source-adyen-docs-online-payments-tokenization-make-token-payments",
+        "source-adyen-docs-online-payments-tokenization"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/recurring-payments/2026-12-27.md",
+          "lines": "34-56,62-69,75-86,90-106,114-128,176,190-197,229-231,239-240,250-276"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/tokenization/make-token-payments/2026-12-27.md",
+          "lines": "29-38,44-61,67-79,479-505,1022-1024,1045-1063,1581"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/tokenization/2026-12-27.md",
+          "lines": "49-60,64-72"
+        }
+      ],
+      "gaps": "The POS sample changes model between request and response (lines 176 and 240) [1], which does not establish automatic conversion. Its blanket later SCA exemption is qualified by the one-click issuer warning [2]. The linked business-models-overview has no December pin."
+    },
+    {
+      "id": "C5",
+      "answer": "An unchanged Sessions setup is insufficient. Both wallets support Web Components Advanced from 5.0.0 and Sessions from 6.31.0. Enable both wallets, complete Apple certificate and Google Web setup, and check isAvailable() before mounting. Google excludes Android express [1][2][3][5]. For Apple set isExpress=true and request shipping contacts. Billing accepts only postalAddress. onShippingContactSelected updates shipping choices, line items and total, or returns the existing total with shippingContactInvalid. onShippingMethodSelected updates line items and total [2]. Google requires isExpress=true from v6.0.0 or the update callback will not fire. Configure SHIPPING_ADDRESS and SHIPPING_OPTION intents, shipping defaults and transactionInfo (include displayItems for dynamic pricing) [3][5]. paymentDataCallbacks.onPaymentDataChanged validates the address, returns newShippingOptionParameters and newTransactionInfo on INITIALIZE or SHIPPING_ADDRESS, and recalculates newTransactionInfo on SHIPPING_OPTION [3]. Neither wallet forwards new totals to Adyen. Validate them. Check shopper data and resolve or reject onAuthorized before submission. Advanced passes the revised amount via onSubmit to /payments. Sessions amount updates require Checkout API v72+. Create with payable=false. In beforeSubmit have the server PATCH /sessions/{sessionId} with the callback’s current sessionData, server-calculated final amount and payable=true. This locks updates. Pass fresh sessionData to actions.resolve or reject on error [2][3][4].",
+      "sources": [
+        "source-adyen-docs-payment-methods-express-checkout",
+        "source-adyen-docs-payment-methods-apple-pay-web-component-express-checkout",
+        "source-adyen-docs-payment-methods-google-pay-web-component-express-checkout",
+        "source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid",
+        "source-adyen-docs-payment-methods-google-pay-web-component"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/express-checkout/2026-12-27.md",
+          "lines": "27-31,39-50"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/apple-pay/web-component/express-checkout/2026-12-27.md",
+          "lines": "21-40,76-96,100-145,152-184,188-201,217-232,236-279"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/google-pay/web-component/express-checkout/2026-12-27.md",
+          "lines": "23-38,80-91,95-115,120-153,218-253,258-269,295-308,312-355,448-449"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/patch/sessions/(sessionId)/2026-12-27.md",
+          "lines": "21-30,43-45,73-75,87-93"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/google-pay/web-component/2026-12-27.md",
+          "lines": "21-38,70-74,146-159,204-208,231-243,251-253"
+        }
+      ],
+      "gaps": "Apple’s contact-update table says newShippingMethod while its code uses newShippingMethods [2]. The PATCH prose expects new sessionData, though the response table marks it optional [4]."
+    },
+    {
+      "id": "C6",
+      "answer": "No. The marketplace acts at the user’s request. Cashout plus any fee must fit that user’s pending available balance, so a positive fee reduces the maximum advance. The fee must share the cashout currency and cannot exceed the advance. Affirm pass-through funds never enter that balance and are ineligible [1][2]. With POST /cashouts, on request day Adyen credits the user’s balance account. An instant bank payout is separate and requires a specified eligible transfer instrument. Adyen debits the optional fee from the user for the marketplace’s liable balance account. The fee is booked on request day with settlement value date. When the underlying sales settle, Adyen debits the user’s account to repay the advance [1][3]. A failed instrument payout reverses both advance and fee to pending available [2]. Require Support enablement, sales-day settlement, Transfers and Configuration roles, Transfer webhooks and receiveFromBalanceAccount/sendToBalanceAccount, plus sendToTransferInstrument for payout. Respect the approved rolling 24-hour account limit and wait until any prior successful request finishes processing. Supported pairs are AU/AUD, EEA/EUR, US/USD and UK/GBP [1][2].",
+      "sources": [
+        "source-adyen-docs-marketplaces-cash-out-instantly",
+        "source-adyen-docs-marketplaces-cash-out-instantly-cashout-request",
+        "source-adyen-docs-marketplaces-cash-out-instantly-cashout-webhooks"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/2026-12-27.md",
+          "lines": "19-23,29-35,41-59,65-69"
+        },
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/cashout-request/2026-12-27.md",
+          "lines": "29-37,385-397,403-417,429-439,777-784,803-824,830-845,853-859,928-950"
+        },
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/cashout-webhooks/2026-12-27.md",
+          "lines": "21-32,82-88,600-605,744-750,892-896,974-976,1036-1043,1461-1471,1613-1617,1727-1738"
+        }
+      ],
+      "gaps": "The request and webhook summaries only link September. December raw gives conflicting minimums (0.01 in [1], 1 in [2]). The request example’s fee and repayment values conflict with its own fee transfer and [3]. The webhook example names CashOutFunding as counterparty despite the explicit liable-account wording. Repayment creation timing differs within [3], but the debit at settlement is clear."
+    }
+  ]
+}

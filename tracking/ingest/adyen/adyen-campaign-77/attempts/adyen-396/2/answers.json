@@ -1,0 +1,20 @@
+[
+  {
+    "question": "For issuing/manage-card-data/reveal-card-details-sessions, what can the reader do, who is eligible and which important requirements or exceptions apply? Give December 27 evidence with precise locations.",
+    "answer": "You can let cardholders view their Adyen-issued card’s PAN, expiry date and CVC in an iOS app using end-to-end encrypted secured sessions (December 27, 2026, lines 19–29). Your integration must support Adyen Issuing. You need a Session authentication API credential with `PaymentInstrument: Card Reveal`, an Adyen application certificate and the integrated Adyen Issuing SDK for iOS. Check the linked iOS, Swift and Xcode requirements and follow the SDK setup prerequisites. The guide itself gives no minimum versions (lines 31–42). Load the certificate at startup and initialize the SDK when the cardholder selects the reveal option, using the target `.test` or `.live` environment and a token provider that retrieves the session token from your backend (lines 70–74, 85–130). The client calls `CardSession.revealCardDetails` with the card’s `paymentInstrumentId`. The backend requests a single-use session for that card and operation, including the reveal role in `policy.roles` (lines 52–55, 132–156). After the backend checks that the response contains a token and passes it to the SDK through the token provider, the SDK uses the token to establish the session and, on success, retrieves and decrypts the details. Display them to the cardholder and delete them from app memory afterward (lines 396–420).",
+    "owner": "[[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]]",
+    "canonical_url": "https://docs.adyen.com/issuing/manage-card-data/reveal-card-details-sessions",
+    "raw": [
+      "raw/adyen/docs/issuing/manage-card-data/reveal-card-details-sessions/2026-12-27.md"
+    ]
+  },
+  {
+    "question": "For issuing/manage-card-data/reveal-card-details-sessions, what practical decision, failure case or limitation could a reader get wrong? Explain the documented action or boundary, and what the capture does not establish. Cite the decisive December 27 passages.",
+    "answer": "In the Adyen Issuing iOS secured-session flow, receiving a token does not establish that the cardholder saw the card details. The backend checks for a `token` in the POST `/sessions` response and passes it to the SDK through the token provider. On success, the SDK retrieves and decrypts the card details, and `CardSession.revealCardDetails` returns the PAN, expiry date and CVC. The app must display them to the cardholder and then delete them from memory (December 27, 2026, lines 396–420). Each session is single-use and scoped to one card and operation (lines 46–55). If the token expires, create a new session on the server. The guide specifies no expiry interval (line 428). For `Unauthorized`, check the credential’s Session authentication API access and required reveal role, and ensure the session request includes `PaymentInstrument: Card Reveal` in `policy.roles`. For `Forbidden`, compare the client’s `paymentInstrumentId` with `policy.resources.paymentInstrumentId` in the backend request (lines 37–38, 138–156, 429–431).",
+    "owner": "[[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]]",
+    "canonical_url": "https://docs.adyen.com/issuing/manage-card-data/reveal-card-details-sessions",
+    "raw": [
+      "raw/adyen/docs/issuing/manage-card-data/reveal-card-details-sessions/2026-12-27.md"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 84,
+      "text": "To do this, include `redirect`."
+    },
+    {
+      "line": 114,
+      "text": "The token that you need to make recurring payments for this shopper."
+    },
+    {
+      "line": 430,
+      "text": "The response includes `action.type`: **redirect**."
+    },
+    {
+      "line": 529,
+      "text": "Because there is no test version of the Revolut retail app, some interactions are simulated rather than replicated exactly."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Revolut Pay to an existing Web Drop-in integration using Sessions or Advanced flow. It covers redirect handling, payment requests, recurring payments with shopper tokens, browser testing and the separate request for live acceptance.",
+  "details": "Both flows require an existing Web Drop-in integration for the chosen flow, support for `action.type` set to `redirect`, and prior setup of Revolut Pay in your Customer Area. Sessions explicitly requires Checkout API v68 or later. The Advanced requirements table gives no API version minimum (lines 27–38 and 181–191). If you optionally import individual payment methods for tree shaking, include `redirect` in either flow (lines 82–90 and 195–203).\n\nFor Sessions, the `/sessions` additions table lists `shopperName`, `telephoneNumber`, `shopperEmail` and `shopperStatement` without marking them required. For Advanced, the `/payments` table also lists those fields and marks `paymentMethod.type` set to `revolutpay` as required. The Advanced response includes a redirect action (lines 42–51, 207–217 and 430–444).\n\nThe wiki found two conflicting `returnUrl` entries in the same Sessions example. Line 67 gives `adyencheckout://your.package.name` and line 76 gives `https://your-company.example.com/checkout?shopperOrder=12xy..`. The guide does not resolve which destination to use or which value takes precedence (lines 53–78).\n\nThe bank statement descriptor combines the merchant name recorded when Revolut Pay was added to the merchant account with the `shopperStatement` suffix. The base name cannot be changed afterward. The suffix allows up to 19 characters. Adyen recommends at most 22 characters for the complete descriptor because banks might truncate it (lines 51 and 217).\n\nFor recurring payments, both flow sections specify `/payments` for token creation. Include `storePaymentMethod` set to `true`, a unique `shopperReference` of 3–256 characters and the shopper’s RFC 5322 email address. Configure your server to receive recurring token lifecycle webhooks. Once the details are stored, `recurring.token.created` supplies the `storedPaymentMethodId`. Its `eventId` identifies the initial payment by `pspReference` (lines 94–116 and 448–470).\n\nFor subsequent `/payments` requests, put the token in `paymentMethod.storedPaymentMethodId`, reuse the original `shopperReference`, set `shopperInteraction` to `ContAuth` and use `Subscription` or `UnscheduledCardOnFile` for `recurringProcessingModel`. The token can also be retrieved through `/listRecurringDetails` (lines 118–132 and 472–486).\n\nFor either flow, add Revolut Pay in the test Customer Area, initiate a payment, follow the redirect and continue in the browser. The guide supplies test credentials and steps for approving or rejecting the payment. Both choices return you to `returnUrl`. Check the test Customer Area under Payments > Payment list for the payment status. Some interactions are simulated because the Revolut retail app has no test version. Submit a separate Revolut Pay request in the live Customer Area before accepting live payments (lines 160–179 and 514–533).",
+  "change": "Conflict identified by the wiki in the December 27 Revolut Pay Web Drop-in guide. The same `/sessions` example assigns `returnUrl` an app URL on line 67 and an HTTPS URL on line 76. The guide leaves the choice and precedence unresolved (lines 53–78). Sessions requires Checkout API v68 or later. The Advanced requirements table gives no minimum, and the v71 payment and v72 recurring payment examples do not establish one (lines 35–38, 189–191, 224 and 491).",
+  "caption": "Adyen’s Revolut Pay Web Drop-in guide covers Sessions and Advanced integration, recurring payments and browser testing.",
+  "answers": [
+    "You can add Revolut Pay to an existing Sessions or Advanced Web Drop-in integration that handles redirect actions. First add Revolut Pay in your Customer Area. Sessions requires Checkout API v68 or later, while the Advanced requirements table specifies no minimum (December 27, 2026, lines 17–38 and 181–191). For Sessions, the guide lists shopper and statement fields for `/sessions` without marking them required. The wiki found conflicting `returnUrl` values in the same Sessions example, an app URL on line 67 and an HTTPS URL on line 76. The guide does not say which to use or which takes precedence (lines 42–51 and 53–78). For Advanced, set `paymentMethod.type` to `revolutpay` in `/payments` and handle the returned redirect action (lines 207–217 and 430–444). Both flows also support recurring payments using a stored shopper token (lines 94–130 and 448–484). Before accepting live payments, submit a Revolut Pay request in the live Customer Area. The guide does not establish approval for a particular account (lines 179 and 533).",
+    "For Revolut Pay Web Drop-in, the wiki found two different `returnUrl` values in the December 27, 2026 Sessions example. It supplies an app URL on line 67 and an HTTPS URL on line 76 without establishing which destination to use or which value takes precedence (lines 53–78). For either Sessions or Advanced flow, returning to `returnUrl` during testing does not establish that the payment succeeded. After the redirect, continue in the browser and follow the test prompts. At the QR-code prompt, both Approve and Reject redirect you back. Check the payment status in the test Customer Area under Payments > Payment list (lines 162–177 and 516–531). Some interactions are simulated because there is no test version of the Revolut retail app. A successful test cannot establish the exact live experience or permission to accept live payments. Submit a Revolut Pay request in the live Customer Area before going live (lines 175–179 and 529–533)."
+  ]
+}

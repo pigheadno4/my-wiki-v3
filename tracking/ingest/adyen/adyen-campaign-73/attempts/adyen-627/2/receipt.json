@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-627",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Adyen Redirect 3DS Web Drop-in Integration\"\ntype: source\ndate_ingested: 2026-10-10\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/online-payments/3d-secure/redirect-3ds2/web-drop-in\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/online-payments/3d-secure/redirect-3ds2/web-drop-in/2026-12-27.md\"\n  - \"adyen/docs/online-payments/3d-secure/redirect-3ds2/web-drop-in/2026-09-15.md\"\ntags: [adyen, web-drop-in, cards, 3d-secure, 3ds2, redirect, checkout-api]\n---\n\n## Overview\n\nAdyen’s December 27, 2026 guide covers redirect 3DS2 for cards in an existing Web Drop-in integration using Checkout API v49+ with /payments or /payments/details. Sessions-only integrations need no additional 3DS configuration. Set up the backend and payment form and add the desired cards in the test Customer Area (lines 28–48).\n\n## Key takeaways\n\nConfigure Drop-in to collect the cardholder name. Set hasHolderName to display the field and holderNameRequired to require entry. Both default to false. Visa and JCB require paymentMethod.holderName (lines 34–38, 58–69, 116).\n\nSend onSubmit state.data to the merchant server. Validate browserInfo presence and all required Web values, and match origin to the checkout page’s origin. Missing or invalid browserInfo or origin prevents 3DS2 from starting. Authorization may still occur without liability shift (lines 97–115).\n\nWithout an action, use resultCode. For a redirect, pass the action to the front end for dropin.handleAction(action). On v49–66, first save action.paymentData server-side (lines 734–772, 809).\n\nOn v67+, the server verifies the GET return through /payments/details with URL-decoded details.redirectResult. On v49–66, request authorization with saved paymentData and URL-decoded details.MD and details.PaRes. The return uses POST unless technical limitations require GET through redirectFromIssuerMethod (lines 816–833, 1303–1325).\n\nThe outcome also arrives by webhook. Manual capture requires separate capture after authorization. Keep all requests for one live payment session in one endpoint region to avoid authentication errors (lines 1623–1642).\n\n> [!info] Documentation changes\n> On 2026-09-15, lines 109–112 required complete Web browserInfo and warned that a missing or incorrect origin prevented correct handling of the 3DS2 action. On 2026-12-27, lines 110–113 explicitly require the merchant server to check browserInfo presence and value validity and verify that origin matches the checkout page’s origin. Missing or invalid data in either field prevents 3DS2 from starting, yet the payment may be authorized without liability shift. The existing Web Drop-in prerequisite and distinction between configuring name collection, requiring entry and supplying the name for Visa and JCB remain unchanged (2026-09-15 lines 32–40, 58–67, 108, 2026-12-27 lines 34–42, 60–69, 116). The earlier summary omitted an exception to the v49–66 POST return. Both captures allow GET through redirectFromIssuerMethod when technical limitations require it (2026-09-15 lines 1034–1056, 2026-12-27 lines 1303–1325). December separates newer and earlier server SDK examples within the unchanged v67+ GET verification flow (2026-09-15 lines 771–808, 2026-12-27 lines 816–855, 1103–1121). Neither capture establishes when runtime behavior changed.\n\n## Related\n\n- [[adyen]] · [[adyen-3d-secure]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen documentation page explains how to add redirect 3D Secure authentication for cards to an existing Web Drop-in integration using the advanced `/payments` and `/payments/details` flow. It applies to Checkout API 49 or later; an integration using only `/sessions` does not need the page's additional 3D Secure configuration. See [[adyen]] and [[adyen-3d-secure]].\n\n### Key takeaways · 2026-09-15\n\n- The merchant configures Drop-in to collect relevant shopper data, sends `state.data` plus the required or conditionally required web 3DS parameters to its server, and calls `/payments`. The field-level requirements and recommendations are preserved under `## Collect additional parameters in your payment form` and `## Make a payment`.\n- When `/payments` returns a redirect `action`, the merchant passes it to the front end and Drop-in handles it with `dropin.handleAction(action)`. A response without an `action` is described as exempt or out of scope for 3DS and is handled through `resultCode`.\n- After issuer authentication, for Checkout API v67 and later the redirect back to the merchant's `returnUrl` uses HTTP GET carrying `redirectResult`, which the merchant sends to its server for `/payments/details`; for v66 and earlier, the redirect uses HTTP POST carrying `MD` and `PaRes`, and `/payments/details` also needs the earlier `paymentData`.\n- The synchronous `resultCode` is used for shopper presentation, while the payment outcome also arrives asynchronously by webhook. Authorization does not imply capture when manual capture is configured.\n\n> [!warning] Live endpoint consistency\n> All API requests for the same live payment session must use the same live endpoint region. Mixing regions between `/payments` and `/payments/details` can cause 3DS authentication errors.\n\n### Detail locators · 2026-09-15\n\n- `## Requirements` — existing Web Drop-in and backend prerequisites, card enablement, and the PSD2 SCA guide route.\n- `## Collect additional parameters in your payment form` — holder name, billing address, email, and Drop-in configuration.\n- `## Make a payment` — request parameters, examples, and the version-specific redirect-action response handling.\n- `## Handle the redirect` — `handleAction`, return transport, and `/payments/details` completion for Checkout API v67+ versus v66 and earlier.\n- `## Present the payment result` — result codes, shopper presentation, webhook outcome, and manual-capture qualification.\n- `## Test and go live` — test scenarios, go-live route, and live-region consistency warning.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-3d-secure]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/online-payments/3d-secure/redirect-3ds2/web-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/online-payments/3d-secure/redirect-3ds2/web-drop-in/2026-09-15|Adyen Redirect 3DS Drop-in integration (2026-09-15 snapshot)]]\n",
+  "quotes": [
+    {
+      "text": "This page explains how to add cards with redirect 3D Secure authentication to an existing Web Drop-in integration.",
+      "location": "line 42"
+    },
+    {
+      "text": "to make the card holder name a required field.",
+      "location": "line 69"
+    },
+    {
+      "text": "On your server, you must check that the object is present and that all the values included are valid.",
+      "location": "line 110"
+    },
+    {
+      "text": "On your server, you must check that the value matches the origin of your checkout page. If the value is missing or invalid, 3D Secure 2 authentication cannot start. The payment can then be authorized without liability shift.",
+      "location": "line 112"
+    },
+    {
+      "text": "make sure that all API requests you make for the same payment session use the same live endpoint region.",
+      "location": "line 1642"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-627-route",
+        "target_path": "wiki/concepts/adyen-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 Web Drop-in guide covers redirect 3DS2 for card payments in the Checkout API v49+ Advanced flow.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, lines 109–112 required complete Web browserInfo and warned that a missing or incorrect origin prevented correct handling of the 3DS2 action. On 2026-12-27, lines 110–113 explicitly require the merchant server to check browserInfo presence and value validity and verify that origin matches the checkout page’s origin. Missing or invalid data in either field prevents 3DS2 from starting, yet the payment may be authorized without liability shift. The existing Web Drop-in prerequisite and distinction between configuring name collection, requiring entry and supplying the name for Visa and JCB remain unchanged (2026-09-15 lines 32–40, 58–67, 108, 2026-12-27 lines 34–42, 60–69, 116). The earlier summary omitted an exception to the v49–66 POST return. Both captures allow GET through redirectFromIssuerMethod when technical limitations require it (2026-09-15 lines 1034–1056, 2026-12-27 lines 1303–1325). December separates newer and earlier server SDK examples within the unchanged v67+ GET verification flow (2026-09-15 lines 771–808, 2026-12-27 lines 816–855, 1103–1121). Neither capture establishes when runtime behavior changed."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/online-payments/3d-secure/redirect-3ds2/web-drop-in/2026-12-27.md",
+  "raw_sha256": "0b3cdc6489fe5b7de3e9a3a9e8ff33301afb96eb4d16a9c4b01b175a7a871885",
+  "status": "candidate_ready"
+}

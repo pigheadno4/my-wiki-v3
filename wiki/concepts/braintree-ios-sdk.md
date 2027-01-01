@@ -119,6 +119,12 @@ The v7 migration moves request properties into initializers, changes feature cli
 
 ## Related
 
+The December 26 [[source-braintree-docs-guides-drop-in-overview-ios-v7|overview]] and [[source-braintree-docs-start-hello-client-ios-v7|client guide]] agree with the [[source-github-braintree-ios-drop-in|corrected README]] at `42749c1`. Unsupported status is a risk of suspension, not a scheduled payment shutdown.
+
+- [[source-braintree-docs-guides-drop-in-overview-ios-v7]] - 2026-12-26 · Drop-in overview for iOS v7 excludes v7 support, directs Drop-in users to the v5 guide and calls for migration to the Braintree iOS SDK before Drop-in support ends October 1, 2027
+- [[source-braintree-docs-guides-hosted-fields-overview-ios-v7]] - 2026-12-26 · iOS v7 Hosted Fields overview limits Hosted Fields to JavaScript, directs iOS developers to Card Fields and requires merchants to present their privacy notice to buyers at or before collection
+- [[source-braintree-docs-start-hello-client-ios-v7]] - 2026-12-26 · Braintree iOS v7 client setup guide excluding Drop-In UI, pointing to iOS v5 setup documentation and directing Drop-in SDK users to migrate to the Braintree iOS SDK
+
 - [[source-braintree-docs-guides-hosted-fields-examples-ios-v7]] - 2026-09-16 iOS v7-routed Hosted Fields examples snapshot whose entire substantive body says Hosted Fields is available only for JavaScript; route and availability navigation only, not a native iOS example, setup, current-support, exact-SDK behavior, runtime or payment-execution proof
 
 - [[source-braintree-docs-guides-hosted-fields-events-ios-v7]] - 2026-09-16 iOS v7-routed Hosted Fields Events snapshot whose only substantive body says Hosted Fields is available only for JavaScript; route and availability navigation only, not native iOS event behavior, current support, exact-SDK/GitHub behavior or payment-execution proof
@@ -135,7 +141,7 @@ The v7 migration moves request properties into initializers, changes feature cli
 
 - [[source-braintree-docs-guides-paypal-commerce-ios-barcode-scanning]] - historical, unversioned PayPal Commerce iOS barcode-scanning snapshot for a UPC-search store's plist enablement, device-support check, scanner presentation, match-result navigation and captured QR URL examples; distinct from modular `braintree-ios`, and not current availability, exact-SDK, runtime-device support, inventory-result, purchase or payment-execution proof
 
-- [[source-braintree-docs-guides-paypal-mobile-checkout-ios-v7]] - 2026-09-16 iOS v7-routed Braintree website snapshot whose brief cross-platform body describes PayPal Mobile Checkout for eligible custom client integrations, names Android v4.13+/iOS v5.11+, excludes Drop-in and JavaScript, and says customers outside the named regions see the standard web experience; the capture ends before its unsupported-flow list and is not current support, exact-SDK/GitHub behavior, merchant enablement or payment-execution proof
+- [[source-braintree-docs-guides-paypal-mobile-checkout-ios-v7]] - 2026-12-26 · PayPal Mobile Checkout eligibility for custom client integrations on Android v4.13+ and iOS v5.11+, regional web fallback and Drop-in UI and JavaScript exclusions
 
 - [[source-braintree-docs-guides-paypal-commerce-ios-installation-without-cocoapods]] - historical, unversioned PayPal Commerce iOS manual-installation snapshot for copying the `PayPalCommerce` directory, installing its tested dependency versions and retaining acknowledgements attribution; distinct from modular `braintree-ios` and not current dependency, exact-package, build, runtime or payment-execution proof
 
@@ -152,19 +158,23 @@ The v7 migration moves request properties into initializers, changes feature cli
 - [[source-braintree-docs-guides-paypal-checkout-with-vault-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for a PayPal checkout request that combines an immediate charge with Billing Agreement consent and future-use vaulting, distinct from Billing Without Purchase; preserves the optional recurring metadata and `amountBreakdown` exclusions, and is not exact-package, current eligibility/enablement, runtime or payment-execution proof
 
 
-- [[source-braintree-docs-guides-paypal-commerce-ios-launch-checklist]] - historical, unversioned PayPal Commerce iOS launch-checklist snapshot grouping page-labelled required, recommended and optional setup, with a credential-obfuscation warning and separate OAuth clients for multiple apps sharing one store; distinct from modular `braintree-ios` and not current eligibility, enablement, exact-SDK, runtime or payment-execution proof
+- [[source-braintree-docs-guides-paypal-commerce-ios-launch-checklist]] - 2026-12-26 · Unversioned PayPal Commerce iOS SDK launch checklist covering setup priorities, credential obfuscation and OAuth clients for multiple apps sharing one store
 
 - [[source-braintree-docs-guides-paypal-commerce-ios-overview]] - historical, unversioned PayPal Commerce iOS SDK overview snapshot for its closed-beta mobile-store purpose, standalone/embedded/product-button use cases, ecommerce-platform operating boundary and iOS 8.0–10.0 requirements; distinct from modular `braintree-ios`, and not current eligibility, enablement, exact-package, runtime or payment-execution proof
 
 - [[source-braintree-docs-guides-paypal-commerce-ios-product-cards]] - historical, unversioned PayPal Commerce iOS product-card snapshot for SDK-provided search-term or product-group views and app-owned `PPCProduct` purchase initiation; distinct from modular `braintree-ios`, and not current availability, exact-SDK, runtime or completed-purchase proof
 
-- [[source-braintree-docs-guides-paypal-client-side-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for PayPal client setup and SDK-managed buttons that present web authentication and tokenize to a nonce callback, preserving the historical 6.17.0+ certificate notice and its traffic-failure warning; not current exact-package, fallback, eligibility or payment-execution proof
+- [[source-braintree-docs-guides-paypal-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 PayPal client setup, SDK button authentication and nonce handling, CocoaPods migration and certificate warning
 
 - [[source-braintree-docs-guides-shopper-insights-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for beta Shopper Insights customer-session creation/update, PayPal or Venmo recommendations, qualified checkout presentment and display/selection analytics; preserves consent, client-token, SDK-availability and historical certificate conditions, and is not current availability, merchant eligibility, recommendation-result or payment-execution proof
 
 - [[source-braintree-docs-guides-paypal-vault-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for PayPal vault-request tokenization and nonce handoff, with required device data for non-recurring Vault transactions, separately qualified App Switch navigation, merchant-displayed amount/currency and a dated certificate warning; not current SDK support, enablement or payment-execution proof
 
-- [[source-braintree-docs-guides-paypal-messaging-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for adding Pay Later messages through `BTPayPalMessagingView`, preserving the page's latest-native-SDK wording, Drop-in exclusion, eligible-country and merchant/integration conditions, message-editing prohibition, category restrictions, and optional lifecycle callbacks; not current availability, eligibility, runtime-rendering or payment-execution proof
+- [[source-braintree-docs-guides-paypal-messaging-ios-v7]] - 2026-12-26 · Braintree iOS v7 guide to PayPal Pay Later messaging for eligible native SDK merchants, Drop-in exclusion and CocoaPods migration
+
+> [!warning] Contradiction in the December 26 iOS v7 guides
+> The messaging guide creates `BTAPIClient` and passes it to `BTPayPalMessagingView(apiClient:)` (lines 71 and 145–151). The migration guide says the SDK creates the client internally and shows `BTPayPalMessagingView(authorization:)` (lines 25–26 and 181–185). Neither page establishes that both forms work in 7.14.0. Compare [[source-braintree-docs-guides-paypal-messaging-ios-v7]] and [[source-braintree-client-sdk-migration-ios-v7]].
+
 
 - [[source-braintree-docs-guides-paypal-app-switch-ios-v7]] - 2026-09-16 Braintree website iOS v7 route for beta PayPal App Switch setup and checkout/vault opt-in, including US/custom-integration eligibility, authentication-session fallback, Universal Link returns and specially conditioned Sandbox testing; preserves the website-versus-implementation environment conflict and does not establish current support, enablement or payment execution
 
@@ -172,19 +182,19 @@ The v7 migration moves request properties into initializers, changes feature cli
 
 - [[source-braintree-docs-guides-paypal-checkout-with-paypal-ios-v7]] - 2026-09-16 website iOS v7 route for PayPal one-time checkout request tokenization, optional customization and App Switch navigation, preserving the historical mobile-certificate warning and the linked iOS v6 App Switch boundary; not current exact-package behavior, direct PayPal authority or payment-execution proof
 
-- [[source-braintree-docs-guides-venmo-client-side-ios-v7]] - 2026-09-16 Braintree website iOS v7 Venmo client guide for app/browser return callbacks, single-use versus multi-use tokenization, nonce and device-data handoff to separate server transaction creation, and eligibility/Sandbox prerequisites; preserves the page's iOS `7.0.0+` versus `6.17.0+` certificate-notice conflict and does not establish current support, enablement or payment execution
+- [[source-braintree-docs-guides-venmo-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 Venmo client guide covering button eligibility, Sandbox setup, tokenization, vaulting and CocoaPods migration
 
 - [[source-braintree-docs-guides-paypal-commerce-ios-setup]] - historical, unversioned PayPal Commerce iOS SDK setup snapshot for CocoaPods, Commerce Panel OAuth configuration, URL/app-delegate callbacks, optional platform integrations and store presentation; distinct from modular `braintree-ios` and its GitHub evidence, and not current enablement or payment proof
 
 - [[source-braintree-docs-deprecated-client-side-encryption-ios-library]] - deprecated legacy iOS payment-form and client-side-encryption snapshot with merchant-server/gateway and production-versus-sandbox key boundaries; not current SDK support, PCI-compliance, authorization, or payment proof
 - [[source-braintree-local-payment-methods-configuration-ios-v7]] - website iOS v7-routed Local Payment Methods prerequisite checklist for linked PayPal account, client authorization, client/server/webhook responsibilities and environment-specific success, preserving the historical certificate deadline and exact-package/execution boundaries
-- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - website iOS v7 custom Local Payment Methods document route with SDK/request locators, a captured undefined start argument, an omitted result body and separately qualified server-notification alternatives
+- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - 2026-12-26 · iOS v7 custom Local Payment Methods requests, Swift sample defect, webhook requirement and CocoaPods migration
 - [[source-braintree-drop-in-customization-ios-v7]] - 2026-09-16 website snapshot from an iOS v7 Drop-in customization route, retained for lifecycle and SDK-routing notices; the route is not evidence of iOS v7 Drop-in support
 
 - [[source-braintree-drop-in-setup-and-integration-ios-v7]] - captured iOS v7-routed Drop-in setup snapshot whose body says v7 is not supported through Drop-in, routes Drop-in users to v5, and carries dated 2026/2027 lifecycle and migration notices; not current support or payment-processing evidence
 - [[source-braintree-credit-cards-client-side-ios-v7]] - website iOS v7 standard client-side guide to Card Fields setup, validity-driven merchant submission, nonce/error completion and server handoff
 - [[source-braintree-authorization-tokenization-key-ios-v7]] - iOS v7 website guide to static, reduced-privilege tokenization-key authorization and its environment, lifecycle, capability, and historical certificate boundaries
-- [[source-braintree-client-sdk-migration-ios-v7]] - website v6-to-v7 migration-guide snapshot for the native iOS SDK; not current package-support evidence
+- [[source-braintree-client-sdk-migration-ios-v7]] - 2026-12-26 · Braintree iOS SDK v6-to-v7 migration guide covering installation options, initializer changes, Venmo fallback and PayPal Native Checkout removal
 - [[source-braintree-client-sdk-setup-ios-v7]] - collected iOS v7 client-SDK setup guide for platform requirements, installation routing, app-return setup and location-permission configuration, with dated certificate and security notices
 - [[source-braintree-client-sdk-deprecation-policy-ios-v7]] - historical iOS-routed website policy for relative OS support, client-SDK lifecycle categories and version-status lookup routes; not current v7 support evidence
 - [[source-braintree-paypal-messaging-javascript-v3]] - snapshot route whose retained body states Pay Later Messaging availability for merchants using the latest native iOS and Android SDKs, requires native-app integration eligibility and excludes Drop-in

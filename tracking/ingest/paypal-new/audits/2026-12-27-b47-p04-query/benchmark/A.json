@@ -1,0 +1,511 @@
+{
+  "started": 1798380152,
+  "finished": 1798380405,
+  "answers": [
+    {
+      "id": "A1",
+      "answer": "Do not retry Visa Category 1, even tomorrow. Every retry incurs a fine. Categories 2, 3 and 4 each cap retries at 15 over a rolling 30 days. Check the Braintree response code first. A soft decline means a retry might work, and 2099 still needs 3DS first. Hold ambiguous codes for clarification. The December guide puts 2007 in both Categories 1 and 3, and 2044 advises another attempt while explicitly prohibiting retries. For recurring ECI transactions, also exclude 2004 and 2015 and never reuse the same payment information for 2005.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-articles-control-panel-transactions-declines.md",
+        "wiki/sources/braintree/source-braintree-authorization-responses.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/articles/control-panel/transactions/declines-2026-12-26.md",
+          "lines": [
+            [
+              45,
+              47
+            ],
+            [
+              59,
+              65
+            ],
+            [
+              72,
+              94
+            ],
+            [
+              156,
+              158
+            ],
+            [
+              311,
+              313
+            ],
+            [
+              532,
+              534
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/general/processor-responses/authorization-responses-2026-09-16.md",
+          "lines": [
+            [
+              40,
+              44
+            ],
+            [
+              50,
+              52
+            ],
+            [
+              64,
+              74
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "A2",
+      "answer": "No. `challengeRequested: true` requests a challenge. The issuer decides. Generate the client token with `customer_id` and matching merchant account. Server-side, create a nonce from the vaulted card token. Pass it, amount, BIN and `onLookupComplete` to `verifyCard()`. Check the new nonce, `liabilityShifted`, `liabilityShiftPossible` and server-side status. Client flags guide UI only. Shifted includes supported cards with unsupported issuers. SafeKey can revoke it. Possible alone gives no shift. Complete any pending challenge. On failure prefer another method, proceeding only with server risk approval and `required: false`. Both false indicates ineligibility in the JS guide, with no shift. Payment authorization is separate.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-3d-secure-advanced-options-javascript-v3.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-3d-secure-step-by-step-integration-javascript-v3.md",
+        "wiki/sources/braintree/source-braintree-3d-secure-rules-manager-javascript-v3.md",
+        "wiki/sources/braintree/source-braintree-client-token-generate-node.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-3d-secure-applying-3ds-to-transactions-and-verifications-node.md",
+        "wiki/sources/braintree/source-braintree-fraud-tools-3d-secure.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              37
+            ],
+            [
+              57,
+              65
+            ],
+            [
+              107,
+              119
+            ],
+            [
+              276,
+              280
+            ],
+            [
+              304,
+              314
+            ],
+            [
+              328,
+              335
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/step-by-step-integration/javascript/v3-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              13
+            ],
+            [
+              83,
+              87
+            ],
+            [
+              103,
+              121
+            ],
+            [
+              171,
+              185
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/rules-manager/javascript/v3-2026-12-26.md",
+          "lines": [
+            [
+              111,
+              111
+            ],
+            [
+              143,
+              144
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/client-token/generate/node-2026-09-16.md",
+          "lines": [
+            [
+              34,
+              43
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/applying-3ds-to-transactions-and-verifications/node-2026-12-26.md",
+          "lines": [
+            [
+              20,
+              38
+            ],
+            [
+              118,
+              124
+            ],
+            [
+              129,
+              149
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/fraud-tools/3d-secure-2026-09-16.md",
+          "lines": [
+            [
+              28,
+              30
+            ],
+            [
+              66,
+              74
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "A3",
+      "answer": "Use separate `BTPayPalCheckoutRequest` instances. `PayPalPayLaterButton` sets `offerPayLater` to `true` on the supplied request. The December 26 iOS v7 guide does not pin that mutation to tap versus initialization or promise a reset. Treat the shared request as potentially changed even before a tap. Tapping starts PayPal checkout with offers enabled. The button manages loading and disabled states, tokenizes the result and returns a payment-method nonce or error. The normal button could inherit the flag and request offers too. Display depends on merchant location, integration and buyer eligibility after login. Neither financing approval nor a completed charge follows from the flag.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-pay-later-offers-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-client-side-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-checkout-with-paypal-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-pay-later-offers.md",
+        "wiki/sources/braintree/source-braintree-transaction-sale-node.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/paypal/pay-later-offers/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              27,
+              28
+            ],
+            [
+              38,
+              46
+            ],
+            [
+              52,
+              66
+            ],
+            [
+              93,
+              105
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/paypal/client-side/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              60,
+              89
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/paypal/checkout-with-paypal/ios/v7-2026-09-16.md",
+          "lines": [
+            [
+              27,
+              29
+            ],
+            [
+              44,
+              66
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal-pay-later-offers-2026-09-16.md",
+          "lines": [
+            [
+              31,
+              40
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/transaction/sale/node-2026-09-16.md",
+          "lines": [
+            [
+              17,
+              37
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "A4",
+      "answer": "No. Eligible merchants need a verified, linked PayPal Business account. Choose the Braintree merchant account upfront. It selects PayPal credentials and must match every call through `Transaction.sale`. iOS v7 requires webhooks. Correlate `payment_id` with the pending order. For instant payments, create one server sale with matching currency and `submitForSettlement: true`, using the returning client’s nonce or the `local_payment_completed` nonce if the buyer never returns. A duplicate sale fails validation. If return is required but missing and no sale occurs within three hours of checkout initiation, Braintree auto-refunds and sends `local_payment_reversed`. Non-instant events are `local_payment_funded` and `local_payment_expired`. Node’s GraphQL alternative leaves webhook replacement scope unclear.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-local-payment-methods-client-side-custom-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-local-payment-methods-configuration-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-local-payment-methods.md",
+        "wiki/sources/braintree/source-braintree-local-payment-methods-server-side-node.md",
+        "wiki/sources/braintree/source-braintree-webhooks-local-payment-methods-node.md",
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-local-payment-contexts.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/local-payment-methods/client-side-custom/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              43,
+              45
+            ],
+            [
+              95,
+              95
+            ],
+            [
+              121,
+              146
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/local-payment-methods/configuration/ios/v7-2026-09-16.md",
+          "lines": [
+            [
+              22,
+              36
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/local-payment-methods-2026-09-16.md",
+          "lines": [
+            [
+              19,
+              31
+            ],
+            [
+              80,
+              91
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/local-payment-methods/server-side/node-2026-09-16.md",
+          "lines": [
+            [
+              23,
+              31
+            ],
+            [
+              36,
+              47
+            ],
+            [
+              50,
+              62
+            ],
+            [
+              72,
+              89
+            ],
+            [
+              116,
+              130
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/general/webhooks/local-payment-methods/node-2026-09-16.md",
+          "lines": [
+            [
+              23,
+              33
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/integration_guides/local_payment_contexts-2026-09-16.md",
+          "lines": [
+            [
+              20,
+              25
+            ],
+            [
+              29,
+              49
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "A5",
+      "answer": "No. Braintree Extend OAuth is open beta in sandbox and closed beta in production. Contact Braintree for production enablement and obtain the connected merchant’s consent and access token. Alongside the sale permission `transaction:sale`, `shared_vault_transactions` lets the platform transact for that merchant using the platform’s own Vault tokens and IDs. `options.submitForSettlement` or partial settlement also requires `transaction:manage_settlement`, otherwise the request fails with HTTP 403. The connected merchant cannot update those methods or store them in its Vault. Granted nonces and methods derived from them are excluded. The captured cloning restriction is incomplete.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-extend-oauth-shared-vault-node.md",
+        "wiki/sources/braintree/source-braintree-extend-oauth-reference.md",
+        "wiki/sources/braintree/source-braintree-extend-oauth-overview.md",
+        "wiki/sources/braintree/source-braintree-extend-oauth-configuration.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/extend/oauth/shared-vault/node-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              24
+            ],
+            [
+              27,
+              34
+            ],
+            [
+              39,
+              41
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/extend/oauth/reference-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              17
+            ],
+            [
+              76,
+              78
+            ],
+            [
+              82,
+              89
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/extend/oauth/configuration-2026-09-16.md",
+          "lines": [
+            [
+              16,
+              30
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/extend/oauth/overview-2026-09-16.md",
+          "lines": [
+            [
+              22,
+              29
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/extend/oauth/shared-vault/ruby-2026-12-26.md",
+          "lines": [
+            [
+              22,
+              34
+            ],
+            [
+              38,
+              45
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "A6",
+      "answer": "No. Present a gateway-aligned `PKPaymentRequest` in `PKPaymentAuthorizationViewController`. In `didAuthorizePayment`, tokenize the authorized `PKPayment` with Braintree. Report `.failure` on tokenization error. On success, send the payment-method nonce, device data and any requested billing details to your server. Have it call `Transaction.sale` with the nonce and intended amount. The Node example requests `submitForSettlement: true`. Wait for the server response and call the PassKit handler with `PKPaymentAuthorizationResult` reflecting sale success or failure. A successful submission does not prove final settlement. Dismiss the sheet in `paymentAuthorizationViewControllerDidFinish`.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-apple-pay-client-side-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-apple-pay-server-side-node.md",
+        "wiki/sources/braintree/source-braintree-premium-fraud-management-tools-client-side-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-transaction-sale-node.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/apple-pay/client-side/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              64,
+              72
+            ],
+            [
+              131,
+              139
+            ],
+            [
+              161,
+              174
+            ],
+            [
+              239,
+              265
+            ],
+            [
+              269,
+              302
+            ],
+            [
+              308,
+              311
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/apple-pay/server-side/node-2026-12-26.md",
+          "lines": [
+            [
+              23,
+              54
+            ],
+            [
+              59,
+              60
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/premium-fraud-management-tools/client-side/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              58,
+              78
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/transaction/sale/node-2026-09-16.md",
+          "lines": [
+            [
+              17,
+              37
+            ],
+            [
+              145,
+              151
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    }
+  ]
+}

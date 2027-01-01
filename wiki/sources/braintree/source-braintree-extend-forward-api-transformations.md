@@ -2,18 +2,28 @@
 title: "Braintree Forward API Transformations"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/extend/forward-api/transformations"
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/transformations-2026-12-26.md"
   - "braintree/docs/guides/extend/forward-api/transformations-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, transformations, dsl]
 ---
 
 ## Overview
 
+Production Forward API use is subject to eligibility. Ordered transformations construct the outbound request body, headers and query string. December adds examples for all four base paths and clarifies that `/var` stores intermediate results for later transformations without sending the variable itself (lines 16–38).
+
+December adds an `Optional fields` section absent in September (lines 101–129). `if_defined` applies a transformation only when the specified variable or template lookup is defined. Setting `sanitize_value?` to true replaces the evaluated value with `FILTERED` in Braintree’s record of the destination response. The caller’s response remains unchanged unless `sanitize_response` is also true. These settings govern response filtering, not what the destination receives.
+
+December 26, 2026 · [[braintree-forward-api]] · [[raw/braintree/docs/guides/extend/forward-api/transformations-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree Extend guide explains how a Forward API configuration uses ordered transformations and a small domain-specific language (DSL) to construct parts of an outbound destination request from payment-method data, caller values and intermediate variables. It documents request-construction semantics, not evidence that the destination authorized the merchant, accepted or processed the request, executed a payment, or settled funds. Production use of Forward API is subject to eligibility. See [[braintree]] and [[braintree-forward-api]].
 
-## Key takeaways
+### Key takeaways
 
 - A config's `transformations` key controls where payment-method data is inserted into outbound forwarding requests. Transformations run in listed order, so later rules can use values produced for further transformation; the guide's PAN/CVV and authorization-header snippets are construction examples, not destination requirements or successful-request evidence.
 - Transformation paths target four base locations: `/body`, `/header`, `/urlparam` and `/var`. The first three build the destination body, headers and query string, while `/var` temporarily stores a transformation result for reuse. Nested body paths depend on the configured request format.
@@ -31,7 +41,7 @@ This collected Braintree Extend guide explains how a Forward API configuration u
 > [!warning] Treat transformed values as sensitive
 > The page demonstrates transformations involving PAN, CVV, usernames and passwords. It does not provide a complete secret-handling policy. Keep real credentials and payment data out of source, logs and evidence artifacts, and use the applicable destination and Braintree security requirements.
 
-## Detail locators
+### Detail locators
 
 - Production eligibility qualification and contact routes: `**AVAILABILITY**`, raw lines 16-17.
 - Ordered transformation semantics, config key and PAN/CVV encoding example: introduction below `# Transformations`, raw lines 19-27.
@@ -59,4 +69,5 @@ The following are navigation targets named by this page and were not read as fac
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/extend/forward-api/transformations-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/extend/forward-api/transformations-2026-09-16|Braintree Forward API transformations guide]] - fully read 2026-09-16 snapshot covering eligibility, paths, indices, DSL function evaluation and type constraints

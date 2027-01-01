@@ -38,6 +38,23 @@ This TEST snapshot adds an important configuration distinction: its SwiftUI targ
 
 Release announcements and stale 3.21.0 README documentation links are preserved separately for this exact TEST release. TEST-only metadata is not live-environment enablement evidence.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Mobile feature tables changed between September and December
+> For card readers on Android and iOS, September marked surcharges unsupported. December lists limited US availability. For Tap to Pay on Android and iPhone, September limited surcharges to Australia and New Zealand. December names New Zealand and lists limited US availability. The omission of Australia cannot establish withdrawal. Check the merchant, market and integration before relying on a feature. [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]]
+>
+> The Android reader and Tap to Pay on Android guides also move store-and-forward payments from unsupported to limited availability. This change alone establishes neither an effective date nor eligibility for a particular device. [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]]
+
+**iOS development and launch.** The iOS requirements guide moves the documented development minimum from Xcode 16 to Xcode 26. For MPoC security benefits and optimal Tap to Pay on iPhone performance, December’s security guide recommends the latest iOS version available for the device. The September wording specified iOS 18.4 or later for those benefits. Check supported device and OS versions separately. [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] [[source-adyen-docs-point-of-sale-mobile-ios-security]]
+
+For live SDK 3.24.0 or later, December’s iOS checklist adds an App Store Connect privacy update for Diagnostics > Crash Data before Apple submission. Separate live and test card readers. Both the Android and iOS reader guides warn that connecting a live reader even once to a POS app using the test environment permanently prevents live processing on that reader. [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] Both December checklists require a penny test on one reader from each batch before distribution to stores. [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] [[source-adyen-docs-point-of-sale-mobile-android-checklists]]
+
+**Android Payments app expiry.** The earlier wiki guidance implied a reader fallback after app expiry. Both Android management captures state that each Payments app version expires six months after release. Tap to Pay then stops. Their reference to reader transactions without PIN conflicts with both Mobile POS comparisons, which say the separate Android Payments app supports only Tap to Pay. The wiki finds no supported reader fallback for that app. [[source-adyen-docs-point-of-sale-mobile-android-manage]] [[source-adyen-docs-point-of-sale-ipp-mobile]]
+
+**Android Mobile SDK.** For the SDK, expiry six months after release blocks Tap to Pay and card reader transactions with PIN. Reader transactions without PIN can continue. Removal twelve months after SDK expiry blocks all transactions on that SDK version. This schedule concerns the SDK. [[source-adyen-docs-point-of-sale-mobile-android-manage]]
+
+**Android live credentials.** The September and December Android checklists’ Payments app sections list a credential with only the Allow SDK download for POS developers role. The December build guide requires a new live API key with the Adyen Payments app role. The download role alone does not establish permission for app operations. The roles are not interchangeable on this evidence, and the separate app option does not require integrating the Mobile SDK into the merchant’s POS app. [[source-adyen-docs-point-of-sale-mobile-android-checklists]] [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] [[source-adyen-docs-point-of-sale-ipp-mobile]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-payments-app-latest-post-merchants-merchantid-paymentsapps-installationid-revoke]] — Payments App API v1 merchant/installation revocation operation (captured 2026-11-07); authentication-management endpoint with a required Payments App role and no specified propagation timing or payment result.
@@ -76,7 +93,7 @@ Release announcements and stale 3.21.0 README documentation links are preserved 
 - [[source-github-adyen-pos-mobile-ios]] — exact-SHA AdyenPOS 3.22.0 distribution and complete integration samples, with incomplete-registration and binary-runtime boundaries.
 - [[changelog-github-adyen-pos-mobile-ios]] — package-qualified initial baseline and version-specific release announcements.
 
-- [[source-adyen-docs-point-of-sale-firmware-release-notes]] — 2026-09-15 release-note snapshot with separate iOS SDK, Android SDK and Android Payments app histories; use version-specific expiry/removal or support cutoffs, transaction-blocking notices and breaking-change locators, not this route as proof of current integration eligibility.
+- [[source-adyen-docs-point-of-sale-firmware-release-notes]] — 2026-12-27 · Adyen’s 2026-12-27 POS release notes cover physical terminal software and the separate mobile iOS SDK, Android SDK and Android Payments app release histories.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-android-requirements]] — 2026-09-15 Android Mobile device/OS/security requirements and card-reader/dock-specific NYC1, PIN, SDK and firmware gates; region and method availability remain separate.
@@ -88,55 +105,55 @@ Release announcements and stale 3.21.0 README documentation links are preserved 
 - [[source-adyen-docs-point-of-sale-mobile-android-build]] — Android Mobile build overview (2026-09-15 snapshot) for embedded SDK Tap-to-Pay/card-reader work versus separate Payments app Terminal API and boarding route.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-security]] — iOS Mobile security guide (2026-09-15 snapshot) for Tap to Pay MPoC/iOS-version scope, shared SDK encryption/attestation and server-key practices, and SDK 3.18.0 passcode enforcement with offline-payment loss on removal.
+- [[source-adyen-docs-point-of-sale-mobile-ios-security]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile POS security guide covers Tap to Pay on iPhone compliance and Mobile SDK safeguards for Tap to Pay and card-reader payments.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-android-security]] — Android Mobile security guide (2026-09-15 snapshot) for SDK attestation/encryption claims, server-held credentials, insecure-Wi-Fi cancellation and distinct PCI MPoC assessment scope for SDK integrations versus the Payments app.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] — 2026-09-15 iOS Mobile POS requirements for device/passcode and offline-data risk, iOS/SDK floors, NYC1 PIN versus NYC1-SCR, dock firmware and separate region/payment-method gates.
+- [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile system requirements guide covers Tap to Pay on iPhone and Card reader on iOS, including countertop docking.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] — iOS Mobile test/go-live checklist (2026-09-15 capture) for solution availability, test and live account gates, Tap to Pay Apple entitlement, scoped reader/dock steps, live SDK/API credential roles, expiry monitoring and penny-test route.
+- [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile checklist covers testing and launching Tap to Pay on iPhone or NYC1 card reader integrations, including optional NYC1 docks.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-ios-understand]] — iOS Mobile SDK concept guide (2026-09-15 snapshot) for backend communication session, Terminal API transaction flow, PIN presentation and reader/dock UI boundaries.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — Adyen Android Mobile get-started/go-live checklists (2026-09-15 snapshot) for solution, test/live account, contract, SDK-versus-Payments-app credential, update, penny-test and optional dock gates.
+- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — 2026-12-27 · Adyen’s 2026-12-27 Android Mobile checklists cover testing and launching SDK-based Tap to Pay and NYC1 reader integrations or Tap to Pay through the Adyen Payments app.
 
 
-- [[source-adyen-docs-point-of-sale-ipp-mobile]] — Adyen Docs Mobile POS comparison captured 2026-09-15 for Android/iOS Tap-to-Pay and card-reader interfaces, SDK versus Android Payments app, and region/method/feature matrices.
+- [[source-adyen-docs-point-of-sale-ipp-mobile]] — 2026-12-27 · Adyen’s 2026-12-27 Mobile POS guide compares Tap to Pay and card readers on Android and iOS, including the Android Payments app option.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — 2026-09-15 iOS Mobile POS device-attestation and Swift SDK error guide for Tap to Pay and NYC1 reader paths, including offline-data loss, session backoff and stage-specific remedies.
+- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile SDK troubleshooting guide covers device security and Swift errors for Tap to Pay on iPhone and NYC1 card readers.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-troubleshooting]] — 2026-09-15 Android Mobile troubleshooting table for Android Mobile SDK device attestation and separate Android Payments app UI/App Link errors, including boarding, request and after-payment stages.
+- [[source-adyen-docs-point-of-sale-mobile-android-troubleshooting]] — 2026-12-27 · The 2026-12-27 Android Mobile troubleshooting guide covers Android Mobile SDK device and payment security errors and Android Payments app UI and App Link failures.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-android-understand]] — Android Mobile solution comparison (2026-09-15 webpage snapshot): embedded SDK for Tap to Pay/card reader versus separate Tap-to-Pay-only Payments app, with distinct session, App Link, PIN, reader-UI and kiosk conditions.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-manage]] — 2026-09-15 iOS Mobile POS management guide for Tap to Pay terms, SDK expiry/removal, minimum iOS gating, and reader/dock firmware duties, each with solution-specific scope.
+- [[source-adyen-docs-point-of-sale-mobile-ios-manage]] — 2026-12-27 · The 2026-12-27 Adyen iOS Mobile management guide covers deployment and maintenance for Tap to Pay on iPhone and Card reader on iOS.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-manage]] — Android Mobile management guide (2026-09-15 capture) for live app registration, scoped SDK/Payments-app expiry effects, OS and reader/dock update conditions, and notification routes.
+- [[source-adyen-docs-point-of-sale-mobile-android-manage]] — 2026-12-27 · The 2026-12-27 Android Mobile management guide covers go-live and maintenance for merchant-built Tap to Pay and Card reader integrations and separate Android Payments app maintenance.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — iOS POS Mobile SDK card-reader build guide (2026-09-15 snapshot): Terminal API session/payment/refund integration, NYC1 Bluetooth or USB dock management, test/live separation and simulator limits.
+- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — 2026-12-27 · The 2026-12-27 Adyen POS Mobile SDK guide covers building an iOS Terminal API app for NYC1 card readers connected by Bluetooth or USB through a dock.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] — Android Payments app build guide (2026-09-15 webpage snapshot): separate app and Terminal API App Link boarding/payment route, browser short response, reboarding and revocation; distinct from POS Mobile SDK and card-reader paths.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] — 2026-12-27 · The 2026-12-27 Android Payments app build guide covers Tap to Pay through Android App Links from an installed or browser-based Terminal API POS app without integrating the POS Mobile SDK.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]] — 2026-09-15 iOS Mobile SDK Tap to Pay on iPhone build guide for the merchant POS app, Apple entitlement and terms, Terminal API/session setup, payment, refund, diagnosis and live-environment steps.
+- [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]] — 2026-12-27 · The 2026-12-27 build guide explains how a merchant’s iOS POS app integrates the Adyen iOS Mobile SDK and Terminal API for Tap to Pay on iPhone.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] — Tap to Pay on Android Mobile SDK build guide (2026-09-15 snapshot): COTS Android NFC, Terminal API/session credentials, payment/refund/diagnosis/session flows, and test/live boundaries.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] — 2026-12-27 · The 2026-12-27 Tap to Pay on Android build guide covers integrating the Mobile SDK with a Terminal API POS app for contactless payments through the mobile device’s own NFC reader.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] — Android Mobile SDK Card reader build guide (2026-09-15 snapshot) for NYC1 reader integration, session, device management, Terminal API transactions and refunds.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] — 2026-12-27 · The 2026-12-27 Adyen Mobile SDK for Android build guide covers integrating an NYC1 card reader with a merchant’s Terminal API POS app.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-ios]] — 2026-09-15 Adyen iOS Mobile solutions overview for merchant iOS POS app initiation, Tap to Pay on iPhone versus paired card-reader interface, and their shared Mobile SDK with Terminal API prerequisite.

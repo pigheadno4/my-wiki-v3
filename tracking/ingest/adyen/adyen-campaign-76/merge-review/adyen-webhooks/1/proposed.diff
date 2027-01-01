@@ -1,0 +1,37 @@
+--- wiki/concepts/adyen-webhooks.md
++++ wiki/concepts/adyen-webhooks.md
+@@ -28,11 +28,18 @@
+ > **Platforms cashout.** In the December instant payout example, `data.status` stays `booked` when `data.tracking.status` reports `credited`. Check the tracking update before inferring credit from a booking. Both September and December describe the authorised and booked repayment notifications as `balancePlatform.transfer.updated`, but the examples show `balancePlatform.transfer.created` with status `received`. The repayment overview points to settlement while the detailed section distinguishes creation on cashout day from deduction at settlement. [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]]
+ 
+-**Adyen for Platforms.** A managed payout schedule execution marked `succeeded` means the payout was initiated. Check `resultDetails` for the transfer ID or failure reason. September also listed `balancePlatform.balanceAccountPayoutScheduleExecution.skipped` for unmet conditions. December lists only the succeeded and failed execution events. The omission leaves delivery of skipped events unresolved. A skipped execution cannot be classified as a failure on that evidence.
++**Adyen for Platforms.** A managed payout schedule execution marked `succeeded` means the payout was initiated. Check `resultDetails` for the transfer ID or failure reason. The September 15 Platforms webhook-types catalog also listed `balancePlatform.balanceAccountPayoutScheduleExecution.skipped` for unmet conditions. The December 27 edition of that catalog lists only succeeded and failed for managed payout schedule executions. [[source-adyen-docs-platforms-webhook-types]] The omission leaves delivery of skipped events unresolved. A skipped execution cannot be classified as a failure on that evidence.
+ 
+ The earlier wiki summary described payment method removal too broadly. Both catalogs use `paymentMethodRequest.removed` for removal of a request to add a method. Submit another request after removal. Both also direct platforms from deprecated payment webhooks to transfer webhooks such as `balancePlatform.transfer.created`. See [[source-adyen-docs-platforms-webhook-types]].
+ 
++> [!warning] Contradiction
++> The wiki found a difference between catalogs. Both September 15 and December 27 Configuration webhooks v2 overviews explicitly list `balancePlatform.balanceAccountPayoutScheduleExecution.skipped`. The December Platforms webhook-types catalog omits it. The individual event reference changes from present to past tense but retains its name, request and acknowledgment instructions. The October wiki’s present-tense summary described September. The December evidence establishes neither continued delivery nor retirement or a change to failed. [[source-adyen-docs-platforms-webhook-types]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]]
++>
++> **Sweep executions.** The December Configuration overview adds failed, skipped and succeeded sweep execution events. In the individual skipped sweep reference the wiki found a conflict. November 7 included `skipped` in the description of optional `data.result`. December 27 lists only `succeeded` and `failed` and changes the event description to past tense, yet retains the skipped example and event heading. This does not establish runtime rejection of `skipped` or cessation of delivery. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]]
++
++The earlier wiki treated the sweep result as a closed enum and inferred the effects of acknowledging delivery. Both skipped sweep captures describe an optional string and specify how to accept delivery. They do not define whether acceptance affects a sweep result or triggers a transfer. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]]
++
+ ## Sources
+ 
+-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-11-07-captured Balance Platform skipped sweep-execution event payload and receiver acknowledgment contract; acceptance does not trigger a transfer.
++- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-12-27 · The 2026-12-27 Balance Platform Webhooks latest reference describes Adyen’s POST balancePlatform.balanceAccountSweepExecution.skipped notification and the receiver’s acknowledgment, with current delivery unresolved.
+ 
+ 
+@@ -307,5 +314,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-09-15-captured Balance Platform skipped managed-payout schedule execution event contract, with optional account/schedule, result/reason and transfer identifiers; an accepted notification is not payout or bank-receipt proof.
++- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform Webhooks latest reference documents the POST notification balancePlatform.balanceAccountPayoutScheduleExecution.skipped for skipped managed payout schedule executions.
+ 
+ 
+@@ -352,5 +359,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-09-15-captured Configuration webhooks v2 incoming-event catalog for platform resource changes, payout-schedule outcomes and score signals; event detail and delivery guarantees require separate evidence.
++- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Configuration webhooks v2 overview catalogs incoming HTTP POST events for platform changes and execution outcomes, including balancePlatform.balanceAccountSweepExecution.skipped.
+ 
+ 

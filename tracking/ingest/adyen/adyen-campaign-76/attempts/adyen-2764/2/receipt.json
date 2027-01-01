@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2764",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Adyen Management API POST /stores — create store\"\ntype: source\ndate_ingested: 2026-10-31\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Management/latest/post/stores\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Management/latest/post/stores/2026-12-27.md\"\n  - \"adyen/api-explorer/Management/latest/post/stores/2026-09-15.md\"\ntags: [adyen, management-api, stores, point-of-sale]\n---\n\n## Overview\n\nThe 2026-12-27 Management API v3 TEST reference documents POST /stores. The caller creates a store for the merchant account identified by merchantId using an API credential with the Management API—Stores read and write role. Live rate limits apply, but their values are unspecified (lines 5–16, 42).\n\n## Key takeaways\n\nRequired request properties are address with country, description, merchantId, phoneNumber and shopperStatement. Country-specific address and externalReferenceId conditions apply. Multiple merchant business lines require businessLineIds. If omitted, the merchant account’s business line is used (lines 20–33, 42–45).\n\nPhone numbers must begin with + and the country code. Spaces, hyphens and brackets are allowed. Optional localizedInformation requires localShopperStatement with both scripts for Japan. Localized names and addresses have separate onboarding rules (lines 34–43).\n\nAn omitted reference defaults to Adyen’s generated store ID. The request field shopperStatement cannot exceed 22 characters or consist entirely of digits. Split and sub-merchant fields have separate conditions (lines 44–53).\n\nHTTP 200 indicates success. Stores start active. Inactive blocks new terminal transactions but permits outstanding captures. Closed is irreversible for the store and returns its terminals to merchant inventory. Creation alone does not establish terminal readiness (lines 78–119). Errors appear at lines 122–219. The example self-link uses v1 despite the v3 server listing (lines 16, 246).\n\n> [!info] Documentation changes\n> The 2026-09-15 request and response descriptions said Adyen converts and validates differently formatted phone numbers against E.164 (lines 39, 100). On 2026-12-27 the request explicitly rejects numbers lacking the initial + and country code, permits spaces, hyphens and brackets, and allows a phone number from a different country than the store address. The optional response field retains E.164 without the conversion wording (lines 43, 108). Neither capture establishes when validation changed or whether all conversion ceased.\n>\n> Both captures require script and value for local shopper statement entries and specify both ja-Hani and ja-Kana for Japan. December adds script-specific character rules and optional localizedInformation.localStoreName and localizedInformation.localizedAddress arrays to both tables for payment method onboarding in Japan (2026-09-15 lines 34–37, 95–98 and 2026-12-27 lines 34–41, 99–106). Each new array accepts an empty array. Name entries require script and value and have a narrower ja-Kana symbol list than statements. Japanese stores supplying nonempty localized address arrays must include both scripts.\n>\n> The 2026-10-31 wiki summary overstated the business-line default by saying the merchant account’s business line is used otherwise. Both captures specify that the merchant account’s business line is used when businessLineIds is omitted and require businessLineIds when the merchant account has multiple business lines (2026-09-15 lines 31, 91 and 2026-12-27 lines 31, 95). The externalReferenceId conditions at line 33 in both captures are unchanged.\n>\n> The operation, credential role, v3 TEST server, live rate-limit warning, store status meanings, error schemas and examples remain unchanged, including the illustrative v1 self-link (2026-09-15 lines 5–16, 51–71, 106, 114–242 and 2026-12-27 lines 5–16, 55–75, 114, 122–250).\n\n## Related\n\n- [[adyen]] · [[adyen-pos-store-management]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 Management API Explorer capture documents `POST /stores` on the `/v3` test server. It creates a store under the request's `merchantId`, with the `Management API—Stores read and write` credential role. The page flags live-environment rate limits without giving their values. The store resource is distinct from its merchant account and any assigned terminal.\n\n### Key takeaways · 2026-09-15\n\n- The request property table requires `address`, `description`, `merchantId`, `phoneNumber` and `shopperStatement`. Within `address`, `country` is required and `stateOrProvince` is additionally required for Australia, Brazil, Canada, India, Mexico, New Zealand and the US. `businessLineIds` becomes required if the merchant has multiple business lines; otherwise the merchant account's business line is used. `externalReferenceId` is required for Brazil CNPJ and optional for the stated France/Australia uses.\n- Optional `reference` is the store code with a restricted character set; if omitted, it is populated with Adyen's generated `id`. This endpoint page does not state a uniqueness scope for that reference. `shopperStatement` has a 22-character maximum and cannot be all digits. Japan local shopper statements require both listed scripts when localized information applies. Optional split configuration and registered payment-facilitator sub-merchant data have their own field conditions; consult `## Parameters`.\n- A 200 response schema includes optional generated `id`, merchant ID, address, reference and `status`. The status description says new stores are assigned `active` automatically; `inactive` blocks terminals from new transactions while outstanding capture remains possible, and irreversible `closed` reassigns terminals to merchant inventory. Creating an active store alone does not establish terminal assignment, boarding, payment methods or successful payment processing.\n- The success example's self link uses `/v1/stores` despite the `/v3` server. Its example values are illustrative and do not prove live store existence. Listed errors are 400, 401, 403, 422 and 500; this capture gives no detailed live rate limit, propagation timing or current `latest` version.\n\n### Detail locators · 2026-09-15\n\n- `## Parameters` → request requiredness, conditional country/business-line/external-reference fields, store code, localized statement, split and sub-merchant fields.\n- `## Request examples` → illustrative US store request.\n- `## Responses` → 200 store fields/status effects and generic error schemas.\n- `## Response examples` → illustrative 200 payload and `/v1` self-link mismatch.\n\n### Related · 2026-09-15\n\n- [[adyen]] — provider.\n- [[adyen-pos-store-management]] — store lifecycle and terminal readiness context.\n- [[adyen-account-structure]] — merchant/store hierarchy.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Management/latest/post/stores/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Management/latest/post/stores/2026-09-15|2026-09-15 captured API Explorer reference]]\n",
+  "quotes": [
+    {
+      "text": "Creates a store for the merchant account specified in the request.",
+      "location": "line 7"
+    },
+    {
+      "text": "Management API—Stores read and write",
+      "location": "line 11"
+    },
+    {
+      "text": "We reject phone numbers that do not start with `+` and the country code",
+      "location": "line 43"
+    },
+    {
+      "text": "The phone number can be from a different country than the store address.",
+      "location": "line 43"
+    },
+    {
+      "text": "This value is assigned automatically when a store is created.",
+      "location": "line 114"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2764-route",
+        "target_path": "wiki/concepts/adyen-pos-store-management.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-management-latest-post-stores]] — 2026-12-27 · The 2026-12-27 Management API v3 TEST reference documents POST /stores for creating a store under a specified merchant account.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 request and response descriptions said Adyen converts and validates differently formatted phone numbers against E.164 (lines 39, 100). On 2026-12-27 the request explicitly rejects numbers lacking the initial + and country code, permits spaces, hyphens and brackets, and allows a phone number from a different country than the store address. The optional response field retains E.164 without the conversion wording (lines 43, 108). Neither capture establishes when validation changed or whether all conversion ceased.\n\nBoth captures require script and value for local shopper statement entries and specify both ja-Hani and ja-Kana for Japan. December adds script-specific character rules and optional localizedInformation.localStoreName and localizedInformation.localizedAddress arrays to both tables for payment method onboarding in Japan (2026-09-15 lines 34–37, 95–98 and 2026-12-27 lines 34–41, 99–106). Each new array accepts an empty array. Name entries require script and value and have a narrower ja-Kana symbol list than statements. Japanese stores supplying nonempty localized address arrays must include both scripts.\n\nThe 2026-10-31 wiki summary overstated the business-line default by saying the merchant account’s business line is used otherwise. Both captures specify that the merchant account’s business line is used when businessLineIds is omitted and require businessLineIds when the merchant account has multiple business lines (2026-09-15 lines 31, 91 and 2026-12-27 lines 31, 95). The externalReferenceId conditions at line 33 in both captures are unchanged.\n\nThe operation, credential role, v3 TEST server, live rate-limit warning, store status meanings, error schemas and examples remain unchanged, including the illustrative v1 self-link (2026-09-15 lines 5–16, 51–71, 106, 114–242 and 2026-12-27 lines 5–16, 55–75, 114, 122–250)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Management/latest/post/stores/2026-12-27.md",
+  "raw_sha256": "f1f3ca91247a78be5ee8ff9461a7a00eb698813853bb222ea5af6534d8448323",
+  "status": "candidate_ready"
+}

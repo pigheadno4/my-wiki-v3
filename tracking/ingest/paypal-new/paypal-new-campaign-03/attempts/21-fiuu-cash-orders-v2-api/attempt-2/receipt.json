@@ -1,0 +1,52 @@
+{
+  "job_id": "21-fiuu-cash-orders-v2-api",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate Fiuu Cash using the Orders v2 API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/fiuu-cash/orders-v2-api\"\nraw_files:\n  - \"paypal-new/fiuu-cash/orders-v2-api-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nFor custom checkout, request Fiuu Cash approval. Partners must onboard sellers before payment. Progressive Onboarding is unsupported. Buyers must be in Malaysia, with MYR for presentment and processing. Samples use a sandbox access token (lines 15–28).\n\nCreate an Orders v2 order server-side with the buyer’s full name, `MY`, `CAPTURE` intent and `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`. Redirect using the returned `payer-action` link. PayPal captures automatically on approval. Don’t call capture separately (lines 25–36, 96–105).\n\nApproval can come after checkout closes. Verify webhook signatures server-side, ignore invalid events and fulfill once on `PAYMENT.CAPTURE.COMPLETED`. Offer another method on order or capture decline. For late or missing webhooks, check for a completed capture of the expected amount. Order `COMPLETED` can mean decline (lines 111–119, 151–161).\n\n## Integration detail\n\nMatch Fiuu Cash Orders v2 capture completion and decline webhooks to the saved order ID using `resource.supplementary_data.related_ids.order_id`. For `CHECKOUT.ORDER.DECLINED`, use `resource.id` (lines 69, 113).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/fiuu-cash/orders-v2-api-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Presentment and processing must use `MYR`, and the buyer must be in Malaysia (`MY`).",
+      "location": "line 24"
+    },
+    {
+      "text": "PayPal captures the payment automatically when the buyer approves the order. Set `processing_instruction` to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`, and don't make a separate capture call.",
+      "location": "line 25"
+    },
+    {
+      "text": "The buyer can approve the payment after they close your checkout page, so use webhook events for the final status.",
+      "location": "line 111"
+    },
+    {
+      "text": "The buyer approved and the capture succeeded.",
+      "location": "line 118"
+    },
+    {
+      "text": "An order `COMPLETED` status alone doesn't confirm the payment, because it can also represent a declined payment. Fulfill the order only when `purchase_units[0].payments.captures[0].status` is `COMPLETED` for the expected amount.",
+      "location": "line 161"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "21-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-fiuu-cash-orders-v2-api]] - 2026-12-26 · Fiuu Cash Orders v2 custom checkout for sellers approved to accept Fiuu Cash from buyers in Malaysia, with MYR presentment and processing, automatic PayPal capture and fulfillment on verified capture success even if the buyer closes checkout",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/fiuu-cash/orders-v2-api-2026-12-26.md",
+  "raw_sha256": "ccebd10888e8d9ed21e1917e7cc8bdf6cba72d24a9e602e3c32bf82acfa5225e",
+  "status": "candidate_ready"
+}

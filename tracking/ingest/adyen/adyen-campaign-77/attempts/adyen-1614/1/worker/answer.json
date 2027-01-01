@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "You can add Revolut Pay to your existing integration."
+    },
+    {
+      "line": 49,
+      "text": "This name can't be changed afterward."
+    },
+    {
+      "line": 122,
+      "text": "The token that you need to make recurring payments for this shopper."
+    },
+    {
+      "line": 183,
+      "text": "The test environment differs from the live Revolut Pay flow."
+    },
+    {
+      "line": 196,
+      "text": "Make sure that your existing integration is set up to"
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Revolut Pay to an existing Android Drop-in integration using Sessions or Advanced flow. It covers payment requests, redirect handling, recurring payments with stored details, browser-based testing and the separate request for live acceptance (lines 17–36, 102–138, 168–197, 223–233, 446–500 and 528–547).",
+  "details": "Add Revolut Pay in your Customer Area before starting either flow. Sessions requires an existing Sessions Drop-in integration and Checkout API v68 or later. Advanced requires an existing Advanced Android Drop-in integration that handles `action.type` of `redirect`. The Advanced requirements give no API version minimum (lines 31–36 and 189–197).\n\nFor Sessions, the guide lists `shopperName`, `telephoneNumber`, `shopperEmail` and `shopperStatement` on `/sessions`. Advanced lists these fields on `/payments` and marks `paymentMethod.type` as required with value `revolutpay`. Neither table marks the four shopper fields as required. The Advanced response includes a redirect action. Both flows show how to hide the submit button by setting `setSubmitButtonVisible` to `false`. Its default is `true` (lines 40–49, 80–98, 201–219, 223–233 and 446–460).\n\nThe bank statement descriptor combines the Merchant name recorded in Merchant settings when Revolut Pay was added to the merchant account with the `shopperStatement` suffix. The base name cannot be changed afterward. The suffix allows up to 19 characters. Adyen recommends at most 22 characters for the complete descriptor because banks may truncate longer text. The tables list the allowed characters (lines 49 and 233).\n\nBoth recurring-payment sections specify `/payments` for token creation, including the section under Sessions. Include `storePaymentMethod` set to `true`, a unique `shopperReference` of 3–256 characters and the shopper’s RFC 5322-compliant `shopperEmail`. Ensure your server can receive recurring token lifecycle webhooks. Once the details are stored, `recurring.token.created` supplies the `storedPaymentMethodId` and `shopperReference`. Its `eventId` is the initial payment’s `pspReference` (lines 102–124 and 464–486).\n\nFor subsequent Revolut Pay payments, send the token in `paymentMethod.storedPaymentMethodId` on `/payments`, reuse the original `shopperReference`, set `shopperInteraction` to `ContAuth` and choose `Subscription` or `UnscheduledCardOnFile` for `recurringProcessingModel`. The token is also available through `/listRecurringDetails`. The v72 examples illustrate `Subscription` (lines 126–164 and 488–526).\n\nFor either flow, add Revolut Pay in the test Customer Area, create a payment request, follow the redirect and continue in the browser. The guide provides test sign-in and code instructions. After selecting Pay, choose Approve or Reject at the QR prompt. Both choices return you to `returnUrl`. Check the test payment in the test Customer Area under Payments > Payment list. Some interactions are simulated because the Revolut retail app has no test version. Before accepting live payments, submit a Revolut Pay request in the live Customer Area (lines 168–187 and 528–547).",
+  "change": "Conflict identified by the wiki in the December 27 Sessions example. The same `/sessions` request gives `returnUrl` both an Android custom-scheme value and an HTTPS value. The example does not establish which value to use or how duplicate keys are handled (lines 51–76, especially 65 and 74).",
+  "caption": "Adyen’s Revolut Pay Android Drop-in guide covers Sessions and Advanced checkout, recurring payments and browser-based testing.",
+  "answers": [
+    "You can add Revolut Pay to an existing Android Drop-in integration after adding the payment method in your Customer Area. For Sessions, use Checkout API v68 or later and supply the applicable shopper and statement details on `/sessions`. For Advanced, configure redirect handling and send `paymentMethod.type` as `revolutpay` on `/payments`. The Advanced response includes a redirect action. The guide states the v68 minimum for Sessions only (December 27, 2026, lines 17–36, 40–49, 189–197, 223–233 and 446–460). Both flows also document recurring payments through `/payments`. Create a token with `storePaymentMethod` set to `true`, a unique 3–256-character `shopperReference` and a valid RFC 5322 shopper email. Receive the `recurring.token.created` webhook after storage. For future payments, send `paymentMethod.storedPaymentMethodId`, the same `shopperReference`, `shopperInteraction` set to `ContAuth` and `recurringProcessingModel` set to `Subscription` or `UnscheduledCardOnFile` (lines 109–138 and 471–500). Before accepting live payments, submit a Revolut Pay request in the live Customer Area. The guide does not establish approval for any particular account (lines 187 and 547).",
+    "A return to `returnUrl` does not establish that a Revolut Pay Android Drop-in test payment succeeded. In both Sessions and Advanced, add Revolut Pay in the test Customer Area, follow the payment redirect and continue in the browser. At the QR prompt, either Approve or Reject redirects you back. Check the outcome in the test Customer Area under Payments > Payment list (December 27, 2026, lines 168–185 and 528–545). The Revolut retail app has no test version, so the browser flow simulates some interactions. A test result cannot establish the exact live app experience or live acceptance. Submit a separate Revolut Pay request in the live Customer Area before accepting live payments (lines 183–187 and 543–547)."
+  ]
+}

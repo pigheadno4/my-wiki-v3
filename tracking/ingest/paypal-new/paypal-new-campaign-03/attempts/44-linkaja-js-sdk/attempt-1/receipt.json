@@ -1,0 +1,52 @@
+{
+  "job_id": "44-linkaja-js-sdk",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate LinkAja using JavaScript SDK v6\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/linkaja/js-sdk\"\nraw_files:\n  - \"paypal-new/linkaja/js-sdk-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nPayPal’s JavaScript SDK v6 renders the LinkAja button and handles one-time buyer approval in a pop-up. Request enablement approval. Partners must onboard sellers before payment because Progressive Onboarding is unsupported. Check seller, buyer-country and currency eligibility before rendering. Remove sandbox-only `testBuyerCountry` in live (lines 24–29, 45–47, 96–100, 236).\n\nThe server creates an Orders v2 order with `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`. PayPal completes it automatically on buyer approval. In `onApprove`, read the order by ID. Manual capture returns `422 ORDER_COMPLETION_IN_PROGRESS` (lines 128, 155, 188).\n\nBuyers may close checkout before the callback runs. Verify webhook signatures server-side, discard failed verification and fulfill idempotently on `PAYMENT.CAPTURE.COMPLETED`. `CHECKOUT.ORDER.APPROVED` indicates approval only (lines 222–230, 240).\n\n## Integration detail\n\nThe SDK hosts only the buyer’s name field. Collect the required email address, phone country code and phone number separately and send them to the server for `payment_source.linkaja`. Set `payment_source.linkaja.country_code` to `ID` (lines 124–128).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/linkaja/js-sdk-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Partners: Onboard your sellers [before they accept payments](/platforms/seller-onboarding/before-payment/). PayPal doesn't support Progressive Onboarding for alternative payment methods.",
+      "location": "line 27"
+    },
+    {
+      "text": "Create an SDK instance with the `linkaja-payments` component, and check that LinkAja is eligible before you render any UI.",
+      "location": "line 45"
+    },
+    {
+      "text": "Don't combine `ORDER_COMPLETE_ON_PAYMENT_APPROVAL` with a manual capture call in `onApprove`. A capture call on an order that completes automatically returns a `422` error with `ORDER_COMPLETION_IN_PROGRESS`.",
+      "location": "line 155"
+    },
+    {
+      "text": "Verify the webhook signature on your server before you process an event, and ignore events that fail verification.",
+      "location": "line 222"
+    },
+    {
+      "text": "Fulfill the order from the `PAYMENT.CAPTURE.COMPLETED` webhook event.",
+      "location": "line 240"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "44-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-linkaja-js-sdk]] - 2026-12-26 · LinkAja JavaScript SDK v6 one-time checkout guide covering enablement approval, seller and buyer eligibility checks, automatic Orders v2 completion without manual capture and fulfillment on verified `PAYMENT.CAPTURE.COMPLETED` events",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/linkaja/js-sdk-2026-12-26.md",
+  "raw_sha256": "26ee443b5d2bb104257b8313bb4f9f40360b48d16a47f7b5776e12174e8ad464",
+  "status": "candidate_ready"
+}

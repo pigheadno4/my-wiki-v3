@@ -1,0 +1,11 @@
+--- wiki/sources/adyen/source-adyen-docs-payment-methods-gift-cards-web-drop-in.md
++++ wiki/sources/adyen/source-adyen-docs-payment-methods-gift-cards-web-drop-in.md
+@@ -19,7 +19,7 @@
+ 
+ For Sessions, the merchant server sends POST /sessions for the full purchase amount. Drop-in handles partial payments without extra merchant requests or gift card configuration (lines 49–62, 222–240). If both balance and transaction limit suffice, no order is created. If either falls short, Drop-in creates a full-amount order and offers another method for the remainder (lines 194–212).
+ 
+-When authorizations cover the order, ORDER_CLOSED with success true permits fulfillment before capture. Cancellation or expiry produces success false and scheduled cancellation or refund of partial payments, without separate reversal webhooks for each payment (lines 214, 247–252).
++When authorizations cover the order, ORDER_CLOSED with success true permits fulfillment before capture. If the shopper cancels the gift card payment in Drop-in, Drop-in cancels the order. If the shopper leaves the remainder unpaid, the order expires. In either case Adyen sends ORDER_CLOSED with success false and schedules cancellation or refund of partial payments, without separate reversal webhooks for each payment (lines 214, 247–252).
+ 
+ Advanced partial payments require balance, order creation and cancellation callbacks. The JavaScript example is incomplete (lines 50, 64–125). After Authorised, merchants using manual capture must capture the payment (lines 127–138). Optional logos appear at lines 140–159. Provider-specific simulation and separate live onboarding appear at lines 161–190.
+ 

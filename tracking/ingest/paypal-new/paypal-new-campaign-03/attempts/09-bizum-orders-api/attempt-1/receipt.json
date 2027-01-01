@@ -1,0 +1,52 @@
+{
+  "job_id": "09-bizum-orders-api",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate Bizum using the Orders v2 API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/bizum/orders-api\"\nraw_files:\n  - \"paypal-new/bizum/orders-api-2026-12-26.md\"\ntags: [paypal, apm]\n---\n\n## Overview\n\nThe Bizum Orders v2 guide covers server-controlled checkout for EUR payments by payers in Spain. Browser rendering has a separate JavaScript SDK guide. Refunds are outside this guide’s scope (lines 15–17). Contact your account manager first and onboard sellers before payment. Progressive onboarding is unsupported (lines 21–24).\n\nCollect the payer’s full name, create a `CAPTURE` order with `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`, and redirect to the returned `payer-action` URL (lines 29–37, 82–83, 120). PayPal captures on approval, which can occur after checkout closes. A browser return proves nothing about capture. Verify webhook signatures server-side, match the order ID and fulfill only once on `PAYMENT.CAPTURE.COMPLETED`. On `PAYMENT.CAPTURE.DECLINED`, withhold fulfillment and suggest retrying or switching methods (lines 122–133).\n\n## Integration detail\n\nIf a webhook is delayed or missed, use rate-limited order polling only as a fallback (lines 165–173). Line 173 incorrectly points to step 1 for the order ID. Use the create-order response in step 3 (lines 89–94).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-apm]]\n\n## Raw Sources\n\n- [[raw/paypal-new/bizum/orders-api-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Contact your account manager before you start. Bizum requires a conversation before you integrate.",
+      "location": "line 21"
+    },
+    {
+      "text": "Use `EUR` for the order. The payer must be in Spain (`ES`).",
+      "location": "line 27"
+    },
+    {
+      "text": "Set `intent` to `CAPTURE`, set `processing_instruction` to `ORDER_COMPLETE_ON_PAYMENT_APPROVAL`, and pass a `payment_source.bizum` object.",
+      "location": "line 37"
+    },
+    {
+      "text": "PayPal captures the payment when the payer approves it. Treat the return to your site as a hint only, because the webhook is the authoritative result.",
+      "location": "line 122"
+    },
+    {
+      "text": "Process events only when verification succeeds, and make fulfillment idempotent so repeated deliveries cannot fulfill an order more than once.",
+      "location": "line 128"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "09-paypal-apm",
+        "target_path": "wiki/concepts/paypal-apm.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-bizum-orders-api]] - 2026-12-26 · Bizum Orders v2 server guide for EUR payments by payers in Spain, requiring prior account manager contact and seller onboarding, with automatic PayPal capture on approval and fulfillment only after verified `PAYMENT.CAPTURE.COMPLETED`",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/bizum/orders-api-2026-12-26.md",
+  "raw_sha256": "e5610b2d7c359658455c2ce56ed08337897d9822498e6f9bede7c5042bc4344e",
+  "status": "candidate_ready"
+}

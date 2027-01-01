@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "do not support WebViews"
+    },
+    {
+      "line": 63,
+      "text": "pass the `paymentComponentState.data.paymentMethod` object from your client app."
+    },
+    {
+      "line": 167,
+      "text": ".channel(PaymentRequest.ChannelEnum.IOS)"
+    },
+    {
+      "line": 649,
+      "text": "Store the `action.paymentData` on your server."
+    },
+    {
+      "line": 688,
+      "text": "On Checkout API v67 and later, the payment is authorized after the shopper completes authentication."
+    }
+  ],
+  "overview": "The December 27 guide covers redirect 3DS2 for Android card payments using the Redirect Component. It labels the integration Android Drop-in v4.x.x despite its Components title and instructions. Merchants need the Card Component or their own card collection UI. Adyen does not support WebViews during checkout (lines 17–37).",
+  "details": "Adyen strongly recommends collecting holder name, billing address and email in advance. Card Component users must set holderNameRequired to true and pass paymentComponentState.data.paymentMethod. The request table requires channel Android, returnUrl and browserInfo. It specifies Visa and JCB conditions and a phone fallback when email is absent. The Java example conflicts with the Android requirement by setting IOS (lines 39–76, 161–172).\n\nWithout an action, use the /payments resultCode. For a redirect action, pass it to the app’s Redirect Component. After the shopper returns, the server posts actionComponentData.details as details to /payments/details. On Checkout API v67+, this retrieves the result after authentication. On v66 and earlier, paymentData is also required to complete payment. The guide conflicts over server versus client storage (lines 615–649, 679–688).\n\nPresent the resultCode and expect an asynchronous webhook. An Authorised payment still needs capture if manual capture is configured (lines 820–831).",
+  "change": "Conflict within the 2026-12-27 guide affects the Android request example. The 2026-09-15 table required Android and its Java example left the channel enum incomplete (lines 62, 157). The 2026-12-27 table still requires Android, but the revised Java example specifies IOS and uses placeholders for userAgent and returnUrl (lines 65–69, 161–172). The Android requirement remains in force for this guide. The December requirements explicitly exclude WebViews during checkout, a limitation absent from the September requirements (2026-09-15 lines 29–34, 2026-12-27 lines 31–37). Neither capture establishes when that limitation took effect. The Card Component paymentMethod handoff is unchanged (2026-09-15 line 60, 2026-12-27 line 63). Both retain the Drop-in v4.x.x label alongside Components instructions, the v67 versus v66 payment completion distinction and conflicting server and client storage instructions for older paymentData (2026-09-15 lines 15–27, 603, 635–642, 2026-12-27 lines 17–29, 649, 681–688).",
+  "caption": "Adyen’s December 27, 2026 earlier-version Android Redirect Component guide covers card payment authentication and the Checkout API v66/v67 handoff.",
+  "answers": [
+    "The 2026-12-27 guide covers Android card payments through the Redirect Component, although it labels the steps Android Drop-in v4.x.x. Merchants need the Card Component or their own card UI. WebViews are unsupported during checkout (lines 17–37). Adyen recommends collecting holder name, billing address and email in advance. Card Component users must enable holderNameRequired and pass paymentComponentState.data.paymentMethod. The server’s /payments request requires paymentMethod, channel Android, a Component returnUrl of at most 1,024 characters with no double slash after the top-level domain, and browserInfo with acceptHeader and userAgent. The Java example’s IOS channel conflicts with the table (lines 39–69, 161–172). For Visa and JCB the table requires holder name and shopper IP, lists shopperEmail as required and directs merchants to provide a phone number if email is omitted. Adyen drops incorrectly formatted numbers from authentication (lines 64, 70–72). Without an action, the guide describes an exemption or out-of-scope transaction and directs merchants to check resultCode. For action.type redirect, send the action to the app’s Redirect Component. On return, the server must POST actionComponentData.details as details to /payments/details. On Checkout API v67+, the guide places authorization after authentication and uses that call to obtain the result. On v66 and earlier, the call must include paymentData to complete payment, although the table says to store it on the server and the details step describes client storage (lines 615–649, 679–688). Use resultCode from /payments or /payments/details and expect an asynchronous webhook. Authorised still requires capture under manual capture. Cancelled, Error and Refused have separate shopper responses (lines 820–831).",
+    "The 2026-09-15 prerequisites covered the Card Component or a merchant-built card UI and conditional PSD2 guidance. The 2026-12-27 requirements retain those points and explicitly say WebViews are unsupported during checkout. September’s silence does not establish earlier support or date a policy change (2026-09-15 lines 29–34, 2026-12-27 lines 31–37). Both tables instruct Card Component users to pass paymentComponentState.data.paymentMethod and require channel Android (2026-09-15 lines 60–62, 2026-12-27 lines 63–65). The Java /payments example changed from a v27.0.0 label and incomplete channel enum to a v38.0.0 to latest label, IOS channel and placeholder userAgent and returnUrl values (2026-09-15 lines 117, 149–162, 2026-12-27 lines 120, 159–172). The revised example does not change the platform requirement or establish SDK compatibility. Both guides retain the Components instructions alongside the Drop-in v4.x.x label. Both direct the server to retrieve the result after redirect authentication on Checkout API v67+ and to include paymentData in POST /payments/details to complete payment on v66 and earlier. Both disagree about where to store that value (2026-09-15 lines 15–27, 603, 635–642, 2026-12-27 lines 17–29, 649, 681–688). Neither a shopper’s return nor a sample Authorised response proves payment success. Both guides retain resultCode and webhook reporting and require capture for Authorised payments under manual capture (2026-09-15 lines 760–785, 2026-12-27 lines 806–831)."
+  ]
+}

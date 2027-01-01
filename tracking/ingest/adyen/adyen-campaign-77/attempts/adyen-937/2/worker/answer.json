@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 61,
+      "text": "You do not need to add any configuration parameters for Bank Transfer."
+    },
+    {
+      "line": 116,
+      "text": "`action.type`: **await**."
+    },
+    {
+      "line": 145,
+      "text": "The shopper will *not be redirected* to their bank and then back to your site."
+    },
+    {
+      "line": 536,
+      "text": "Recurring transactions in EUR are processed as SEPA Direct Debit transactions."
+    }
+  ],
+  "overview": "Adyen’s December 27, 2026 guide explains how to add Bank Transfer to an existing Web Components integration using Sessions or Advanced flow. It covers virtual bank account details, recurring payments, simulated transfers and live setup.",
+  "details": "For either flow, add Bank Transfer in your Customer Area before starting and initialize the Web Component with the `BankTransfer` class (lines 35–37, 65–77, 115–117 and 121–133).\n\nSessions requires Checkout API v68 or later. Import `BankTransfer` from Adyen Web. No Bank Transfer-specific parameters are needed in `/sessions` or in the Component configuration (lines 35–61).\n\nAdvanced requires an integration prepared to handle an additional action. The requirements specify `action.type` as `await`, while the example response shows `bankTransfer` (lines 115–117 and 500–520). For the initial Bank Transfer `/payments` request, specify `paymentMethod.type` as `bankTransfer_IBAN`, the shopper’s two-letter ISO country code in `countryCode` and a `returnUrl` of at most 1,024 characters. The URL is required even though the shopper is not redirected to their bank and back. Germany, France and the Netherlands have localized virtual accounts. Other country codes default to a Netherlands virtual account (lines 137–145 and 157–169).\n\nBoth flows support creating a token through the initial payment for subsequent recurring payments. If you intend to make future recurring payments, Adyen strongly recommends asking the shopper for explicit permission. Transparency about the payment schedule and amount reduces the risk of chargebacks. For subsequent tokenized EUR recurring payments, set `paymentMethod.type` to `sepadirectdebit` because these transactions are processed as SEPA Direct Debit (lines 81–95 and 524–538).\n\nTo simulate a transfer, make a test payment, select it under Payments > Offers in the test Customer Area and choose Promote this offer to sale. This converts the offer to a payment. Simulated settlement runs once a day. Check the `AUTHORISATION` webhook. Before accepting live Bank Transfer payments, contact Adyen Support to add the method in your live Customer Area (lines 97–107 and 540–550).",
+  "change": "Conflict identified by the wiki in the December 27 Advanced Web Component guide. The requirements specify `action.type` as `await` (line 116), but the example `/payments` response shows `action.type` as `bankTransfer` with `resultCode` set to `Received` (lines 500–520). The guide does not reconcile these values or establish which action type every integration will receive.",
+  "caption": "Adyen’s Bank Transfer Web Component guide covers adding Bank Transfer to Sessions and Advanced web checkout flows.",
+  "answers": [
+    "The December 27 guide applies if you already use Web Components with Sessions or Advanced flow. Add Bank Transfer in your Customer Area and initialize the `BankTransfer` Component. Sessions requires Checkout API v68 or later and no Bank Transfer-specific `/sessions` or configuration parameters (lines 27–77). Advanced requires additional-action handling. Its requirements specify `action.type` as `await`, although the example shows `bankTransfer` (lines 109–133 and 500–520). For the initial Advanced `/payments` request, supply `paymentMethod.type` as `bankTransfer_IBAN`, the shopper’s two-letter ISO `countryCode` and a `returnUrl` of at most 1,024 characters even though there is no bank redirect. DE, FR and NL have localized virtual accounts. Other country codes default to an NL virtual account. This describes account routing and does not establish worldwide eligibility (lines 137–145 and 157–169). In either flow, subsequent tokenized EUR recurring payments require `paymentMethod.type` set to `sepadirectdebit` (lines 81–95 and 524–538). Contact Adyen Support to add Bank Transfer in your live Customer Area before accepting live payments (lines 107 and 550).",
+    "For Advanced Bank Transfer on Web Components, do not assume the example establishes the only action type to handle or confirms payment completion. On December 27, the requirements specify `action.type` as `await` (lines 115–117), while the example returns `resultCode` as `Received` and `action.type` as `bankTransfer` alongside transfer details (lines 500–520). The wiki identifies an unresolved discrepancy. The example does not establish successful authorization or settlement. To simulate a transfer in either Web Components flow, make a test payment, select it under Payments > Offers in the test Customer Area, choose Promote this offer to sale and check the `AUTHORISATION` webhook. Simulated settlement runs once daily, so promotion does not imply immediate settlement. Testing does not establish live enablement. Contact Adyen Support to add Bank Transfer in your live Customer Area before accepting live payments (lines 97–107 and 540–550)."
+  ]
+}

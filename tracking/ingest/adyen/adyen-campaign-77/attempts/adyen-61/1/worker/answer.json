@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "Adyen calculates returns daily, based on the balance on each business account."
+    },
+    {
+      "line": 38,
+      "text": "In the UK, you cannot share AdyenPremium returns with your users."
+    },
+    {
+      "line": 150,
+      "text": "Your platform share is settled in your liable balance account."
+    },
+    {
+      "line": 168,
+      "text": "If there is one or more active business accounts with the same currency, Adyen settles the returns in the oldest of these business accounts."
+    },
+    {
+      "line": 178,
+      "text": "After you complete the request, the configuration is enabled within 24 hours, unless you specify a later date."
+    }
+  ],
+  "overview": "AdyenPremium lets platforms earn returns on funds held in users’ business accounts and share those returns with users in the EU and US. The UK permits only the platform share. The guide covers rate configuration, daily calculations, monthly settlement and reconciliation through transfer webhooks.",
+  "details": "You need an Adyen for Platforms integration that supports business accounts and a subscription to transfer webhooks. AdyenPremium is available only in the EU, US and UK. Only balances in the relevant central bank’s local currency earn returns (lines 35–39).\n\nThe AdyenPremium rate is the daily regional benchmark minus the markup you agree with Adyen. In the EU and US, the user receives the lower of the platform’s configured business account rate and the AdyenPremium rate. The platform receives the difference. In the UK, the platform receives the full AdyenPremium rate (lines 47–55, 83–97). To configure or update rates, contact Adyen and complete the request with the information your contact specifies. Configuration takes effect within 24 hours of completion unless you specify a later date (lines 171–178).\n\nAdyen calculates each applicable share daily per business account using the sales day’s closing balance. Weekends and bank holidays use the most recent business day’s closing balance. Multiply the balance by the applicable percentage rate and divide by the number of days in the year times 100. Adyen rounds to the nearest cent and sums platform shares across accounts (lines 101–142).\n\nAt month-end, Adyen settles accumulated daily platform shares in the liable balance account and applicable user shares in the respective business accounts. Sum daily shares to reconcile the monthly amounts against the Balance Platform Balance Report (lines 144–150). If an account earns returns and closes before month-end, Adyen redirects the user share to the account holder’s oldest active business account in the same currency. If none qualifies, Adyen uses the platform’s liable balance account (lines 152–169, 696–708).\n\nAdyen sends multiple transfer webhooks to your server. Check data.balanceAccount.id for the destination and data.description for settlement details. The examples show data.type as interestPayout, data.category as interest and data.direction as incoming. Redirected descriptions also identify the closed account (lines 180–198, 442–452, 700–708, 864–889). The top-level event type balancePlatform.transfer.created with data.status received marks initiation. balancePlatform.transfer.updated with authorised marks authorization and with booked indicates credit (lines 206, 270, 348, 460, 524, 602, 716, 780, 858). The test examples show data.sequenceNumber values 1, 2 and 3. The guide specifies no mandatory or optional ordering check (lines 212–239, 276–303, 354–381).",
+  "change": "Conflict identified by the wiki in the December 27 guide. The redirected user share booking text names the liable balance account, but its test example identifies a user’s balance account (lines 858–876). The routing instructions make the liable account a fallback when the holder has no active business account in the same currency (lines 162–169). Check the destination in data.balanceAccount.id before attributing the credit (lines 704–707, 874–889).",
+  "caption": "This guide explains how AdyenPremium returns on business account balances are calculated, settled and reconciled through transfer webhooks in the EU, US and UK.",
+  "answers": [
+    "The December 27 guide says you can configure AdyenPremium rates and earn returns on business account balances with an Adyen for Platforms integration that supports business accounts. Subscribe to transfer webhooks. Eligibility is limited to the EU, US and UK and to balances in the relevant central bank’s local currency (lines 21–25, 35–39). In the EU and US, your platform can share returns with users. Their actual rate is capped at the AdyenPremium rate, which equals the regional benchmark minus Adyen’s markup. The platform keeps the remainder. In the UK, sharing is prohibited and the platform receives the full rate (lines 47–55, 95–97). Contact Adyen and complete the requested information to configure or update rates. Configuration is enabled within 24 hours after completion unless you specify a later date (lines 171–178). Adyen calculates returns daily and settles them monthly into the platform’s liable balance account and, where applicable, users’ business accounts, subject to redirection after closure (lines 101–103, 144–169).",
+    "For EU and US AdyenPremium user shares, closing a business account before month-end does not automatically send accrued returns to the platform. The December 27 guide directs Adyen to settle them in the holder’s oldest active business account in the same currency, falling back to the platform’s liable balance account only if none qualifies. UK users cannot receive a share (lines 152–169, 696–700). For a redirected settlement, check data.balanceAccount.id for the receiving account and data.description for the original closed account. Adyen’s balancePlatform.transfer.created event with data.status received marks initiation. A balancePlatform.transfer.updated event with authorised indicates authorization. Look for balancePlatform.transfer.updated with booked to identify credit (lines 704–708, 716, 780, 858–889). The wiki identifies a discrepancy between the liable account named in the booking text and the user account shown in the test payload. Neither establishes which account received a particular live credit (lines 858–876)."
+  ]
+}

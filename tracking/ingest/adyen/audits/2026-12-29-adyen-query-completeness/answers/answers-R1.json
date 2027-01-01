@@ -1,0 +1,178 @@
+{
+  "batch": "R1",
+  "started": "2026-12-29T11:39:27Z",
+  "ended": "2026-12-29T11:48:08Z",
+  "answers": [
+    {
+      "id": "D6",
+      "answer": "Use the instrument's unique transferInstrumentId (id returned on creation or shown under the account holder's Transfer instruments) in GET, PATCH or DELETE /transferInstruments/{id}. The Legal Entity Management web service user needs Manage LegalEntities via API and Balance Platform BCL Legal Entity role [1]. Customer Area requires Manage account holders & legal entities with Balance platform base role, plus Merchant manage bank accounts for payout management. Despite broad role wording, the specific guide permits viewing users' instruments and limits Customer Area management to company payout accounts [1][2].\nPATCH preserves the ID and payout references. Customer Area payout edits take effect immediately [1]. Check location-specific bankAccount.accountIdentification. The guide shows only changed fields (an IBAN), but the retained v4 schema requires bankAccount, owner legalEntityId and type=bankAccount, so acceptance of the abbreviated body is uncertain [1][3]. Even after HTTP 200, inspect problems[].verificationErrors, subErrors, remediatingActions and the instrument's sendToTransferInstrument status [1][3]. Invalid routing or account numbers and document mismatches in owner, bank, country, branch or currency can fail checks. The docs do not say which individual edit, including an IBAN change, automatically invalidates verification [1][4]. Adyen rechecks changed user data. Previously allowed access can continue while pending or invalid under a deadline (LEM v3/v4, normally 30 days here, adjustable or removable). Check verificationStatus=valid and allowed=true for that instrument, even if others failed, and allowed and enabled on GET /accountHolders/{id}. Unresolved issues can block access [3][5][6].\nDeletion is irreversible. Future scheduled and on-demand payouts to the deleted ID fail. Recreate even the same account. For company rotation, add and verify the replacement, redirect payouts and confirm receipt before deleting the original [1].",
+      "sources": [
+        "source-adyen-docs-platforms-manage-transfer-instruments",
+        "source-adyen-docs-account-user-roles",
+        "source-adyen-api-explorer-legalentity-latest-patch-transferinstruments-id",
+        "source-adyen-docs-platforms-kyc-verification-codes-sub-errors",
+        "source-adyen-docs-platforms-verification-overview",
+        "source-adyen-docs-platforms-verification-overview-capabilities"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/manage-transfer-instruments/2026-12-27.md",
+          "lines": "21-28,34-42,57-59,381,399-412,418-422,598,617-627,633-658,932-953,957-961,1131-1137,1150-1162"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "99,232,244-246"
+        },
+        {
+          "path": "raw/adyen/api-explorer/legalentity/latest/patch/transferInstruments/(id)/2026-11-03.md",
+          "lines": "5-7,17-25,34-59,62-78,90-105"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/kyc-verification-codes/sub-errors/2026-12-27.md",
+          "lines": "18,296-320,368-385"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-overview/2026-12-27.md",
+          "lines": "46-54,68-82,98-103,177-191"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/verification-overview/capabilities/2026-12-27.md",
+          "lines": "36,97-109,113-122"
+        }
+      ],
+      "gaps": "The guide shows only changed fields (an IBAN), but the retained v4 schema requires bankAccount, owner legalEntityId and type=bankAccount, so acceptance of the abbreviated body is uncertain [1][3]. The docs do not say which individual edit, including an IBAN change, automatically invalidates verification [1][4]."
+    },
+    {
+      "id": "F4",
+      "answer": "No to both. Checkout v72 PATCH /paymentLinks/{linkId} only forces expiry. Authenticate with an API key. Supply the unique linkId in the path and {\"status\":\"expired\"} in the body. It sets expiresAt to now. Neither completed nor a later expiresAt is an input [1][2]. Set expiresAt at creation via POST /paymentLinks (default 24 hours, maximum 70 days from creation, early expiry after five unsuccessful attempts). Links default to one successful payment unless created reusable [1][2][3].\nHTTP 200 confirms the update. The response requires amount with currency and value, id, merchantAccount, reference, status and url. expiresAt is optional in the schema. Returned status can describe active (usable), expired (unusable), completed (shopper completed payment) or paymentPending (asynchronous payment underway) [1]. GET retrieves link state. For payment evidence, wait for AUTHORISATION, match additionalData.paymentLinkId to the link, identify the payment by pspReference and check success. 'false' means a failed attempt and prompts retry. On 'true', inform the shopper and proceed with the order. Capture separately if manual capture is enabled. PATCH proves neither payment nor settlement [2][3].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-12-27.md",
+          "lines": "5-10,14-32,35-44,87,157,192,200,203,227,243-244,316-337"
+        },
+        {
+          "path": "raw/adyen/docs/unified-commerce/pay-by-link/create-payment-links/api/2026-12-27.md",
+          "lines": "53-56,95-103,719-723,753-755,767-780,788-803,809-811,995,1016-1020,7568-7588,7995-8013"
+        },
+        {
+          "path": "raw/adyen/docs/unified-commerce/pay-by-link/create-payment-links/2026-12-27.md",
+          "lines": "39-49"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "C6",
+      "answer": "No. The marketplace acts at the user's request. Check GET /balanceAccounts/{id} balances.pendingAvailable, treating negatives as zero [2]. Affirm pass-through payments never enter the user's pending available balance. Cashout plus fee must fit that balance, so taking it all leaves no room for a positive fee. The fee must use the same currency and cannot exceed the cashout [1][2]. CashOut requires Adyen for Platforms, Support enablement, sales-day settlement, Transfers and Configuration API roles, Transfer webhooks and receiveFromBalanceAccount and sendToBalanceAccount capabilities [2]. Supported pairs are AU/AUD (possible delays), EEA/EUR, US/USD and UK/GBP. Respect the approved rolling 24-hour cap and wait for each account’s previous request to process (typically one minute, up to ten) [1]. The overview says 0.01 minimum and the error guide says 1 in each currency, leaving the enforced minimum unresolved [1][2].\nAdyen credits the user's account on request day. Funds remain there unless counterparty.transferInstrumentId specifies a verified same-owner instrument with sendToTransferInstrument and an instant route. A failed payout restores principal and fee to pending available without charging the marketplace. Retry with a new request [1][2][4]. Adyen debits the user's fee for the marketplace's liable balance account, booked on request day with settlement value date. Adyen creates the repayment on request day, then debits the user's account for the advance at original sales settlement. Full cashout leaves no scheduled payout or Payout report that day [1][3]. API examples include the fee in cashoutRepayment while webhook examples debit principal and cashoutFee separately, so reconcile actual balancePlatform.transaction.created records by transfer ID [2][3][4].",
+      "sources": [
+        "source-adyen-docs-marketplaces-cash-out-instantly",
+        "source-adyen-docs-marketplaces-cash-out-instantly-cashout-request",
+        "source-adyen-docs-marketplaces-cash-out-instantly-cashout-webhooks",
+        "source-adyen-api-explorer-transfers-latest-post-cashouts"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/2026-12-27.md",
+          "lines": "19-23,31-35,41-46,50-59,65-69,79-83"
+        },
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/cashout-request/2026-12-27.md",
+          "lines": "29-37,383,394-397,407-414,417,429-438,781-784,792-825,830-845,853-859,880-885,892-898,928-936,940-950"
+        },
+        {
+          "path": "raw/adyen/docs/marketplaces/cash-out-instantly/cashout-webhooks/2026-12-27.md",
+          "lines": "21-32,742-750,892-897,974-975,1006-1017,1461-1471,1482-1486,1613-1618,1727-1738"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/cashouts/2026-09-15.md",
+          "lines": "17-29,77-81,223-256"
+        }
+      ],
+      "gaps": "The overview says 0.01 minimum and the error guide says 1 in each currency, leaving the enforced minimum unresolved [1][2]. API examples include the fee in cashoutRepayment while webhook examples debit principal and cashoutFee separately, so reconcile actual balancePlatform.transaction.created records by transfer ID [2][3][4]."
+    },
+    {
+      "id": "B4",
+      "answer": "In the UK, including the Channel Islands and Isle of Man, an organization can qualify only for a business loan, an unincorporated partnership only for a merchant cash advance, and a trust for neither [1][2]. The UK-only advance is a pilot requiring enablement through Adyen. Adyen purchases future receivables under the advance. It is neither a loan nor a credit facility [1].\nBoth require at least three consecutive months (90 days) processing with Adyen, a qualifying entity and location, and an industry outside the high-risk category. Minimum volume for three consecutive months is 1,000 EUR, GBP, USD or AUD for loans and GBP 1,000 for advances [1]. This guarantees neither an offer nor funds. Adyen underwrites payment data, then reviews the selected, configured grant. Request getGrantOffers to trigger assessment. It must be allowed for an offer. Payout requires accepting that grant’s terms (adyenCapital for loans or adyenCapitalCashAdvance for advances) and both getGrantOffers and receiveGrants allowed and enabled [1][3]. Submit any requested information before offer expiry. Approved or Pending can still precede disbursement failure. Confirm status.code=Active via the Capital API for the grant ID. This means Adyen has paid out, initially to the balance account [1][4].",
+      "sources": [
+        "source-adyen-docs-capital-how-capital-works",
+        "source-adyen-docs-capital",
+        "source-adyen-docs-capital-manage-user-capabilities",
+        "source-adyen-docs-capital-grant-lifecycle-and-status"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/capital/how-capital-works/2026-12-27.md",
+          "lines": "23-32,38-51,55-57,64,73-76,84-90,103-119,126-129"
+        },
+        {
+          "path": "raw/adyen/docs/capital/2026-12-27.md",
+          "lines": "23-25,29-41"
+        },
+        {
+          "path": "raw/adyen/docs/capital/manage-user-capabilities/2026-12-27.md",
+          "lines": "21-23,38-45,400-407"
+        },
+        {
+          "path": "raw/adyen/docs/capital/grant-lifecycle-and-status/2026-12-27.md",
+          "lines": "21-30,40-44,51-55"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "C4",
+      "answer": "No. Even in store, the later charge goes online to Adyen's Checkout API, never to the terminal or its cloud endpoint. The terminal prints no receipt. Send one yourself [1].\nFirst obtain opt-in for the specific future charges, via staff or terminal confirmation/signature. Enable Recurring details. With the initial Terminal API payment (software 1.85+), send SaleData.SaleToAcquirerData with a unique case-sensitive non-PII shopperReference (3+ characters) and one recurringProcessingModel matching that consent. Do not mix in recurringContract. Where PSD2 applies, initial SCA usually uses PIN. Authenticated wallets and contactless below CVM may skip PIN. CardOnFile does not enforce authentication, while Support can configure Subscription to enforce it [1]. Despite general exemption wording, some issuers still require SCA for online one-click [1][2].\nSave AdditionalResponse's tokenization.storedPaymentMethodId (recurring.recurringDetailReference) with the shopper reference. PaymentToken.TokenValue is only a recognition alias [1]. Use a recurring-capable method, Checkout webservice and Merchant Recurring roles, API key (cloud key reusable) and Recurring tokens life cycle events webhook. Tokens stay within one merchant account unless Token Groups is enabled [1][2][3].\nBoth POST /payments requests use paymentMethod.storedPaymentMethodId (v49+), the identical shopperReference, shopperInteraction=ContAuth and secondary paymentMethod.brand for co-badged cards. Include amount.currency and minor-unit amount.value, merchantAccount, reference and paymentMethod (type=scheme for cards). The v72 schema requires returnUrl and its subscription example includes it [4]. The token guide omits returnUrl in its subscription example, leaving acceptance without it uncertain [2][4].\nOne-click is shopper-selected online, using /paymentMethods with shopperReference and recurringProcessingModel=CardOnFile on /payments. Cards need paymentMethod.encryptedSecurityCode unless Support enables skipCvcForOneClick. Never store CVC. One-click also supports /sessions. Adyen-stored Apple Pay, Google Pay and Samsung Pay tokens support subscriptions but exclude one-click [2][3]. The merchant bills subscriptions on a fixed schedule, shopper absent, via /payments only, recurringProcessingModel=Subscription, no CVC step listed [2][4]. Check resultCode=Authorised and match the AUTHORISATION webhook by merchantReference and pspReference with success='true' [1][2][5].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-recurring-payments",
+        "source-adyen-docs-online-payments-tokenization-make-token-payments",
+        "source-adyen-docs-online-payments-tokenization",
+        "source-adyen-api-explorer-checkout-latest-post-payments",
+        "source-adyen-api-explorer-webhooks-latest-post-authorisation"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/recurring-payments/2026-12-27.md",
+          "lines": "34-36,40-58,62-69,75-86,90-106,114-128,190-197,229-231,239-241,250-276"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/tokenization/make-token-payments/2026-12-27.md",
+          "lines": "29-38,44-57,61-79,479-505,512-530,1022-1045,1049-1063,1071-1090,1554-1581"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/tokenization/2026-12-27.md",
+          "lines": "49-60,68-72"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/2026-12-27.md",
+          "lines": "5-15,52-54,342,383,393-397,407,412,864-883,997-1015"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Webhooks/latest/post/AUTHORISATION/2026-12-27.md",
+          "lines": "18-27,47-59"
+        }
+      ],
+      "gaps": "The v72 schema requires returnUrl and its subscription example includes it [4]. The token guide omits returnUrl in its subscription example, leaving acceptance without it uncertain [2][4]."
+    },
+    {
+      "id": "F3",
+      "answer": "No. Checkout v72 POST /payments/details continues a /payments request that has no final state. The only universally required body field is details, populated with the applicable returned data. Its children are individually optional in the schema. The redirect example uses details.redirectResult from the return URL. The native 3DS2 example uses only details.threeDSResult, the Component's Base64 challenge result. The schema describes transStatus and authorisationToken inside it, but the sample decodes to just {\"transStatus\":\"Y\"}, so it cannot establish the full payload contract [1].\nIdempotency-Key is optional (64 characters maximum). authenticationData.authenticationOnly=true is required to trigger authentication alone (default false). threeDSAuthenticationOnly changes a previous setting only if needed. For subsequent authorization after authentication-only, supply paymentData from the same /payments response's threeDSPaymentData for AuthenticationNotRequired or action.paymentData for AuthenticationFinished. Forward nonempty threeDSPaymentData as paymentData on continuation [1].\nHTTP 200 proves successful submission only. Handle any action. Check resultCode=Authorised (as in the redirect example), Pending, Refused with refusalReason, or an authentication-only result. For orders, match the AUTHORISATION webhook's merchantReference and pspReference and check success='true' or 'false' and reason on failure. Authorization alone proves neither capture nor settlement. Capture separately if manual [1][2][3].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/details/2026-12-27.md",
+          "lines": "5-10,14-17,20-47,49-67,70-76,88,111-114,151,223-233"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/build-your-integration/payment-result-codes/2026-12-27.md",
+          "lines": "19,37-47,55-71,84-95"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Webhooks/latest/post/AUTHORISATION/2026-12-27.md",
+          "lines": "18-27,47-59"
+        }
+      ],
+      "gaps": "The schema describes transStatus and authorisationToken inside it, but the sample decodes to just {\"transStatus\":\"Y\"}, so it cannot establish the full payload contract [1]."
+    }
+  ]
+}

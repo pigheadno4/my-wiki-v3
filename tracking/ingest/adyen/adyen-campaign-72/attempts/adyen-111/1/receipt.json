@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-111",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"View available limits | Adyen Business Accounts\"\ntype: source\ndate_ingested: 2026-10-18\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/business-accounts/view-available-limits\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/business-accounts/view-available-limits/2026-12-27.md\"\n  - \"adyen/docs/business-accounts/view-available-limits/2026-09-15.md\"\ntags: [adyen, business-accounts, transaction-rules, transfer-limits, available-limits]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen Business Accounts guide describes how a platform can check outgoing transfer amount and count limits during an active interval. GET /balanceAccounts/{id}/limits requires the user’s balance account ID. Optional transactionRuleId selects a rule. If omitted, Adyen returns the applicable limit using a hierarchy linked from Issuing (lines 21–32, 66–71).\n\n## Key takeaways\n\nThe platform needs an Adyen for Platforms integration with business accounts, Configuration API access with the Bank Manage TransactionRules role and a rule using totalAmount or matchingTransactions. Only balance-account aggregation qualifies. Adyen excludes matchingValues combined with matchingTransactions, higher-level aggregation and blockList rules (lines 46–51).\n\nAdyen includes transactions earlier in the interval than rule creation. Authorizations consume amount and count regardless of capture. Expiry or full cancellation restores both. Partial cancellation or refund restores only the canceled or refunded amount, leaving the transaction counted (lines 55–60).\n\nThe response gives calculatedAt and reports limit, spent, remaining, source and interval for each returned amount or count limit. Although source can identify a transfer limit, the guide does not establish complete coverage of transfer controls (lines 48–51, 90–102). Rolling and sliding durations have a 90-day maximum or equivalent. Fixed resets use CET in the descriptions, while timezone defaults to UTC and the example uses timeZone with CST (lines 109–125, 155–163, 177–185).\n\n> [!info] Documentation changes\n> On 2026-09-15, lines 53–58 described authorization-based usage regardless of capture and said expiry or cancellation restored the amount or count. On 2026-12-27, lines 55–60 retain authorization-based usage, explicitly include transactions earlier in the same interval than rule creation and distinguish full cancellation or expiry, which restores both amount and count, from partial cancellation or refund, which restores only the affected amount. The earlier general cancellation wording cannot support restoring a count after partial cancellation. Access, exclusions, rule selection and response fields remain unchanged (2026-09-15 lines 44–49, 64–69, 88–100 and 2026-12-27 lines 46–51, 66–71, 90–102). Neither capture establishes when the clarified behavior took effect.\n\n## Related\n\n- [[adyen]] · [[adyen-business-accounts]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Business Accounts guide (last modified 2025-01-07; captured 2026-09-15) describes GET /balanceAccounts/{id}/limits for reading amount and count limits regulating outgoing transfers from a user's balance account. It introduces limits from transaction rules or transfer limits, but its stated setup and supported-rule restrictions center on transaction rules. Returned figures are calculated at a response timestamp for the selected balance account; the example is not a current account balance, live entitlement, transfer approval or bank receipt. See [[adyen]], [[adyen-business-accounts]], [[source-adyen-docs-business-accounts-transaction-rules]] and [[source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts]].\n\n### Key takeaways · 2026-09-15\n\n- **Access and supported limit:** The page requires an Adyen for Platforms integration with Business Accounts and Configuration API access with Bank Manage TransactionRules role. Its setup row calls for a transaction rule with totalAmount or matchingTransactions. Available-limit calculation is documented only for those restrictions, with balance-account-level aggregation. A matchingValues plus matchingTransactions combination is excluded, higher-level aggregation is omitted, and blockList has no limits to report. These exclusions mean an empty or incomplete response cannot prove that no other rule or transfer control exists.\n- **Read request and result:** GET /balanceAccounts/{id}/limits takes the balance-account ID; optional transactionRuleId selects a rule. Without it, the page says the limit applying to the balance account is returned according to a transaction-rule hierarchy, but links to an Issuing hierarchy from this Business Accounts guide. The response has calculatedAt, amountLimits and countLimits arrays. Each returned limit includes total limit, spent, remaining, source and interval; source identifies the rule or transfer limit. The timestamp makes it a read-time calculation, not a guarantee for a later transfer.\n- **Accounting and interval boundary:** The guide says authorized amount/count consumes available limit and canceled or expired authorizations restore it, regardless of capture. This authorization/capture language is the same card-style wording seen in the related outgoing-transfer transaction-rules overview; do not infer settlement or bank receipt. The response interval table enumerates perTransaction, daily, weekly, monthly, lifetime, rolling and sliding forms plus conditional duration/start fields. Its fixed-interval descriptions use CET while the timezone field says default UTC; preserve the response's explicit interval data rather than assuming a universal reset timezone.\n- **Scope tension:** The introduction and source field mention transfer limits as well as transaction rules, while the requirements/limitations and optional query selector are framed around transaction rules. The page does not establish that every configured transfer limit is returned. The sample amount and count values, currencies and timezone are illustrative.\n\n### Detail locators · 2026-09-15\n\n- Purpose, two limit types and readout fields: pinned raw lines 15–38.\n- Integration, API role, supported restrictions and exclusions: pinned raw lines 40–49.\n- Authorized-limit accounting: pinned raw lines 51–58.\n- GET path/query semantics, hierarchy link and response fields: pinned raw lines 60–100.\n- Interval types, conditional fields, timezone and example response: pinned raw lines 102–188.\n\n### Related · 2026-09-15\n\n- [[adyen-business-accounts]] — main Business Accounts concept and reciprocal source route.\n- [[source-adyen-docs-business-accounts-transaction-rules]] — rule evaluation and hardBlock context.\n- [[source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts]] — separately configured balance-account transfer limits.\n\n## Raw Sources\n\n- [[raw/adyen/docs/business-accounts/view-available-limits/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/business-accounts/view-available-limits/2026-09-15|View available limits guide, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "Limits that are aggregated at higher levels are not returned in the response.",
+      "location": "line 49"
+    },
+    {
+      "text": "The calculation includes all transactions in the interval, including transactions that occurred before you created the rule.",
+      "location": "line 55"
+    },
+    {
+      "text": "Authorized transactions count toward the limit, whether they are captured or not.",
+      "location": "line 60"
+    },
+    {
+      "text": "If an authorization expires or is fully canceled, Adyen releases both the amount and the transaction count back to the available limit.",
+      "location": "line 60"
+    },
+    {
+      "text": "Partially canceled and refunded transactions continue to count toward the count limit.",
+      "location": "line 60"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-111-route",
+        "target_path": "wiki/concepts/adyen-business-accounts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-business-accounts-view-available-limits]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide explains how platforms can check available outgoing transfer amount and count limits for a user’s balance account.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, lines 53–58 described authorization-based usage regardless of capture and said expiry or cancellation restored the amount or count. On 2026-12-27, lines 55–60 retain authorization-based usage, explicitly include transactions earlier in the same interval than rule creation and distinguish full cancellation or expiry, which restores both amount and count, from partial cancellation or refund, which restores only the affected amount. The earlier general cancellation wording cannot support restoring a count after partial cancellation. Access, exclusions, rule selection and response fields remain unchanged (2026-09-15 lines 44–49, 64–69, 88–100 and 2026-12-27 lines 46–51, 66–71, 90–102). Neither capture establishes when the clarified behavior took effect."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/business-accounts/view-available-limits/2026-12-27.md",
+  "raw_sha256": "155b5998fbfc6d1281bf6bc720ec4ed2fe0990c4b20ba0894aa00ea60c68ee85",
+  "status": "candidate_ready"
+}

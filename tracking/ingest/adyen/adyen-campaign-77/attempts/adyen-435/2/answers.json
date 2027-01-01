@@ -1,0 +1,20 @@
+[
+  {
+    "question": "For issuing/tokens-digital-wallet/in-app-push-provisioning, what can the reader do, who is eligible and which important requirements or exceptions apply? Give December 27 evidence with precise locations.",
+    "answer": "The December 27, 2026 guide lets you offer cardholders an in-app button to add an Adyen-issued card to Apple Pay on iOS or Google Pay on Android without entering card details manually. For Apple Pay, you must also integrate pull provisioning from Apple Wallet (lines 17–25, 42, 1107–1113). You need an Issuing-compatible integration, the Bank Issuing PaymentInstrument Network Token Activation Data role on your API credential and the corresponding Adyen provisioning SDK. The minimums are iOS 13.4, Xcode 14 and Swift 5.7, or Android `minSdk` 26 and `compileSdk` 35 (lines 27–38). Your backend retrieves activation data for the payment instrument and sends `sdkInput` to your app to create the provisioning instance (lines 57–63, 239–255, 431–460). Check eligibility for the individual card before offering the button. On iOS, check `canAddCardDetails()` and optionally include Apple Watch. If `canAddCard` is true despite the card already being provisioned, contact Adyen about incomplete scheme configuration. On Android, show the button for `CanBeProvisioned`, hide it for `AlreadyExistsInWallet` and handle other negative results as errors (lines 462–498, 500–528). The capture cannot establish eligibility for a particular integration or card.",
+    "owner": "[[source-adyen-docs-issuing-tokens-digital-wallet-in-app-push-provisioning]]",
+    "canonical_url": "https://docs.adyen.com/issuing/tokens-digital-wallet/in-app-push-provisioning",
+    "raw": [
+      "raw/adyen/docs/issuing/tokens-digital-wallet/in-app-push-provisioning/2026-12-27.md"
+    ]
+  },
+  {
+    "question": "For issuing/tokens-digital-wallet/in-app-push-provisioning, what practical decision, failure case or limitation could a reader get wrong? Explain the documented action or boundary, and what the capture does not establish. Cite the decisive December 27 passages.",
+    "answer": "Do not show an Adyen-issued card as added merely because the eligibility check or activation-data request succeeded. In the December 27, 2026 in-app push provisioning guide, iOS `canAddCard` can even be true for an already provisioned card when the card scheme has not finished configuration. Contact Adyen in that case. On Android, `AlreadyExistsInWallet` calls for hiding the Google Wallet button. Other `CannotBeProvisioned` results indicate check errors, and persistent errors warrant contacting Adyen (lines 494–498, 512–518). When the cardholder selects the button, the iOS delegate or Android OPC provider asks your backend to exchange the SDK's `sdkOutput` for `sdkInput` through POST `/paymentInstruments/{id}/networkTokenActivationData`. Return that data to the SDK to continue provisioning (lines 532–539, 568–572, 795–807, 835–839, 1062–1064). For the actual outcome, handle the pass and any error in the SDK's iOS `didFinishProvisioning` callback. On Android, handle the `ProvisionResult` returned after the flow finishes and show the card as added on `ProvisionResult.Success` (lines 1066–1105). The TEST requests illustrate the data exchange and provide no evidence of a completed live wallet addition (lines 579–586, 846–853).",
+    "owner": "[[source-adyen-docs-issuing-tokens-digital-wallet-in-app-push-provisioning]]",
+    "canonical_url": "https://docs.adyen.com/issuing/tokens-digital-wallet/in-app-push-provisioning",
+    "raw": [
+      "raw/adyen/docs/issuing/tokens-digital-wallet/in-app-push-provisioning/2026-12-27.md"
+    ]
+  }
+]

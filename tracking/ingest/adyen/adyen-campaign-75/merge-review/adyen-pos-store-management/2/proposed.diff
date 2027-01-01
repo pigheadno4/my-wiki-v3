@@ -1,0 +1,27 @@
+--- wiki/concepts/adyen-pos-store-management.md
++++ wiki/concepts/adyen-pos-store-management.md
+@@ -15,5 +15,14 @@
+ 
+ 
+-The 2026-09-15 Adyen guide uses a platform-unique store ID for store updates; a human-readable reference is unique only within its merchant account. In the Management API automation guide, new stores start active without payment methods, and terminals still need assignment and boarding to transact. Inactive stores block new transactions while outstanding captures remain possible. Closing requires an inactive store, moves its terminals to merchant inventory immediately, and cannot be undone; terminals must be reassigned and boarded to process again. See the source for credential roles, endpoint scope, regional fields, payment-method caveats, live rate limits, and versioned examples.
++**Management API.** A store created through the API starts active without payment methods. Assign and board terminals before processing. Use the platform-unique store ID for store PATCH requests. The human-readable reference is unique within the merchant account. The October 13 wiki summary of the September automation guide said PATCH takes only intended changes. Both captures instruct the caller to include only intended changes, including nested parameters. Neither establishes automatic filtering. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
++
++**Customer Area.** The December guide moves merchant account requests from Account to Settings > Merchant accounts. In both captures store creation shows regional defaults and lets users select additional payment methods. December specifies a POS integration and the Merchant POS Terminal Management Admin role for creating, editing or closing stores. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]
++
++> [!warning] Permanent closure through either channel
++> Both December guides require operators to stop terminal use and verify `unconfirmedBatchCount` is zero in each terminal’s diagnosis response. If positive, defer closure, check connectivity to Adyen and repeat until zero. Closing a store loses unsent store-and-forward payments, prevents initiating payments or refunds on its terminals and returns them unassigned to inventory. Reassign and board terminals before reuse. Reports remain available and past data is retained. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
++>
++> **API.** The October 13 wiki summary omitted the channel when it said to make the store inactive first. The September procedure concerned Management API status changes. December explicitly requires separate PATCH requests to `inactive` and then `closed`. Inactivity is reversible and blocks new transactions while permitting outstanding captures. September specified immediate return to inventory on closure. December leaves the timing unspecified. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
++>
++> **Customer Area.** After the terminal checks, select one or more stores under Devices > Stores, choose Close store, review the impact and confirm. This procedure does not prescribe an inactive-first step. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]
+ 
+ ## Sources
+@@ -63,6 +72,6 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — Adyen Docs guide to company/merchant/store hierarchy, settlement and reporting trade-offs, terminal assignment, and Customer Area store creation (2026-09-15 snapshot).
++- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — 2026-12-27 · The 2026-12-27 Adyen point-of-sale guide covers account structure and Customer Area store creation, editing and permanent closure.
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-09-15 Adyen POS Management API guide for store retrieval, creation, updates, status changes, and payment-method settings, identity, and status changes.
++- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-12-27 · The 2026-12-27 Adyen POS Management API guide covers merchant store administration, store-specific payment methods and precautions for permanent store closure through the API.

@@ -2,20 +2,30 @@
 title: "Braintree Forward API Validation Errors"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/reference/forward-api/validation-errors"
 raw_files:
+  - "braintree/docs/reference/forward-api/validation-errors-2026-12-26.md"
   - "braintree/docs/reference/forward-api/validation-errors-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, validation-errors, api-errors]
 ---
 
 ## Overview
 
+The December 26 Forward API reference describes JSON validation errors returned to the calling application. Every error includes `"validation_error?": true` in `message`. The example also shows `error`, method context and `request-uuid` (lines 22–34). Production use requires eligibility and approved, submitted configurations. Inline client certificates are sandbox-only. Production prohibits `debug_transformations` because it could expose PCI-sensitive data (lines 17–20, 39–40, 65).
+
+Compared with September 16, the catalog adds three errors. Discover network tokenization does not support long-form cryptograms (line 38). Unparseable `device_data` returns the invalid value in `message.device_data` (line 44). A destination URL unsupported for inline configurations is reported separately from a configuration URL regex mismatch (lines 55–56).
+
+December 26, 2026 · [[braintree-forward-api]] · [[raw/braintree/docs/reference/forward-api/validation-errors-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected, unversioned Braintree Forward API reference describes validation errors returned in the response body to the caller's application. Its example response has a top-level `error`, a nested `message` object containing `"validation_error?": true` and error-specific context, and a `request-uuid`. The page says all validation errors include the validation flag in `message`; the remaining catalog supplies error names, explanations, and selected additional `message` fields. See [[braintree]] and [[braintree-forward-api]].
 
 This is a retrieval route for Forward API request-validation failures. It is not Braintree Orchestration documentation, and a validation response or request UUID does not establish that a destination accepted or processed a request or that a payment was created, authorized, captured, settled, reconciled, or funded.
 
-## Key takeaways
+### Key takeaways
 
 - Production Forward API use is subject to eligibility; the snapshot directs readers to an Account Manager or Business Development rather than establishing current merchant eligibility or production enablement.
 - The catalog covers configuration shape, request syntax and required inputs, mutual-TLS certificate/key validation, HTTP method and header constraints, destination URL and network restrictions, and selected payment-method/tokenization conditions. Use the raw table for the complete error-name, explanation, and additional-field inventory rather than treating these categories as exhaustive runtime behavior.
@@ -30,7 +40,7 @@ This is a retrieval route for Forward API request-validation failures. It is not
 > [!warning] Validation is not downstream execution evidence
 > These errors concern Forward API request validation. The page does not establish destination-side authorization, acceptance, processing, or any payment-lifecycle result, and it supplies no general automatic-retry or eventual-success contract.
 
-## Detail locators
+### Detail locators
 
 - Production eligibility and Account Manager or Business Development inquiry route: `**AVAILABILITY**`, raw lines 17-20.
 - Example response body's `error`, nested `message`, validation flag, method context and `request-uuid`: opening JSON example, raw lines 22-33.
@@ -57,4 +67,5 @@ The following linked pages are navigation targets and were not read as factual e
 
 ## Raw Sources
 
+- [[raw/braintree/docs/reference/forward-api/validation-errors-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/reference/forward-api/validation-errors-2026-09-16|Braintree Forward API validation errors]] - fully read 2026-09-16 snapshot covering the response shape, common validation marker, validation-error catalog, production restrictions and subject-specific retry text

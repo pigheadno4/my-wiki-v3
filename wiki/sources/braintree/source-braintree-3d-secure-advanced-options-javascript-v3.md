@@ -2,18 +2,28 @@
 title: "Braintree 3D Secure Advanced Options for JavaScript v3"
 type: source
 date_ingested: 2026-10-02
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/3d-secure/advanced-options/javascript/v3"
 raw_files:
+  - "braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-12-26.md"
   - "braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-09-16.md"
 tags: [braintree, 3d-secure, javascript, sca, liability-shift]
 ---
 
 ## Overview
 
+Braintree’s JavaScript v3 guide covers `verifyCard()` liability outcomes, vaulted cards, challenge requests and Brazilian combo cards. Use additional authentication-request parameters exposed through the client only for UI flow. After failed authentication, card brands recommend another payment method. Using the new nonce to create a transaction requires server-side risk processes that permit it and `required: false`. American Express may revoke a SafeKey liability shift (lines 17–65, 276–374).
+
+Google Pay 3DS verification through custom UI requires non-network-tokenized cards (lines 376–395). Issuers decide SCA exemptions, and merchants retain liability. Data-only 3DS grants no liability shift, requires `verifyCard()` even with Rules Manager and supports Mastercard (including Maestro) and Visa on select processors outside PSD2-regulated countries (lines 397–440). December retains US Visa DCAP guidance for eligible transactions (lines 442–448) but omits September’s Google Pay Drop-in and Visa DAF sections. Neither omission establishes withdrawal of support.
+
+December 26, 2026 · [[braintree-3d-secure]] · [[raw/braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This version-routed Braintree JavaScript v3 guide covers advanced `verifyCard()` behavior and related server-side reporting: liability-shift outcomes, optional device-data collection, vaulted-card verification, requested challenges, Brazil combo-card account selection, Google Pay eligibility, SCA exemptions, data-only 3DS and Visa DAF. The `/javascript/v3` route identifies the documentation surface; it does not establish the exact `braintree-web` package version installed by a merchant or prove current account eligibility.
 
-## Key takeaways
+### Key takeaways
 
 - `verifyCard()` returns a new nonce plus `liabilityShifted` and `liabilityShiftPossible`. A shifted result can mean authentication succeeded or that the issuer does not support 3DS while the payment method does. A failed authentication does not make transaction creation technically impossible: the guide says card brands recommend another payment method, while a merchant with a permitting server-side risk process may use the new nonce if the server integration sets `required` to `false`. The recommendation and the configuration condition are distinct.
 - The guide says advanced authentication-request parameters pass through the client first and are for UI flow only; they must not be trusted as server-side risk-assessment inputs. The guide separately warns that making risk assessments from the exposed advanced authentication information may result in accepting liability for fraudulent transactions. American Express SafeKey can later revoke a reported liability shift based on merchant behavior and fraud rate.
@@ -27,7 +37,7 @@ This version-routed Braintree JavaScript v3 guide covers advanced `verifyCard()`
 > [!warning] Keep authentication, risk advice and payment processing separate
 > Client-returned 3DS data is not trusted server risk evidence, and a successful authentication or reported liability shift does not itself authorize, capture or settle a transaction. Failed-authentication handling includes both card-brand advice to request another payment method and a qualified merchant choice to proceed; do not convert the advice into a universal prohibition or the qualified option into an approval guarantee.
 
-## Detail locators
+### Detail locators
 
 - Client-side trust boundary and callback/Promise outcome fields: `## Liability shift`, lines 17-54.
 - Outcome meanings, failed-authentication recommendation versus `required: false` condition, ineligible-card path and American Express revocation warning: `## Liability shift`, lines 57-65.
@@ -49,4 +59,5 @@ This version-routed Braintree JavaScript v3 guide covers advanced `verifyCard()`
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/3d-secure/advanced-options/javascript/v3-2026-09-16|Braintree 3D Secure Advanced Options for JavaScript v3]] - complete captured guide for advanced authentication controls, outcome handling, qualified liability paths and server-reporting examples

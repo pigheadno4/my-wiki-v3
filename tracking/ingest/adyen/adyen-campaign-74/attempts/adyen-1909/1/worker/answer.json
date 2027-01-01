@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 44,
+      "text": "The payout request is pending approval until a member of your team completes the review."
+    },
+    {
+      "line": 48,
+      "text": "If the reviewer approves the payout, then the payout is authorized and Adyen continues processing the request."
+    },
+    {
+      "line": 62,
+      "text": "An array containing the unique identifiers of the payouts that you decide to approve."
+    },
+    {
+      "line": 263,
+      "text": "Verify that you receive an **HTTP 200 OK** response with no content."
+    },
+    {
+      "line": 484,
+      "text": "The transfer expires after 30 days because the review was not completed."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen for Platforms guide covers optional review of on-demand payouts before Adyen processes them. The platform triggers review by including the review object in POST /transfers. An authorized team member then approves or cancels the pending payout (lines 21–23, 42–50).",
+  "details": "The platform assigns reviewer access in Customer Area. Its web service API key needs the TransferService Approval role, and the platform must subscribe to Transfer Webhooks (lines 21, 31–32).\n\nFor pending payouts, use POST /transfers/approve or POST /transfers/cancel with a required transferIds body array of 1–500 payout IDs. Verify HTTP 200 OK with no content for either action (lines 58–62, 263, 269–273, 474). Approval authorizes further processing. Cancellation or 30 days without action after initiation causes the request to fail permanently (lines 48–50).\n\nThe balancePlatform.transfer.created webhook identifies pending review by data.status received and data.reason pending. The balancePlatform.transfer.updated webhook shows authorised and approved for approval, or cancelled and unknown for cancellation. The pending and approved tables show data.review.numberOfApprovalsRequired as 1 (lines 488–501, 571–577, 661–666). Neither approval nor HTTP 200 confirms bank receipt. The guide lists expiry without a separate payload (lines 480–491, 493–742).",
+  "change": "On 2026-09-15, the guide described successful approval and cancellation requests as returning HTTP 200 OK without specifying response content (lines 259, 468). On 2026-12-27, both procedures explicitly tell the caller to verify HTTP 200 OK with no content (lines 263, 474). This clarifies the response check without establishing a change in API behavior. The review trigger, permissions, webhook subscription, 30-day expiry and 1–500 IDs per action remain unchanged (2026-09-15 lines 19–30, 40–48, 54–58, 263–267 and 2026-12-27 lines 21–32, 42–50, 58–62, 269–273). Both captures show sequenceNumber only in sample payloads and prescribe no mandatory or optional ordering check (2026-09-15 lines 554, 644, 729 and 2026-12-27 lines 560, 650, 735).",
+  "caption": "The 2026-12-27 Adyen for Platforms guide covers Transfers API approval and cancellation of on-demand payouts pending additional review.",
+  "answers": [
+    "The 2026-12-27 guide lets a platform trigger additional review by including review in POST /transfers. The platform assigns reviewer access in Customer Area, needs the TransferService Approval role on its web service API key and must subscribe to Transfer Webhooks (lines 21–32, 42–44). For pending payouts, the reviewer can approve or cancel 1–500 payout IDs per request using the required transferIds body array in POST /transfers/approve or POST /transfers/cancel. Verify HTTP 200 OK with no content for either request (lines 58–62, 263, 269–273, 474). Approval lets Adyen continue processing. Cancellation or no action within 30 days of initiation prevents further processing of that request (lines 48–50). The balancePlatform.transfer.created webhook shows data.status received with data.reason pending for review. The balancePlatform.transfer.updated webhook reports authorised with approved or cancelled with unknown (lines 488–501, 571–577, 661–666). Neither a successful review call nor authorization proves beneficiary bank receipt. Expiry is listed without a separate payload, and the test examples establish no ordering rule for data.sequenceNumber (lines 480–491, 560–565, 650–655, 735–742).",
+    "On 2026-09-15, successful POST /transfers/approve and POST /transfers/cancel calls were described as returning HTTP 200 OK, with no statement about the body (lines 54–58, 259, 263–267, 468). On 2026-12-27, the guide explicitly directs callers to verify HTTP 200 OK with no content for both operations (lines 58–62, 263, 269–273, 474). The earlier silence does not establish that the API previously returned a body or that its behavior changed. Both captures require the TransferService Approval role on the web service API key and a Transfer Webhooks subscription. The platform still triggers review with review in POST /transfers, and an authorized reviewer can act on 1–500 pending payout IDs per request. Approval permits continued processing without confirming bank receipt. Cancellation or 30 days of inaction after initiation ends processing of that request (2026-09-15 lines 19–30, 40–48, 54–58, 263–267 and 2026-12-27 lines 21–32, 42–50, 58–62, 269–273). Both retain balancePlatform.transfer.created and balancePlatform.transfer.updated and illustrate sequenceNumber without prescribing an ordering check (2026-09-15 lines 482–483, 554, 644, 729 and 2026-12-27 lines 488–489, 560, 650, 735)."
+  ]
+}

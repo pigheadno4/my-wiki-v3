@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-726",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Docs: Manage tokens\"\ntype: source\ndate_ingested: 2026-10-10\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/online-payments/tokenization/managing-tokens\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/online-payments/tokenization/managing-tokens/2026-12-27.md\"\n  - \"adyen/docs/online-payments/tokenization/managing-tokens/2026-09-15.md\"\ntags: [adyen, tokenization, stored-payment-methods, recurring-payments, webhooks]\n---\n\n## Overview\n\nAdyen’s December 27, 2026 guide covers listing, updating and deleting online payment tokens through the Checkout API. Merchants need an online payments integration, token creation setup, the Checkout webservice, Merchant Recurring and API tokenise payment details roles, and a Recurring tokens life cycle events subscription. Contact Support to import tokens from another provider (lines 23–45).\n\n## Key takeaways\n\nGET /storedPaymentMethods takes merchantAccount and shopperReference. Each method’s id supplies the storedPaymentMethodId for later payments. Check supportedRecurringProcessingModels for permitted uses (lines 47–87).\n\nMerchant updates use zero-value /payments requests only for tokens stored as CardOnFile. Checkout API v70 and later require Adyen configuration and an eligibility discussion with Support. Expiry, holder name and billing address can retain the ID, though the update-field table omits billingAddress. A new card number requires new storage and a new ID (lines 89–145). Real Time Account Updater applies network changes automatically and retains the token. Batch requires a zero-value transaction using the returned details (lines 147–152).\n\nDelete one token by ID or, from Checkout API v72, all tokens for one shopper. Recheck pending batch deletions by listing later. After deletion, remove remaining shopper details from merchant servers (lines 154–170, 520–550). Third parties can also trigger recurring.token.disabled (lines 552–572).\n\n> [!info] Documentation changes\n> On 2026-09-15 the guide described deleting one token by ID and required merchant-side cleanup (lines 151–161, 322). On 2026-12-27 it retains both instructions and adds POST /storedPaymentMethods/batchDelete for all tokens for a shopper on Checkout API v72 or later, with four outcomes and a later lookup for pending requests (lines 154–170, 520–550). The December requirements add a Support contact for imports from another provider (2026-09-15 lines 21–32, 2026-12-27 lines 23–35). Single-token deletion examples now distinguish latest and earlier SDK versions while both curl examples still use the v70 test endpoint (2026-09-15 lines 163–320, 2026-12-27 lines 172–518). Both captures identify id as the storedPaymentMethodId for later payments and describe supportedRecurringProcessingModels, although both sample responses show singular recurringProcessingModel (2026-09-15 lines 59–84, 2026-12-27 lines 62–87). The CardOnFile restriction, v70-and-later configuration requirement and billingAddress table omission persist (2026-09-15 lines 86–122, 2026-12-27 lines 89–125). The added documentation does not establish when batch deletion became available.\n\n## Related\n\n- [[adyen]] · [[adyen-tokenization]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen guide explains how an online-payments integration manages stored-payment tokens through the Checkout API: listing a shopper's stored details, updating eligible stored card details, deleting a token, and receiving recurring-token lifecycle webhooks. It extends [[adyen-tokenization|Adyen tokenization]] from token creation into ongoing lifecycle operations.\n\nThe page is a 2026-09-15 documentation snapshot, not proof of current merchant eligibility, Adyen-side configuration, webhook delivery, successful updates or deletion, or production payment execution.\n\n### Key takeaways · 2026-09-15\n\n- The documented prerequisites are an online-payments integration, the Checkout webservice, Merchant Recurring, and API tokenise payment details credential roles, token creation setup, and subscription to Recurring tokens life cycle events webhooks.\n- `GET /storedPaymentMethods` lists details for a `merchantAccount` and `shopperReference`. Its response supplies each stored method's `id` and the recurring-processing models it supports; those values are the guide's route for selecting a token for later use or deletion.\n- Merchant-initiated updates apply only to tokens stored with `recurringProcessingModel: CardOnFile`. On Checkout API v70 and later, API-based updates also require additional Adyen-side configuration and an eligibility discussion with Support.\n- The update flow uses a zero-value `/payments` request and can retain the existing stored-payment-method identifier for the documented expiry, holder-name, and billing-address changes. A new card number instead requires storing new payment details and receiving a new identifier.\n- The update section has an internal request-shape gap: it names `billingAddress` as updateable, but the later table headed \"Also include at least one of the fields you want to update\" lists only `expiryMonth`, `expiryYear`, and `holderName`. Use the API reference or Adyen Support rather than inferring the omitted field shape from this page.\n- Deletion uses `DELETE /storedPaymentMethods/{storedPaymentMethodId}` with the merchant account and shopper reference. After deleting details held by Adyen, the merchant must also delete any remaining shopper details from its own servers. The lifecycle webhook reports this outcome as `recurring.token.disabled`; the same event can also result from a third party disabling the details.\n- Card-network updates follow a separate Account Updater path: the Real Time service updates card details automatically while retaining the token, whereas the Batch service returns updated details that the merchant applies through a zero-value transaction.\n\n### Detail locators · 2026-09-15\n\n- **Requirements** — integration type, credential roles, lifecycle-webhook subscription, and prior token creation: raw lines 21-32.\n- **How it works** — list, update, and delete operations plus update/delete webhook notification: raw lines 34-42.\n- **List stored payment details** — request parameters, stored token ID, and supported recurring-processing models: raw lines 44-84.\n- **Update stored details** — CardOnFile scope, Checkout API v70-or-later eligibility configuration, retained-ID fields, new-card-number behavior, zero-value request fields, and the `billingAddress` table gap: raw lines 86-142.\n- **Updates from card networks** — Real Time and Batch Account Updater handling: raw lines 144-150.\n- **Delete stored payment details** — token selection, DELETE endpoint parameters, versioned language examples, and required cleanup of remaining shopper details on merchant servers: raw lines 151-322.\n- **Receive token lifecycle webhooks** — enablement, event fields and types, third-party disablement, and the example disabled event: raw lines 324-363.\n\n### Related · 2026-09-15\n\n- Company: [[adyen]]\n- Main concept: [[adyen-tokenization]]\n- Cross-cutting concept: [[recurring-payments]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/online-payments/tokenization/managing-tokens/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/online-payments/tokenization/managing-tokens/2026-09-15|Adyen Docs — Manage tokens (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "To import tokens from another payment provider, contact our",
+      "location": "line 34"
+    },
+    {
+      "text": "On Checkout API v70 and later, updating stored details with an API request requires additional configuration on our side.",
+      "location": "line 92"
+    },
+    {
+      "text": "After you delete payment details stored with Adyen, you must also delete any remaining shopper details from your servers.",
+      "location": "line 158"
+    },
+    {
+      "text": "Requires Checkout API v72 or later.",
+      "location": "line 522"
+    },
+    {
+      "text": "The deletion is still in progress.",
+      "location": "line 548"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-726-route",
+        "target_path": "wiki/concepts/adyen-tokenization.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-online-payments-tokenization-managing-tokens]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout API guide covers online payment token management, including single-token deletion and shopper-wide deletion on v72 or later.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15 the guide described deleting one token by ID and required merchant-side cleanup (lines 151–161, 322). On 2026-12-27 it retains both instructions and adds POST /storedPaymentMethods/batchDelete for all tokens for a shopper on Checkout API v72 or later, with four outcomes and a later lookup for pending requests (lines 154–170, 520–550). The December requirements add a Support contact for imports from another provider (2026-09-15 lines 21–32, 2026-12-27 lines 23–35). Single-token deletion examples now distinguish latest and earlier SDK versions while both curl examples still use the v70 test endpoint (2026-09-15 lines 163–320, 2026-12-27 lines 172–518). Both captures identify id as the storedPaymentMethodId for later payments and describe supportedRecurringProcessingModels, although both sample responses show singular recurringProcessingModel (2026-09-15 lines 59–84, 2026-12-27 lines 62–87). The CardOnFile restriction, v70-and-later configuration requirement and billingAddress table omission persist (2026-09-15 lines 86–122, 2026-12-27 lines 89–125). The added documentation does not establish when batch deletion became available."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/online-payments/tokenization/managing-tokens/2026-12-27.md",
+  "raw_sha256": "1a8a7e1312e072791819f44ba7d10a57be65b173b3a85ebd8d3f98ce47bdc67f",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2611",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Checkout API v72 refund a captured payment\"\ntype: source\ndate_ingested: 2026-11-02\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds/2026-12-27.md\"\n  - \"adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds/2026-11-02.md\"\ntags: [adyen, checkout-api, refunds, online-payments, webhooks]\n---\n\n## Overview\n\nThe 2026-12-27 Checkout API v72 test-server reference documents POST /payments/{paymentPspReference}/refunds. A merchant requests a full or supported partial refund of a captured payment using the original payment PSP reference. If capture is uncertain, use /payments/{paymentPspReference}/reversals instead. Adyen returns a separate refund request reference and reports the request outcome asynchronously through REFUND (lines 5–25, 223–234).\n\n## Key takeaways\n\nThe body table requires merchantAccount and amount, including the authorization currency and an integer minor-unit value no greater than the authorized amount. Cumulative partial refunds cannot exceed the captured amount. Some methods disallow partial refunds. The lineItems row marks the field optional but describes it as required for partial refunds and names nine methods (2026-12-27 lines 9–11, 37–39, 129, 156).\n\nOptional capturePspReference is PayPal-only. Enhanced scheme data may be needed for processing. Within airline, passengerName is required, with a 49-character maximum and truncation to 20 for Visa clearing. Platform splits have integration-specific requirements. A supplied store must match the Customer Area name or the refund fails (lines 62–74, 159–167).\n\nHTTP 201 returns status received. This acknowledges the request without establishing repayment. The reference lists 400, 401, 403, 422 and 500 errors (lines 7, 184–235, 238–305).\n\n> [!warning] Contradiction\n> Conflict between the documented field limits on 2026-11-02 and 2026-12-27. At line 74 in both captures, enhancedSchemeData.airline.passengerName changed from a 20-character maximum with general truncation above 20 to a 49-character maximum with truncation to 20 specifically for Visa clearing. At line 124, temporaryServices.hourRate changed from a maximum of 10,000,000,000 to a range of 1–9,999,999 minor units. December also adds airline character rules, rental constraints, healthcare total checks, postal-code restrictions, lodging limits and temporary-services bounds (2026-11-02 and 2026-12-27 lines 68–74, 79–95, 104, 109–127).\n>\n> The 2026-11-02 wiki overstated the conflict between the amount limits. Both captures cap cumulative partial refunds at the captured amount and separately cap the requested value at the authorized amount (2026-11-02 lines 9, 37 and 2026-12-27 lines 9, 37). These limits can both apply. The earlier wiki also omitted the broader partial-refund wording alongside the named methods in the lineItems description. Neither capture establishes that unlisted methods are exempt (both dates, lines 129, 194). The earlier wiki's wording could attribute the listed errors to reversals. Both captures document them for refunds and only direct callers with uncertain capture status to reversals (both dates, lines 5, 13, 238–305). The operation, required markers, response schemas and examples remain unchanged. The captures do not establish when enforcement changed.\n\n## Related\n\n- [[adyen]] · [[adyen-refunds]]\n\n## Historical snapshot · 2026-11-02\n\nThe following summary and its line numbers refer to the 2026-11-02 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-11-02\n\nThis 2026-11-02 API Explorer snapshot documents Checkout API v72 `POST /payments/{paymentPspReference}/refunds` at the listed test server. It requests a full or partial refund of a captured payment and returns a separate reference for the refund request. The `REFUND` webhook provides the asynchronous request outcome; the captured reference alone does not demonstrate current availability, live processing, or completed repayment.\n\n### Key takeaways · 2026-11-02\n\n- The path `paymentPspReference` identifies the original payment, while response `pspReference` identifies the refund request. The response also returns `paymentPspReference`, `merchantAccount`, and `amount` (currency and minor-unit value). A 201 response sets `status` to lowercase `received`; it is request receipt, not final financial success.\n- The table marks `amount` and `merchantAccount` required in the request body, with `amount.currency` and `amount.value` required inside the amount object. Currency must match the authorization currency. The amount field says value is at most the authorized amount, while the overview says the sum of multiple partial refunds cannot exceed the captured amount. Some payment methods do not support partial refunds.\n- Optional `Idempotency-Key` is a unique message identifier of at most 64 characters; the page recommends a UUID. Optional request `reference` has an 80-character maximum. `capturePspReference` is available only for PayPal refunds and identifies the particular capture.\n- `lineItems` is table-optional but required for partial refunds with 3x 4x Oney, Affirm, Afterpay, Atome, Clearpay, Klarna, Ratepay, Walley, and Zip. Optional `splits` has integration- and type-dependent required child fields; `store` must match the configured Customer Area store name or the refund fails.\n- If capture status is uncertain, the page directs the caller to the separate reversal endpoint. Its 400, 401, 403, 422, and 500 cases represent request, authentication, permission, validation, or server errors; the error body fields are optional in the schema.\n\n> [!warning] Contradiction\n> In this snapshot, the overview caps cumulative partial refunds at the captured amount (raw line 9), while the `amount` field says its value must be at most the authorized amount (raw line 37). These are differently stated limits; this entry does not treat authorization amount as permission to refund more than was captured.\n\n### Detail locators · 2026-11-02\n\n- `## Servers` and `## Parameters` — test endpoint `https://checkout-test.adyen.com/v72`, original-payment path reference, optional idempotency header, and refund request schema (raw lines 17–167). The body table includes optional application information, enhanced scheme data, reason values, line items, and platform split rules; nested “Yes” markings apply within their objects.\n- `## Request examples` — one illustrative EUR 25.00 request with reference and merchant account; it does not expand the field rules (raw lines 169–181).\n- `## Responses` — 201 success schema, separate refund and payment references, `received` status, optional response fields, and 400/401/403/422/500 error schemas (raw lines 182–305).\n- `## Response examples` — illustrative 201 and generic error JSON, including example error codes and types rather than a complete error taxonomy (raw lines 307–386).\n\n### Related · 2026-11-02\n\n- Company: [[adyen]]\n- Concept: [[adyen-refunds]]\n- Background refund guide: [[source-adyen-docs-online-payments-refund]]\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds/2026-11-02|2026-11-02 Checkout API v72 refund endpoint snapshot]]\n",
+  "quotes": [
+    {
+      "text": "You can also perform multiple partial refunds, as long as their sum doesn't exceed the captured amount.",
+      "location": "line 9"
+    },
+    {
+      "text": "The name is truncated to 20 characters for Visa clearing.",
+      "location": "line 74"
+    },
+    {
+      "text": "Zero and negative sub-amounts do not contribute to this sum.",
+      "location": "line 95"
+    },
+    {
+      "text": "Min value: 1  - Max value: 9999999",
+      "location": "line 124"
+    },
+    {
+      "text": "Adyen's 16-character reference associated with the refund request.",
+      "location": "line 224"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2611-route",
+        "target_path": "wiki/concepts/adyen-refunds.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers merchant requests to refund a captured payment through POST /payments/{paymentPspReference}/refunds and the asynchronous REFUND outcome.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the documented field limits on 2026-11-02 and 2026-12-27. At line 74 in both captures, enhancedSchemeData.airline.passengerName changed from a 20-character maximum with general truncation above 20 to a 49-character maximum with truncation to 20 specifically for Visa clearing. At line 124, temporaryServices.hourRate changed from a maximum of 10,000,000,000 to a range of 1–9,999,999 minor units. December also adds airline character rules, rental constraints, healthcare total checks, postal-code restrictions, lodging limits and temporary-services bounds (2026-11-02 and 2026-12-27 lines 68–74, 79–95, 104, 109–127).\n\nThe 2026-11-02 wiki overstated the conflict between the amount limits. Both captures cap cumulative partial refunds at the captured amount and separately cap the requested value at the authorized amount (2026-11-02 lines 9, 37 and 2026-12-27 lines 9, 37). These limits can both apply. The earlier wiki also omitted the broader partial-refund wording alongside the named methods in the lineItems description. Neither capture establishes that unlisted methods are exempt (both dates, lines 129, 194). The earlier wiki's wording could attribute the listed errors to reversals. Both captures document them for refunds and only direct callers with uncertain capture status to reversals (both dates, lines 5, 13, 238–305). The operation, required markers, response schemas and examples remain unchanged. The captures do not establish when enforcement changed."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/refunds/2026-12-27.md",
+  "raw_sha256": "46c4a9949c4efdf7f0bec3b9eaf9612b2033735938e00c2299024b4ceef180cc",
+  "status": "candidate_ready"
+}

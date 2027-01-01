@@ -13,7 +13,30 @@ Adyen Capital is a separate embedded business-financing product for eligible pla
 
 The landing page lists supported regions with specific inclusions and exclusions and points to separate integration, resource, lifecycle and reporting guides. It does not establish current jurisdiction or user eligibility, verification/capability status, approved terms, acceptance, grant execution, amount owed, debt completion, bank receipt or legal characterization. Keep Capital distinct from ordinary payment settlement, a user bank payout, Issuing and Business accounts.
 
+## December 27, 2026 guide revisions
+
+The December 27 guide distinguishes business loans from the UK merchant cash advance pilot, which requires enablement through Adyen. Both are grants in the APIs and webhooks. The advance is a purchase of future sales receivables. The revised UK matrix lists organizations for loans only and unincorporated partnerships and sole proprietorships for advances only. Trusts remain ineligible. Meeting the minimum criteria does not guarantee an offer. [[source-adyen-docs-capital-how-capital-works]]
+
+> [!warning] Contradiction
+> **Signing and payout.** September 15 materials allowed acceptance before or after offers, while the request guide put signing before configuration. The December 27 guide requires acceptance for each grant after configuration and before payout. For `receiveGrants` to be allowed, acceptance and verification requirements must both be met. Payout requires approval as well as acceptance. An offer alone cannot establish payout readiness. [[source-adyen-docs-capital-terms-of-service]] · [[source-adyen-docs-capital-make-grant-request]] · [[source-adyen-docs-capital-manage-user-capabilities]]
+>
+> **Higher amounts.** The country thresholds still use inclusive wording in some passages and “exceeds” in the exposure check. Verify exact equality before applying a threshold. The December guide expressly excludes merchant cash advances from AnaCredit requirements. Other verification requirements still need a separate check. [[source-adyen-docs-capital-collect-user-data]]
+>
+> **Declined UK advance buy-backs.** The December 27 product guide describes a full return on decline. The repayment guide for the same date says Adyen returns all or part of the transfer to the user’s balance account depending on the reason. The guides do not establish a single return amount. A separate case applies on acceptance. If the remaining advance is lower by then, Adyen applies only that remaining amount and releases the excess. [[source-adyen-docs-capital-how-capital-works]] · [[source-adyen-docs-capital-repayment]]
+>
+> **Account used to send funds.** The September 15 component guide limits unscheduled repayment transfers to an Adyen-verified bank account. The December 27 repayment guide covers API-only and component integrations. It recommends the user’s verified account and allows any bank account subject to financial-crime checks. The disbursement guide gives the same guidance. Confirm the applicable requirement for the deployed component. These captures do not establish a change in a particular version. [[source-adyen-docs-capital-capital-components]] · [[source-adyen-docs-capital-repayment]] · [[source-adyen-docs-capital-manage-disbursements]]
+
+> [!warning] Contradiction
+> **Marketplace offer screens.** The September 15 marketplace guide said users accepted terms once. December 27 requires acceptance for each loan or advance after configuration. For a merchant cash advance, describe the sale of future receivables, place the prescribed confirmation immediately above acceptance and omit a separate acknowledgement checkbox. When presenting the offer, omit the loan-only `repayment.term.maximumDays` and `repayment.threshold` fields and show an estimated fulfillment period. Use the required notice at first offer. [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface-capital-requirements]]
+
+> [!warning] Contradiction
+> **Adyen for Platforms offer screens.** The September 15 Platforms guide required users to accept Capital terms once. On December 27, users must accept terms for each loan or advance after configuration. Adyen determines the terms type after configuration. Show all relevant terms. The lists of examples do not make every example mandatory for every offer. Both captures specifically require the Canadian fee disclosure. For an advance, show terms up front before acceptance and give an estimated fulfillment period. [[source-adyen-docs-platforms-compliance-financial-products-user-interface-capital-requirements]]
+
+**Capital offers.** The December 27 guide limits self-service creation to test. Adyen creates each live offer based on its risk assessment of the user. Test offers do not appear in live. Set up the live resources separately and follow the go-live checklist. [[source-adyen-docs-capital-test-your-integration]]
+
 ## Sources
+
+- [[source-adyen-docs-capital-test-your-integration]] — 2026-12-27 · This December 27, 2026 guide covers creating Capital offers in the test Customer Area and testing dynamic or static offers through grant settlement.
 
 - [[source-adyen-api-explorer-capital-latest-patch-grants-grantid-disbursements-disbursementid]] — 2026-11-07-captured Capital API v1 TEST/LIVE reference for updating a grant disbursement's repayment basis points; the response describes configuration and disbursement balances, not booked repayment or bank receipt.
 
@@ -93,7 +116,7 @@ The landing page lists supported regions with specific inclusions and exclusions
 - [[source-adyen-api-explorer-balanceplatform-latest-get-grantoffers]] — 2026-09-15-captured Balance Platform API `/bcl/v2` test-server GET grant-offer list contract for required `accountHolderId`; query description conflicts with account-holder wording, and generic payment-instrument error examples are not offer-specific evidence.
 
 
-- [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface-capital-requirements]] — 2023-modified, 2026-09-15-captured Marketplace Capital-specific UI guideline for offers, KYC/terms, insights/security and Ireland precontract disclosures; not legal advice or grant proof.
+- [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface-capital-requirements]] — 2026-12-27 · The December 27, 2026 marketplace Capital interface guide covers business loan and merchant cash advance offers, acceptance and user reporting.
 
 
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-capital-component]] — 2026-09-15 Marketplace-path Platform Experience Capital component guide for conditional financing offers, required actions, grant status and repayment display; UI does not prove funding or repayment.
@@ -102,61 +125,61 @@ The landing page lists supported regions with specific inclusions and exclusions
 - [[source-adyen-docs-capital-keeping-records]] — 2024-modified, 2026-09-15-captured Capital service-record retention and categories, with API-only UI screenshot exception and UK/Ireland vulnerability-record scope; not legal advice or retention proof.
 
 
-- [[source-adyen-docs-capital-get-grant-offers]] — 2026-09-15 Capital offer-choice hub comparing dynamic amount ranges with static fixed amount-term offers, conditional counts and pilot variable 90/180/360-day repayment terms; no offer or funding outcome.
+- [[source-adyen-docs-capital-get-grant-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide compares dynamic and static offers for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-capital-webhook-types]] — 2026-09-15 Capital webhook taxonomy for account-holder offers, grant lifecycle, grant-related transfer subtype/direction and booked transaction correlation; event families are distinct evidence grains.
+- [[source-adyen-docs-capital-webhook-types]] — 2026-12-27 · The 2026-12-27 Adyen Capital webhook structures and types guide distinguishes grant lifecycle notifications from fund movements and balance-account bookings.
 
 
-- [[source-adyen-docs-capital-download-offers]] — 2026-09-15 Customer Area Capital CSV export guide for eligible account-holder offer ranges, daily generation, seven-day validity, role/region conditions and file columns; export is not an accepted offer or funded grant.
+- [[source-adyen-docs-capital-download-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers the Customer Area CSV download of offer ranges for eligible account holders on a selected balance platform.
 
 
-- [[source-adyen-docs-capital-additional-financing]] — 2026-09-15 pilot Capital renewal conditions versus a new grant after full repayment, including age/repayment/currency/offer gates, renewed ToS, fee/principal mechanics and UI/API paths with divergent minimum wording.
+- [[source-adyen-docs-capital-additional-financing]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers additional business loans and merchant cash advances after completion or through early renewal using UI components or an API-only integration.
 
 
 - [[source-adyen-docs-capital-pricing-and-eligibility]] — 2024-modified, 2026-09-15-captured Capital fee prohibition alongside broader Platforms fee notices and eligibility-criteria review; dated guideline, not approved pricing or user eligibility.
 
 
-- [[source-adyen-docs-capital-reporting-to-adyen]] — 2024-modified, 2026-09-15-captured Capital-platform immediate notification, conditional quarterly Adyen-product complaints reporting and UK/Ireland aggregate vulnerability totals/annual patterns; not legal advice or submission proof.
+- [[source-adyen-docs-capital-reporting-to-adyen]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers platform notifications to Adyen and periodic complaint reporting, including UK and Ireland vulnerability reporting.
 
 
 - [[source-adyen-docs-capital-customer-service-support]] — 2024-modified, 2026-09-15-captured Capital-route financial-products support guideline for platform first/second-line ownership, accessible/free channels, 24/7 critical-notification intake and UK/Ireland vulnerable-customer measures; not legal advice or performance proof.
 
 
-- [[source-adyen-docs-capital-get-grant-balances]] — 2022-modified, 2026-09-15-captured Capital GET routes for account-holder grant lists, individual grant balances/status/renewal fields and grant-account aggregate balances/limits; examples are not live debt or disbursement proof.
+- [[source-adyen-docs-capital-get-grant-balances]] — 2026-12-27 · Adyen Capital’s 2026-12-27 GET guide covers account-holder grant lists, individual grant details before or after payout and platform grant-account balances.
 
 
-- [[source-adyen-docs-capital-manage-disbursements]] — 2026-09-15 Capital post-disbursement GET/PATCH guide for distinct grant/disbursement IDs, repayment basis-points configuration and region-limited unscheduled-repayment account details; examples are not funding proof.
+- [[source-adyen-docs-capital-manage-disbursements]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers post-payout grant disbursement management and manual transfer details for business loans and merchant cash advances.
 
 
 - [[source-adyen-docs-capital-customer-complaints]] — 2024-modified, 2026-09-15-captured financial-services complaint identification, handling, escalation and UK/Ireland additions under Capital; dated guidance, not legal advice or case-resolution proof.
 
 
-- [[source-adyen-docs-capital-get-grant-offers-static-offers]] — 2026-09-15 pilot-qualified Capital static-offer list/detail/webhook guide for account-holder offers, seven-day validity and conditional renewal; examples have estimated/max-term and request/response-ID differences, and offers are not funded grants.
+- [[source-adyen-docs-capital-get-grant-offers-static-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers retrieving and displaying static offers for business loans and UK merchant cash advances.
 
 
-- [[source-adyen-docs-capital-make-grant-request]] — 2026-09-15 Capital POST /grants and disbursement-update guide for offer/ToS/capability gates, recipient selection, asynchronous Requested response and separate grant/transfer/transaction evidence.
+- [[source-adyen-docs-capital-make-grant-request]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers POST /grants configuration, subsequent Terms of Service acceptance and payout updates for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-capital-user-interface]] — 2023-modified, 2026-09-15-captured Capital UI, country disclosure, terms/consent and information-access guideline; dated guidance, not accepted-grant or legal-compliance proof.
+- [[source-adyen-docs-capital-user-interface]] — 2026-12-27 · Adyen Capital’s December 27, 2026 interface guide covers business loan and merchant cash advance offers, acceptance and ongoing reporting.
 
 
-- [[source-adyen-docs-capital-webhook-types-fund-transfers-webhooks]] — 2026-09-15 Capital transfer/transaction webhook examples for grant credits, scheduled repayment and two-leg unscheduled collection/repayment; successful-only samples contain status/event-type/sign/date conflicts and are not bank-receipt or debt-completion proof.
+- [[source-adyen-docs-capital-webhook-types-fund-transfers-webhooks]] — 2026-12-27 · Adyen Capital’s 2026-12-27 fund transfer webhook guide covers grant payouts, automatic daily deductions and manual loan repayment or merchant cash advance buy-back transfers.
 
 
-- [[source-adyen-docs-capital-renew-grant]] — 2026-09-15 pilot guide for partially repaid grant renewal, minimum/offer and renewed-ToS gates, prior/subsequent IDs, asynchronous request and separate grant/transfer/payout observations.
+- [[source-adyen-docs-capital-renew-grant]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide explains how platforms renew eligible partially repaid business loans and partially fulfilled merchant cash advances.
 
 
 - [[source-adyen-docs-capital-vulnerable-users]] — 2026-09-15 UK/Ireland Capital staff guidance for recognizing vulnerability, consent-sensitive tailored support and factual privacy-aware records; expressly not legal advice or proof of compliant service.
 
 
-- [[source-adyen-docs-capital-terms-of-service]] — 2026-09-15 Capital grant ToS guide covering required document types, `adyenCapital` generation, authorized signer acceptance and acceptance-record readback before grant payout.
+- [[source-adyen-docs-capital-terms-of-service]] — 2026-12-27 · Adyen Capital’s 2026-12-27 guide covers per-grant Terms of Service acceptance for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-capital-get-grant-offers-dynamic-offers]] — 2026-09-15 pilot Capital API guide from holder-specific dynamic ranges through informational calculation to a static formal offer, with expiry, role/capability and rate limits; offer creation does not prove grant acceptance or funding.
+- [[source-adyen-docs-capital-get-grant-offers-dynamic-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers dynamic offers for business loans and UK merchant cash advances, from amount selection to a formal static offer for review.
 
 
-- [[source-adyen-docs-capital-collect-user-data]] — 2026-09-15 Capital API guide for country/entity-dependent higher-amount KYC, hosted/API-only collection and separate capability/grant verification; threshold wording differs within the page.
+- [[source-adyen-docs-capital-collect-user-data]] — 2026-12-27 · The 2026-12-27 Adyen Capital API guide covers higher-amount KYC through hosted onboarding or API-only collection and the merchant cash advance exception to AnaCredit requirements.
 
 
 - [[source-adyen-docs-capital-compliance-guidelines]] — 2022-modified, 2026-09-15-captured Capital compliance-guidelines overview for conditional material review and topic routes, including France-specific guidance; not legal advice or compliance proof.
@@ -164,41 +187,41 @@ The landing page lists supported regions with specific inclusions and exclusions
 - [[source-adyen-docs-capital-french-intermediary]] — 2026-09-15 Capital-specific France/French-user ORIAS intermediary-registration guide for director capacity, category, Adyen mandate, post-approval disclaimer and renewal; not legal advice or registration proof.
 
 
-- [[source-adyen-docs-capital-marketing-user-communication]] — 2023-modified, 2026-09-15-captured Capital collateral scope, Adyen pre-approval/resubmission and country-specific provider-disclosure guideline; not legal advice or approved-material proof.
+- [[source-adyen-docs-capital-marketing-user-communication]] — 2026-12-27 · The 2026-12-27 Adyen Capital marketing guide covers collateral approval and separate UK disclosure rules for business loans and merchant cash advances.
 
 
 
-- [[source-adyen-docs-capital-repayment]] — 2026-09-15 Capital guide to scheduled net-capture reserve/deduction, negative-day release and conditional unscheduled repayment through per-disbursement bank details (Europe/UK/US; component library 1.4.0+); mechanisms do not prove booked repayment or debt completion.
+- [[source-adyen-docs-capital-repayment]] — 2026-12-27 · Adyen Capital’s December 27 guide covers business loan repayment and merchant cash advance fulfillment, including UK advance buy-back requests.
 
 
-- [[source-adyen-docs-capital-get-started]] — 2022-modified, 2026-09-15-captured Capital scoping, component/API-only build, test and separately configured live roadmap with dated prerequisite links.
+- [[source-adyen-docs-capital-get-started]] — 2026-12-27 · The 2026-12-27 Adyen Capital getting-started guide covers platform integration through UI components or an API-only interface, from design to live setup.
 
 
 - [[source-adyen-docs-capital-manage-access]] — 2023-modified, 2026-09-15-captured Capital Customer Area and API credential role guide, including view-only Capital base role, BCL/conditional PCI access and Capital configuration/initiation role descriptions; listed roles do not prove live authorization.
 
 
-- [[source-adyen-docs-capital-grant-lifecycle-and-status]] — 2026-09-15 Capital grant-initiation/management status reference and API/webhook observation route; its Cancelled/Pending booking boundary conflicts internally, and status definitions do not prove any specific grant or bank receipt.
+- [[source-adyen-docs-capital-grant-lifecycle-and-status]] — 2026-12-27 · Adyen Capital's 2026-12-27 guide explains grant initiation and management statuses for business loans and merchant cash advances.
 
-- [[source-adyen-docs-capital-webhook-types-capital-webhooks]] — 2026-09-15 Capital dynamic/static-offer and grant-status webhook reference separating offer, grant, grant-account and balance-account identifiers from separate fund-transfer booking evidence.
-
-
-
-- [[source-adyen-docs-capital-account-structure-resources]] — 2026-01-02-modified Capital resource map for user/legal-entity/transfer-instrument roles, non-funds per-currency grant accounts and per-paid-grant references (captured 2026-09-15).
+- [[source-adyen-docs-capital-webhook-types-capital-webhooks]] — 2026-12-27 · Adyen Capital’s 2026-12-27 webhook guide covers dynamic and static offers and grant lifecycle events for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-capital-how-capital-works]] — 2026-09-15 Capital guide to dated eligibility minima, underwritten offers, per-grant Terms, balance-account-first disbursement, fee/repayment structure and pilot subsequent financing.
+
+- [[source-adyen-docs-capital-account-structure-resources]] — 2026-12-27 · Adyen Capital’s account structure guide maps platform resources and grant accounting for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-platforms-compliance-financial-products-user-interface-capital-requirements]] — 2023-modified, 2026-09-15-captured Capital-specific UI guideline for offer/terms/KYC presentation, user insights, security and Ireland precontract notices; dated guidance is not legal advice or funding proof.
+- [[source-adyen-docs-capital-how-capital-works]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers eligibility and the lifecycle of business loans and UK-only pilot merchant cash advances.
 
 
-- [[source-adyen-docs-capital-integration-checklist]] — 2022-modified, 2026-09-15-captured Capital setup checklist for platform prerequisites, account/credential roles, component versus API-only paths and separate test/live checks; it is not proof of eligibility, accepted terms or disbursement.
+- [[source-adyen-docs-platforms-compliance-financial-products-user-interface-capital-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Capital UI guide distinguishes offer, acceptance and reporting requirements for business loans and merchant cash advances.
 
 
-- [[source-adyen-docs-capital-manage-user-capabilities]] — 2026-09-15 account-holder getGrantOffers/receiveGrants requirements and requested, allowed, enabled and verification-state management before separate offer/grant steps.
+- [[source-adyen-docs-capital-integration-checklist]] — 2026-12-27 · The 2026-12-27 Adyen Capital integration checklist covers UI component and API-only implementations for Adyen for Platforms, from prerequisites through testing and launch.
 
 
-- [[source-adyen-docs-capital-reporting-and-reconciliation]] — 2026-09-15 Capital guide for webhook and balance-platform-report repayment joins, sales-date timing, principal/fee columns and grant-balance confirmation; report rows alone do not establish final debt or bank receipt.
+- [[source-adyen-docs-capital-manage-user-capabilities]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers account holder capability management and the Terms of Service requirement for each new grant.
+
+
+- [[source-adyen-docs-capital-reporting-and-reconciliation]] — 2026-12-27 · Adyen Capital’s 2026-12-27 guide covers webhook and report reconciliation for business loan repayments and merchant cash advance fulfillment.
 
 
 - [[source-adyen-docs-platforms-components-overview-after-payment-capital-component]] — 2026-09-15 Capital Overview/Offer component guide for dated disclosure and eligibility/term/status UI; application, signature and screen state are not grant/debt proof.
@@ -210,7 +233,7 @@ The landing page lists supported regions with specific inclusions and exclusions
 
 
 
-- [[source-adyen-docs-capital]] — 2026-09-15 Capital product overview for eligible-user financing, dated regions, proactive offers, volume-linked repayment and child-guide routes.
+- [[source-adyen-docs-capital]] — 2026-12-27 · The 2026-12-27 Adyen Capital overview covers business loans and merchant cash advances for eligible platform and marketplace users.
 
 ## Related
 

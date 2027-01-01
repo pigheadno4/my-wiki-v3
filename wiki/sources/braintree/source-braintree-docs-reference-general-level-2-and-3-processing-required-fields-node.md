@@ -2,18 +2,28 @@
 title: "Braintree Level 2 and 3 Required Fields (Node.js)"
 type: source
 date_ingested: 2026-10-07
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/reference/general/level-2-and-3-processing/required-fields/node"
 raw_files:
+  - "braintree/docs/reference/general/level-2-and-3-processing/required-fields/node-2026-12-26.md"
   - "braintree/docs/reference/general/level-2-and-3-processing/required-fields/node-2026-09-16.md"
 tags: [braintree, node-js, transactions, level-2, level-3, line-items]
 ---
 
 ## Overview
 
+The Node.js reference shows how to supply Level 2 and 3 data in `gateway.transaction.sale()`. Level 3 requires Level 2 data, additional fields and line items. Blank field lists limit what the examples establish (lines 17–84). Supplying these data through `submitForSettlement()` requires internal approval and replaces all sale-time Level 2 and 3 data. Braintree recommends choosing one submission point (lines 238–246).
+
+December’s `Amount validation` section labels September’s formula as Visa guidance. Visa line totals should subtract the item discount from quantity times unit amount. December adds that Mastercard line totals can use quantity times unit amount alone. Amount mismatches may cause declines. EU and UK transactions with nonzero shipping and zero shipping tax may be rejected (lines 100–112).
+
+December 26, 2026 · [[braintree-server-sdk]] · [[raw/braintree/docs/reference/general/level-2-and-3-processing/required-fields/node-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected Braintree website reference describes Level 2 and Level 3 data supplied in Node.js transaction requests. It shows `gateway.transaction.sale()` callback and Promise examples and a separately approval-gated `gateway.transaction.submitForSettlement()` route. The page is an unversioned website snapshot with body metadata updated 2026-06-09 and raw fetched 2026-09-16; it is not package-version, exact deployed-schema, current eligibility, interchange-result or transaction-outcome evidence.
 
-## Key takeaways
+### Key takeaways
 
 - The page says a transaction must include the Level 2 fields to qualify for Level 2 processing. Its captured required-field bullets are blank, while the Node sale examples show `purchaseOrderNumber` and `taxAmount`; use the raw code locator as an example, not as proof of a complete field contract. The page also says the required-field values determine lower-interchange qualification, but the captured sentence that gives Visa and Mastercard percentage ranges omits the field name, so this source does not reconstruct that missing subject.
 - To qualify for Level 3 processing, the page requires Level 2 data plus additional Level 3 data and line items. The visible raw list names `line_items.name`, `line_items.kind`, `line_items.quantity`, `line_items.unit_amount`, `line_items.unit_of_measure`, `line_items.total_amount`, `line_items.tax_amount`, `line_items.discount_amount`, `line_items.product_code` and `line_items.commodity_code`; adjacent Level 3 field bullets are blank. The Node examples use camelCase request keys. Preserve those displayed naming contexts rather than treating the field labels as a complete executable API contract.
@@ -25,7 +35,7 @@ This collected Braintree website reference describes Level 2 and Level 3 data su
 > [!warning] Snapshot, eligibility and outcome boundaries
 > Field supply and example calls do not establish merchant, account, processor, card or region eligibility; internal approval for the settlement-submission route; lower interchange; current Node SDK support; exact gateway acceptance; or authorization, settlement and funding of an individual transaction. Several captured required-field bullets and one Level 2 range sentence are incomplete, so consult the exact raw locators and current Braintree authority rather than filling those gaps from field labels or examples.
 
-## Detail locators
+### Detail locators
 
 - Level 2 qualification statement, blank captured field bullets and incomplete interchange-range sentence: `## Level 2 data`, lines 17-30.
 - Node callback and Promise sale examples for the displayed Level 2 request keys: `### Creating a transaction`, lines 31-54.
@@ -51,4 +61,5 @@ The captured page links to the transaction sale tax-amount route, Braintree cont
 
 ## Raw Sources
 
+- [[raw/braintree/docs/reference/general/level-2-and-3-processing/required-fields/node-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/reference/general/level-2-and-3-processing/required-fields/node-2026-09-16|Braintree Node.js Level 2 and Level 3 required-fields reference]] - complete collected page covering sale-time examples, line-item and amount rules, approval-gated settlement-time override behavior and validation-error navigation

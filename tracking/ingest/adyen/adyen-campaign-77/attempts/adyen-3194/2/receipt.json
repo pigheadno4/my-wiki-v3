@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-3194",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Adyen Payment API POST /authorise3ds2 (captured v68)\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Payment/latest/post/authorise3ds2\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-12-27.md\"\n  - \"adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-09-15.md\"\ntags: [adyen, payment-api, classic-api, 3ds2, authorisation]\n---\n\n## Overview\n\nThe December 27, 2026 Payment API v68 test reference describes POST /authorise3ds2 for continuing 3DS2 payments and completing authorisation after authentication. The endpoint is inactive and unsupported for new integrations. Adyen directs new integrations to Checkout API /payments/details and existing users to contact Adyen and migrate (lines 5–18).\n\n## Key takeaways\n\nBrowser-based 3DS2 requires complete browserInfo on the initiating /authorise request. It is unnecessary on /authorise3ds2. After fingerprinting, send the threeDS2Token returned by /authorise with threeDS2RequestData.threeDSCompInd. After the shopper completes the challenge, send the token from /authorise with threeDS2Result from the final CRes (lines 81, 236, 257, 272).\n\nThe table marks threeDS2RequestData and its threeDSCompInd field No despite the fingerprint instruction. Within that object, deviceChannel is marked Yes (lines 81, 182, 206, 236). The introduction requires token and result, but both rows say No. The app example omits the result and several app-required fields. It cannot establish a sufficient payload (lines 7, 225–227, 257, 272, 277–294).\n\nRequired properties include amount with currency and value in minor units, merchantAccount and reference. Browser and mobile 3DS2 require billingAddress (lines 49–51, 74–80, 130, 158).\n\nThreeDS2 authentication alone requires threeDSAuthenticationOnly=true. Its default is false. HTTP 200 confirms request success. The resultCode distinguishes authentication, further action, authorisation and failure (lines 273, 297–318).\n\n> [!warning] Contradiction\n> Conflict between the earlier wiki’s unqualified web requirement and December’s continuation instructions. The 2026-09-15 capture at line 81 required full browserInfo for web 3DS generally and advised mobile apps to include userAgent and acceptHeader to signal redirect support. The 2026-10-30 wiki summary overstated what September established for POST /authorise3ds2 by leaving the request stage unqualified. September did not expressly require resending browserInfo on every continuation. On 2026-12-27, line 81 requires complete browserInfo on the initiating browser-based /authorise request and says it is unnecessary on /authorise3ds2. After fingerprinting, send the token from /authorise with threeDS2RequestData.threeDSCompInd. After the shopper completes the challenge, send the token from /authorise with threeDS2Result from the final CRes (2026-12-27, lines 81, 236, 257, 272). The former mobile guidance is absent, which does not establish withdrawal of redirect support.\n>\n> Both captures retain the introductory requirement for token and result, their No markers and the app example showing a token and fingerprint indicator without a result. The table still marks threeDS2RequestData and threeDSCompInd No and nested deviceChannel Yes. December’s fingerprint instruction qualifies those markers (2026-09-15 and 2026-12-27, lines 7, 81, 182, 206, 236, 257, 272, 277–294).\n>\n> Both dates retain the inactive v68 test operation, migration guidance, field types, enums, required markers, defaults, response schemas and examples (2026-09-15 and 2026-12-27, lines 5–18, 22–80, 82–275, 277–427). Line 273 adds spacing before the unchanged false default. The revisions establish no deployment date or runtime validation change.\n\n## Related\n\n- [[adyen]] · [[adyen-3d-secure]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis captured [[adyen]] **Payment API** reference describes `POST /authorise3ds2` for completing payment authorisation after an authenticated 3D Secure 2 session. The listed server is `https://pal-test.adyen.com/pal/servlet/Payment/v68`. The endpoint is marked inactive and unsupported for new integrations; the page directs new integrations to Checkout API `/payments/details` and existing users to migrate. This Payment API contract must not be read as the Checkout endpoint's schema. See [[adyen-3d-secure]].\n\n### Key takeaways · 2026-09-15\n\n- Introductory prose says the endpoint must receive both `threeDS2Token` and `threeDS2Result`, but the request table marks each `No`, and the supplied request example contains the token without a result. Preserve this inconsistency; do not infer a universally sufficient request from the example or silently treat the table as overriding the prose.\n- The request table marks `amount`, `merchantAccount`, and `reference` required. Inside `amount`, `currency` and `value` are required. The `threeDS2RequestData.deviceChannel` nested field is marked required if that object is supplied; app, browser, Visa/JCB, recurring, and authentication-only routes carry further conditional fields in the table. `billingAddress` is described as required for 3DS2 browser and mobile implementations, while `browserInfo` is required for web 3DS integrations.\n- `threeDSAuthenticationOnly=true` means authentication without payment authorisation. A `200` response is an API success, while `resultCode` distinguishes `AuthenticationFinished`, `Authorised`, `ChallengeShopper`, `IdentifyShopper`, `Pending`, `Received`, `Refused`, and other outcomes. `Authorised` is an authorisation state, not evidence of capture or settlement. `pspReference` identifies the Adyen transaction/request; `refusalReason` applies to refusals or errors.\n- The page documents HTTP 400, 401, 403, 422, and 500 error schemas and examples for 400, 401, and 500. Those examples do not exhaust failure behavior. The inactive status and test v68 server bound this captured reference; `latest` in the URL does not establish current support or live execution.\n\n### Detail locators · 2026-09-15\n\n- Purpose, inactive/migration warning, and server: raw lines 5–18.\n- Request body and conditional 3DS fields: raw lines 22–275; request example: lines 277–294.\n- `200` response and result codes: raw lines 295–318. HTTP error schemas and examples: lines 321–427.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-09-15|Payment API Explorer POST /authorise3ds2 capture]]\n",
+  "quotes": [
+    {
+      "text": "For an authenticated 3D Secure 2 session, completes the payment authorisation.",
+      "location": "line 7"
+    },
+    {
+      "text": "is no longer supported for new integrations.",
+      "location": "line 9"
+    },
+    {
+      "text": "Complete `browserInfo` is required in the `/authorise` request that initiates a browser-based 3D Secure 2 payment.",
+      "location": "line 81"
+    },
+    {
+      "text": "After the device fingerprint, send the `threeDS2Token` and the `threeDS2RequestData.threeDSCompInd` fingerprint completion indicator.",
+      "location": "line 81"
+    },
+    {
+      "text": "After the shopper completes the challenge, send the `threeDS2Token` and the `threeDS2Result`.",
+      "location": "line 81"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-3194-route",
+        "target_path": "wiki/concepts/adyen-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related",
+        "proposed_markdown": "- [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]] — 2026-12-27 · Adyen’s December 27, 2026 Payment API v68 test reference covers inactive POST /authorise3ds2 for continuing browser-based 3DS2 payments after fingerprinting or a shopper challenge.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the earlier wiki’s unqualified web requirement and December’s continuation instructions. The 2026-09-15 capture at line 81 required full browserInfo for web 3DS generally and advised mobile apps to include userAgent and acceptHeader to signal redirect support. The 2026-10-30 wiki summary overstated what September established for POST /authorise3ds2 by leaving the request stage unqualified. September did not expressly require resending browserInfo on every continuation. On 2026-12-27, line 81 requires complete browserInfo on the initiating browser-based /authorise request and says it is unnecessary on /authorise3ds2. After fingerprinting, send the token from /authorise with threeDS2RequestData.threeDSCompInd. After the shopper completes the challenge, send the token from /authorise with threeDS2Result from the final CRes (2026-12-27, lines 81, 236, 257, 272). The former mobile guidance is absent, which does not establish withdrawal of redirect support.\n\nBoth captures retain the introductory requirement for token and result, their No markers and the app example showing a token and fingerprint indicator without a result. The table still marks threeDS2RequestData and threeDSCompInd No and nested deviceChannel Yes. December’s fingerprint instruction qualifies those markers (2026-09-15 and 2026-12-27, lines 7, 81, 182, 206, 236, 257, 272, 277–294).\n\nBoth dates retain the inactive v68 test operation, migration guidance, field types, enums, required markers, defaults, response schemas and examples (2026-09-15 and 2026-12-27, lines 5–18, 22–80, 82–275, 277–427). Line 273 adds spacing before the unchanged false default. The revisions establish no deployment date or runtime validation change."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-12-27.md",
+  "raw_sha256": "68661dc57993af4d86d8168c38b17f937f0a69eabb37526443f9ad5bb6fb7026",
+  "status": "candidate_ready"
+}

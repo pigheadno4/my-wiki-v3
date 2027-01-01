@@ -1,0 +1,1501 @@
+{
+  "prior": "---\ntitle: \"Adyen POS Store Management\"\ntype: concept\ncategory: technology\ntags: [adyen, point-of-sale, management-api, stores]\n---\n\n## Definition\n\nAdyen POS store administration is distinct from Terminal API payment messaging. Merchants can create stores in the Customer Area, or automate store retrieval, creation, updates, status changes and payment-method settings through Management API. The two setup routes have their own credential and configuration requirements; see the respective source guides.\n\n## Operational boundary\n\nThe POS Customer Area guide has the merchant account request additional payment methods, while adding a method to a store is asynchronous and can be reported by a Management `paymentMethod.created` webhook. After addition, the terminal picks up the method on its next configuration maintenance call or a manual update. A submitted request, a store webhook, and terminal readiness are distinct stages; the source gives no universal scheme or region availability. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]]\n\n\n**Management API.** A store created through the API starts active without payment methods. Assign and board terminals before processing. Use the platform-unique store ID for store PATCH requests. The human-readable reference is unique within the merchant account. The October 13 wiki summary of the September automation guide said PATCH takes only intended changes. Both captures instruct the caller to include only intended changes, including nested parameters. Neither establishes automatic filtering. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]\n\n**Customer Area.** The December guide moves merchant account requests from Account to Settings > Merchant accounts. In both captures store creation shows regional defaults and lets users select additional payment methods. December specifies a POS integration and the Merchant POS Terminal Management Admin role for creating, editing or closing stores. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]\n\n> [!warning] Permanent closure through either channel\n> Both December guides require operators to stop terminal use and verify `unconfirmedBatchCount` is zero in each terminal’s diagnosis response. If positive, defer closure, check connectivity to Adyen and repeat until zero. Closing a store loses unsent store-and-forward payments, prevents initiating payments or refunds on its terminals and returns them unassigned to inventory. Reassign and board terminals before reuse. Reports remain available and past data is retained. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]\n>\n> **API.** The October 13 wiki summary omitted the channel when it said to make the store inactive first. The September procedure concerned Management API status changes. December explicitly requires separate PATCH requests to `inactive` and then `closed`. Inactivity is reversible and blocks new transactions while permitting outstanding captures. September specified immediate return to inventory on closure. December leaves the timing unspecified. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]\n>\n> **Customer Area.** After the terminal checks, select one or more stores under Devices > Stores, choose Close store, review the impact and confirm. This procedure does not prescribe an inactive-first step. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]\n\n## Sources\n\n- [[source-adyen-api-explorer-management-latest-patch-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store-update reference for selected fields and irreversible closure; example self links use /v1, and a returned store does not establish terminal or payment readiness.\n\n> [!warning] Contradiction\n> This Management API reference lists a `/v3` TEST server while both 200 example store `self.href` links use `/v1/stores/`. The examples do not establish a v3 self-link route or the correct Live route.\n\n\n- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]] — 2026-11-03-captured Management API v3 TEST merchant-scoped store-creation contract, conditional fields and status effects; its 200 example uses a /v1 self-link despite the /v3 server, and an active store is not transaction proof.\n\n> [!warning] Contradiction\n> The pinned POST /merchants/{merchantId}/stores reference lists a TEST /v3 server, while its 200 response example self-link uses /v1/stores/. The example does not resolve which versioned route applies to a subsequent call. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]]\n\n\n- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store PATCH by merchant/store IDs, with country fixed, role-gated updates and active/inactive/irreversibly closed transitions; a `200` store or bodyless `204` is not terminal or payment readiness.\n> [!warning] Contradiction\n> This operation lists a `/v3` TEST server but its `200` examples link to `/v1/stores/`; the captured page does not reconcile the version difference. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]]\n\n\n- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores]] — 2026-11-03-captured Management API v3 TEST, role-gated merchant-account store list with optional reference/page filters, counts and store status readback; listing does not establish terminal or payment readiness.\n\n> [!warning] Contradiction\n> This source lists a TEST v3 server but its example links use v1; its example's page count also conflicts with its last/next page links. Treat the example as illustrative, not a reliable v3 pagination contract.\n\n\n- [[source-adyen-api-explorer-management-latest-get-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store lookup by store ID, with merchant/business-line, split and status readback; status is not terminal or payment readiness, and the example self-link uses `/v1` despite the listed `/v3` server.\n\n> [!warning] Contradiction\n> The captured `GET /stores/{storeId}` reference lists the TEST `/v3` server, but its response example links to `/v1/stores/...`; the example does not resolve the route-version mismatch. [[source-adyen-api-explorer-management-latest-get-stores-storeid]]\n\n\n- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-storeid]] — 2026-11-03-captured Management API v3 TEST merchant-scoped store GET with role gate, store status and optional configuration details; the v1 self link and spaced reference in its example conflict with the v3 server and reference character rule. Readback does not prove terminal or payment readiness.\n\n\n- [[source-adyen-api-explorer-management-latest-post-stores]] — 2026-09-15-captured Management API v3 TEST store-creation contract for merchant-linked request, conditional address/business-line fields, automatic active status and irreversible closure effects; `/v1` example link does not prove v3 route behavior or terminal readiness.\n\n\n- [[source-adyen-api-explorer-management-latest-get-stores]] — 2026-09-15-captured Management API v3 TEST store-list reference for role-gated merchant/reference filters, page counts and status descriptions; its example has v1/v3 path and page-count inconsistencies, and a read does not establish terminal or payment readiness.\n\n\n\n\n- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]] — Adyen 2026-09-15 POS Customer Area request guide, asynchronous store method addition, Management webhook, and terminal configuration timing.\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 61,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-payoutsettings-payoutsettingsid]] — 2026-11-03-captured Management API v3 TEST, role-gated merchant payout-setting GET by merchant and setting IDs; readback distinguishes verification-derived `allowed` from configurable `enabled` and does not prove bank receipt.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 64,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-payoutsettings]] — 2026-11-03-captured Management API v3 TEST merchant payout-settings list, requiring Adyen-set access and a payout-settings-read role; bank verification and enabled configuration are distinct, and readback does not prove payout or bank receipt.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 67,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-payoutsettings-payoutsettingsid]] — 2026-11-03-captured Management API v3 TEST PATCH for a merchant payout setting's `enabled` flag; `allowed` is verification-derived and both must be true for bank-account payouts, while update success is not payout or bank-receipt proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 70,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-payoutsettings]] — 2026-11-03-captured Management API v3 TEST request to add a merchant-account payout setting linked to a Legal Entity transfer instrument; Adyen bank verification determines `allowed`, while `enabled` and an optional effective date separately govern payout enablement. Configuration is not payout or bank-receipt proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 82,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid]] — 2026-11-03 Management API v3 TEST credential-scoped GET of a company account by `companyId`, requiring Account read; returned account status does not establish merchant processing or payouts, and example hrefs use `/v1` despite the declared `/v3` server.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 85,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-merchants]] — 2026-11-03-captured Management API v3 TEST reference for credential-scoped, paginated merchant accounts under a company, including status meanings and conditional Active processing; its v1 response-example links conflict with the v3 server.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 106,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies]] — 2026-09-15-captured Management API v3 TEST list of company accounts accessible to the calling credential, requiring Account read role; sample links use /v1 and listing does not enable accounts or merchant processing.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-account-structure.md",
+        "line": 112,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants]] — 2026-09-15-captured Management API v3 TEST credential-scoped merchant-account list, requiring Account read role with pagination and status fields; v1 example links conflict with v3 server and listing does not prove live activation or payment.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 30,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-terminals-terminalid-terminalthemes-id-apply]] — 2026-11-07-captured Management API v3 TEST theme apply to one Android terminal by theme and terminal IDs; the terminal must be deployed or boarded, and `200 OK` supplies no on-device confirmation or propagation timing.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 39,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalthemes-id]] — 2026-11-07-captured Management API v3 TEST merchant terminal-theme name/dark-light metadata PATCH; the 200 metadata response does not show asset changes or on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 42,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes]] — 2026-11-07-captured Management API v3 TEST creation of merchant Android-terminal theme metadata: account-unique name and dark/light mode; assets and application follow separately, so `201` does not prove device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 45,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalthemes]] — 2026-11-07-captured Management API v3 Test merchant terminal-theme metadata list, with search/pagination and separate detail GET for assets; listing does not prove on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 48,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-companies-companyid-terminalthemes-id]] — 2026-11-07-captured Management API v3 TEST company terminal-theme DELETE; an in-use theme must first be unapplied, while `204` reports deletion without device-state readback.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 57,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalthemes-id]] — 2026-11-07-captured Management API v3 TEST PATCH for theme name and dark/light metadata; it does not describe asset edits or on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 60,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-companies-companyid-terminalthemes-id-assets]] — 2026-11-07-captured Management API v3 TEST deletion of one company terminal-theme asset selected by theme, type and model; 204 confirms asset deletion without proving device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 63,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets-replace]] — 2026-11-07-captured Management API v3 TEST reference for replacing an existing company theme asset matching screen type and terminal model; media and size gates apply, and a 200 asset URL does not prove terminal application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 66,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes]] — 2026-11-07-captured Management API v3 TEST creation of company Android-terminal theme metadata (unique name and dark/light mode); model assets and application/activation follow separately, so a `201` does not prove on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 69,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalthemes-id]] — 2026-11-07-captured Management API v3 TEST read of a company terminal theme and 24-hour tokenized asset URLs; readback does not prove device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 75,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalthemes]] — 2026-11-07-captured Management API v3 TEST paged list of company and associated-merchant terminal-theme metadata; assets require a separate theme-detail GET, and listing does not prove on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 78,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-androidapps-id]] — 2026-11-07-captured Management API v3 TEST reference to reprocess an existing company Android app by ID; a successful request does not establish terminal deployment.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 81,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-androidcertificates]] — 2026-11-07-captured Management API v3 TEST company-scoped Android certificate upload reference; the response can identify the uploaded certificate, not its app or device deployment state.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-terminals.md",
+        "line": 84,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-androidapps]] — 2026-11-07-captured Management API v3 TEST company-account Android APK upload reference, with a 200 MB limit, Android-files role and third-party-app liability notice; optional app ID readback does not prove processing or device installation.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 18,
+        "passage": "The 2026-11-03-captured merchant-credential Management API v3 generation endpoint says its new API key can be used a few minutes after generation and the old one stops working after 24 hours. Its response returns a generated key but does not prove successful downstream authentication. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateapikey]]",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 24,
+        "passage": "The 2026-09-15-captured balance-platform Customer Area guide says a newly generated API key becomes active immediately and its predecessor remains active for 24 hours. The separate 2026-11-03-captured Management API v3 company- and merchant-credential generation references say a new key can be used a few minutes after generation and the old key stops working after 24 hours. [[source-adyen-docs-marketplaces-manage-access-api-credentials-web-service]] [[source-adyen-api-explorer-management-latest-post-companies-companyid-apicredentials-apicredentialid-generateapikey]] [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateapikey]] Basic-authentication password replacement instead deactivates the previous password immediately, so overlapping migration requires a separate credential. Live credentials must come from the live environment. IP allowlisting can restrict request origins, and the earlier credential guidance describes immediate deactivation and later reactivation. The role tables give conflicting deletion guidance.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 46,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-clientcertificates]] — 2026-11-07-captured Management API v3 TEST list of company client certificates that are neither expired nor revoked; inventory readback does not establish credential linkage or successful mTLS authentication.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 49,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-apicredentials-apicredentialid-allowedorigins-originid]] — 2026-11-05-captured Management API v3 TEST detail read of one merchant-credential allowed origin; the role-gated resource readback does not demonstrate browser client-key acceptance or payment authorization.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 55,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-merchants-merchantid-apicredentials-apicredentialid-allowedorigins-originid]] — 2026-11-05-captured Management API v3 TEST deletion of an allowed origin under a merchant API credential; the reference says client-side requests from that domain stop being accepted immediately after removal, while 204 returns no resource readback.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 58,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-allowedorigins]] — 2026-11-05-captured Management API v3 TEST POST to add a domain allowed origin for a merchant-path API credential; the required API-credentials read/write caller role and 200/204 configuration result do not prove later client authentication or payment acceptance.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 64,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-apicredentials-apicredentialid-allowedorigins]] — 2026-11-03-captured Management API v3 TEST read of allowed origins for a merchant-path API credential, requiring API-credentials read/write permission; readback does not add an origin or prove client acceptance.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 70,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-companies-companyid-apicredentials-apicredentialid-allowedorigins-originid]] — 2026-11-03 Management API v3 TEST deletion of an allowed origin under a company API credential; the reference says client-side requests from that domain stop being accepted immediately after removal, while 204 has no resource readback.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 85,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-apicredentials-apicredentialid-allowedorigins]] — 2026-11-03-captured Management API v3 TEST list of allowed origins for a company-path API credential, requiring API-credentials read/write; optional `data` readback is not origin propagation or client-key use proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 90,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateclientkey]] — 2026-11-03-captured Management API v3 TEST merchant-credential client-key generation; new key usable after a few minutes, old key stops after 24 hours, and 200/204 do not prove successful client authentication.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 93,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-apicredentials-apicredentialid]] — 2026-11-03-captured Management API v3 TEST merchant-credential GET, requiring API credentials read/write on the caller and returning target credential status, roles, IP list, client key and links; readback does not rotate keys or prove endpoint access.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 99,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-apicredentials-apicredentialid-generateclientkey]] — 2026-11-03-captured Management API v3 TEST company/target-credential client-key generation reference: required credential role, a few-minute new-key usability delay and 24-hour old-client-key expiry; generation is distinct from API-key rotation or payment readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 113,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials]] — 2026-11-03-captured Management API v3 TEST merchant-path API credential creation, optional roles/origins and secret/IP response fields; account-scope wording and /v1 example links conflict with the path and server, while creation does not prove live authentication.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 119,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-apicredentials]] — 2026-11-03-captured Management API v3 TEST, role-gated merchant API-credential list with paging, public client-key, role, active and IP/origin readback; listing does not generate an API key or prove usable Live access.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 143,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-apicredentials]] — 2026-11-03-captured Management API v3 TEST company-credential creation reference for optional merchant scope, roles and origins, returned secrets and one-time API-key retrieval boundary; creation is not proof of endpoint access or payment execution.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 149,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-me-allowedorigins-originid]] — 2026-11-03-captured Management API v3 TEST DELETE for an allowed-origin ID under the request API key's credential, permitting any Management API role; `204` has no success body and does not establish propagation or browser acceptance.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 158,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-me-generateclientkey]] — 2026-09-15-captured Management API v3 TEST client-key generation reference requiring an API credential with Management API credentials read/write role; new client key usable after a few minutes and old client key expires after 24 hours, separate from API-key rotation.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 164,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-me-allowedorigins]] — 2026-09-15-captured Management API v3 TEST GET reference for allowed origins of the API-key-selected credential; any Management API role can read, and the response does not create an origin or establish client-key/payment acceptance.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-api-access.md",
+        "line": 166,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-me-allowedorigins-originid]] — 2026-11-03-captured Management API v3 TEST GET for one allowed-origin domain/ID under the request-API-key-selected credential; any Management API role can read, without proving client-key acceptance or payment authorization.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 43,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid-rules-ruleid-splitlogic-splitlogicid]] — 2026-11-07-captured Management API v3 TEST PATCH of one merchant split-configuration rule's split logic, including required commission, fee fallback and DCC pilot boundary.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 67,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid]] — 2026-11-07-captured Management API v3 TEST description-only PATCH for a merchant split profile; 200 may return rules but does not edit them through this request.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 76,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-splitconfigurations]] — 2026-11-07-captured Management API v3 TEST merchant profile list with optional `data`, rule conditions and split logic; it does not expose per-store association IDs or prove a financial outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-automatic-split-configuration.md",
+        "line": 82,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-splitconfigurations-splitconfigurationid]] — 2026-11-07-captured Management API v3 TEST rule creation within a merchant's existing split configuration; condition and split-logic schema, 200/204 response boundary, and an ISO-currency-versus-`ANY` example conflict.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-customer-area-iam.md",
+        "line": 36,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-users-userid]] — 2026-11-03-captured Management API v3 TEST merchant/user detail GET requiring a Users read-and-write API credential role; returned user roles and optional active/apps fields are readback, not proof of working login or effective access.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 16,
+        "passage": "During an eligible in-store purchase, the terminal can offer a donation. The shopper can decline with `Not now`. Only if the shopper opts in does the terminal initiate a separate donation using the purchase payment method. One-step uses one card presentation for two transactions. Two-step requires a second presentation to donate. Adyen covers fees and settles the full donation directly to the nonprofit’s bank account. Check the merchant `DONATION` webhook for the outcome. An offline terminal declines the donation even when the purchase can proceed. See [[source-adyen-docs-point-of-sale-donate]] for model, payment method, nonprofit, region and currency requirements.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 49,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-nonprofits]] — 2026-11-07-captured Management API v3 TEST POST that lists nonprofits compatible with all supplied account holders for campaign selection; it does not create a nonprofit or campaign.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 52,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-campaignmanagement-donationcampaignid-status-status]] — 2026-11-07-captured Management API v3 TEST campaign status POST, allowing `activate` only from inactive or `end` only from active; the returned campaign state is separate from any donation outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 58,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-companies-companyid-campaignmanagement-donationcampaignid]] — 2026-11-07-captured Management API v3 TEST reference for deleting an inactive company donation campaign; its 503 says temporary campaign-management unavailability does not affect donations.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 61,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-campaignmanagement-accountholders-accountholderid]] — 2026-11-07-captured Management API v3 TEST list of an account holder's donation campaigns under a company, with optional status/pagination filters; a 503 limits campaign management for the account without affecting donations themselves, and readback is not a donation outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 100,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid-getapplepaydomains]] — 2026-11-05-captured Management API v3 TEST read of Apple Pay domains registered for a merchant/payment-method pair; `200` has optional domain-list readback, while `204` has no content, and neither proves Live Apple Pay readiness or a payment outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 103,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-paymentmethodsettings-paymentmethodid-addapplepaydomains]] — 2026-11-05-captured Management API v3 test reference for adding up to 99 Apple Pay merchant domains per request to a named merchant/payment-method setting; 204 reports request status without domain-verification or payment proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 232,
+        "passage": "- [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-void]] — 2026-09-15-captured Stored Value API /voidTransaction guide for eligible operations within 24 hours, provider/channel restrictions and response state; source distinguishes payment cancellation/refund and flags the overview-matrix conflict.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 253,
+        "passage": "- [[source-adyen-docs-payment-methods-gift-cards-stored-value-api]] — 2022-modified, 2026-09-15-captured JSON-only Stored Value API overview for gift-card management operations, provider/channel matrix, SVS legacy-issuing exception and result codes; source separates payment APIs and flags matrix conflicts.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 256,
+        "passage": "- [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-merge-balance]] — 2026-09-15-captured Stored Value API full-balance merge guide for same-provider cards, Fiserv online-only matrix scope, tokenized target and response fields.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 259,
+        "passage": "- [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-load]] — 2026-09-15-captured Stored Value API /load guide for activated gift-card funding, token/non-token request paths and Success/balance response; source warns load is not a payment refund and examples conflict.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 17,
+        "passage": "The landing page does not define the detailed legal-entity/account-holder/balance/liable/reserve/transfer-instrument model, API roles, verification capabilities or status transitions. A platform and its users are distinct actors, but “on behalf of” does not identify a merchant of record, legal seller, payee or fund owner for a particular transaction. Country and acquiring-region lists are dated and distinct; the Channel Islands and Isle of Man are excluded for in-person payments and store creation. Issuing and business accounts have their own availability and verification conditions. The December verification guide describes Capital as invite-only with no additional verification checks. That statement does not waive grant requirements. Acceptance and verification requirements both apply to allowing `receiveGrants`. December requires acceptance for each grant after configuration and before payout. Payout requires approval as well as acceptance. See [[source-adyen-docs-platforms-verification-requirements]] and [[adyen-capital]]. The page is not proof of onboarding approval, payment authorization, split execution, payout or bank receipt.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-alternative-payment-methods.md",
+        "line": 22,
+        "passage": "For tests with terminal-displayed QR codes, September described automatic approval after 15 seconds. In both captures the terminal-menu route ties IRIS test results to the amount. The POS-preselected instructions omit that qualification. The October 14 wiki summary applied it to both routes without support. December’s flow instructions defer to the acquirer. Its testing section specifies outcome selection by default for `atome_pos`, `duitnow_pos`, `grabpay_pos` and `paynow_pos`. The other test path defaults to automatic approval after 15 seconds, with amount-dependent outcomes possible. [[source-adyen-docs-point-of-sale-alternative-payment-methods-qr-code-wallets]]",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 10,
+        "passage": "Adyen's dated POS gift-card payment guide uses Terminal API `Payment` messages for an activated gift card with a loaded balance. The merchant must have the method added to its Adyen account and complete provider onboarding. The guide describes two payment flows: request a partial authorization for the whole purchase when balance is unknown, or inquire about the balance first and request no more than the available amount. In either flow, another card payment or cash can cover a remainder. [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-payment]]",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 25,
+        "passage": "- [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-query-the-balance]] — 2019-modified, 2026-09-15-captured Terminal API gift-card BalanceInquiry guide for activated-card setup, card-entry fields and response balance/currency before a separate payment.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 40,
+        "passage": "- [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-deactivate]] — Terminal API gift-card cashback and Givex-only deactivation guide (2019 last-modified; 2026-09-15 capture), including response and zero-balance checks.",
+        "scope": [
+          "adyen-2448"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-review-page-checkout.md",
+        "line": 34,
+        "passage": "The public `onOrderUpdated` payload adds optional `sessionData` beside `order`. In retained Core.processPayment, an order with positive remaining amount emits current `this.session.data` when truthy, then returns; this branch still does not call Core.update. Ordinary UIElement.handleOrder instead waits for Core.update/reinitialization and emits the resolved Core Session blob. Do not present the two paths as an identical refresh sequence. Session already updates/stores response blobs; this change exposes continuation data to the callback rather than introducing persistence for the first time. [[source-github-adyen-web]] [[changelog-github-adyen-web]]",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 10,
+        "passage": "Adyen terminal management uses the Management API or Customer Area to administer a physical terminal fleet. The API overview covers ordering, assigning and configuring terminals and scheduling actions. Staff board a configured device after delivery. Fleet administration differs from [[adyen-terminal-api]] payment messaging. The automation overview also includes store creation and updates in its live rate tables. See [[adyen-pos-store-management]] for store operations. [[source-adyen-docs-point-of-sale-automating-terminal-management]]",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 33,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-terminals-terminalid-terminalthemes-unapply]] — 2026-11-07-captured Management API v3 TEST reference for resetting one deployed or boarded Android terminal's theme assignment to a higher-level custom or default theme without deleting the theme; `200` also covers no direct custom assignment.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 36,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-stores-storeid-terminalthemes-unapply]] — 2026-11-07-captured Management API v3 TEST store-theme unapply: remove the store assignment without deleting the theme; Android terminals inherit a higher-level/default theme except where individually themed, and `200` does not prove on-device propagation.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 42,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-unapply]] — 2026-11-07-captured Management API v3 TEST merchant terminal-theme unapply; restores company/default fallback subject to store and terminal overrides without deleting the theme.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 45,
+        "passage": "- [[source-adyen-api-explorer-management-latest-delete-merchants-merchantid-terminalthemes-id-assets]] — 2026-11-07 Management API v3 TEST deletion of one merchant terminal-theme asset by required type/model, with logo-owner edit restriction; 204 deletion does not establish on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 48,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets-replace]] — 2026-11-07-captured Management API v3 TEST merchant terminal-theme asset replacement for an existing type/model pair, with model-specific upload constraints and 24-hour CDN URL; replacement response does not prove device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 51,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets]] — 2026-11-07-captured Management API v3 TEST reference for adding a merchant terminal-theme image or video asset by type/model; duplicates require replacement, and creation does not prove device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 54,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalthemes-id]] — 2026-11-07-captured Management API v3 TEST merchant terminal-theme read, with theme metadata and tokenized asset CDN URLs valid for 24 hours; readback does not establish on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 60,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets]] — 2026-11-07-captured Management API v3 TEST reference for adding a company terminal-theme asset by type/model; duplicates require the replace endpoint, and creation does not prove device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 67,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminalsettings]] — 2026-11-07-captured Management API v3 TEST store terminal-settings PATCH: full containing-object changes and inheritance reset; individual-terminal overrides remain possible, and `200` readback does not prove on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 70,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-terminals-terminalid-terminalsettings]] — 2026-11-07-captured Management API v3 Test terminal-specific settings PATCH, with full-containing-object update/reset rules, sensitive-setting Advanced role, optional settings readback and device-application boundary.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 79,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-terminals-terminalid-terminallogos]] — 2026-11-07-captured Management API v3 TEST read of one terminal's configured logo by terminal ID, with optional Base64 image data and Live rate-limit notice; readback does not prove on-device display or payment readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 85,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminalsettings]] — 2026-11-07-captured Management API v3 TEST read of store-level terminal settings by store ID; individual terminal values can differ, sensitive settings need an Advanced role, and readback does not prove device application or payment readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 88,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminallogos]] — 2026-11-07-captured Management API v3 TEST GET for a store's model-specific terminal logo; optional Base64 `data` is subject to an individual-terminal override, and readback does not prove on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 97,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminallogos]] — 2026-11-07-captured Management API v3 TEST read of a merchant-account terminal logo by required model; optional Base64 image data remains subject to store or terminal override and does not prove on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 103,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminallogos]] — 2026-11-07-captured Management API v3 TEST PATCH for a store and one terminal model's logo; individual-terminal override and higher-level inheritance apply, while a 200 configuration response does not prove on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 109,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminallogos]] — 2026-11-07-captured Management API v3 Test reference for reading a store-reference terminal logo by model, with optional Base64 data and a 204 no-content success; individual-terminal logos can override the store logo.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 121,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminallogos]] — 2026-11-05-captured Management API v3 TEST PATCH for one company terminal model's logo; lower-level logos can override it, empty image data restores PSP inheritance, and `200` readback does not prove on-device application.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 127,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminallogos]] — 2026-11-05-captured Management API v3 Test read of a company-level terminal logo by model; optional Base64 `data` is subject to merchant/store/terminal overrides and does not prove on-device display.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 130,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalproducts]] — 2026-11-05-captured Management API v3 TEST merchant-account terminal-product catalog read, with required country and ordering role; listing is separate from ordering and device readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 139,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalorders-orderid]] — 2026-11-05-captured Management API v3 TEST PATCH for a merchant terminal products order: Placed-only updates, complete replacement when changing items, and 200 order detail or 204 no-content success; neither establishes shipment or device readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 142,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalorders]] — 2026-11-05-captured Management API v3 TEST merchant terminal-order list with status/reference filters, optional order data, and a 204 no-content response; readback does not prove delivery, boarding, or payment readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 157,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-shippinglocations]] — 2026-11-05-captured Management API v3 TEST merchant shipping-location list for terminal orders, with live rate-limit qualification; readback does not place or deliver an order.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 160,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-billingentities]] — 2026-11-05-captured Management API v3 Test, role-gated merchant billing-entity list for later terminal orders; optional `data` or a `204` supplies no order or delivery proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 163,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalmodels]] — 2026-11-05-captured Management API v3 TEST merchant terminal-model lookup with ordering-read roles and a Live rate-limit notice; optional model-list readback supplies IDs for later queries, not order, inventory or device-readiness proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 166,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalorders-orderid-cancel]] — 2026-11-05-captured Management API v3 TEST cancellation of a company-path terminal products order only while `Placed`; a successful response reports `Cancelled`, with Live rate-limit notice and no shipping, refund or device-state proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 172,
+        "passage": "- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalorders-orderid]] — 2026-11-05-captured Management API v3 TEST PATCH for a company terminal products order: updates are Placed-only, and changing items replaces the entire array; 200 returns order details, not shipment or device-readiness proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 178,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalorders]] — 2026-11-05-captured Management API v3 TEST company terminal-order list with status/reference filters and optional order data; readback does not prove shipment delivery, device boarding, or payment readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 181,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalorders]] — 2026-11-05-captured Management API v3 test reference for creating a company terminal-product order, with optional request/response fields and a test endpoint that does not create actual test-terminal orders; a returned order is not shipment, boarding or payment proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 190,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-shippinglocations]] — 2026-11-05-captured Management API v3 TEST company and merchant shipping-location list for terminal orders, with live rate-limit qualification; listing does not place or deliver an order.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 193,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-billingentities]] — 2026-11-05-captured Management API v3 Test read of company and associated merchant billing entities for terminal ordering; an optional `data` readback supplies possible `billingEntityId` values but does not place an order or prove delivery.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 196,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalproducts]] — 2026-11-05-captured Management API v3 TEST country-specific company terminal-product catalog read, with ordering-role and live rate-limit notes; listing does not place an order or prove device readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 199,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalmodels]] — 2026-11-05-captured Management API v3 TEST company terminal-model lookup with ordering-read roles and a Live rate-limit notice; optional model-list readback supplies IDs for later queries, not order, inventory or device-readiness proof.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 208,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-terminals-terminalid-reassign]] — 2026-11-05-captured Management API v3 TEST terminal reassignment reference for company, merchant, merchant inventory, or store destinations; merchant assignment requires an explicit inventory flag, and 200 has no device-state readback.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 229,
+        "passage": "- [[source-adyen-api-explorer-postfmapi-latest-post-getstoresunderaccount]] — 2026-09-15-captured deprecated POS Terminal Management API v1 TEST company/merchant store-list reference with store status and assigned-terminal IDs; it does not prove terminal readiness.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 48,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks-webhookid-test]] — 2026-11-05-captured Management API v3 TEST merchant webhook test reference: chosen sample event codes, optional custom notification, per-test receiver response/status, and separate 204 no-content success. A test result is not a real payment or production delivery result.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 57,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-webhooks-webhookid]] — 2026-11-05-captured Management API v3 TEST read of a merchant webhook configuration, including active/error flags and delivery settings; readback does not prove event delivery. Its 200 example links use `/v1` despite the listed `/v3` server.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 75,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-webhooks]] — 2026-11-05-captured Management API v3 Test company-webhook creation reference for role-gated configuration, merchant filtering, and notification destination; a successful configuration response does not prove delivery or payment outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 84,
+        "passage": "- [[source-adyen-api-explorer-management-latest-post-companies-companyid-webhooks-webhookid-generatehmac]] — 2026-11-05-captured Management API v3 TEST reference for generating an HMAC key on a company webhook configuration; generation starts signed notifications but does not prove receipt or signature verification.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 87,
+        "passage": "- [[source-adyen-api-explorer-management-latest-get-companies-companyid-webhooks-webhookid]] — 2026-11-05-captured Management API v3 TEST GET for a company-path webhook configuration; required Webhooks read or read/write role, configuration status and related operation links do not prove delivery or a payment outcome.",
+        "scope": [
+          "adyen-2759",
+          "adyen-2760",
+          "adyen-2761",
+          "adyen-2762",
+          "adyen-2763",
+          "adyen-2764",
+          "adyen-2765",
+          "adyen-2766"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods": "3a05c46f959815bf90af691385de32d5ebaea9c657f0dc04fdecbc9f85b0a798",
+      "source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores": "04a4369ae624eb05fb8dae5d086df238802e78b4618d94970991deae0fbb9b1e",
+      "source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores": "f7027ff68203f10dc6127015feb7339d8af0c5ceaa054ac52a904d82ec6c0d29",
+      "source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-storeid": "45634f12cd8070588c1ce8f0caef8c4d191694a39b810ed86b120caba1d30b9b",
+      "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid": "3f304dcb5d4f706c41fea45177be0aee4bdce671dd1488fce490c1ae5f7bba44",
+      "source-adyen-api-explorer-management-latest-get-stores": "2ea73b943d35c46099ff00c521aef3a9ed126ebcd7a46f1e481a38e914d04e36",
+      "source-adyen-api-explorer-management-latest-post-stores": "37df0c861a566e1fffd27cdff3b5dd5420142de7e241b6b91fd5e30e33db7393",
+      "source-adyen-api-explorer-management-latest-get-stores-storeid": "813fa16928799c4feb2e88d061a120bb2ad0195c8a2d64b985bca580521d0d45",
+      "source-adyen-api-explorer-management-latest-patch-stores-storeid": "d4eae1f85de016efa0d630c069b7f4ba8ea153d810fdabbf8e72da85ada8f840"
+    },
+    "supplement_sha256": "8d6af14869c42da0323c4ea46c87141346dc2d535661044664fa7b3a36092e7f"
+  }
+}

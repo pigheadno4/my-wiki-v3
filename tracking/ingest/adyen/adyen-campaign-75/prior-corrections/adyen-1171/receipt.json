@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1171",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Gift card Web Drop-in integration\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/gift-cards/web-drop-in\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/gift-cards/web-drop-in/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/gift-cards/web-drop-in/2026-09-15.md\"\ntags: [adyen, gift-cards, web, drop-in, partial-payments]\n---\n\n## Overview\n\nThe 2026-12-27 guide covers gift cards in an existing Adyen Web Drop-in integration. Add each variant to test in Customer Area. Web Drop-in v6 uses AdyenCheckout and Giftcard. Gift cards require no extra payment request fields. Sessions is the default from v5.0.0 (lines 28–50).\n\n## Key takeaways\n\nFor Sessions, the merchant server sends POST /sessions for the full purchase amount. Drop-in handles partial payments without extra merchant requests or gift card configuration (lines 49–62, 222–240). If both balance and transaction limit suffice, no order is created. If either falls short, Drop-in creates a full-amount order and offers another method for the remainder (lines 194–212).\n\nWhen authorizations cover the order, ORDER_CLOSED with success true permits fulfillment before capture. If the shopper cancels the gift card payment in Drop-in, Drop-in cancels the order. If the shopper leaves the remainder unpaid, the order expires. In either case Adyen sends ORDER_CLOSED with success false and schedules cancellation or refund of partial payments, without separate reversal webhooks for each payment (lines 214, 247–252).\n\nAdvanced partial payments require balance, order creation and cancellation callbacks. The JavaScript example is incomplete (lines 50, 64–125). After Authorised, merchants using manual capture must capture the payment (lines 127–138). Optional logos appear at lines 140–159. Provider-specific simulation and separate live onboarding appear at lines 161–190.\n\n> [!info] Documentation changes\n> On 2026-09-15, the guide described automatic Sessions partial payments and called /payments an additional use case (lines 43–66). On 2026-12-27, it explicitly names Advanced, specifies a full-amount server request to /sessions and rules out extra merchant requests or gift card configuration for Sessions partial payments (lines 45–70). The new Sessions section explains the balance and transaction-limit branches, fulfillment on successful order closure and scheduled reversals after cancellation or expiry (lines 192–252). September ended with testing and related links (lines 157–192). Both captures retain the Advanced callback triggers, the incomplete configuration example, mandatory capture after Authorised when manual capture is configured, and separate test and live setup (2026-09-15 lines 68–121, 123–134, 157–186 and 2026-12-27 lines 72–125, 127–138, 161–190). The added detail establishes no rollout date or change in merchant eligibility.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen page, last modified 2023-03-10 and captured 2026-09-15, describes adding gift cards to an existing Web Drop-in integration. It separates /sessions automatic partial payments from an additional-use-case /payments configuration, then gives payment-result and test/live guidance. See [[adyen]], [[adyen-online-payments]], and [[source-adyen-docs-payment-methods-gift-cards]] for provider onboarding and the broader gift-card scope. This snapshot does not establish current provider availability or a live payment outcome.\n\n### Key takeaways · 2026-09-15\n\n- An existing Web Drop-in integration and the intended gift-card variants in Customer Area are prerequisites for testing (raw lines 26–33). If using Web Drop-in v6, the page says to import AdyenCheckout and Giftcard (lines 35–41). It says no additional gift-card request fields; /sessions is the default from Drop-in v5.0.0 onward, while /payments is for an additional use case (lines 43–48). Base request fields remain applicable.\n- In the /sessions tab, Drop-in handles partial payments automatically (raw lines 50–58). This page does not specify a merchant-created order callback for that route.\n- In the /payments tab, configure gift-card partial payment with onBalanceCheck to call /paymentMethods/balance, onOrderRequest when balance is short to call /orders with total amount, merchantAccount and reference, and onOrderCancel to call /orders/cancel (raw lines 60–74). The sample code in lines 80–102 is incomplete JavaScript: it places a const declaration within an object and omits separators. Follow the described event/endpoint obligations, not the sample as a ready-to-run implementation. It shows giftcardConfiguration passed under paymentMethodsConfiguration when constructing AdyenCheckout (lines 104–121).\n- The result section says to use resultCode from a /payments response to inform the shopper, and separately notes asynchronous webhook outcomes. It lists Authorised, Cancelled, Error and Refused; manual capture is an additional step **only if manual capture is in use** (raw lines 123–134). Do not collapse the shopper-facing result and webhook into proof that every order has settled.\n- For testing, provider-dependent test card numbers and last-three-digit amount codes drive simulator Authorised, Refused or Error examples; they are not live guarantees (raw lines 157–178). Before live payments, the page says to onboard with a gift-card provider, add the variant in live Customer Area, and contact Support to add the gift card there; only then does it mention small-amount end-to-end live tests with real details (lines 180–186). The guide itself records no executed live test.\n\n> [!warning] Versioned route and example caveat\n> /sessions auto-handling (v5.0.0+ default) and /payments custom balance/order callbacks are different routes. The /payments configuration snippet is syntactically incomplete (raw lines 80–102). Test amount suffixes are simulator behavior, and live acceptance depends on separate provider and Customer Area setup.\n\n### Detail locators · 2026-09-15\n\n- Existing Drop-in, test variants, v6 import and no-extra-fields/API route: raw lines 26–48.\n- /sessions auto partial payments and /payments callback/endpoint table: raw lines 50–74.\n- Incomplete configuration example and construction route: raw lines 76–121.\n- /payments resultCode table, webhook and conditional manual capture: raw lines 123–134.\n- Optional brand logo: raw lines 136–155.\n- Test simulator and provider/live setup: raw lines 157–186.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-online-payments]]\n- [[source-adyen-docs-payment-methods-gift-cards]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/gift-cards/web-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/gift-cards/web-drop-in/2026-09-15|Gift card Web Drop-in, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "you do not implement additional API requests.",
+      "location": "line 49"
+    },
+    {
+      "text": "You do not add any configuration for gift cards.",
+      "location": "line 60"
+    },
+    {
+      "text": "If the balance and the transaction limit cover the full amount, Drop-in makes the payment with the gift card, and does not create an order.",
+      "location": "line 204"
+    },
+    {
+      "text": "You can use this to fulfill the order, without waiting for the payments to be captured.",
+      "location": "line 214"
+    },
+    {
+      "text": "We do not send a separate webhook message for each partial payment that we will cancel or refund.",
+      "location": "line 252"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1171-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-gift-cards-web-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen gift card Web Drop-in guide explains partial payments in Sessions and Advanced and how to interpret Sessions order closure.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, the guide described automatic Sessions partial payments and called /payments an additional use case (lines 43–66). On 2026-12-27, it explicitly names Advanced, specifies a full-amount server request to /sessions and rules out extra merchant requests or gift card configuration for Sessions partial payments (lines 45–70). The new Sessions section explains the balance and transaction-limit branches, fulfillment on successful order closure and scheduled reversals after cancellation or expiry (lines 192–252). September ended with testing and related links (lines 157–192). Both captures retain the Advanced callback triggers, the incomplete configuration example, mandatory capture after Authorised when manual capture is configured, and separate test and live setup (2026-09-15 lines 68–121, 123–134, 157–186 and 2026-12-27 lines 72–125, 127–138, 161–190). The added detail establishes no rollout date or change in merchant eligibility."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/gift-cards/web-drop-in/2026-12-27.md",
+  "raw_sha256": "ff7ec26c520fe7be351390018d89f9b6c048e8205b5ae4b0f611e0ecc80ebcd3",
+  "status": "candidate_ready"
+}

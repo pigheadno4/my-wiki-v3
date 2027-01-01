@@ -1,0 +1,87 @@
+{
+  "verdict": "changes_requested",
+  "reason": "Reviewed all three candidates, their captions, the assembled topic, the complete dated captures and the legacy evidence. The three candidates and their new captions are supported. No post-approval factual edits or prior group findings were supplied. The July /ratepay guides and December /pay-upon-invoice guides remain distinct. The December overview supports German B2C eligibility, approval, EUR 5–2,500, 180-day refunds, immediate merchant funding on successful checkout, seven-day shipment and the November 20 cutover. SMEs and pre-cutover orders retain 30 days. Large enterprises need PayPal coordination for 14-day terms. The platforms guide separately qualifies its seven-calendar-day shipment instruction for simplified integrations. The voucher exclusion concerns goods purchased with Pay Upon Invoice. Multibanco voucher behavior, voucher expiry and the Swish refund comparison do not change invoice eligibility or refunds. The December JavaScript SDK v5 and Orders v2 integration supports CAPTURE, ORDER_COMPLETE_ON_PAYMENT_APPROVAL, physical goods only, the reversal warning, prescribed notices, and the documented de-DE versus en-DE example conflict. Its sandbox requests use bearer authentication. The shared webhook revision correctly distinguishes the earlier subscription list, December BLIK’s PAYMENT.CAPTURE.DECLINED and Pay Upon Invoice’s PAYMENT.CAPTURE.DENIED. The latter event’s sample resource status is DECLINED. Platform recovery of approved but unfinished payments and Checkout v5 missed-capture handling remain separately attributed. Neither establishes a manual capture requirement for this invoice integration. The December FraudNet source accurately preserves both required identifiers, their length limits, the Create order header, sandbox settings, the conflicting fncls placement guidance and the CSP warning. The remaining material issues are in the concept’s checkout definition, eligibility wording, capture recovery, earlier integration instructions and legacy caption.",
+  "scope_confirmed": false,
+  "required_changes": [
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        55,
+        56
+      ],
+      "claim": "Line 32 defines direct flow as payment completed inline and includes Pay Upon Invoice. This conflates the buyer’s checkout experience with capture and the later bank transfer to Ratepay.",
+      "evidence": [
+        "raw/paypal-new/payment-methods-2026-12-26.md lines 40, 70–78, 106",
+        "raw/paypal-new/pay-upon-invoice-2026-12-26.md lines 15–17, 91–95, 120",
+        "raw/paypal-new/pay-upon-invoice/integrate-2026-12-26.md lines 193–195, 235–240"
+      ],
+      "proposed_minimal_correction": "Replace the direct-flow bullet with `- **Direct** — The buyer selects the payment method on the merchant’s checkout page without a redirect. For Pay Upon Invoice, checkout can finish before capture is confirmed, and the buyer pays Ratepay later by bank transfer.`"
+    },
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        55
+      ],
+      "claim": "Line 124 and the legacy Pay Upon Invoice source caption state that a VAT ID is required. Both merchant overviews distinguish mandatory approval from PayPal’s request for a valid VAT ID and explain the additional VAT consequence when one is absent. The categorical wording can incorrectly exclude a merchant.",
+      "evidence": [
+        "raw/paypal-apm-pay-upon-invoice.md lines 16, 22–26",
+        "raw/paypal-new/ratepay-2026-07-15.md lines 15, 21–31",
+        "raw/paypal-new/pay-upon-invoice-2026-12-26.md lines 23, 33–45"
+      ],
+      "proposed_minimal_correction": "Replace `A VAT ID and acceptance of separate Ratepay terms are required.` with `Merchant approval and acceptance of the Pay Upon Invoice terms are required. PayPal requests a valid VAT ID and must collect additional VAT on its fees as applicable without one.` Replace `VAT ID required` in the legacy caption with `VAT ID requested`."
+    },
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        56
+      ],
+      "claim": "Line 129 directs merchants to wait for PAYMENT.CAPTURE.COMPLETED before fulfillment without preserving the invoice guide’s alternative when the webhook is missed. A merchant following this instruction could leave a successfully captured order unfulfilled indefinitely.",
+      "evidence": [
+        "raw/paypal-new/pay-upon-invoice/integrate-2026-12-26.md lines 195, 235–240, 439–441, 594–602",
+        "raw/paypal-new/ratepay/integrate-2026-07-15.md lines 430–432, 585–593",
+        "raw/paypal-apm-pay-upon-invoice-integrate.md lines 436–438, 595–603"
+      ],
+      "proposed_minimal_correction": "Replace `Wait for PAYMENT.CAPTURE.COMPLETED before fulfillment.` with `Confirm successful capture before fulfillment through the PAYMENT.CAPTURE.COMPLETED webhook. If the webhook is missed, use Show order details within API rate limits and check that both the order and its capture are COMPLETED.` Preserve Markdown code formatting for the event and status."
+    },
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        56,
+        57
+      ],
+      "claim": "Line 130 instructs merchants to integrate both FraudNet and the PUI Legal Component. The earlier and newer guides require FraudNet and the prescribed legal text, but expressly allow merchants to display that text directly instead of using the component.",
+      "evidence": [
+        "raw/paypal-apm-pay-upon-invoice-integrate.md lines 28–56",
+        "raw/paypal-new/ratepay/integrate-2026-07-15.md lines 29–56",
+        "raw/paypal-new/pay-upon-invoice/integrate-2026-12-26.md lines 38–65, 169"
+      ],
+      "proposed_minimal_correction": "Replace `Integrate the FraudNet JS library and PUI Legal Component for PHYSICAL_GOODS.` with `Only PHYSICAL_GOODS qualify. Integrate FraudNet and present the required English or German legal text through the PUI Legal Component or by displaying the supplied text directly.` Preserve Markdown code formatting for PHYSICAL_GOODS."
+    },
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        56
+      ],
+      "claim": "Line 130 presents PENDING_APPROVAL as the response status without identifying the successful Create order example. The adjacent invoice instruction can consequently suggest that the initial response supplies the transfer reference and deposit bank details. Those fields are obtained from Show order details after successful capture.",
+      "evidence": [
+        "raw/paypal-apm-pay-upon-invoice-integrate.md lines 175–222, 595–607, 768–774, 872–875",
+        "raw/paypal-new/pay-upon-invoice/integrate-2026-12-26.md lines 188–231, 598–606, 765–771, 867–870"
+      ],
+      "proposed_minimal_correction": "Replace the last two sentences of line 130 with `The successful Create order example returns PENDING_APPROVAL. After successful capture, retrieve payment_reference and deposit_bank_details for that transaction through Show order details and include them on the buyer’s invoice.` Preserve Markdown code formatting for the status and field names."
+    },
+    {
+      "target_path": "wiki/concepts/paypal-apm.md",
+      "positions": [
+        55
+      ],
+      "claim": "The legacy Pay Upon Invoice caption calls the deadline a 10-day dispute window. The evidence establishes a merchant response deadline of 10 business days with evidence. It does not establish a 10-day window for buyers to open disputes.",
+      "evidence": [
+        "raw/paypal-apm-pay-upon-invoice.md lines 49–58",
+        "raw/paypal-new/ratepay-2026-07-15.md lines 72–84",
+        "raw/paypal-new/pay-upon-invoice-2026-12-26.md lines 124–136",
+        "raw/paypal-new/platforms/checkout/apm/pay-upon-invoice-2026-12-26.md lines 107–116"
+      ],
+      "proposed_minimal_correction": "Replace `10-day dispute window` in the legacy Pay Upon Invoice caption with `10-business-day merchant deadline to respond to disputes with evidence`."
+    }
+  ]
+}

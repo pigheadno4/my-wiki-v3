@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-301",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Docs: Handle webhook events\"\ntype: source\ndate_ingested: 2026-10-10\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/development-resources/webhooks/handle-webhook-events\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/development-resources/webhooks/handle-webhook-events/2026-12-27.md\"\n  - \"adyen/docs/development-resources/webhooks/handle-webhook-events/2026-09-15.md\"\ntags: [adyen, webhooks, verification, acknowledgement, ordering, deduplication]\n---\n\n## Overview\n\nAdyen’s 2026-12-27 guide explains how a webhook receiver verifies and stores messages, acknowledges delivery and then applies business logic. Acknowledgement confirms delivery alone. Three terminal webhooks require HTTP 200 (lines 25–30 and 40–48).\n\n## Key takeaways\n\nConfigure the webhook in Customer Area with a publicly accessible, highly available endpoint that does not redirect (line 23).\n\nVerify Adyen as the sender and check message integrity, then store the message in a database or queue. Adyen advises against accepting insecure messages. Always verify the HMAC signature before processing or using payload data (lines 27–28 and 34).\n\nAcknowledge with a successful HTTP status such as 200 or 202. For terminal assignment completed, terminal settings modified and terminal boarding triggered, return only 200. Do not validate or process data during acknowledgement. If Adyen does not receive the required response within 10 seconds, it marks the webhook Failing and queues it for retry (lines 29–30 and 40–44).\n\nCheck event timestamps for chronological processing. Some webhooks also provide sequenceNumber. The duplicates described share eventCode and pspReference, although eventDate and other fields can differ. Use the latest event’s details (lines 52 and 64).\n\nFor server-library parsing and HMAC validation tools, check the library’s supported webhook versions (lines 56–60).\n\n> [!info] Documentation changes\n> The 2026-09-15 guide gave HTTP 200 and 202 as examples of successful acknowledgements without naming terminal exceptions (lines 29 and 40). The 2026-12-27 guide retains those examples but explicitly requires HTTP 200 alone for terminal assignment completed, terminal settings modified and terminal boarding triggered (lines 29 and 40–44). The general 202 example does not apply to those three events. Both captures retain verification and storage before acknowledgement, business logic afterward, and the 10-second response deadline with Failing status and retry queuing if Adyen does not receive the required response in time (2026-09-15 lines 27–34 and 40, 2026-12-27 lines 27–34 and 44). The captures do not establish when the restriction took effect.\n\n## Related\n\n- [[adyen]] · [[adyen-webhooks]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis [[adyen]] documentation page is a 2026-09-15 snapshot of recommended receiver handling for Adyen webhook events. It separates authenticating and storing a message, acknowledging its delivery, and later applying business logic, then gives ordering and duplicate-handling guidance.\n\n### Key takeaways · 2026-09-15\n\n- Receiving starts with a webhook configured in Customer Area and a publicly accessible endpoint that does not redirect and is highly available. The documented handling sequence is to verify the message, store it in a database or queue, acknowledge it with a successful HTTP response such as `200` or `202`, and then process its data and apply business logic.\n- The page says to verify that the message came from Adyen and was not modified in transit. It presents domain and IP allowlisting or basic authentication as security layers and HMAC signature verification as an additional strong measure; the HMAC signature must be verified before the payload is processed or used.\n- Acknowledgement and business processing are separate. The receiver must return a successful HTTP status, such as `202`, within 10 seconds; the acknowledgement step says not to validate or process data there. If Adyen does not receive the response in time, it marks the webhook **Failing** and puts it in a retry queue. The page's earlier verify-before-accept sequence and its no-validation-at-acknowledgement wording should not be collapsed into an unsupported implementation ordering beyond the stated steps.\n- Payloads contain headers and a JSON body. The body includes an `eventCode` or `type` and a timestamp; the receiver is told to check the timestamp for chronological processing, and some webhooks also provide identifiers such as `sequenceNumber` for ordering.\n- Duplicate delivery is possible. The page characterizes duplicate events as sharing `eventCode` and `pspReference` while `eventDate` and other fields can differ, and directs the server to use details from the latest event. This is source-specific duplicate guidance, not a claim of globally unique keys, exactly-once delivery, or a complete idempotency design.\n- Adyen server libraries are described as providing deserialization, verification, parsing, type-safety, and HMAC-validation tools. The snapshot names no exact library release and directs readers to each library's **Supported webhook versions**; it does not establish behavior for an unverified SDK or version.\n\n> [!warning] Evidence boundary\n> This documentation snapshot describes recommended webhook receiver behavior. It does not prove current endpoint availability, message authenticity before verification, ordered or exactly-once delivery, successful downstream business processing, account eligibility, or any payment or onboarding outcome. A successful acknowledgement is a delivery receipt, not proof that business logic completed.\n\n### Detail locators · 2026-09-15\n\n- Webhook purpose and secure/accept/process scope: `# Handle webhook events`, line 19.\n- Customer Area configuration prerequisite and endpoint reachability, redirect, and availability requirements: `## How it works`, line 23.\n- Verify, store, acknowledge, then process sequence and business-logic failure rationale: `## How it works`, lines 25-30.\n- Authenticity and integrity verification, security layers, HMAC-before-processing requirement, and insecure-message warning: `## Verify webhooks`, lines 32-36.\n- Successful-response acknowledgement, separation from validation or processing, 10-second deadline, **Failing** status, and retry-queue condition: `## Accept webhooks`, lines 38-40.\n- Payload fields and timestamp or `sequenceNumber` ordering guidance: `### Webhook payload`, lines 46-48.\n- Server-library parsing and verification capabilities plus supported-version route: `### Using an Adyen library to parse the payload`, lines 50-56.\n- Duplicate possibility, identifying field comparison, differing dates or fields, and latest-event instruction: `### Handling duplicates`, lines 58-60.\n\n### Related · 2026-09-15\n\n- Company: [[adyen]]\n- Concept: [[adyen-webhooks]]\n- Configuration and endpoint setup: [[source-adyen-docs-development-resources-webhooks-configure-and-manage]]\n- Retry-queue behavior and remediation: [[source-adyen-docs-development-resources-webhooks-troubleshoot]]\n- HMAC verification: [[source-adyen-docs-development-resources-webhooks-secure-webhooks-verify-hmac-signatures]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/development-resources/webhooks/handle-webhook-events/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/development-resources/webhooks/handle-webhook-events/2026-09-15|Adyen Docs — Handle webhook events (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "Store the webhook message in your database or a queue so you can process it later.",
+      "location": "line 28"
+    },
+    {
+      "text": "Always verify the HMAC signature before processing the payload and using its data.",
+      "location": "line 34"
+    },
+    {
+      "text": "For the following webhooks, only respond with a **200** HTTP status code: **terminal assignment completed**, **terminal settings modified**, and **terminal boarding triggered**.",
+      "location": "line 42"
+    },
+    {
+      "text": "If Adyen does not receive this response within 10 seconds",
+      "location": "line 44"
+    },
+    {
+      "text": "Your server should use the details from the latest webhook event.",
+      "location": "line 64"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-301-route",
+        "target_path": "wiki/concepts/adyen-webhooks.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] — 2026-12-27 · Adyen’s webhook handling guide covers receiver verification, storage, acknowledgement and processing, including HTTP 200 requirements for three terminal management events.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 guide gave HTTP 200 and 202 as examples of successful acknowledgements without naming terminal exceptions (lines 29 and 40). The 2026-12-27 guide retains those examples but explicitly requires HTTP 200 alone for terminal assignment completed, terminal settings modified and terminal boarding triggered (lines 29 and 40–44). The general 202 example does not apply to those three events. Both captures retain verification and storage before acknowledgement, business logic afterward, and the 10-second response deadline with Failing status and retry queuing if Adyen does not receive the required response in time (2026-09-15 lines 27–34 and 40, 2026-12-27 lines 27–34 and 44). The captures do not establish when the restriction took effect."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/development-resources/webhooks/handle-webhook-events/2026-12-27.md",
+  "raw_sha256": "05e6629c0ff5e47c4877148230bde183363b57735e298c2ba3d2e9f37d3db3f8",
+  "status": "candidate_ready"
+}

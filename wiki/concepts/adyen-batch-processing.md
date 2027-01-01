@@ -21,6 +21,10 @@ Adyen's batch-processing overview presents input-file upload as a way to submit 
 
 This landing page does not define acknowledgment or per-record result-file states. File preparation, upload or transport is not proof that an individual authorization, capture retry, refund or payout succeeded. The refund and failed-capture examples do not establish whether a particular unresolved operation is safe to retry. Use the route-specific request, acknowledgment and result sources for those distinct questions.
 
+## December 27, 2026 guide revisions
+
+The December 27 SFTP guide deprecates the three individual host addresses listed in September. It directs users to Adyen’s outgoing IP ranges for both test and live, while stating that the old addresses still worked at capture time. It gives no removal date. Supplying the external upload server’s addresses is a separate requirement. [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]]
+
 ## Sources
 
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-payoutmodification-request-file-payoutdecline-request]] — 2026-09-15 SFTP PayoutDecline request `SL` schema with original payout PSP reference and review/decline role requirement; no result or finality claim.
@@ -122,7 +126,7 @@ This landing page does not define acknowledgment or per-record result-file state
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file]] — 2026-09-15 SFTP batch request-file reference for common FH/BH/BT/FT fields, identifiers, requiredness and counters; its merchant-versus-company header wording and the existing multi-account qualification remain unresolved.
 
 
-- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]] — 2026-09-15 SFTP batch hub for Support-provisioned connection, SSH and PGP input/result protection, and file-rejection ACK routing; its multi-account-modification enablement is not reconciled with the parent one-merchant-per-file table.
+- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]] — 2026-12-27 · Adyen’s 2026-12-27 SFTP transaction batch guide covers secure file submission and revised test and live host allowlisting.
 
 
 - [[source-adyen-docs-development-resources-batch-processing-submit-modifications]] — 2026-09-15 Customer Area CSV modification guide for roles, multi-account enablement, 6,000-row and field rules, review/upload, and validation-versus-webhook outcome; opening operation list and table differ on `authoriseReferral`.

@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2618",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Checkout API v72: POST /paymentMethods/balance\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Checkout/latest/post/paymentMethods/balance\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Checkout/latest/post/paymentMethods/balance/2026-12-27.md\"\n  - \"adyen/api-explorer/Checkout/latest/post/paymentMethods/balance/2026-09-15.md\"\ntags: [adyen, checkout-api, gift-cards, balance-inquiry]\n---\n\n## Overview\n\nThe 2026-12-27 Checkout API v72 reference describes how a merchant checks a shopper’s remaining gift-card balance through POST /paymentMethods/balance. It lists the test server. A balance check establishes neither payment authorization nor capture or live eligibility (lines 5–10, 293–316).\n\n## Key takeaways\n\nThe request table requires merchantAccount, paymentMethod with the gift-card details, and amount with a three-character ISO currency code and integer value in minor units. It gives no separate whole-body requirement. The optional Idempotency-Key allows up to 64 characters (lines 14–22, 47–49, 128, 149).\n\nThe browserInfo guidance applies to a later /payments request. For browser-based 3D Secure 2 payments, include the complete object. For mobile apps that may redirect, include userAgent and acceptHeader. Native app 3D Secure 2 authentication does not require it. Validate applicable client-collected data on the server before payment submission (lines 79–88).\n\nHTTP 200 requires balance with currency and value, plus resultCode. Success confirms the check. NotEnoughBalance commonly indicates insufficient funds or a currency mismatch. Failed indicates a failed check. Some gift cards have an optional single-transaction limit. The cancellation label and refusalReason authorization wording conflict with the inquiry context (lines 295–316). Error schemas are at lines 319–386 and examples at lines 260–292 and 388–477.\n\n> [!info] Documentation changes\n> On 2026-09-15, line 79 described full browserInfo for web 3D Secure and two mobile fields for redirect support without distinguishing the balance inquiry from payment submission. On 2026-12-27, line 79 explicitly assigns this guidance to the later /payments request, limits the mobile redirect instruction to apps that may redirect, exempts native app 3D Secure 2 authentication from browserInfo and adds server validation before payment submission. Both captures mark the parent optional and retain the same nested markers and javaScriptEnabled default of true (lines 79–88 in each). The 2026-10-30 wiki’s description of the September table as the full request schema needs qualification. The table includes guidance for other operations, and its nested requirements cannot all be applied to a gift-card inquiry (2026-09-15 and 2026-12-27, lines 43–49, 79–88, 149 and 256). Both captures retain the same v72 test operation, request and response fields, result values and examples (lines 5–78 and 80–477 in each). Line 256 only adds spacing before the unchanged false default for threeDSAuthenticationOnly. Neither capture establishes a change in runtime enforcement.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nCaptured API Explorer reference for Checkout API `POST /paymentMethods/balance`: retrieve the remaining balance on a shopper's gift card by sending its details in `paymentMethod`. The page shows the test server at `https://checkout-test.adyen.com/v72`; `latest` in the URL does not establish a newer version or live availability. This is a balance inquiry, not evidence of payment authorization or capture. See [[adyen]] and [[adyen-online-payments]].\n\n### Key takeaways · 2026-09-15\n\n- The request table marks `amount`, `merchantAccount`, and `paymentMethod` required. The nested `amount.currency` and `amount.value` are marked required within `amount`; `paymentMethod` contains the method type and method-specific details. The page does not separately state whole-body requiredness. The request examples use Givex card details and show a EUR 10 request beside a EUR 100 not-enough example; examples are illustrative, not universal card-field rules.\n- A 200 response has a required `balance` object with currency and minor-unit value and a required `resultCode`. `Success` means the balance check succeeded; `NotEnoughBalance` commonly means the card balance is below the requested amount or its currency differs; `Failed` means the check failed. Optional `transactionLimit` is the maximum spendable amount for one transaction for some gift cards. An HTTP 200 alone therefore does not mean enough balance or a completed payment.\n- The response table calls `resultCode` the result of a \"cancellation request\" even though the endpoint title, description and enum explanations describe a balance check. Treat that label as an internal source inconsistency, not a cancellation operation. The optional `refusalReason` wording also discusses authorization; this reference alone does not establish authorization semantics for the balance inquiry.\n- The documented non-200 cases are 400 unreadable request, 401 authentication required, 403 insufficient permissions, 422 validation error and 500 server processing failure. The listed error fields are optional in the schema.\n\n### Detail locators · 2026-09-15\n\n- Purpose, test v72 server and idempotency header: pinned raw lines 5–17.\n- Full request schema, including conditional fields and nested requiredness: pinned raw lines 20–258. Gift-card examples: lines 260–292.\n- 200 response schema and result values: pinned raw lines 293–316. Error schemas: lines 319–386. Response examples: lines 388–477.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — provider online-payment concept and source route.\n- [[adyen-pos-gift-cards]] — separate Terminal API gift-card context; its POS behavior does not govern this Checkout endpoint.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Checkout/latest/post/paymentMethods/balance/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Checkout/latest/post/paymentMethods/balance/2026-09-15|Checkout API POST /paymentMethods/balance captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "Retrieves the balance remaining on a shopper's gift card.",
+      "location": "line 7"
+    },
+    {
+      "text": "The 3D Secure 2 guidance for `browserInfo` applies to the later `/payments` request, not to this balance check.",
+      "location": "line 79"
+    },
+    {
+      "text": "Native app 3D Secure 2 authentication does not require `browserInfo`.",
+      "location": "line 79"
+    },
+    {
+      "text": "Indicates that the balance check was successful.",
+      "location": "line 313"
+    },
+    {
+      "text": "The maximum spendable balance for a single transaction.",
+      "location": "line 314"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2618-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers POST /paymentMethods/balance for checking a shopper’s gift-card balance and interpreting the result.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, line 79 described full browserInfo for web 3D Secure and two mobile fields for redirect support without distinguishing the balance inquiry from payment submission. On 2026-12-27, line 79 explicitly assigns this guidance to the later /payments request, limits the mobile redirect instruction to apps that may redirect, exempts native app 3D Secure 2 authentication from browserInfo and adds server validation before payment submission. Both captures mark the parent optional and retain the same nested markers and javaScriptEnabled default of true (lines 79–88 in each). The 2026-10-30 wiki’s description of the September table as the full request schema needs qualification. The table includes guidance for other operations, and its nested requirements cannot all be applied to a gift-card inquiry (2026-09-15 and 2026-12-27, lines 43–49, 79–88, 149 and 256). Both captures retain the same v72 test operation, request and response fields, result values and examples (lines 5–78 and 80–477 in each). Line 256 only adds spacing before the unchanged false default for threeDSAuthenticationOnly. Neither capture establishes a change in runtime enforcement."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Checkout/latest/post/paymentMethods/balance/2026-12-27.md",
+  "raw_sha256": "bd15fed72fba8fdd299e884eba212ff960e8ee795d9d80fb24a5869eeadab26b",
+  "status": "candidate_ready"
+}

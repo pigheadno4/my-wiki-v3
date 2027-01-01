@@ -1,0 +1,84 @@
+{
+  "prior": "---\ntitle: \"Adyen POS Store Management\"\ntype: concept\ncategory: technology\ntags: [adyen, point-of-sale, management-api, stores]\n---\n\n## Definition\n\nAdyen POS store administration is distinct from Terminal API payment messaging. Merchants can create stores in the Customer Area, or automate store retrieval, creation, updates, status changes and payment-method settings through Management API. The two setup routes have their own credential and configuration requirements; see the respective source guides.\n\n## Operational boundary\n\nThe POS Customer Area guide has the merchant account request additional payment methods, while adding a method to a store is asynchronous and can be reported by a Management `paymentMethod.created` webhook. After addition, the terminal picks up the method on its next configuration maintenance call or a manual update. A submitted request, a store webhook, and terminal readiness are distinct stages; the source gives no universal scheme or region availability. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]]\n\n\nThe 2026-09-15 Adyen guide uses a platform-unique store ID for store updates; a human-readable reference is unique only within its merchant account. In the Management API automation guide, new stores start active without payment methods, and terminals still need assignment and boarding to transact. Inactive stores block new transactions while outstanding captures remain possible. Closing requires an inactive store, moves its terminals to merchant inventory immediately, and cannot be undone; terminals must be reassigned and boarded to process again. See the source for credential roles, endpoint scope, regional fields, payment-method caveats, live rate limits, and versioned examples.\n\n## Sources\n\n\n> [!warning] Contradiction\n> This Management API reference lists a `/v3` TEST server while both 200 example store `self.href` links use `/v1/stores/`. The examples do not establish a v3 self-link route or the correct Live route.\n\n\n\n> [!warning] Contradiction\n> The pinned POST /merchants/{merchantId}/stores reference lists a TEST /v3 server, while its 200 response example self-link uses /v1/stores/. The example does not resolve which versioned route applies to a subsequent call. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]]\n\n\n> [!warning] Contradiction\n> This operation lists a `/v3` TEST server but its `200` examples link to `/v1/stores/`; the captured page does not reconcile the version difference. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]]\n\n\n\n> [!warning] Contradiction\n> This source lists a TEST v3 server but its example links use v1; its example's page count also conflicts with its last/next page links. Treat the example as illustrative, not a reliable v3 pagination contract.\n\n\n\n> [!warning] Contradiction\n> The captured `GET /stores/{storeId}` reference lists the TEST `/v3` server, but its response example links to `/v1/stores/...`; the example does not resolve the route-version mismatch. [[source-adyen-api-explorer-management-latest-get-stores-storeid]]\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — Adyen Docs guide to company/merchant/store hierarchy, settlement and reporting trade-offs, terminal assignment, and Customer Area store creation (2026-09-15 snapshot).\n\n\n- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-09-15 Adyen POS Management API guide for store retrieval, creation, updates, status changes, and payment-method settings, identity, and status changes.",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-financial-products.md",
+        "line": 90,
+        "passage": "- [[source-adyen-docs-platforms-compliance-financial-products-reporting-to-adyen]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms financial products guide covers event notifications and periodic reporting to Adyen, including additional UK and Ireland requirements.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 17,
+        "passage": "The landing page does not define the detailed legal-entity/account-holder/balance/liable/reserve/transfer-instrument model, API roles, verification capabilities or status transitions. A platform and its users are distinct actors, but “on behalf of” does not identify a merchant of record, legal seller, payee or fund owner for a particular transaction. Country and acquiring-region lists are dated and distinct; the Channel Islands and Isle of Man are excluded for in-person payments and store creation. Issuing, business accounts and Capital are separate optional products with additional availability and verification. The page is not proof of onboarding approval, payment authorization, split execution, payout or bank receipt.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-sdk-automation.md",
+        "line": 70,
+        "passage": "- [[source-adyen-docs-development-resources-libraries]] — merchant-facing webpage snapshot (2026-09-15) for optional server API libraries, language installation and TEST request examples, and Terminal API cloud/local library choices; version-specific runtime claims remain with downstream SDK sources.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 20,
+        "passage": "Cellular failover protects the terminal's Adyen-service internet path, subject to terminal/SIM configuration; it does not restore a cloud POS app's lost internet path or a local POS-to-terminal LAN link. Offline payment is a separate local-communications alternative with merchant liability for failed captures, chargebacks and disputes. The website's terminal models, firmware gates and dated cellular-fee language belong to the linked source and raw snapshot, not the versioned GitHub Terminal API examples.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 26,
+        "passage": "For local communications, the merchant POS sends Terminal API requests over the LAN to an Adyen terminal, which routes shopper-completed transactions to Adyen and returns a synchronous response. Live local processing requires terminal-certificate validation against Adyen's root and shared-key protection between POS and terminal; the guide describes test as unenforced while building. Missing or timed-out payment responses call for a transaction-status check before operators risk a duplicate transaction. This website architecture guide is separate from the exact-commit Postman examples and independently versioned SDK implementations.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 69,
+        "passage": "For a basic in-person Terminal API payment, the merchant POS supplies a per-terminal request `ServiceID` (1–10 alphanumeric characters, unique for the preceding 48 hours for that `POIID`) and its own sale-transaction reference; the `PaymentResponse` supplies a distinct terminal transaction ID to retain for lookup, reconciliation, or later operations. Asynchronous cloud-terminal communication delivers the response through an event notification. A missing response calls for transaction-status verification before staff retry or refund, since the payment may still be in progress. This website request/response guide does not establish capture or settlement, and its examples do not update versioned SDK baselines.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-api.md",
+        "line": 308,
+        "passage": "- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity]] — Adyen POS network/connectivity topic directory (2026-09-15 snapshot) routing to detailed network, Wi-Fi, cellular, Bluetooth and troubleshooting guides; directory descriptions are navigation only.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-terminal-management.md",
+        "line": 10,
+        "passage": "Adyen terminal management uses Management API or the Customer Area to administer the physical terminal fleet. The 2026-09-15 overview routes API automation for ordering, assigning devices to stores, configuring features, and scheduling terminal actions; store staff board a configured terminal after delivery to its assigned store. This administration is distinct from [[adyen-terminal-api]] payment messaging and from [[adyen-pos-store-management]] store creation and payment-method settings.",
+        "scope": [
+          "adyen-2191",
+          "adyen-2192"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure": "a10ced87428d9522875b88cf2922e17adfd7c7157d286979ed76eb083d60d258",
+      "source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management": "7def41bde9458b90f555595b58aaf03faccc20b1e82b779b47e7b6919b80ea3d"
+    },
+    "supplement_sha256": "cb693eb5c9e0885103cb2280aa110335fce0feca39a44813dcb13e3e439c326d"
+  }
+}

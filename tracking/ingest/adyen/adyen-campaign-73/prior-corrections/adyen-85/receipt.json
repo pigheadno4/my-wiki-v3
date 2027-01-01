@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-85",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"SCA for transaction history | Adyen\"\ntype: source\ndate_ingested: 2026-10-18\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/business-accounts/sca-for-transaction-history\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/business-accounts/sca-for-transaction-history/2026-12-27.md\"\n  - \"adyen/docs/business-accounts/sca-for-transaction-history/2026-09-15.md\"\ntags: [adyen, business-accounts, transaction-history, sca, transfers-api]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen Business Accounts guide requires the integration to authenticate EEA or UK users with SCA when they check their balance-account transaction history. It covers Adyen for Platforms and Classic integrations using the Authentication SDK and Transfers API (lines 19–43).\n\n## Key takeaways\n\nUse an API key (recommended) or basic authentication. Ask your Adyen contact to assign the TransferService Webservice Retrieve role to the API credential. Install the Authentication SDK and register the user's device (lines 31–34).\n\nThe client checks SCA eligibility and sends sdkOutput to the server. If the browser does not support SCA, the web SDK method `scaWebauthn.checkAvailability()` throws `SCA_UNAVAILABLE` (lines 45–139). The server initiates GET /transactions with balanceAccountId and inclusive ISO 8601 creation bounds createdSince and createdUntil. The WWW-Authenticate header uses SCA realm Transaction and the Base64-encoded eligibility output as auth-param1 (lines 141–167).\n\nThe guide shows a 401 response. Pass the response header's auth-param1 to the SDK as sdkInput. Complete authentication and finalize the request within 10 minutes of initiation. On success, send the new sdkOutput to the server for the second GET /transactions. Present the returned data array (lines 41–43, 365–462, 670–732). The final header table points back to initiation, conflicting with step 4. The two curl examples show different header values (lines 167, 472).\n\n> [!warning] Contradiction\n> Conflict within both captures concerns which sdkOutput to send on the final GET. The flow specifies the authentication result, while the final header table points back to initiation. The curl examples use distinct values (2026-09-15 lines 39–41, 171, 422–442 and 2026-12-27 lines 41–43, 167, 452–472). The 2026-09-15 opening said each time an EEA user checks history. The 2026-12-27 opening says when an EEA or UK user checks history. It explicitly adds the UK without establishing a new authentication interval or an effective date (lines 19 and 21 respectively). Integration types, prerequisites, required query fields, challenge and 10-minute deadline remain unchanged (2026-09-15 lines 23–45, 145–161, 335–360 and 2026-12-27 lines 25–47, 141–157, 365–390). Both sets of API library examples now show updated version ranges and revised calls, including sortOrder in several languages. December's Java examples replace September's malformed date arguments with OffsetDateTime.parse calls. The test curl URLs still contain unquoted ampersands. The examples do not establish a new required parameter or guarantee compatibility (2026-09-15 lines 165–333, 436–604 and 2026-12-27 lines 161–363, 466–668).\n\n## Related\n\n- [[adyen]] · [[adyen-business-accounts]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen guide, last modified 2022-11-30 and captured 2026-09-15, describes Authentication SDK SCA when a user retrieves balance-account transaction history with the Transfers API. It says EEA users must authenticate each time they check history, while listing both Adyen for Platforms and Classic integration support. Treat the legal wording as dated documentation, not a current legal determination for a specific user. [[adyen-business-accounts]]\n\n### Key takeaways · 2026-09-15\n\n- Prerequisites are an API key (recommended) or basic authentication, the **TransferService Webservice Retrieve** credential role assigned through an Adyen contact, an installed Authentication SDK and a registered user device. The page gives Android, iOS and web eligibility/authentication examples; a web `checkAvailability()` call can throw `SCA_UNAVAILABLE`. See raw lines 23-32 and 43-143.\n- The server initiates `GET /transactions` for a `balanceAccountId` and time range using the device-eligibility `sdkOutput` in a `WWW-Authenticate` header with SCA realm `Transaction`. The guide's table marks `balanceAccountId`, `createdSince`, and `createdUntil` required. The first response is documented as HTTP 401 with an `auth-param1` challenge, which the client passes to the SDK as `sdkInput`. See raw lines 145-161 and 335-352.\n- After user authentication, the SDK returns a new `sdkOutput` to the server. The guide gives 10 minutes from initiating the request to complete authentication and send the second `GET /transactions`; its returned `data` array is used to present history. SDK success alone does not establish that the history request succeeded or that any listed transfer reached its recipient. See raw lines 354-422 and 424-667.\n- The examples are dated and illustrative: curl uses an unquoted URL with `&` query separators, Java snippets contain malformed syntax, and SDK samples name particular library versions. Verify runnable calls and current API/SDK behavior against the relevant versioned references. See raw lines 165-333 and 436-604.\n\n### Detail locators · 2026-09-15\n\n- Android Kotlin, iOS Swift and web JavaScript eligibility examples: raw lines 43-143. Authentication examples and cancellation/error paths: raw lines 354-422.\n- `GET /transactions` SCA header, balance-account/time-window query and initial 401 challenge: raw lines 145-352. Final request and example `data` response: raw lines 424-667.\n- The sample response shows booked transaction rows, transfer references and a pagination `next` link; these are response illustrations, not evidence of a live account or bank receipt. See raw lines 606-667.\n\n### Related · 2026-09-15\n\n- [[adyen]] — provider context.\n- [[adyen-business-accounts]] — Business Accounts product scope and source map.\n- [[source-adyen-docs-business-accounts-sca-for-funds-transfers]] — separate SCA flow for making funds transfers.\n\n## Raw Sources\n\n- [[raw/adyen/docs/business-accounts/sca-for-transaction-history/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/business-accounts/sca-for-transaction-history/2026-09-15|2026-09-15 captured transaction-history SCA guide]]\n",
+  "quotes": [
+    {
+      "text": "const sdkOutput = await scaWebauthn.checkAvailability().catch((error) => /* SCA_UNAVAILABLE error*/);",
+      "location": "line 132"
+    },
+    {
+      "text": "If the user's browser supports SCA, the function returns `sdkOutput` to exchange in requests to the server. If SCA is not supported, the method throws an `SCA_UNAVAILABLE` error.",
+      "location": "line 135"
+    },
+    {
+      "text": "If SCA is not supported, the method throws an `SCA_UNAVAILABLE` error.",
+      "location": "line 135"
+    },
+    {
+      "text": "Pass `auth-param1` to the SDK as `sdkInput`.",
+      "location": "line 382"
+    },
+    {
+      "text": "you have 10 minutes to complete the authentication process and",
+      "location": "line 386"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-85-route",
+        "target_path": "wiki/concepts/adyen-business-accounts.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-business-accounts-sca-for-transaction-history]] — 2026-12-27 · Adyen Business Accounts guide to Authentication SDK SCA for EEA and UK users retrieving balance-account transaction history through the Transfers API.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict within both captures concerns which sdkOutput to send on the final GET. The flow specifies the authentication result, while the final header table points back to initiation. The curl examples use distinct values (2026-09-15 lines 39–41, 171, 422–442 and 2026-12-27 lines 41–43, 167, 452–472). The 2026-09-15 opening said each time an EEA user checks history. The 2026-12-27 opening says when an EEA or UK user checks history. It explicitly adds the UK without establishing a new authentication interval or an effective date (lines 19 and 21 respectively). Integration types, prerequisites, required query fields, challenge and 10-minute deadline remain unchanged (2026-09-15 lines 23–45, 145–161, 335–360 and 2026-12-27 lines 25–47, 141–157, 365–390). Both sets of API library examples now show updated version ranges and revised calls, including sortOrder in several languages. December's Java examples replace September's malformed date arguments with OffsetDateTime.parse calls. The test curl URLs still contain unquoted ampersands. The examples do not establish a new required parameter or guarantee compatibility (2026-09-15 lines 165–333, 436–604 and 2026-12-27 lines 161–363, 466–668)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/business-accounts/sca-for-transaction-history/2026-12-27.md",
+  "raw_sha256": "9447a5f2b263daa5a40f782318e213c90172e0388b3bc7933881e1be5440dcf2",
+  "status": "candidate_ready"
+}

@@ -1,0 +1,52 @@
+{
+  "job_id": "19-extend-forward-api-examples",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Braintree Forward API Examples\"\ntype: source\ndate_ingested: 2026-10-04\ndate_updated: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/braintree/docs/guides/extend/forward-api/examples\"\nraw_files:\n  - \"braintree/docs/guides/extend/forward-api/examples-2026-12-26.md\"\n  - \"braintree/docs/guides/extend/forward-api/examples-2026-09-16.md\"\ntags: [braintree, braintree-extend, forward-api, transformations, vault, sandbox]\n---\n\n## Overview\n\nThe Forward API guide demonstrates outbound request construction with nested functions, transformations, overrides and multiple payment methods. Production use requires eligibility. Braintree does not store CVVs for vaulted payment methods. If a destination requires CVV with vaulted card data, supply a nonce containing the CVV alongside the long-lived token. Client SDKs can tokenize CVV alone (lines 436–478).\n\nDecember adds `jwe-encrypt` configurations absent in September. Both build data under transformation-local `/var` and pass the recipient’s public key as a JSON string in `data.jwk`. Field-level encryption writes ciphertext to one JSON field and leaves other fields readable (lines 610–660). Message-level encryption writes a bare compact JWE to `/body` with `Content-Type: application/jose`. The displayed JSON wrapper is illustrative (lines 663–714).\n\nDecember 26, 2026 · [[braintree-forward-api]] · [[raw/braintree/docs/guides/extend/forward-api/examples-2026-12-26|Current guide]]\n\n## September 16, 2026 snapshot\n\nThis Braintree Extend guide is an examples catalog for constructing Forward API destination requests with functions, transformations, caller-supplied values, Vault-derived payment data and request overrides. Its calls target the Braintree forwarding sandbox and `httpbin.org`; they illustrate request construction and returned debug output, not successful payment execution, downstream acceptance, or merchant authority at a destination. Production use of the Forward API remains eligibility-gated. See [[braintree]] and [[braintree-forward-api]].\n\n### Key takeaways\n\n- Forward API functions can be nested to construct values such as destination HTTP Basic authorization, and global variables used by that example are supplied per forwarding request under `sensitive_data` or `data`. The page does not establish a complete credential-handling policy or destination permission model.\n- Transformations can populate body, header and URL-parameter paths. An `override` supplies a request baseline: non-empty override values take precedence over conflicting transformations, while unaffected content passes through to the destination.\n- Conditional transformations use `if_defined`; the guide also demonstrates XML sibling indices and attributes, multi-payment-method suffixes or aliases, and append index `-1`. These are example configurations, not guarantees about a particular destination API.\n- Braintree states that it does not store CVVs for vaulted payment methods. When a destination requires CVV with vaulted card data, the documented example combines the long-lived payment-method token with a CVV-only payment-method nonce and reads the suffixed CVV variable.\n- `/var` binds an intermediate value only for the current transformation. It can be reused in later rules but is not itself emitted to an outbound body, header or URL parameter.\n\n### Detail locators\n\n- `## Functions` and `### Nested functions` — `join`, `array` and `base64` composition examples.\n- `## HTTP basic auth` — destination Authorization-header construction, per-request variable placement, sandbox request and debug output.\n- `## Trace-ID` — request tracer header and log-correlation statement.\n- `## Hashed data` — hash/template/override example and XML serialization.\n- `## Transformations and overrides` — precedence and pass-through behavior.\n- `## Conditional transformations` — `if_defined` behavior and captured test-nonce qualification.\n- `## XML sibling elements sharing a name` and `## XML attributes` — XML path examples.\n- `## CVV with vaulted card data` — token plus CVV-only nonce route and variable suffixing.\n- `## Forwarding multiple payment methods` and `## Forwarding multiple payment methods with aliases` — suffix, alias, conditional membership and append-index examples.\n- `## Variable binding` — transformation-local `/var` lifetime and reuse.\n\n## Related raw API references\n\nThe following are navigation targets named by this page and were not read as evidence for this entry:\n\n- [[raw/braintree/docs/reference/forward-api/overview-2026-09-16|Forward API overview]]\n- [[raw/braintree/docs/reference/forward-api/functions-2026-09-16|Forward API function reference]]\n- [[raw/braintree/docs/reference/forward-api/variables-2026-09-16|Forward API variables reference]]\n- [[raw/braintree/docs/reference/forward-api/forward-2026-09-16|Forward request reference]]\n- [[raw/braintree/docs/reference/forward-api/config-2026-09-16|Forward configuration reference]]\n- [[raw/braintree/docs/guides/extend/forward-api/transformations-2026-09-16|Forward transformations guide]]\n- [[raw/braintree/docs/guides/extend/forward-api/cryptography-2026-09-16|Forward cryptography guide]]\n\n## Raw Sources\n\n- [[raw/braintree/docs/guides/extend/forward-api/examples-2026-12-26|December 26, 2026 snapshot]]\n- [[raw/braintree/docs/guides/extend/forward-api/examples-2026-09-16|Braintree Forward API examples (2026-09-16 snapshot)]]\n",
+  "quotes": [
+    {
+      "text": "**Use of the production**  [Forward API](/braintree/docs/reference/forward-api/overview/)  **is subject to eligibility.**",
+      "location": "line 17"
+    },
+    {
+      "text": "Braintree does not store CVVs of vaulted payment methods for compliance reasons. If the destination API requires CVV and you are using vaulted card data, you must specify a payment_method_nonce containing the CVV along with your long-lived payment_method_token.",
+      "location": "line 438"
+    },
+    {
+      "text": "Use jwe-encrypt to encrypt one part of the request body and leave the rest as plain JSON.",
+      "location": "line 612"
+    },
+    {
+      "text": "Pass the recipient's public key in data.jwk as a JSON string, and read it in the config with \"$jwk\".",
+      "location": "line 612"
+    },
+    {
+      "text": "The body is the bare compact JWE string, with no JSON around it.",
+      "location": "line 704"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "19-braintree-forward-api",
+        "target_path": "wiki/concepts/braintree-forward-api.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "- [[source-braintree-extend-forward-api-examples]] - sandbox examples for functions, transformation and override behavior, multi-payment-method construction, transformation-local variables, eligibility and the Vault/CVV boundary",
+        "proposed_markdown": "- [[source-braintree-extend-forward-api-examples]] - 2026-12-26 · Forward API sandbox calls for transformations, overrides, multiple payment methods and CVV handling for vaulted cards, plus field-level and message-level JWE configurations. Production use requires eligibility",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/braintree/docs/guides/extend/forward-api/examples-2026-12-26.md",
+  "raw_sha256": "c1cbc48a622559c25caa2665c942082d833db11467908ff7f1a0c916a2408032",
+  "status": "candidate_ready"
+}

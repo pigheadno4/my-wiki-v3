@@ -1,0 +1,167 @@
+{
+  "batch": "R8",
+  "started": "2026-12-29T11:40:21Z",
+  "ended": "2026-12-29T11:46:37Z",
+  "answers": [
+    {
+      "id": "E6",
+      "answer": "For an unchanged amount in the pilot, the authorization splits win. Adyen uses capture instructions first, then original authorization instructions, then the store profile only if both requests omit splits. The priority guide is unavailable to some platforms. [1] A matching automatic rule can recalculate a changed amount only in that profile branch. [2] With explicit authorization splits, a changed amount (including partial capture or overcapture) requires fresh capture splits. Omitting them books all funds to the platform’s liable balance account. The method must support separate capture. Online, enable manual capture. In person, enable manual capture or configure a capture delay. [3][4]",
+      "sources": [
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions",
+        "source-adyen-docs-platforms-automatic-split-configuration",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-payments-at-capture",
+        "source-adyen-docs-platforms-in-person-payments-split-transactions-split-payments-at-capture"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,34-42"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/automatic-split-configuration/2026-12-27.md",
+          "lines": "258-264"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-payments-at-capture/2026-12-27.md",
+          "lines": "27,35-39,43-51,1719"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/in-person-payments/split-transactions/split-payments-at-capture/2026-12-27.md",
+          "lines": "34-38,44-50"
+        }
+      ],
+      "gaps": "The channel summaries cite September. The December channel captures confirm the changed-amount exception."
+    },
+    {
+      "id": "G2",
+      "answer": "No. On September 15 the Classic v68 test POST /authorise3d table marked browserInfo optional but used generic web 3DS wording requiring the full object, without specifying resubmission. December 27 explicitly says this inactive endpoint continues 3DS1 and needs no browserInfo. Both require merchantAccount and the issuer’s MD as md and PaRes as paResponse. shopperIP is recommended and can be merchant-dependent. The Java example including browserInfo creates no obligation. [1][2][3] The wording alone cannot establish a runtime change. [1][2]\n\nBrowser 3DS2 starts at POST /authorise with complete browserInfo. December adds server validation guidance. Missing or incomplete data prevents 3DS2 initiation and may allow authorization without liability shift. [4][5] For native browser 3DS2 use threeDS2RequestData.deviceChannel=browser and notificationURL. Continue via /authorise3ds2 without browserInfo. After fingerprinting send threeDS2Token from /authorise plus threeDS2RequestData.threeDSCompInd (Y for callback within 10 seconds, else N). After a challenge send threeDS2Token from the ChallengeShopper API response plus threeDS2Result.transStatus from the final CRes (U after 10 minutes without a callback). [6][7]\n\nThe /authorise3ds2 schema also requires merchantAccount, reference and amount.currency and amount.value in minor units, describes billingAddress as required for browser 3DS2, and requires deviceChannel within threeDS2RequestData and notificationURL for browser. For Visa/JCB 3DS2 supply shopperEmail or both telephoneNumber and shopperIP. The stage instructions qualify optional token/result/indicator markers, and the browser samples omit some schema requirements. They cannot establish a minimal accepted payload. [6][7]",
+      "sources": [
+        "source-adyen-api-explorer-payment-latest-post-authorise3d",
+        "source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1",
+        "source-adyen-api-explorer-payment-latest-post-authorise",
+        "source-adyen-api-explorer-payment-latest-post-authorise3ds2",
+        "source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-native-3ds2-browser-based-integration"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-09-15.md",
+          "lines": "5-18,81-90,130-131,152,265-273"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-12-27.md",
+          "lines": "5-18,81-90,130-131,152,165,265-273"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/classic-integrations/classic-api-integration/3d-secure-authentication/3d-secure-1/2026-12-27.md",
+          "lines": "239-253,288-291,317-327"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise/2026-09-15.md",
+          "lines": "91-100"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise/2026-12-27.md",
+          "lines": "5-18,84-100,274-275,294,319,332,379-405"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Payment/latest/post/authorise3ds2/2026-12-27.md",
+          "lines": "5-18,49-51,74-81,130,158,162-163,181-182,206,219,236,257,269,272,279-294"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/classic-integrations/classic-api-integration/3d-secure-authentication/native-3ds2/browser-based-integration/2026-12-27.md",
+          "lines": "72-84,1105-1111,1152-1174,1695-1702,1746-1754,1768-1789"
+        }
+      ],
+      "gaps": "The stage instructions qualify optional token/result/indicator markers, and the browser samples omit some schema requirements. They cannot establish a minimal accepted payload."
+    },
+    {
+      "id": "G4",
+      "answer": "No automatic API submission. Check for a captured payment with no prior merchant refund. The guide starts with unresolved merchant contact. POST /disputes requires the capture transactionId, type=notAsDescribed and notAsDescribedInfo. Inside that object didAttemptToResolve is required. False requires resolutionProhibitedByLaw, indicating whether local law forbids the attempt. If both are false the dispute cannot proceed. A legal prohibition alone guarantees neither submission nor acceptance. [1][2][3]\n\nSeparate the filing window (120 days from expected delivery, up to 35 disputes while holding the card) from the negotiation evidence test. [3] Both texts require notAsDescribedInfo.evidenceOfNegotiationsWithMerchant when more than 120 days have passed since both transaction processing and a second date. The guide names dateReceived but lists no such input. POST uses lastExpectedDate (promised delivery, YYYY-MM-DD), marked optional. Use the POST field for creation. The documents neither equate the dates nor establish a deadline extension. If evidenceOfNegotiationsWithMerchant=true, provide dateOfFirstNegotiations and describe negotiations in descriptionOfIssue. [1][2]\n\nPOST requires dateOfCancellation when whoCancelled=cardholder, while the guide describes charged, cancelled undelivered purchases. Report didMerchantAcceptCancellation for service cancellations by the cardholder within 15 days. Returned goods require dateOfReturn and dateReturnReceived. Failed return attempts require dateAttemptedToReturn when attemptedToReturn=true. [1][2]\n\nPOST creates a draft. After cardholder review and confirmation, PATCH /disputes/{id} with status=submitted for scheme review. Submission prevents edits, attachment changes and closure. Only the separate pilot Customer Area bulk upload is described as automatic after processing. [1][2][3]",
+      "sources": [
+        "source-adyen-docs-issuing-raise-disputes-not-as-described",
+        "source-adyen-api-explorer-transfers-api-latest-post-disputes",
+        "source-adyen-docs-issuing-raise-disputes"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/not-as-described/2026-12-27.md",
+          "lines": "21-27,38-59,61-70,73-81,88-91,128,167-172,245-260,320-326,340"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers-api/latest/post/disputes/2026-12-27.md",
+          "lines": "5-17,58-78,95-97"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/2026-12-27.md",
+          "lines": "28-34,42-47,77,101-110,124-130,136-141,153"
+        }
+      ],
+      "gaps": "The guide names dateReceived but lists no such input. POST uses lastExpectedDate (promised delivery, YYYY-MM-DD), marked optional. Use the POST field for creation. The documents neither equate the dates nor establish a deadline extension."
+    },
+    {
+      "id": "B5",
+      "answer": "Do not feed the files to an inbound webhook firewall. September 15 listed 11 destination ranges for merchant → Adyen connections. December 27 retained all 11 and added ip-ranges.txt and ip-ranges.json to automate updates to that same outbound allowlist. Always resolve the destination endpoint through DNS. Adyen recommends hostname filtering for adyen.com and adyenpayments.com and warns against hardcoding IPs. [1][2] In both captures, restricted inbound webhook traffic runs Adyen → merchant. Allowlist out.adyen.com or dynamically refresh its source addresses using dig +short out.adyen.com. The webhook guide recommends hourly DNS checks and warns that IP changes between checks can still interrupt delivery. [1][2][3]",
+      "sources": [
+        "source-adyen-docs-development-resources-security-integration-security-allowlisting",
+        "source-adyen-docs-development-resources-webhooks-secure-webhooks"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/development-resources/security/integration-security/allowlisting/2026-09-15.md",
+          "lines": "44-55,84-116"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/security/integration-security/allowlisting/2026-12-27.md",
+          "lines": "44-63,74-78,84-118"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/webhooks/secure-webhooks/2026-12-27.md",
+          "lines": "75-84"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "H5",
+      "answer": "In the pilot, explicit refund splits come first. Without them Adyen checks for a matching rule with refund instructions in the store profile active on the refund booking date, using the currently linked profile if the dated one cannot be found. Next comes any balance platform default refund logic, which Adyen Support must enable. These checks precede fallback for full and partial refunds. [1][2]\n\nOnly if neither applies does Adyen reuse a capture ratio, and only for the entire amount of one full capture (including an overcapture) containing split data. Every other fallback, including a partial refund, refund of a partial capture, or missing split data, debits the whole refund to the platform’s liable balance account. Profile-based ratio allocation also excludes refunds of partial captures. [1][2] The online guide strongly recommends explicit splits for partial refunds where supported. Outside the pilot, the older full-payment rule may still use the authorization ratio, with the liable account bearing the full amount if authorization splits were absent. [3]",
+      "sources": [
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions",
+        "source-adyen-docs-platforms-automatic-split-configuration",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-refunds"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,44-70"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/automatic-split-configuration/2026-12-27.md",
+          "lines": "266-282,288,294"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-refunds/2026-12-27.md",
+          "lines": "32-35,51,550-558"
+        }
+      ],
+      "gaps": "The online split-refund summary cites September. Its authorization-based fallback is qualified by the December capture as previous logic that may still apply outside the pilot."
+    },
+    {
+      "id": "A4",
+      "answer": "No. On September 15 MB WAY users had a documented EUR 1,000 daily cumulative default, adjustable in the app up to EUR 5,000. [1] On December 27 the documented adjustable daily maximum doubled to EUR 10,000. December states no default, so it does not establish whether the earlier default changed or disappeared. Neither capture establishes a per-purchase limit or guarantees approval of a EUR 10,000 purchase. The user’s setting and spending already accumulated that day matter. [1][2]",
+      "sources": [
+        "source-adyen-docs-payment-methods-mb-way"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/mb-way/2026-09-15.md",
+          "lines": "32-36"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/mb-way/2026-12-27.md",
+          "lines": "32-39"
+        }
+      ],
+      "gaps": ""
+    }
+  ]
+}

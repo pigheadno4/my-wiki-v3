@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-3193",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Classic Payment API POST /authorise3d — complete 3DS authorisation\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Payment/latest/post/authorise3d\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Payment/latest/post/authorise3d/2026-12-27.md\"\n  - \"adyen/api-explorer/Payment/latest/post/authorise3d/2026-09-15.md\"\ntags: [adyen, classic-payment-api, 3d-secure, authorisation, migration]\n---\n\n## Overview\n\nThe December 27, 2026 Classic Payment API v68 test reference describes POST /authorise3d as continuing a 3D Secure 1 payment to complete authorisation after authentication. Adyen marks the endpoint inactive and unsupported for new integrations. New integrations should use Checkout API /payments/details. Existing users should contact Adyen and migrate to Checkout (lines 5–18, 81).\n\n## Key takeaways\n\nThe request table requires three top-level strings, the issuer’s payment session identifier md and PaRes value paResponse, plus merchantAccount. The example also supplies shopperIP (lines 130–131, 152, 263–273).\n\nYou need not include browserInfo in /authorise3d. To initiate browser-based 3DS2, include complete browserInfo in the initial /authorise request. The table retains nested browser requirements and 3DS2 authentication-only fields despite explicitly excluding 3DS2 initiation here (lines 81–90, 184–208, 259).\n\nHTTP 200 confirms request success. The optional resultCode distinguishes Authorised from partial authorisation, refusal, further action, pending and authentication-only outcomes. Authorisation alone does not establish capture or settlement. For SecurePlus, do not redirect the shopper to issuerUrl. If paRequest is CUPSecurePlus-CollectSMSVerificationCode, collect the shopper’s SMS code and pass it in the request spelled /authorise3D in that row (lines 276–297). Error schemas cover 400, 401, 403, 422 and 500 (lines 300–367).\n\n> [!warning] Contradiction\n> Conflict. The wiki previously presented browser information as a web 3DS requirement for /authorise3d. On 2026-09-15, line 81 marked browserInfo optional but required the full object for web 3DS in its description and instructed mobile apps to include userAgent and acceptHeader to signal redirect support. On 2026-12-27, line 81 explicitly says /authorise3d continues 3DS1, does not initiate 3DS2 and needs no browserInfo. Complete browserInfo belongs in the initial /authorise request for browser-based 3DS2. The earlier wiki also overstated what the authentication-only fields establish about this operation. Both captures describe those flags, but neither demonstrates that /authorise3d starts a 3DS2 authentication-only flow (2026-09-15 and 2026-12-27, lines 5–7, 184–208, 259, 297). The wiki identifies a tension between those retained descriptions and the December scope statement. Line 259 only adds spacing before the unchanged false default. Apart from the fetch date at line 2, these are the only textual changes. Both captures retain the v68 test server, inactive status, property markers, enums, examples and response definitions (lines 5–80, 82–258, 260–406). The revision establishes no runtime change or effective date.\n\n## Related\n\n- [[adyen]] · [[adyen-3d-secure]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 API Explorer snapshot describes **Classic Payment API** `POST /authorise3d`, which completes payment authorisation following an authenticated 3D Secure session using issuer-returned `md` and `paResponse`. Its captured server is the **v68 test** Payment endpoint, despite `latest` in the canonical route. Adyen marks this endpoint **inactive** and unsupported for new integrations, routes new integrations to Checkout API `/payments/details`, and directs existing integrations to migrate. See [[adyen-3d-secure]] and [[adyen]].\n\n### Key takeaways · 2026-09-15\n\n- The request-body table marks `md` (issuer-returned payment-session identifier), `paResponse` (issuer-returned PaRes), and `merchantAccount` as required properties. The opening paragraph likewise says the endpoint must receive the two issuer parameters. The example supplies those plus `shopperIP`; an illustrative example is not a complete catalog of conditional requirements.\n- Other body fields are marked optional at the top level, but the descriptions add conditions: `billingAddress` for browser/mobile 3DS2, browser information for web 3DS, certain contact/IP fields for Visa/JCB 3DS2 cases, `threeDS2RequestData.deviceChannel` within that object, and app SDK or browser notification fields in their specified 3DS2 scenarios. The long nested schema and its exact conditions remain at the raw locators. Recommendations for risk/account information are not unconditional requirements.\n- `threeDSAuthenticationOnly: true` requests 3DS2 authentication without payment authorisation; the similarly named `threeDS2RequestData.authenticationOnly` has its own conditional description. The response's `AuthenticationFinished` and `AuthenticationNotRequired` codes therefore must not be read as authorised payments.\n- A `200 Success` means the API request succeeded, not necessarily that the payment was authorised. The optional `resultCode` can describe `Authorised`, refusal/error, partial authorisation, further shopper action, pending or `Received` states, or authentication-only states; `refusalReason` qualifies failures, and `pspReference` identifies the transaction/request. `Authorised` is an authorisation state, not capture or settlement evidence.\n- The reference also documents `400`, `401`, `403`, `422`, and `500` error schemas; the response examples are generic for `400`, `401`, and `500`. No successful authorisation example or live execution is established by this snapshot. Its Classic schema must not be transferred to the Checkout `/payments/details` route merely because that route is named as the migration successor.\n\n### Detail locators · 2026-09-15\n\n- Purpose, inactive/new-integration warning, migration route, and v68 test server: raw lines 5–18.\n- Required `md`, `merchantAccount`, `paResponse`; 3DS2 address/browser/phone and other conditional request fields: raw lines 22–259, especially 74–90, 130–165, 183–184, 203–229, 259.\n- Example body: raw lines 263–273.\n- `200` response fields, `pspReference`, `resultCode` alternatives and refusal meaning: raw lines 274–297.\n- HTTP error schemas and generic examples: raw lines 300–406.\n\n### Related · 2026-09-15\n\n- Company: [[adyen]]\n- Main concept: [[adyen-3d-secure]]\n- Classic-to-Checkout migration guide: [[source-adyen-docs-online-payments-upgrade-your-integration-migrate-to-checkout-api]]\n- Checkout successor reference: [[source-adyen-api-explorer-checkout-latest-post-payments-details]]\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-09-15|Classic Payment API POST /authorise3d (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "For an authenticated 3D Secure session, completes the payment authorisation.",
+      "location": "line 7"
+    },
+    {
+      "text": "You do not need to include `browserInfo` in `/authorise3d`.",
+      "location": "line 81"
+    },
+    {
+      "text": "This endpoint continues a 3D Secure 1 payment and does not initiate 3D Secure 2.",
+      "location": "line 81"
+    },
+    {
+      "text": "To initiate a browser-based 3D Secure 2 payment, include complete `browserInfo` in the initial `/authorise` request.",
+      "location": "line 81"
+    },
+    {
+      "text": "The payment was successfully authorised.",
+      "location": "line 297"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-3193-route",
+        "target_path": "wiki/concepts/adyen-3d-secure.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related",
+        "proposed_markdown": "- [[source-adyen-api-explorer-payment-latest-post-authorise3d]] — 2026-12-27 · The December 27, 2026 Classic Payment API v68 test reference covers inactive POST /authorise3d for continuing a 3DS1 payment after authentication.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict. The wiki previously presented browser information as a web 3DS requirement for /authorise3d. On 2026-09-15, line 81 marked browserInfo optional but required the full object for web 3DS in its description and instructed mobile apps to include userAgent and acceptHeader to signal redirect support. On 2026-12-27, line 81 explicitly says /authorise3d continues 3DS1, does not initiate 3DS2 and needs no browserInfo. Complete browserInfo belongs in the initial /authorise request for browser-based 3DS2. The earlier wiki also overstated what the authentication-only fields establish about this operation. Both captures describe those flags, but neither demonstrates that /authorise3d starts a 3DS2 authentication-only flow (2026-09-15 and 2026-12-27, lines 5–7, 184–208, 259, 297). The wiki identifies a tension between those retained descriptions and the December scope statement. Line 259 only adds spacing before the unchanged false default. Apart from the fetch date at line 2, these are the only textual changes. Both captures retain the v68 test server, inactive status, property markers, enums, examples and response definitions (lines 5–80, 82–258, 260–406). The revision establishes no runtime change or effective date."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Payment/latest/post/authorise3d/2026-12-27.md",
+  "raw_sha256": "f545f94beae4412ad7da282e1030c787c339cb35ddac37ee4d42f5fed45a1540",
+  "status": "candidate_ready"
+}

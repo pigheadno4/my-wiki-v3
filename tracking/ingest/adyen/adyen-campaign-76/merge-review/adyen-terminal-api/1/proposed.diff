@@ -1,0 +1,53 @@
+--- wiki/concepts/adyen-terminal-api.md
++++ wiki/concepts/adyen-terminal-api.md
+@@ -101,19 +101,30 @@
+ Terminal API defines terminal messages. Adyen's Cloud Device API, represented separately by the Node.js library baseline, is a newer cloud transport and device-management surface using generated `tapi` models. Local Terminal API communication and legacy cloud Terminal clients remain distinct architectures; do not merge their version histories.
+ 
++## December 27, 2026 guide revisions
++
++> [!warning] Contradiction
++> The wiki’s November 2 summary overgeneralized Cloud Device API v1 targeting. The September 15 and December 27 overviews list `connectedDevices` under the merchant account alone. The status, synchronous and asynchronous routes include a device ID. For the listing’s 200 schema, November 7 marked `uniqueDeviceIds` optional. December 27 requires the array without specifying a minimum length. [[source-adyen-api-explorer-cloud-device-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]]
++
++**Region and response.** The September overview and November operation references listed East Asia at `device-api-live-apse.adyen.com/v1`. December lists Northeast Asia at `device-api-live-nea.adyen.com/v1` in its place. These lists do not establish retirement of the earlier host or migration of any account. The December operations add HTTP 308 for a resource in another region. A 308 alone supplies no automatic retry procedure. Keep the synchronous response separate from asynchronous delivery. [[source-adyen-api-explorer-cloud-device-api-latest-overview]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]]
++
++For the device status GET, December adds optional `lastSeenOnlineAt` only for an offline device with a recorded previous connection. The November wiki inferred that the error body was optional from its field markers. Both captures specify optional individual properties without settling omission of the body. [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]]
++
++**Payment-method limits.** September 15 marked unreferenced refunds with an X for Accel, NYCE, PULSE and STAR. December 27 calls them “not recommended.” This wording does not establish successful processing. For BLIK code entry in Poland and MB WAY phone entry in Portugal the December guide explicitly calls for shopper app approval after terminal entry. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]]
++
+ ## Related
+ 
+-- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — 2026-11-07 Cloud Device API v1 merchant-scoped list of terminal or Mobile SDK installation IDs with active cloud connections; optional store filter, not a payment outcome.
+-
+-
+-- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] — 2026-11-07-captured Cloud Device API v1 GET connection-status reference for a merchant's payment terminal or Mobile SDK installation; optional `ONLINE`/`OFFLINE` readback describes cloud connectivity, not a payment outcome.
+-
+-
+-- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] — Cloud Device API v1 reference, captured 2026-11-07, for asynchronous Terminal API request dispatch to a merchant device and webhook result delivery.
+-
+-
+-- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] — 2026-11-07-captured Cloud device API v1 synchronous Terminal API transport reference, with required merchant/device IDs, POIID match, credential role and regional endpoints; HTTP success alone does not establish a payment outcome.
+-
+-
+-- [[source-adyen-api-explorer-cloud-device-api-latest-overview]] — 2026-09-15 Cloud device API v1 overview of Terminal API cloud transport, sync/async response routing, connection checks and region-specific endpoints; transport/connection state is separate from payment outcome.
++- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference for GET /merchants/{merchantAccount}/connectedDevices covers listing a merchant’s actively cloud-connected payment terminal IDs or Mobile solution SDK installation IDs, optionally filtered by store.
++
++
++- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference documents GET /merchants/{merchantAccount}/devices/{deviceId}/status for checking the cloud connection of a merchant’s payment terminal or IPP Mobile SDK installation.
++
++
++- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference covers POST /merchants/{merchantAccount}/devices/{deviceId}/async for sending a Terminal API request to a payment device and receiving the result by webhook.
++
++
++- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference covers POST /merchants/{merchantAccount}/devices/{deviceId}/sync for sending a Terminal API request to a payment device and receiving its response synchronously.
++
++
++- [[source-adyen-api-explorer-cloud-device-api-latest-overview]] — 2026-12-27 · The 2026-12-27 Cloud device API v1 overview covers synchronous and asynchronous Terminal API requests through Adyen’s cloud, device connection checks and regional live endpoints.
+ 
+ 
+@@ -397,5 +408,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]] — Adyen Terminal API payment-method overview captured 2026-09-15 for method and region tables, refund/chargeback flags, QR-flow and IRIS exceptions, and Mobile-solution scope
++- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 in-person payment methods guide covers market availability and payment and refund restrictions for point-of-sale integrations using Terminal API.
+ 
+ 

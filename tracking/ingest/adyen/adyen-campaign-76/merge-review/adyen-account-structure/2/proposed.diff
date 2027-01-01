@@ -1,0 +1,25 @@
+--- wiki/concepts/adyen-account-structure.md
++++ wiki/concepts/adyen-account-structure.md
+@@ -36,4 +36,11 @@
+ > **Merchant balances.** September’s merchant GET example used the companies route with a merchant code. December corrects the merchant route to `/merchants/` and shows a merchant identifier in the response. Check the account level before selecting a route. [[source-adyen-docs-account-view-your-balances]]
+ 
++> [!warning] Contradiction
++> For company-user PATCH, November 3 listed optional account associations without explaining replacement. The December 27 Management v3 TEST reference says that `accountAccess` replaces the full set of access assignments without changing roles. Supply `company`, `merchantAccounts` and `accountGroups` together. Company access covers all company merchants. Empty nested lists clear their respective assignments. Leaving no access gives 422 with no change. Do not mix this object with the legacy lists. [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]]
++>
++> To remove company access, retrieve the current object, set `company` to false and resend the direct merchants and groups to keep. The wiki found a tension with the same reference’s 409 for access the user already has. It does not say which retained assignments trigger a conflict. The last concurrent update to the same user applies. [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]]
++
++For a single merchant payment-method setting, the November 6 wiki inferred too much from the November 5 GET reference. Both versions list the TEST server and document no idempotency parameter. Neither establishes the absence of support elsewhere. For `accel`, `nyce`, `pulse` and `star`, December adds optional `networkProcessingMode` in the response. With `auth`, manual capture is required unless automatic capture is configured for the transaction. With `sale` capture occurs at authorization. The merchant-scoped path alone does not identify who performs manual capture. [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid]]
++
+ ## Sources
+ 
+@@ -50,8 +57,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — 2026-11-05-captured Management API v3 Test, role-gated read of one merchant-account payment-method setting by merchant and method IDs; optional `allowed`, `enabled`, and `verificationStatus` readback remain distinct from a payment outcome.
++- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — 2026-12-27 · The 2026-12-27 Management API v3 Test reference covers GET /merchants/{merchantId}/paymentMethodSettings/{paymentMethodId} for callers whose API credential has the Management API—Payment methods read role to retrieve one merchant account’s payment method configuration.
+ 
+ 
+-- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — 2026-11-03 Management API v3 TEST company-user detail update by `companyId` and `userId`, requiring Users read and write; returned user details do not prove login or merchant processing.
++- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — 2026-12-27 · The 2026-12-27 Adyen Management API TEST v3 reference covers PATCH /companies/{companyId}/users/{userId} for updating a company user’s details and replacing account access.
+ 
+ 

@@ -1,0 +1,79 @@
+{
+  "prior": "---\ntitle: \"Adyen Adobe Commerce Plugin\"\ntype: concept\ncategory: technology\ntags: [adyen, adobe-commerce, magento2, checkout, webhooks, pos, vault]\n---\n\n## Adyen Adobe Commerce Plugin\n\nThe Adyen Adobe Commerce Plugin is the `adyen/module-payment` integration for Magento 2. It connects Adobe Commerce checkout, order, invoice, vault, webhook, and point-of-sale lifecycles to Adyen Checkout and Terminal APIs.\n\n## Current baseline\n\nThe first retained baseline is `adyen/module-payment@11.0.0` at exact SHA `4206983499d829ef695185ac78af06b9bdfe96c6`. It supports Magento 2.4.8 only, PHP 8.2 through 8.5, Checkout API v71, Adyen Web Components 6.35.0, and `adyen/php-api-library ^29.0.0`.\n\nThis is version-qualified repository evidence. Merchant account enablement, payment-method availability, regional eligibility, and current production configuration remain outside the snapshot.\n\n## Checkout architecture\n\nThe plugin retrieves payment methods using merchant account, amount, currency, country, locale, channel, and shopper context, then filters and orders the response for Magento checkout. It supports cards and stored cards, wallet and alternative-payment Components, gift-card partial payments, multishipping, Pay by Link, POS Cloud, and Giving donations.\n\nREST and GraphQL surfaces support guest and authenticated carts. They validate masked cart identifiers and ownership before exposing payment methods, submitting additional details, checking payment status, handling gift cards, or deactivating stored tokens.\n\n## Payment lifecycle\n\nThe plugin persists `/payments` responses needed for action continuation and returns structured `/payments/details` failures. Capture, refund, and cancel requests use deterministic idempotency keys. Manual-capture orders wait for capture webhook processing before the Magento lifecycle is treated as complete; authorization alone is not fulfillment evidence.\n\nWebhooks are validated, stored, and processed asynchronously through Magento cron. Merchants therefore need the Adyen cron group running on schedule and must retain idempotent order handling. Version 11.0.0 also adds cleanup of stale payment-response rows.\n\n## Vaulting and recurring use\n\nVault flows support `CardOnFile`, `Subscription`, and `UnscheduledCardOnFile` recurring models. Token removal coordinates Magento vault state with Adyen recurring-detail disablement, while recurring-contract and token-created webhooks reconcile asynchronous changes.\n\nThese interfaces establish plugin implementation, not permission to use a stored credential for a particular merchant or transaction. The merchant must still supply the correct shopper reference, consent, recurring model, and account configuration.\n\n## Customization and query boundary\n\nAdyen recommends extending the plugin through documented extension points. Editing the default module can move the integration outside normal plugin support and make upgrades more difficult. Headless support covers core backend processing, authentication, and payment lifecycle; custom storefront rendering, middleware, shopper-data collection, action handling, and third-party dependencies remain merchant-owned.\n\nThe standard retained capsule is checkout-focused. For rough questions about other module areas, use the retained manifest first; detailed questions outside the assigned evidence should trigger a focused temporary clone or approved supplement.\n\n## Related\n\n- [[source-adyen-docs-plugins-release-notes]] — 2019–2026 captured cross-plugin release chronology; Adobe Commerce v10/v11 and separate Express/Hyvä entries provide version-specific migration and breaking-change locators, with technical minor/patch details routed to GitHub.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]] — 2024-modified, 2026-09-15-captured Adobe Commerce Standard/Headless method-country support matrix and merchant-account request route, with Trustly country and express-module qualifications; no exact package version or merchant eligibility proof.\n\n\n- [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]] — 2025-modified, 2026-09-15-captured Adobe Commerce payment-method configuration guide for Customer Area prerequisite, card/alternative/headless/express settings, admin-order roles and Giving; configuration is not payment or capture proof.\n\n\n\n\n\n\n\n\n- [[changelog-github-adyen-magento2]] - package-qualified release history\n- [[adyen-php-api-library]] - independently versioned server dependency\n- [[adyen-terminal-api]] - Terminal API and in-person payment boundary\n- [[recurring-payments]] - cross-provider recurring and stored-credential concepts\n- [[adyen]] - company and knowledge-status page",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-cegid-retail-y2.md",
+        "line": 10,
+        "passage": "Adyen's Cegid Retail Y2 CPOS plugin connects the Retail Y2 POS system with Adyen payment terminals through Terminal API for in-person payments. The 2024-modified overview captured 2026-09-15 states compatibility with Retail Y2 v11.05 and later, recommends local POS-to-terminal communication, and allows a cloud route after contacting Support. [[source-adyen-docs-plugins-cegid-retail-y2]]",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-cegid-retail-y2.md",
+        "line": 14,
+        "passage": "The overview lists in-store payment features and routes separately to setup, gift cards, optional Tap to Pay and Pay by Link for Cegid Retail Mobile POS on iOS or Retail Live Store on Android. It starts from Adyen onboarding and a test account while live credentials are pending. Child guides own merchant/terminal configuration, feature eligibility, supported market/method details and actual test/go-live procedure.",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 18,
+        "passage": "This is a 2023-modified webpage captured 2026-09-15, without a package version or current compatibility matrix. A listed capability does not establish merchant enablement or a successful payment. The reconciliation description does not prove that an individual NetSuite deposit record matches a receiving-bank credit, or that bank reconciliation completed without exceptions.",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 40,
+        "passage": "- [[source-adyen-docs-plugins-netsuite-set-up-tokenization]] — 2023-modified, 2026-09-15-captured NetSuite Payment Instruments, profile, token import/overrides and RECURRING_CONTRACT notification setup; shopper-reference mismatch may invalidate existing tokens, and the manual-token section is incomplete.",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 43,
+        "passage": "- [[source-adyen-docs-plugins-netsuite-supported-payment-methods]] — 2026-09-15 NetSuite bundle method/country availability matrix, merchant-account request route, product-page express exclusion and PayPal partial-capture limit; table status does not prove account enablement.",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 55,
+        "passage": "- [[source-adyen-docs-plugins-netsuite-set-up-netsuite-customer-center]] — 2024-modified, 2026-09-15-captured NetSuite Customer Center setup guide for ordered bundles, method/token instances, processing profiles, Hosted Checkout migration and exception alerts; configuration does not prove execution.",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-capture.md",
+        "line": 23,
+        "passage": "> September 15 described timing overrides for methods supporting separate capture. December 27 makes the distinction explicit. Direct capture (`SALE`) is immediate at authorization, even if manual or delayed timing is configured. Only separate capture (`AUTH`) uses timing settings. A payment-level setting overrides the account default for that payment. Timing alone never changes the flow. PayPal and, in Adobe Commerce, SEPA payments are the documented exceptions to the restriction on switching flows. [[source-adyen-docs-online-payments-capture]]",
+        "scope": [
+          "adyen-2072",
+          "adyen-2076",
+          "adyen-2098"
+        ]
+      }
+    ],
+    "complete": {},
+    "supplement_sha256": "447a38d5ee26714fc5ff72f302a1e13fbdd091575a1240dd8647c69c1ddffd36"
+  }
+}

@@ -2,6 +2,7 @@
 title: "Adyen Marketplace cashout request"
 type: source
 date_ingested: 2026-10-21
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.adyen.com/marketplaces/cash-out-instantly/cashout-request"
 raw_files:
@@ -21,6 +22,9 @@ This 2020-modified Marketplace guide, captured 2026-09-15, describes POST `/cash
 - The created response exposes a cashout ID and related transfer objects such as `cashoutRepayment` (deduction after settlement) and `cashoutFee`. Track the asynchronous result through Transfer `created`/`updated` and Transaction `created` webhooks; subscribe to both Transfer and Transaction webhooks for that flow. A created response, balance-account availability, or booked debit does not establish bank receipt (raw lines 149–219).
 - If a request succeeds but its instrument payout fails, the guide says the cashout is reversed: cashout amount and user fee return to the user's balance account as pending available, and the marketplace is not charged for the failed cashout. Retrying requires a **new** POST `/cashouts`. Invalid instrument ownership, no instant route, currency/fee mismatch and insufficient pending balance are error routes; this snapshot lists EUR, USD, GBP and AUD and a unit-one minimum, subject to the page's dated scope (raw lines 221–322).
 - **Example conflict:** the request table names `counterparty.transferInstrumentId`, but the curl example places `transferInstrumentId` at the top level. Its prose says EUR 1000 with EUR 10 fee, and request uses fee value 1000, but the example response shows `fee.amount.value: 100000` while its `cashoutFee` transfer is 1000. Do not infer canonical request placement or fee math from those conflicting examples; verify against the API schema (raw lines 117–124, 128–146, 162–199).
+
+> [!warning] Contradiction
+> **CashOut minimum.** The overview lists 0.01 (December 27, line 65). The request guide gives a minimum of 1 for EUR, USD, GBP and AUD (September 15, line 306 and December 27, line 934). The enforced minimum is unresolved. See [[source-adyen-docs-marketplaces-cash-out-instantly]].
 
 ## Detail locators
 

@@ -1,0 +1,52 @@
+{
+  "job_id": "32-v5-checkout-fx-integrate",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Integrate Foreign Exchange as a Service\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/v5/checkout/fx/integrate\"\nraw_files:\n  - \"paypal-new/v5/checkout/fx/integrate-2026-12-26.md\"\n  - \"paypal-new/v5/checkout/fx/integrate-2026-07-15.md\"\ntags: [paypal, fxaas]\n---\n\n## Overview\n\nMerchants must verify eligibility, obtain contract-based FXaaS activation and use sandbox credentials to generate a server-side token (lines 23–27). Request a quote server-side, set `purchase_units[].payment_instruction.payee_receivable_fx_rate_id` to `fx_id` when creating an Orders v2 order, then capture server-side by order ID after buyer approval. Omitting the rate ID forfeits the grace period after `rate_refresh_time`. PayPal uses the prevailing rate once the applicable window closes (lines 37, 63–64, 179–207, 262–275).\n\nPayPal may suspend the lock between quote and order creation. After a market-event 422, fetch the `new_fx_id` link, redisplay prices and retry with the new ID. Reusing the old ID returns 200 with the new ID and capture uses the new rate (lines 418–425, 482–488).\n\nLine 50 says omitting `base_amount` prevents `quote_amount` calculation, yet the rate-only example returns it and pricing instructions use it (lines 130–167, 173).\n\n## Changes since July 15, 2026\n\nDecember lines 31, 270 and 278 describe the workflow and retry in the diagram text, clarify that the order ID goes in the capture path and identify the successful response as a capture response. July lines 25, 264 and 272 used unrelated diagram text, mentioned the request payload and described order creation success. The old-ID retry rule is unchanged (July line 482, December line 488).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-fxaas]]\n\n## Raw Sources\n\n- [[raw/paypal-new/v5/checkout/fx/integrate-2026-12-26|December 26, 2026 website snapshot]]\n- [[raw/paypal-new/v5/checkout/fx/integrate-2026-07-15|July 15, 2026 comparison snapshot]]\n",
+  "quotes": [
+    {
+      "text": "As part of FXaaS onboarding, PayPal activates FXaaS for your account based on the contract.",
+      "location": "line 26"
+    },
+    {
+      "text": "If you omit this parameter, PayPal returns only the exchange rate and doesn't calculate the `quote_amount`.",
+      "location": "line 50"
+    },
+    {
+      "text": "If you only retrieved the exchange rate, use `exchange_rate_quotes[].quote_amount.value` to calculate product prices in the local currency.",
+      "location": "line 173"
+    },
+    {
+      "text": "If the Create order request doesn't include the `payment_instruction.payee_receivable_fx_rate_id` parameter, PayPal doesn't consider the additional `expiry_time` during payment capture.",
+      "location": "line 275"
+    },
+    {
+      "text": "After the API call that returns the `HTTP 422` response code, any further Create an order API call with the old `fx_id` returns a `200 OK` response with `payee_receivable_fx_rate_id` set to the new `fx_id`.",
+      "location": "line 488"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "32-paypal-fxaas",
+        "target_path": "wiki/concepts/paypal-fxaas.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-v5-checkout-fx-integrate]] - 2026-12-26 · FXaaS integration guide for eligible merchants with contract-based activation covering Orders v2 rate locking, capture deadlines and repricing after a market-event 422",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/v5/checkout/fx/integrate-2026-12-26.md",
+  "raw_sha256": "e6b23cb9a9813af390681513525cde74b68058aa8e196f40c6490f4dca680748",
+  "status": "candidate_ready"
+}

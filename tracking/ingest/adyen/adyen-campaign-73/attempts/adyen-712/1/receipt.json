@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-712",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Docs: Partial payments\"\ntype: source\ndate_ingested: 2026-10-10\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/online-payments/partial-payments\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/online-payments/partial-payments/2026-12-27.md\"\n  - \"adyen/docs/online-payments/partial-payments/2026-09-15.md\"\ntags: [adyen, online-payments, partial-payments, orders, webhooks]\n---\n\n## Overview\n\nAdyen’s online partial payments guide covers purchases using multiple payment methods. The server instructions apply to Advanced flow. With Sessions, the merchant’s server calls only `/sessions` for gift cards, Titres-Restaurant and ANCV. Drop-in and Components handle that partial payment flow (2026-12-27, lines 21–35).\n\n## Key takeaways\n\nIn Advanced flow, the merchant’s server sends `POST /orders` with the full amount and unique reference. Omitted `expiresAt` defaults to 24 hours after creation. Adyen sends `ORDER_OPENED` (lines 41, 68–76, 629–655).\n\nFor each `POST /payments`, include the amount, payment method, `order.pspReference` and latest `order.orderData`. Handle redirects where applicable. Adyen sends `AUTHORISATION` for each payment. Several newer SDK examples omit required order fields (lines 42–43, 659–666, 698–1000, 1370–1391).\n\nWhen authorizations cover the full amount, `ORDER_CLOSED` with `success` true permits fulfillment before capture or settlement. A zero balance alone does not establish that signal (lines 1393–1415).\n\nAdyen automatically cancels incomplete orders with a positive balance at expiry. Merchants can manually cancel incomplete orders through `POST /orders/cancel`. `ORDER_CLOSED` with `success` false indicates scheduled cancellations or refunds, without separate cancellation or refund webhooks per payment. Its numbered `additionalData` includes refused payments (lines 1419–1428, 1972–1982).\n\nFor zero-balance orders, modify individual payments separately or reverse the entire order according to payment state (lines 1984–1993).\n\n> [!warning] Contradiction\n> Conflict in the completion guidance. On 2026-09-15, lines 719–741 required all payments to reach a final payment status and a successful `ORDER_CLOSED` webhook. On 2026-12-27, lines 41–46 and 1393–1415 identify full authorization coverage as the trigger for successful `ORDER_CLOSED` and explicitly allow fulfillment without waiting for capture or settlement. Neither capture supports fulfillment from a zero balance alone. September did not define final status as capture or settlement.\n>\n> The 2026-09-15 instructions presented the server-managed flow generally (lines 17–21). The 2026-12-27 guide scopes it to Advanced flow and explains the Sessions exception for gift cards, Titres-Restaurant and ANCV handled by Drop-in and Components (lines 21–35). Both retain the full order amount, 24-hour default expiry, refreshed `orderData`, redirect handling and separate zero-balance modification paths (2026-09-15, lines 25–31, 319–326, 696–717, 1014–1023. 2026-12-27, lines 70–76, 659–666, 1370–1391, 1984–1993).\n>\n> September described cancellation effects and unsuccessful closure (2026-09-15, lines 745–754, 1012). December clarifies that automatic or manual cancellation schedules payment cancellations or refunds, with no separate `CANCELLATION` or `REFUND` webhook per payment, and adds numbered payment details including refusals (2026-12-27, lines 46, 1419–1428, 1972–1982). The newer SDK payment examples omit order fields still required by the December table and shown in earlier examples (2026-09-15, lines 376–391. 2026-12-27, lines 663–666, 698–735, 1030–1065). The omission does not establish a changed request contract.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis unversioned [[adyen]] website-guide snapshot documents an [[adyen-online-payments]] order flow for combining multiple payment methods in one purchase. The merchant creates an order, submits one or more payments against its remaining amount, and then either observes completion through final payment states and the order-closed webhook or cancels the order.\n\nThe page is integration guidance with version-specific examples, not proof of current endpoint behavior, payment-method availability, merchant eligibility, production configuration, or successful payment execution.\n\n### Key takeaways · 2026-09-15\n\n- `POST /orders` establishes the full order amount and returns `pspReference`, `orderData`, and `remainingAmount`; the page says omitted `expiresAt` defaults to 24 hours after creation. Adyen also documents an `ORDER_OPENED` webhook when the order is created.\n- Each `POST /payments` request supplies the order `pspReference` and current `orderData`. An amount below the prior `remainingAmount` is a partial payment. A payment response returns the new remaining amount and a new `orderData` value for the next payment. Redirect methods additionally require their redirect handling.\n- `remainingAmount.value` reaching `0` is not completion by itself. The page defines completion as all payments reaching a final payment status and an `ORDER_CLOSED` webhook carrying `success: true`.\n- An incomplete order with a positive remaining amount is automatically canceled at expiry. A merchant can also request `/orders/cancel`; the page says the order's previous payments are then canceled or refunded according to payment-method type, and the closing webhook carries `success: false`.\n- Once the remaining amount is zero, balance-specific changes operate on individual partial payments through cancellation or refund routes. A full-order reversal instead dynamically cancels or refunds the full order amount according to current payment state.\n\n> [!warning] Evidence and version boundary\n> The snapshot's code examples mix explicitly versioned API paths and library releases, including Checkout API `v69` order examples, a `v72` payment curl example, and dated SDK versions. Treat the narrative as a collected guide, use the linked API references for current request contracts, and do not infer account eligibility, webhook delivery timing or ordering, atomic cancellation across payments, or a successful authorization, cancellation, refund, reversal, or settlement from this page alone.\n\n### Detail locators · 2026-09-15\n\n- **Purpose and lifecycle outline:** raw lines 15-21.\n- **Create-order fields, default expiry, examples, response state, and `ORDER_OPENED`:** raw lines 23-315.\n- **Payment request fields and versioned examples:** raw lines 317-696.\n- **Updated `remainingAmount` and `orderData` for the next payment:** raw lines 698-717.\n- **Completion condition and `ORDER_CLOSED` success signal:** raw lines 719-741.\n- **Expiry and manual cancellation effects, request fields, examples, and closing failure signal:** raw lines 743-1012.\n- **Completed-order individual modifications versus full-order reversal:** raw lines 1014-1023.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-online-payments]]\n- [[adyen-webhooks]] — broader webhook integration and delivery boundaries\n\n## Raw Sources\n\n- [[raw/adyen/docs/online-payments/partial-payments/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/online-payments/partial-payments/2026-09-15|Adyen Docs — Partial payments (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "Drop-in and Components handle the complete partial payment flow",
+      "location": "line 27"
+    },
+    {
+      "text": "You also get a new `orderData` value that you must include in your next payment request.",
+      "location": "line 1372"
+    },
+    {
+      "text": "when the authorized payments cover the full order amount.",
+      "location": "line 1415"
+    },
+    {
+      "text": "You can use this as an indication to fulfill the order, so that you do not wait for all the payments to be captured or settled.",
+      "location": "line 1415"
+    },
+    {
+      "text": "This webhook message indicates that we have scheduled cancel or refund of the partial payments.",
+      "location": "line 1974"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-712-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-online-payments-partial-payments]] — 2026-12-27 · Adyen’s online partial payments guide explains Advanced flow order handling and the Sessions exception for gift cards, Titres-Restaurant and ANCV with Drop-in or Components.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict in the completion guidance. On 2026-09-15, lines 719–741 required all payments to reach a final payment status and a successful `ORDER_CLOSED` webhook. On 2026-12-27, lines 41–46 and 1393–1415 identify full authorization coverage as the trigger for successful `ORDER_CLOSED` and explicitly allow fulfillment without waiting for capture or settlement. Neither capture supports fulfillment from a zero balance alone. September did not define final status as capture or settlement.\n\nThe 2026-09-15 instructions presented the server-managed flow generally (lines 17–21). The 2026-12-27 guide scopes it to Advanced flow and explains the Sessions exception for gift cards, Titres-Restaurant and ANCV handled by Drop-in and Components (lines 21–35). Both retain the full order amount, 24-hour default expiry, refreshed `orderData`, redirect handling and separate zero-balance modification paths (2026-09-15, lines 25–31, 319–326, 696–717, 1014–1023. 2026-12-27, lines 70–76, 659–666, 1370–1391, 1984–1993).\n\nSeptember described cancellation effects and unsuccessful closure (2026-09-15, lines 745–754, 1012). December clarifies that automatic or manual cancellation schedules payment cancellations or refunds, with no separate `CANCELLATION` or `REFUND` webhook per payment, and adds numbered payment details including refusals (2026-12-27, lines 46, 1419–1428, 1972–1982). The newer SDK payment examples omit order fields still required by the December table and shown in earlier examples (2026-09-15, lines 376–391. 2026-12-27, lines 663–666, 698–735, 1030–1065). The omission does not establish a changed request contract."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/online-payments/partial-payments/2026-12-27.md",
+  "raw_sha256": "830aa11afe99e4b76a5cebe17c6a4c51925b8de237e2280a1281c262b0ff5d6d",
+  "status": "candidate_ready"
+}

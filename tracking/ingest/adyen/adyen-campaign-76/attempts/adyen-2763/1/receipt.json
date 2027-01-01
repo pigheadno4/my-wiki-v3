@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2763",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Management API v3: list stores\"\ntype: source\ndate_ingested: 2026-10-30\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/Management/latest/get/stores\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/Management/latest/get/stores/2026-12-27.md\"\n  - \"adyen/api-explorer/Management/latest/get/stores/2026-09-15.md\"\ntags: [adyen, management-api, pos, stores, pagination, api]\n---\n\n## Overview\n\nThe 2026-12-27 Management API v3 reference documents GET /stores for paged store retrieval. It lists the TEST server and requires the caller’s API credential to have Management API—Stores read or Management API—Stores read and write. Live requests are rate limited without a stated quota (lines 5–18).\n\n## Key takeaways\n\nAll query parameters are optional. merchantId identifies the merchant account and reference identifies the store reference. pageNumber selects a page and pageSize defaults to 10 with a maximum of 100 (lines 22–28).\n\nA 200 response requires itemsTotal and pagesTotal. Both data and pagination _links are optional. If present, pagination _links requires first, last and self. See lines 38–65 and 76–82 for nested requirements and country-specific conditions. Lines 64–69 cover Japanese localization and E.164 phone numbers.\n\nOptional store status is active automatically at creation. Inactive blocks new terminal transactions while allowing outstanding captures. Closed is irreversible and returns terminals to merchant inventory. Reading status establishes neither terminal readiness nor payment success (line 75).\n\nLines 85–182 document errors. The wiki identifies inconsistencies in the example’s v1 paths, page counts and store references containing spaces against the documented route, pagination and allowed characters (lines 5–28, 70, 184–253).\n\n> [!warning] Contradiction\n> Conflict between the documented operation and its example persists in both captures. The wiki finds v1 merchant-scoped pagination links alongside the TEST v3 GET /stores operation, page 2 links despite pagesTotal of 1, two records despite pageSize of 1 and spaces in store references outside the listed character set (2026-09-15 lines 5–28, 68, 182–251 and 2026-12-27 lines 5–28, 70, 184–253).\n>\n> The 2026-10-30 wiki summary overstated the September evidence by saying the response was limited to stores accessible to the credential. Both captures require one of the two Stores roles to make the request and describe insufficient permissions, but neither defines how credentials restrict individual returned records (2026-09-15 lines 7–13, 25–28, 49, 123–124 and 2026-12-27 lines 7–13, 25–28, 49, 125–126).\n>\n> On 2026-09-15, optional localizedInformation listed only the required localShopperStatement array. On 2026-12-27 it also lists optional localStoreName and localizedAddress arrays for Japanese payment method onboarding. Both accept empty arrays. Japanese addresses otherwise require both ja-Hani and ja-Kana. The existing requirement for Japanese shopper statements in both scripts remains (September lines 64–65 and December lines 64–67). September line 67 described conversion and validation of other phone formats. December line 69 retains E.164 wording but omits that assurance. This does not establish a runtime change. The externalReferenceId conditions at line 62 in both captures are unchanged, as are the status values, totals, error schemas and example (September lines 73–80, 83–180, 182–251 and December lines 75–82, 85–182, 184–253).\n\n## Related\n\n- [[adyen]] · [[adyen-pos-store-management]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15-captured Management API v3 reference documents `GET /stores`, a paged read of store records. The listed server is `https://management-test.adyen.com/v3`. The page requires an API credential with **Management API—Stores read** or **Management API—Stores read and write** role; the response is limited to the stores accessible to that credential, not proof of operational readiness. See [[adyen]] and [[adyen-pos-store-management]].\n\n### Key takeaways · 2026-09-15\n\n- The optional query filters are merchant-account `merchantId` and store `reference`; `pageSize` defaults to 10 and is capped at 100, while `pageNumber` selects a page. The response marks `itemsTotal` and `pagesTotal` required, while top-level `_links` and `data` are optional. Within `_links`, first/last/self are marked required if that object appears; next/prev are conditional.\n- A store entry can include Adyen-generated `id`, owning `merchantId`, store `reference`, address, business-line IDs, localized shopper statements, split configuration and sub-merchant data. The response table's conditional descriptions for address/state, business lines, external references and sub-merchant fields should not be mistaken for query requirements of this read; use the raw field rows for their exact scope.\n- The `status` field is optional in the response schema and may be `active`, `inactive` or `closed`. The reference says active is assigned automatically on creation; inactive blocks terminals under the store from accepting new transactions while outstanding captures remain possible; closed is irreversible and reassigns terminals to merchant inventory. Reading a status does not create a store, activate a terminal, configure a payment method or prove a successful POS transaction.\n- The page notes live-environment rate limits without giving numbers. It lists `400`, `401`, `403`, `422` and `500` errors. Its `200` example is internally inconsistent: links use **v1 merchant-scoped** paths although the listed server is **v3 `/stores`**, and `pagesTotal: 1` accompanies a last/next link to page 2 and two records despite `pageSize=1`. Treat the example as illustrative, not an implementation endpoint or pagination invariant.\n\n### Detail locators · 2026-09-15\n\n- Purpose, role requirement, live rate-limit note and v3 test server: raw lines 5–18.\n- Optional filters and page controls: lines 20–28.\n- Response page counts, links, store identity, field conditions and statuses: lines 30–80.\n- Error meanings and problem-body schema: lines 83–180.\n- Inconsistent v1 paths, page counts and illustrative stores: lines 182–251.\n\n### Related · 2026-09-15\n\n- [[adyen-pos-store-management]] — store administration and operational lifecycle.\n- [[adyen-terminal-management]] — separate terminal assignment and boarding context.\n- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — broader Management API automation guide.\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/Management/latest/get/stores/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/Management/latest/get/stores/2026-09-15|GET /stores API Explorer capture]]\n",
+  "quotes": [
+    {
+      "text": "The list is grouped into pages as defined by the query parameters.",
+      "location": "line 7"
+    },
+    {
+      "text": "The number of items to have on a page, maximum 100. The default is 10 items on a page.",
+      "location": "line 27"
+    },
+    {
+      "text": "An array of localized store names.",
+      "location": "line 66"
+    },
+    {
+      "text": "The `script` of each address selects which fields it carries, so each locale sends the fields its addresses have.",
+      "location": "line 67"
+    },
+    {
+      "text": "The phone number of the store, including '+' and country code",
+      "location": "line 69"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2763-route",
+        "target_path": "wiki/concepts/adyen-pos-store-management.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-management-latest-get-stores]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /stores for callers retrieving paginated store records with a qualifying Stores role.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the documented operation and its example persists in both captures. The wiki finds v1 merchant-scoped pagination links alongside the TEST v3 GET /stores operation, page 2 links despite pagesTotal of 1, two records despite pageSize of 1 and spaces in store references outside the listed character set (2026-09-15 lines 5–28, 68, 182–251 and 2026-12-27 lines 5–28, 70, 184–253).\n\nThe 2026-10-30 wiki summary overstated the September evidence by saying the response was limited to stores accessible to the credential. Both captures require one of the two Stores roles to make the request and describe insufficient permissions, but neither defines how credentials restrict individual returned records (2026-09-15 lines 7–13, 25–28, 49, 123–124 and 2026-12-27 lines 7–13, 25–28, 49, 125–126).\n\nOn 2026-09-15, optional localizedInformation listed only the required localShopperStatement array. On 2026-12-27 it also lists optional localStoreName and localizedAddress arrays for Japanese payment method onboarding. Both accept empty arrays. Japanese addresses otherwise require both ja-Hani and ja-Kana. The existing requirement for Japanese shopper statements in both scripts remains (September lines 64–65 and December lines 64–67). September line 67 described conversion and validation of other phone formats. December line 69 retains E.164 wording but omits that assurance. This does not establish a runtime change. The externalReferenceId conditions at line 62 in both captures are unchanged, as are the status values, totals, error schemas and example (September lines 73–80, 83–180, 182–251 and December lines 75–82, 85–182, 184–253)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/Management/latest/get/stores/2026-12-27.md",
+  "raw_sha256": "d848bb7c9fe8fef95e6a7b80e5450c5344065c2cde9b32ee37728db4eced9523",
+  "status": "candidate_ready"
+}

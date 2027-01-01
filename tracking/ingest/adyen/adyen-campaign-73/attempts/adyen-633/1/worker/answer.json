@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 33,
+      "text": "You can only adjust authorizations for payments acquired by Adyen."
+    },
+    {
+      "line": 34,
+      "text": "Without it, the pre-authorization response does not include the `adjustAuthorisationData` blob that you need for synchronous adjustments."
+    },
+    {
+      "line": 35,
+      "text": "If you enable it for your account, all payments require manual capture."
+    },
+    {
+      "line": 36,
+      "text": "To make [multiple partial captures]"
+    },
+    {
+      "line": 79,
+      "text": "If at any point you fail to pass the blob, the flow falls back to asynchronous adjustment, and it is no longer possible to return to synchronous adjustment for that payment."
+    }
+  ],
+  "overview": "Adyen’s online payments guide describes how merchants can increase or decrease an eligible pre-authorized amount before manual capture. Card requests default to final authorization, which prevents later adjustment. Where supported, merchants can specify PreAuth in additionalData.authorisationType (2026-12-27, lines 19 and 57–65).",
+  "details": "Only unexpired pre-authorizations for payments acquired by Adyen qualify. Availability depends on payment method, merchant category code and issuer. Apple Pay and Google Pay follow the underlying card scheme. Klarna permits only asynchronous adjustment before cancellation, expiry or full capture (lines 27–33, 81–114).\n\nEnable manual capture per pre-authorization request or account-wide, which affects all payments. Multiple partial captures require Support enablement, and the issuer determines the maximum count (lines 35–36 and 118).\n\nFor asynchronous adjustments and final capture, reuse the original PSP reference. Confirm final authorization through webhooks before capture. Synchronous adjustment requires Support enablement and the latest adjustAuthorisationData blob at each adjustment. Omitting it permanently switches that payment to asynchronous adjustment (lines 28–30, 34 and 67–79).\n\nAdyen’s configurable 28-day default for global card schemes differs from scheme validity rules. Manual capture after scheme expiry risks failure, fees and chargebacks. China UnionPay adjustments do not extend validity. Visa Extended-Auth is listed as pilot-only (lines 112–125, 141–144 and 187–202).",
+  "change": "The 2026-09-15 overview described manual capture, synchronous blob handling and issuer limits on partial captures without listing the setup steps (lines 19, 21–33, 72–76 and 115). The 2026-12-27 overview explicitly requires Support enablement for synchronous adjustment and multiple partial captures. Without synchronous enablement, the initial response lacks the required blob. Merchants must enable manual capture per pre-authorization request or for the account, where it affects all payments (lines 34–36). The issuer still determines the partial-capture limit (line 118). Eligibility, adjustment methods and scheme validity guidance remain unchanged (2026-09-15, lines 27–33 and 54–199, 2026-12-27, lines 27–33 and 57–202). The added instructions do not establish when the prerequisites took effect.",
+  "caption": "Adyen’s online payments overview covers pre-authorization adjustment before manual capture for eligible cards, card wallets and Klarna payments.",
+  "answers": [
+    "The 2026-12-27 guide allows online merchants to adjust an unexpired pre-authorization for a payment acquired by Adyen, subject to payment-method, MCC and issuer restrictions. Card requests default to non-adjustable final authorization. Supported schemes allow merchants to select PreAuth in additionalData.authorisationType (lines 19, 27–33, 57–65 and 114). Apple Pay and Google Pay depend on the underlying scheme. Visa excludes MCC 5542 and V Pay cards despite a separate validity row for MCC 5542. Klarna allows only asynchronous adjustment while the payment remains uncancelled, unexpired and not fully captured (lines 87–110 and 198). Enable manual capture per pre-authorization request or account-wide for all payments. Ask Support to enable multiple partial captures if needed. The issuer sets the maximum count (lines 35–36 and 118). Listen for Standard webhook events AUTHORISATION_ADJUSTMENT, CAPTURE and CAPTURE_FAILED. For asynchronous adjustments and final capture, use the first PSP reference and confirm authorization of the final amount through webhooks before capture. Synchronous adjustment requires Support enablement and successive use of the latest adjustAuthorisationData blob. It returns the adjustment result immediately, but omitting the blob permanently switches that payment to asynchronous adjustment (lines 28–34 and 67–79). Adyen’s configurable 28-day global-card default does not guarantee scheme validity. Manual capture of a remaining balance after scheme expiry can fail or incur fees and chargebacks. China UnionPay adjustments do not extend validity, and Visa Extended-Auth is listed as pilot-only (lines 114–125, 141–144 and 187–202).",
+    "The 2026-09-15 guide described manual capture, passing the latest blob for synchronous adjustments and the issuer’s partial-capture limit, but its requirements table omitted setup instructions (lines 19, 21–33, 72–76 and 115). The 2026-12-27 guide adds explicit steps. Merchants must ask Support to enable synchronous adjustment to receive the initial adjustAuthorisationData blob and separately request enablement for multiple partial captures. Manual capture must be enabled per pre-authorization request or account-wide, in which case every payment requires manual capture. The issuer still determines the maximum partial-capture count (lines 34–36 and 118). Both captures retain the Adyen acquisition, payment-method, MCC and issuer restrictions, asynchronous webhook confirmation before capture, irreversible fallback if the blob is omitted, Klarna’s asynchronous-only restrictions and scheme-specific expiry warnings (2026-09-15, lines 27–33, 64–87 and 109–199, 2026-12-27, lines 27–33, 67–90 and 112–202). The new setup text establishes neither a rollout date nor enablement for any particular account."
+  ]
+}

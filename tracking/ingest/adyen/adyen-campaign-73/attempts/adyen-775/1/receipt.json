@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-775",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Afterpay API-only integration\"\ntype: source\ndate_ingested: 2026-10-29\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/afterpaytouch/api-only\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/afterpaytouch/api-only/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/afterpaytouch/api-only/2026-09-15.md\"\ntags: [adyen, afterpay, api-only, redirect, capture, tokenization]\n---\n\n## Overview\n\nThe December 27 guide covers adding Afterpay to an existing API-only checkout with redirect handling. Add Afterpay in Customer Area. Merchants using the Management API must set afterpayTouch.supportEmail to a monitored customer support address. Placeholder, no-reply, internal and personal addresses are excluded. Contact Adyen Support to change it (lines 25–40).\n\n## Key takeaways\n\nFor /paymentMethods, use AU/AUD, NZ/NZD or CA/CAD. For purchases, submit afterpaytouch, shopper name, email, country, billing and delivery addresses, lineItems and a unique shopperReference of at least three characters. The separate reference identifies the order. RedirectShopper requires further action (lines 46–62, 366–408, 1860–1874).\n\nAccount settings determine automatic or manual capture. Capture within 13 days after authorization or Afterpay cancels the payment and refunds the first installment to the shopper. Test authorizations expire in one day. Merchants capturing manually must capture test payments within one day after authorization. Partial capture requires manual capture and cancels the remainder unless multiple partial captures are enabled. Cancel before capture or refund afterward (lines 1876–1906).\n\nRecurring and on-file tokenization requires shopper permission and is limited to Australia and New Zealand. Save storedPaymentMethodId with shopperReference from recurring.token.created. Later payments using the approved token bypass the Afterpay redirect and still require capture (lines 1944–1962, 3217–3256, 4019–4041).\n\n> [!info] Documentation changes\n> On 2026-09-15, the setup instructions required adding Afterpay in Customer Area and limited tokenization to Australia and New Zealand (lines 27–30). On 2026-12-27, both conditions remain, and merchants using the Management API must supply a real, monitored customer support address in afterpayTouch.supportEmail. Placeholder, no-reply, internal and personal addresses are excluded. Merchants cannot update the address themselves and must contact Adyen Support (lines 29–32). December expands the SDK examples and separates newer and earlier payment examples. Both curl payment examples still use Checkout API v68 (2026-09-15 lines 109–119, 173–176, 930–953, 1042–1068 and 2026-12-27 lines 382–394, 448–451, 1147–1157, 1211–1214, 2034–2037, 3296–3299). The capture rules are unchanged. Both guides specify 13 days after authorization generally, cancellation of the payment and refund of the first installment to the shopper if missed, one-day test authorization expiry and a one-day deadline after authorization for manual test capture (2026-09-15 lines 840–846 and 2026-12-27 lines 1878–1884). The expanded examples establish neither a mandatory SDK upgrade nor a longer Afterpay test window.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 [[adyen|Adyen]] guide adds Afterpay to an existing API-only online-payments integration. The merchant builds the form, collects shopper data, requests `afterpaytouch`, handles a redirect and captures payment. See [[adyen-online-payments]]. The captured API examples and sandbox instructions do not prove current merchant enablement, a completed redirect or successful settlement.\n\n### Key takeaways · 2026-09-15\n\n- Start with an existing API-only integration configured for `action.type: redirect`, and add Afterpay in Customer Area. The merchant form collects full name, email, billing and delivery addresses for Afterpay risk checks. The `/payments` table also marks shopper reference, country code and `lineItems` required; telephone number is optional. The AU/AUD TEST payment example uses Checkout API v68 and `paymentMethod.type: afterpaytouch`; a redirect action is shown, not final payment success.\n- `/paymentMethods` discovery table pairs AU/AUD, NZ/NZD and CA/CAD. Its AU/AUD TEST example uses Checkout API v71. These captured combinations describe method discovery requests, not current account availability or all supported markets. The sandbox setup lists AU, NZ, US and Canada as test account choices; US in that list is not a discovery-table country/currency pair.\n- Depending on account settings, capture follows authorisation automatically or manually. Shipping before capture calls for capture delay or manual capture; partial capture requires manual capture. Capture within 13 days, or Afterpay cancels and refunds the first installment charged at authorisation. TEST authorizations expire in one day. After one partial capture, the unclaimed amount is cancelled unless the account is enabled for multiple partial captures through Support; each capture then creates a new invoice. Cancel before capture and refund after capture.\n- Recurring and on-file tokenization is explicitly limited to Australia and New Zealand. With shopper permission, the initial payment or zero-value authorization redirects the shopper to approve storage; enable tokenization webhooks and save `storedPaymentMethodId` with `shopperReference` from `recurring.token.created` (response additional data is an optional route). The guide's illustrated later on-file request uses `shopperInteraction: ContAuth` and `recurringProcessingModel: CardOnFile` (raw lines 1042–1108), and says no Afterpay redirect because prior approval was given. This example does not establish `CardOnFile` as the model for every recurring subscription, extend tokenization to Canada or prove that all future payments authorize.\n- The discount section calls for a negative line-item amount, but its illustrative JSON has an empty currency and is not a complete validated payment request. Live acceptance requires a request for Afterpay in live Customer Area.\n\n### Detail locators · 2026-09-15\n\n- API-only/redirect prerequisites and method workflow: pinned raw lines 15–50. Discovery pairs and sample: lines 52–91. `/payments` fields, AU/AUD sample and redirect response: lines 93–171 and 822–836.\n- Capture, cancellation/refund and discount example: lines 838–904. AU/NZ tokenization and initial/later payment examples: lines 906–1130. Sandbox/live setup: lines 1132–1151.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — provider integration concept\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/afterpaytouch/api-only/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/afterpaytouch/api-only/2026-09-15|Afterpay API-only guide, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "If you use the Management API, set `afterpayTouch.supportEmail` to a real customer support email address that you monitor, not a placeholder, no-reply, internal, or personal address.",
+      "location": "line 31"
+    },
+    {
+      "text": "You cannot change the support email address yourself.",
+      "location": "line 32"
+    },
+    {
+      "text": "Afterpay cancels the payment and refunds the first installment to the shopper.",
+      "location": "line 1882"
+    },
+    {
+      "text": "For testing purposes, Afterpay authorisations expire in one day. When you use manual capture, you need to capture test Afterpay payments within one day after authorisation.",
+      "location": "line 1884"
+    },
+    {
+      "text": "In later payments for the same shopper, in your `/payments` request add the shopper's `storedPaymentMethodId`.",
+      "location": "line 3228"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-775-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-afterpaytouch-api-only]] — 2026-12-27 · The December 27, 2026 Afterpay API-only guide covers merchant setup, redirect checkout, capture and tokenization for Australia and New Zealand only.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, the setup instructions required adding Afterpay in Customer Area and limited tokenization to Australia and New Zealand (lines 27–30). On 2026-12-27, both conditions remain, and merchants using the Management API must supply a real, monitored customer support address in afterpayTouch.supportEmail. Placeholder, no-reply, internal and personal addresses are excluded. Merchants cannot update the address themselves and must contact Adyen Support (lines 29–32). December expands the SDK examples and separates newer and earlier payment examples. Both curl payment examples still use Checkout API v68 (2026-09-15 lines 109–119, 173–176, 930–953, 1042–1068 and 2026-12-27 lines 382–394, 448–451, 1147–1157, 1211–1214, 2034–2037, 3296–3299). The capture rules are unchanged. Both guides specify 13 days after authorization generally, cancellation of the payment and refund of the first installment to the shopper if missed, one-day test authorization expiry and a one-day deadline after authorization for manual test capture (2026-09-15 lines 840–846 and 2026-12-27 lines 1878–1884). The expanded examples establish neither a mandatory SDK upgrade nor a longer Afterpay test window."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/afterpaytouch/api-only/2026-12-27.md",
+  "raw_sha256": "beec7fd72696a221017cd1c692f67b4d495d8dcc898e752414d03db440772682",
+  "status": "candidate_ready"
+}

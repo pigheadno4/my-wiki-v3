@@ -13,7 +13,38 @@ Adyen payment terminals are physical in-person devices. This hub collects model-
 
 The 2026-09-15 V400m manual requires shipment and device tamper checks with immediate Adyen Support contact if they fail. Its initial sequence boards the terminal over temporary Wi-Fi before first docking/pairing because the base obtains software from the terminal and can become stuck if connected too early. For this V400m, a Successful PSP connection diagnostic reports connection to Adyen's platform at the time of that test. When used with a POS system, Successful Terminal API and Endpoints diagnostics report those checks at their test time. Those results do not prove continued connectivity, payment authorization or settlement. The manual's menu/software, cellular, battery and model details are a dated snapshot; confirm current model and account availability separately.
 
+## December 27, 2026 guide revisions
+
+**Choosing a terminal.** The December catalog adds Hong Kong, Japan, New Zealand, Singapore and the United Arab Emirates to the September S1F4Pro list. It separately lists the Bluetooth base station variant with Ethernet LAN access and docked power. These listings do not date a rollout. Contrary to the earlier wiki summary, the UX410 row lacks a country field on both dates, and Tap to Pay requires a mobile device. [[source-adyen-docs-point-of-sale-user-manuals]]
+
+> [!warning] AMS1 menu availability remains unresolved
+> The wiki finds two discrepancies across the September and December guides. Both AMS1 manuals list Apps under Admin & Settings and say opening it runs scheduled installations or removals. Both menu guides restrict Apps to S1U2 and S1E2L on software 1.103 or later. The generic Android table alone cannot establish AMS1 Apps availability. See [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]] and [[source-adyen-docs-point-of-sale-menu-access]].
+>
+> On both dates the model catalog lists AMS1 for Integrated use only and omits a printer from its features. The December general Android menu guide retains standalone options but requires a built-in printer. The wiki cannot infer printer absence or standalone AMS1 eligibility. [[source-adyen-docs-point-of-sale-user-manuals]] [[source-adyen-docs-point-of-sale-menu-access]]
+> The AMS1 manual now lists History and Totals under the Transactions passcode. September also described standalone New transaction options and specified a separate Refunds passcode for New transaction > Refund. The omission alone cannot establish a permissions or feature change. [[source-adyen-docs-point-of-sale-menu-access]] [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]]
+
+**Cloud connection tests.** For a failed WebSocket enablement check, September directed operators to Customer Area and December directs them to Adyen Support. The separate WebSocket connection check reports a cloud connection failure. Both captures allow failure marks to cascade. Contrary to the October 14 wiki summary, a failed connection mark alone cannot establish enablement or isolate the original fault. Local integrations may ignore the WebSocket results. The change in guidance does not establish a production permission change. [[source-adyen-docs-point-of-sale-pos-troubleshooting-connection-tests]]
+
+> [!warning] Contradiction
+> **V400c Plus.** September 15 recommended ordering the P630. December 27 recommends the S1F4Pro with Bluetooth base station. Both notices already said new V400c Plus orders were unavailable and that Adyen repairs existing units until April 2029. Neither dates the order cutoff or the change in recommendation. The October wiki called the dongle supplied. Both manuals describe connecting it without listing it among supplied components. [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]]
+>
+> **Menu access.** The October V400c Plus summary understated the passcode requirement. Both manuals require the Refunds passcode for standalone Refund and MOTO refund. Normal payment under Transactions uses a passcode, while the separate Payment button starts a normal payment without one. [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]]
+
+On the E280 the December Transactions table specifies the Transactions passcode for Totals and History. September did not specify their access. The M450 table lists that passcode for both entries on each date. The shorter December tables omit standalone controls without establishing removal or a change in permission. [[source-adyen-docs-point-of-sale-user-manuals-e280-user-manual]] [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]]
+
+> [!warning] Contradiction
+> **SFO1 wired LAN.** The wiki found a reversal in the connection order. September 15 connected the powered dongle to an unpowered terminal before attaching Ethernet. On December 27, start with the terminal uncabled, power the dongle with the supplied adapter, attach Ethernet and only then connect the dongle to the terminal. Leave the second port empty. At LAN shutdown disconnect the dongle from the terminal first and note which USB-C port it used. Use the same port and sequence at every subsequent LAN startup. Incorrect connection order or removing adapter power first can cause repeated restarts. If the terminal restarts unexpectedly or behaves erratically on LAN, check the cables, disconnect the dongle at the terminal first and reconnect in the prescribed order using that port. [[source-adyen-docs-point-of-sale-user-manuals-sfo1-user-manual]]
+>
+> **P630 airplane mode.** The October 14 wiki overstated the scope of the network changes. September’s steps named Wi-Fi, Bluetooth and cellular. The wiki found that December 27 still mentions cellular in the introduction but the steps only describe disabling Wi-Fi and Bluetooth and restoring their previous connections. The cellular result remains unresolved. These steps do not establish an Ethernet result. Both require Adyen Support to enable the feature. Use the Admin & Settings passcode to reach the toggle under Settings → Network. [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]]
+
+The separate Android terminal catalog lists the SFO1 with Android 13 and directs users to the live Customer Area to check regional availability. Listing alone does not confirm local availability. [[source-adyen-docs-point-of-sale-android-terminals]]
+
+> [!warning] Contradiction
+> The wiki found conflicting Apps instructions on both dates. The M450 and P630 manuals describe opening Settings → Apps with the Admin & Settings passcode to execute scheduled installations or removals. The general menu guide restricts Apps to S1U2 and S1E2L on software 1.103 or later. Availability for the other models remains unresolved. Check before relying on that menu. [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]] [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]] [[source-adyen-docs-point-of-sale-menu-access]]
+
 ## Sources
+
+- [[source-adyen-docs-point-of-sale-user-manuals-s1f4pro-with-bt-base]] — 2026-12-27 · Adyen’s S1F4Pro Bluetooth base station manual covers docked countertop Ethernet setup and Bluetooth pairing for mobile Ethernet access.
 
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx820-user-manual-troubleshooting-and-support-vx820]] — 2019-modified, 2026-09-15-captured historical VX820 non-Duet troubleshooting-first and Support escalation route, with merchant account, conditional transaction PSP reference and device serial; the separate eVo schedule ended VX820 transactions 29 March 2024, so this is not current service proof.
 
@@ -306,7 +337,7 @@ The 2026-09-15 V400m manual requires shipment and device tamper checks with imme
 - [[source-adyen-docs-point-of-sale-user-manuals-p400-plus-user-manual]] — P400 Plus physical-terminal manual (2026-09-15 snapshot) for dated order/repair notice, tamper inspection, safe dongle cabling, network/store boarding, diagnostics and version-qualified passcode menus.
 
 
-- [[source-adyen-docs-point-of-sale-pos-troubleshooting-connection-tests]] — 2026-09-15 terminal-run PSP, Terminal API and Endpoints connection-test guide for non-legacy physical terminals, including local/cloud applicability, diagnostic stages and escalation.
+- [[source-adyen-docs-point-of-sale-pos-troubleshooting-connection-tests]] — 2026-12-27 · Adyen’s 2026-12-27 guide explains on-device connection diagnostics for non-legacy standalone and POS-integrated Terminal API payment terminals.
 
 
 - [[source-adyen-docs-point-of-sale-user-manuals-m400-user-manual]] — M400 physical-terminal manual captured 2026-09-15 for discontinued/repair notice, tamper inspection, dongle and network setup, store boarding, point-in-time diagnostics, and protected menus.
@@ -315,31 +346,31 @@ The 2026-09-15 V400m manual requires shipment and device tamper checks with imme
 - [[source-adyen-docs-point-of-sale-user-manuals-s1u2-user-manual]] — S1U2 unattended Android physical-terminal manual (2020 last-modified; 2026-09-15 capture) for tamper inspection, store-first boarding, power/network, menus and support.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-sfo1-user-manual]] — SFO1 physical payment-terminal manual (2025-04-10 modified; 2026-09-15 capture) for combined customer display/payment device, tamper inspection, network/store boarding, diagnostics, protected menus and power/NFC care.
+- [[source-adyen-docs-point-of-sale-user-manuals-sfo1-user-manual]] — 2026-12-27 · The December 27, 2026 SFO1 payment terminal manual covers physical setup, network-specific power procedures and terminal boarding, while the separate Android terminal catalog covers Android version and model availability.
 
 
 - [[source-adyen-docs-point-of-sale-user-manuals-ux300-user-manual]] — UX300 three-device unattended terminal manual (2026-09-15 snapshot) for dated discontinuation/repair notice, store-before-boarding setup, cable and ARS safety, UX100 Admin controls and software update.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-e280-user-manual]] — e280 physical-terminal manual captured 2026-09-15 for discontinued ordering, tamper inspection, charging, Wi-Fi/store boarding, diagnostics, battery precautions and version-qualified menus.
+- [[source-adyen-docs-point-of-sale-user-manuals-e280-user-manual]] — 2026-12-27 · The December 27, 2026 Adyen e280 physical payment terminal manual covers Wi-Fi setup, store boarding, connection tests and version-specific menu access.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]] — P630 physical-terminal manual (2026-09-15 capture) for tamper inspection, interference clearance, store boarding, network/power, keypad menus, passcodes and local totals.
+- [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]] — 2026-12-27 · The December 27, 2026 P630 payment terminal manual covers physical setup, keypad access to on-device menus and default kiosk mode.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]] — M450 physical-terminal manual (2026-09-15 snapshot) for tamper checks, store confirmation, Ethernet/Wi-Fi and diagnostics, menu passcodes, power and 30.5 cm deactivator separation.
+- [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen M450 payment terminal manual covers physical setup, on-device menus and passcodes, and connection diagnostics.
 
 
 - [[source-adyen-docs-point-of-sale-user-manuals-ux410-user-manual]] — UX410 unattended two-unit contactless terminal manual (2026-09-15 snapshot) for installation, mandatory store assignment, LED boarding/error cues, tamper escalation and dated availability/repair notice.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]] — V400c Plus physical-terminal manual (2026-09-15 snapshot) for discontinued-model and repair notice, inspection, dongle cabling, store boarding, diagnostics, menu passcodes and totals.
+- [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen V400c Plus terminal manual covers discontinuation, setup and operation and recommends the S1F4Pro with Bluetooth base station as a replacement.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]] — AMS1 physical-terminal manual (2026-09-15 snapshot) for tamper inspection, first charge/store confirmation, network/eSIM caveat, battery/USB safety, protected menus, totals and remote support.
+- [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen AMS1 payment terminal manual covers physical setup, on-device menus and operating modes.
 
 
-- [[source-adyen-docs-point-of-sale-menu-access]] — Adyen Menus and passcodes guide (2026-09-15 snapshot) for protected terminal controls, passcode management, software-qualified Android and non-Android menus, and action effects.
+- [[source-adyen-docs-point-of-sale-menu-access]] — 2026-12-27 · Adyen’s 2026-12-27 Menus and passcodes guide covers terminal access controls for Android and Verifone Engage non-Android devices in Terminal API and standalone integrations.
 
 
 - [[source-adyen-docs-point-of-sale-classic-library-deprecation]] — Adyen Docs deprecation notice captured 2026-09-15 for dated eVo PCI/repair/transaction deadlines and example VOS replacement models.
@@ -351,7 +382,7 @@ The 2026-09-15 V400m manual requires shipment and device tamper checks with imme
 - [[source-adyen-docs-point-of-sale-managing-terminals-battery-management]] — 2026-09-15 Adyen battery-powered terminal guide for software-qualified sleep defaults, charge thresholds/monitoring, model-specific chargers and spares, network/app drain, and storage ranges.
 
 
-- [[source-adyen-docs-point-of-sale-user-manuals]] — Adyen physical-terminal manuals directory (2026-09-15 snapshot) with per-model use case, region, suitability, connectivity, feature and PCI labels plus dated ordering exceptions.
+- [[source-adyen-docs-point-of-sale-user-manuals]] — 2026-12-27 · Adyen’s 2026-12-27 physical payment terminal directory covers model selection and manual lookup, including separate S1F4Pro Android entries with and without a Bluetooth base station.
 
 
 - [[source-adyen-docs-point-of-sale-user-manuals-s1e4pro-user-manual]] — S1E4Pro manual captured 2026-09-15 for tamper inspection, on-device store confirmation, connectivity, charging/battery care, menu passcodes, kiosk/airplane modes and remote assistance.

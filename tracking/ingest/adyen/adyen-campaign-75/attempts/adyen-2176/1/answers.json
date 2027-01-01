@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for point-of-sale/card-acquisition actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires a Terminal API integration with payment terminals and setup to receive identifiers. The merchant POS cannot acquire payment details for QR code wallets or digit-based methods such as BLIK and MB WAY (lines 38–41). It sends a Service-class CardAcquisition request with a required, possibly empty CardAcquisitionTransaction object. TotalAmount is optional. For a subsequent payment, omit PaymentType or use Normal. The guide directs unreferenced refunds to separate guidance (lines 94–114). After the shopper presents an instrument, CARD_ACQ_COMPLETED in AdditionalResponse indicates acquisition success. The alias can identify the shopper but cannot make payments. Some details require enablement (lines 47–57, 181–213, 225–234). For payment, the POS sends a separate PaymentRequest with currency, final RequestedAmount and both POIData.POITransactionID values from the acquisition response in PaymentData.CardAcquisitionReference. The wiki finds that the Java sample substitutes a local ID and fresh timestamp, contrary to the table and JSON (lines 225, 273–299, 319–333, 347, 363–364, 375–379). Acquisition success alone establishes neither authorization nor capture (lines 54–57, 72–74, 408–431). If the shopper tapped for acquisition and the amount was absent or differs, a second tap is needed unless Support has enabled single tap (lines 63–68). To discard completed acquisition data, send EnableServiceRequest with TransactionAction set to AbortTransaction and check EnableServiceResponse.Response.Result for Success. A custom green check can accompany cancellation. Reusing the canceled reference fails (lines 444–465, 506–529, 547–574). Before a response while the card prompt is active, send AbortRequest with MerchantAbort and a MessageReference identifying the original CardAcquisition, SaleID and ServiceID. HTTP 200 with no body acknowledges the request. Verify that the prompt disappears and the original CardAcquisitionResponse reports Failure and Aborted (lines 578–601, 631–640).",
+    "owner": "[[source-adyen-docs-point-of-sale-card-acquisition]]",
+    "canonical_url": "https://docs.adyen.com/point-of-sale/card-acquisition",
+    "raw": [
+      "raw/adyen/docs/point-of-sale/card-acquisition/2026-12-27.md",
+      "raw/adyen/docs/point-of-sale/card-acquisition/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "The 2026-09-15 guide excluded QR code wallet details and one-time numeric code details (line 37). The 2026-12-27 guide excludes payment details for QR code wallets and digit-based payment methods, naming BLIK and MB WAY as examples (line 39). The wording does not establish a rollout date, earlier support for those methods or a prohibition on accepting them through other flows. Both guides require a terminal integration and identifier setup. Both limit the second-tap instruction to shoppers who tapped for acquisition when the amount was omitted or differs from the payment amount, with single tap available through Support. The 2026-10-13 wiki summary omitted the initial-tap condition (2026-09-15, lines 36–39, 61–66, and 2026-12-27, lines 38–41, 63–68). Both require the POS to use the acquisition response’s timestamp and transaction ID for a separate payment with the final amount. The wiki finds the Java example unreliable for both values in each capture (2026-09-15, lines 223, 294–297, 361–362, 373–377, and 2026-12-27, lines 225, 296–299, 363–364, 375–379). In both, successful EnableService cancellation after acquisition discards the terminal’s data and invalidates the reference. Before a response while the card prompt is active, the POS uses AbortRequest and verifies prompt removal plus Failure and Aborted in CardAcquisitionResponse. HTTP 200 alone does not establish cancellation (2026-09-15, lines 442–463, 545–576, 596–599, 629–638, and 2026-12-27, lines 444–465, 547–578, 598–601, 631–640).",
+    "owner": "[[source-adyen-docs-point-of-sale-card-acquisition]]",
+    "canonical_url": "https://docs.adyen.com/point-of-sale/card-acquisition",
+    "raw": [
+      "raw/adyen/docs/point-of-sale/card-acquisition/2026-12-27.md",
+      "raw/adyen/docs/point-of-sale/card-acquisition/2026-09-15.md"
+    ]
+  }
+]

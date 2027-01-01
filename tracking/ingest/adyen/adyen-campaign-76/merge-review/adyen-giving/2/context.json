@@ -1,0 +1,91 @@
+{
+  "prior": "---\ntitle: \"Adyen Giving\"\ntype: concept\ncategory: technology\ntags: [adyen, giving, donations, checkout]\n---\n\n## Overview\n\nAdyen Giving lets a shopper make a separate donation transaction using the payment method used for an original purchase. The captured Advanced-flow guide covers fixed-amount and round-up donations through either Web Components or a merchant-built API-only form.\n\n\n\n## In-person terminal route\n\nDuring an eligible in-store purchase, the terminal can offer a donation. The shopper can decline with `Not now`. Only if the shopper opts in does the terminal initiate a separate donation using the purchase payment method. One-step uses one card presentation for two transactions. Two-step requires a second presentation to donate. Adyen covers fees and settles the full donation directly to the nonprofit’s bank account. Check the merchant `DONATION` webhook for the outcome. An offline terminal declines the donation even when the purchase can proceed. See [[source-adyen-docs-point-of-sale-donate]] for model, payment method, nonprofit, region and currency requirements.\n\nA campaign manager selects an onboarded nonprofit, merchant accounts and stores in Customer Area. For changes to campaign details or status, September described terminal updates at the next maintenance call. December points to the usual terminal configuration process without a schedule. Online Giving has separate instructions. [[source-adyen-docs-point-of-sale-donate]]\n\n> [!warning] Correction to the October 13, 2026 wiki summary\n> The wiki comparison found a discrepancy in both captures. The earlier summary gave `RepeatedMessageResponse.PaymentReceipt` as a direct lookup for the two-step Terminal API donation receipt. Both guides use that shorthand in prose, but both transaction status examples show `RepeatedMessageResponse.RepeatedResponseMessageBody.PaymentResponse.PaymentReceipt`. See [[source-adyen-docs-point-of-sale-donate]] at September lines 344–350, 448 and 468–487 and December lines 346–352, 450 and 470–489.\n## Advanced-flow routes\n\nThe Web Components route presents the Giving Component after the original payment. The API-only route lets the merchant present a donation option before or after checkout, then sends the donation request after the original payment is authorized; a post-checkout request follows shopper confirmation. Both routes depend on supported payment methods, an active campaign, the documented Customer Area role and webhooks, and their stated minimum integration versions. The Adyen Giving merchant `DONATION` webhook provides the donation outcome; iDEAL delivery may take a day or more. The 2026-09-15 guide's Web Components sequence also points to Sessions-flow setup despite its Advanced-flow heading, so exact implementation steps require route-specific verification.\n\n## Sessions-flow routes\n\nThe 2026-09-15 Sessions guide covers Web Drop-in and Components on Web v6.36.0 or later with Checkout API v72 or later. After a successful original payment, an eligible shopper can be shown an active donation campaign; the UI handles the separate donation flow without donation-specific `/sessions` parameters. Optional `donation` configuration carries client callbacks, while the Adyen Giving merchant `DONATION` webhook provides the donation outcome. Components can place the donation form in a separate container by disabling `autoMount`; Drop-in manages its form in the Drop-in container. The separate Advanced-flow guide's Component sequence points into Sessions setup, so its explicit API steps should not be read as this Sessions route.\n\n## Web version boundary\n\nThe captured Advanced-flow guide lists Web Components v5.0.0 or later and describes a Giving Component. The separate Web v6 upgrade guide says that from v6 onward an Adyen Giving integration must use the Giving Campaign Manager Component. These statements overlap for v6, and the snapshots do not explain how the two Components relate. Treat the Advanced-flow Component steps as guide-scoped and verify the version-specific route before implementation. [[source-adyen-docs-online-payments-donations-integration-options-advanced-flow]] [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6]]\n\n## Campaign link rendering\n\nIn Web 6.50.0, Donation renders the nonprofit link only for a URL that parses with an HTTP or HTTPS scheme. The campaign information remains visible without a link if the URL is missing or invalid. This controls presentation, not campaign eligibility or donation outcome. [[source-github-adyen-web]]\n\n## December 27, 2026 guide revisions\n\nThe December 27 peak-season guide describes Adyen matching donations made through its platform in 2026. The revised guide retains coverage of fees and direct settlement of the full donation to the nonprofit. Keep the matching claim tied to 2026. [[source-adyen-docs-industries-peak-season-giving]]\n\n> [!warning] Contradiction\n> **Platforms terminal donations.** In both September and December the one-step flow puts card presentation before the donation prompt, while the API field description places it afterward. The illustrated two-step option combines round-up with one fixed amount. The separate round-up screen shows round-up alone. For `inPerson.donationType` set to `fixedAmountsRoundup`, the API table permits one or two fixed amounts. The illustration sets no maximum. The campaign list example shows 60,000 ms despite the field table’s 5–15 second range and 10-second default. The example alone cannot establish the supported timeout. [[source-adyen-docs-platforms-donations-create-manage-campaigns]]\n\n**Platforms account-holder campaigns.** The overview describes immediate online updates for campaign details and status changes. The management guide discusses timing for Customer Area changes saved to inactive or active campaigns. Neither API editing section specifies PATCH propagation time. September described terminal updates at the next maintenance call, usually overnight. December points to the ordinary terminal configuration process without a schedule. Neither a guaranteed overnight update nor a change in the actual delay follows from that revision. [[source-adyen-docs-platforms-donations]] [[source-adyen-docs-platforms-donations-create-manage-campaigns]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-api-explorer-checkout-latest-post-donations]] — 2026-09-15-captured Checkout API v72 test-server donation request/response reference for token or stored-method examples, conditional original-payment identity, donation status and nested payment result; merchant `DONATION` webhook remains the Giving outcome route.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 45,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-capture-request]] — 2019-modified SFTP Capture request `SL` schema for original-payment PSP reference and amount/exponent/currency, with optional airline-data route and outcome boundary (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 96,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-capture-request-capture-with-airline-data]] — SFTP Modification/Capture airline-data sub-line guide with conditional leg and passenger records and example-only capture reference context (webpage snapshot, 2026-09-15).",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 83,
+        "passage": "> **Checkout v72.** For integrations continuing to send enhanced scheme data, replace the old `additionalData` fields before upgrading. Submitting those fields in a v72 payment request causes a validation error. For automatic or delayed automatic capture, send `enhancedSchemeData` in `/sessions` for Sessions or `/payments` for Advanced. With manual capture, both flows use the capture request. [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-checkout-api-v72]] [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data]]",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 3130,
+        "passage": "- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-l2-l3]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Level 2/3 enhanced scheme data for eligible US Mastercard and Visa transactions through Checkout API Sessions, Advanced and manual capture requests.",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-capture.md",
+        "line": 14,
+        "passage": "A manual capture request identifies the authorization and the amount to capture. Its immediate `received` response is asynchronous acknowledgment, so webhook processing is required to determine the outcome. A single partial capture cancels the unclaimed amount; multiple partial captures retain the balance and require separate enablement.",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platform-components.md",
+        "line": 70,
+        "passage": "- [[source-adyen-docs-marketplaces-components-overview-after-payment-transactions-component]] — 2026-09-15 Marketplace-path Platform Experience Transactions Overview/Details guide for account-holder-scoped sessions, balance-account views, first-100 CSV export and role-gated refund requests; UI status is not final refund proof.",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-platforms.md",
+        "line": 46,
+        "passage": "> **December 27 pilot.** For refund requests without split instructions, Adyen first applies any applicable default refund logic configured for the balance platform. In its absence, Adyen uses the capture ratio only when refunding one full capture in full, including an overcapture. Otherwise Adyen debits the whole refund from the marketplace’s liable balance account, including for refunds of partial captures. Verify pilot enrollment. This guidance establishes no new support for separate authorization and capture. [[source-adyen-docs-marketplaces-multi-pay-in-refunds]]",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-payment-facilitators.md",
+        "line": 14,
+        "passage": "The guide covers Terminal API payment terminals and Mobile solutions, plus standalone terminals. A sub-merchant's store can hold `subMerchantData` through Management API. Standalone terminals must use this store route. Integrated terminals can use store configuration, per-request Terminal API fields, or both; request fields override store data when both are present. Request-supplied fields belong to Terminal API payment and referenced/unreferenced refund requests. Non-Terminal-API modifications use data from the initial payment. The source distinguishes store-configured `subMerchantData.id` (15-character maximum) from Terminal API `subMerchantId` (19-character maximum); details and requiredness stay in the source.",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-refunds.md",
+        "line": 17,
+        "passage": "> The September unreferenced refund tables left `reference` unmarked. All five December variants require the merchant’s refund reference. This is distinct from the original payment reference. On `REFUND_WITH_DATA`, `originalReference` identifies the unreferenced refund request and `pspReference` identifies its capture. [[source-adyen-docs-online-payments-refund]]",
+        "scope": [
+          "adyen-2604"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-surcharging.md",
+        "line": 26,
+        "passage": "The guide says surcharges cannot be applied to authorization adjustments or overcaptures, and the surcharge cannot exceed the amount disclosed at purchase. Capture and refund requests for a surcharged transaction use the full amount including the surcharge. Documentation and API examples do not prove current availability, merchant eligibility, production enablement, compliant configuration, or transaction success.",
+        "scope": [
+          "adyen-2604"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-api-explorer-checkout-latest-post-donations": "e97117b895c6504ee0077cd9e7a4dc4cf4a631bc8b3000c5db80aef93285cb2e"
+    },
+    "supplement_sha256": "e97117b895c6504ee0077cd9e7a4dc4cf4a631bc8b3000c5db80aef93285cb2e"
+  }
+}

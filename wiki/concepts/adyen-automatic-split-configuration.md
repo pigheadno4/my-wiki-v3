@@ -15,13 +15,36 @@ Adyen for Platforms can apply split logic automatically to transactions processe
 > The 2026-11-07 Management API description-PATCH response schema says `rules[].currency` must be a three-character ISO currency code, while its `200` example uses `ANY`. This response example does not settle accepted or returned currency values; the PATCH request itself changes only the profile description. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid]]
 
 
-All conditions of a rule must match. When several rules match, the documented priority is currency, payment method or variant, card usage type, card region, funding source, then shopper interaction; specificity breaks ties within a priority. A catch-all ANY rule is recommended because unmatched transactions otherwise default to the platform liable balance account. Payment, capture or refund request split instructions override the automatic split for that request. At capture, Adyen reevaluates the then-current profile and recalculates when the capture amount differs from the authorization. The source labels card usage type and in-person DCC markup allocation as pilots; those features are not generally available to every platform.
+All conditions must match. For automatic selection, the documented priority is currency, payment method or variant, card usage type, card region, funding source, then shopper interaction. Specificity breaks ties within a priority. Adyen recommends an all-ANY rule because when there are no applicable payment-request split instructions and no rule matches, transactions default to the liable account. [[source-adyen-docs-platforms-automatic-split-configuration]]
+
+> [!warning] Contradiction
+> **Rule hierarchy.** In both the September 15 and December 27 overviews, scenario 3 attributes a funding-source difference to payment-method specificity. Scenario 7 selects a commercial-card rule over a more currency-specific rule despite currency ranking first. These examples leave the actual tie-breaking outcome uncertain. [[source-adyen-docs-platforms-automatic-split-configuration]]
+
+Payment and refund split instructions override the profile for their respective requests. Chargeback logic supplied in the payment or capture request overrides the profile for chargebacks. [[source-adyen-docs-platforms-automatic-split-configuration]] [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]]
+
+> [!warning] Contradiction
+> **Profile selection at capture.** September described a check against the then-current profile, including intervening updates. December retains this general language but limits profile use at capture to cases where neither authorization nor capture included split instructions. Checking the profile does not establish that it was applied. When the matching automatic split applies, Adyen recalculates it if the captured amount differs from the authorized amount. [[source-adyen-docs-platforms-automatic-split-configuration]] [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]]
+
+**Refunds and chargebacks.** The December pilot allows the refund or disputed amount to be allocated in full to either account or according to the captured split ratio. Fees use separate account-allocation instructions. The ratio is unsupported for refunds and chargebacks of partial captures. When the store processes multiple partial captures, do not set `splitLogic.refund` to `deductAccordingToSplitRatio`. [[source-adyen-docs-platforms-automatic-split-configuration]] [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]]
+
+**Availability.** The September overview labeled card usage type a pilot and the creation guide labeled card region a pilot. The December omissions do not establish general availability. [[source-adyen-docs-platforms-automatic-split-configuration]] [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]]
+
+> [!warning] Contradiction
+> **Creating and linking profiles.** In both September and December the introductions allow Customer Area linking for users onboarded through Onboarding on invite, while the requirements and linking sections prescribe the Management API alone. The rule tables require `splitLogic.commission`, yet the standalone dynamic currency conversion (DCC) examples omit it. Those examples do not establish that a DCC-only rule will validate. [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]]
+
+The December management guide limits DCC markup splitting to in-person payments and still describes it as a pilot. A profile needs at least one remaining rule after a rule deletion. Deleting the whole profile is a separate operation. [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]]
 
 ## Evidence boundary
 
-These are provider configuration and booking rules in a 2026-09-15 snapshot. They do not prove that a profile is enabled or linked on an account, that a transaction was split, or that capture, settlement or payout completed. They do not establish the legal seller or merchant of record.
+These September 15 and December 27 guides describe configuration and booking rules. They do not prove that a profile is enabled or linked on an account, that a transaction was split, or that capture, settlement or payout completed. They do not establish the legal seller or merchant of record.
+
+## December 27, 2026 guide revisions
+
+**Pilot scope.** The December 27 guide covers a pilot unavailable to some platforms. At authorization, payment request split instructions take precedence over the store profile. Capture instructions take precedence. For explicit authorization splits, reuse them only if the amount stays the same. If the capture amount differs, both channel guides require fresh split instructions at capture. Omission books all funds to your liable balance account. See the December 27 [[source-adyen-docs-platforms-online-payments-split-transactions-split-payments-at-capture]] (line 49) and [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-payments-at-capture]] (line 48). If neither request supplies instructions and an automatic rule applies, Adyen recalculates the split amounts for the changed capture amount. [[source-adyen-docs-platforms-automatic-split-configuration]] (December 27, line 262). For balance platform defaults on refunds and chargebacks, contact Adyen Support for enablement. [[source-adyen-docs-platforms-how-adyen-applies-split-instructions]]
 
 ## Sources
+
+- [[source-adyen-docs-platforms-how-adyen-applies-split-instructions]] — 2026-12-27 · This Adyen for Platforms pilot guide explains how Adyen prioritizes split instructions for authorizations, captures, refunds and chargebacks.
 
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-splitconfigurations-splitconfigurationid-rules-ruleid-splitlogic-splitlogicid]] — 2026-11-07-captured Management API v3 TEST PATCH of one merchant split-configuration rule's split logic, including required commission, fee fallback and DCC pilot boundary.
 
@@ -68,14 +91,14 @@ These are provider configuration and booking rules in a 2026-09-15 snapshot. The
 > This create-rule reference's currency tables require a three-character ISO currency code, while its 200 example contains `"currency": "ANY"`. The snapshot does not settle request acceptance of `ANY`. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-splitconfigurations-splitconfigurationid]]
 
 
-- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]] — 2026-09-15 Management API guide to profile/rule retrieval, condition and split-logic edits, description updates, and deletions; records overwrite and capture-time effects.
+- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]] — 2026-12-27 · Adyen for Platforms Management API guide to viewing, updating and deleting merchant-account automatic split configuration profiles.
 
 
 - [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations]] — 2026-09-15 management hub for Customer Area/API profile-rule edits, API-only description/card-region changes and capture-time reevaluation with request override.
 
 
-- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-09-15 automatic-split behavior, hierarchy, request precedence, fallback, rounding, commission and capture-time reevaluation.
-- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-09-15 profile-creation, enablement, rule-field and store-association guide.
+- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide explains automatic split configuration for transactions processed through users’ stores and how Adyen selects applicable split instructions.
+- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers creating automatic split configuration profiles and linking them to users’ stores and balance accounts.
 
 - [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-customer-area]] — 2026-09-15 Customer Area profile/rule management guide for role-gated edits and deletion, Management API-only fields, at-least-one-rule limit, and capture-time effect on earlier authorizations.
 

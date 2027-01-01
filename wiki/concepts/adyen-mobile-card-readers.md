@@ -15,25 +15,35 @@ The dated NYC1 manual covers physical inspection, POS-app pairing, payment opera
 
 ## Related
 
+- [[adyen-mobile-pos]] — broader mobile POS integration, shared device security and transaction troubleshooting
 - [[adyen-terminal-management]] — fleet ordering, assignment and configuration
 - [[adyen-android-terminals]] — apps on Adyen Android payment terminals
 - [[adyen-standalone-terminals]] — transactions initiated directly on a standalone terminal
+
+## December 27, 2026 guide revisions
+
+> [!warning] Keep live readers away from test apps
+> September’s iOS guide required a test reader and separate app targets. December explicitly warns that connecting a live reader even once to an app using the test environment permanently prevents that reader from processing live payments. Clearly label test readers, reserve them for testing and connect live readers only to the live app, including during launch preparation. [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]]
+>
+> The Android checklist also requires separating test and live readers. December adds a batch check to the existing live penny tests. Penny-test one reader from each batch before distributing that batch to stores. [[source-adyen-docs-point-of-sale-mobile-android-checklists]]
+
+For iOS reader troubleshooting, follow the specific pairing, dock and firmware remedies. The earlier wiki summary combined distinct `SYSTEM_CHANGE` cases. Both iOS captures require reversing a date or time change and going online after a restart. The wiki flags the crossed-out internet indicator alongside instructions to connect for security checks. [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]]
 
 ## Sources
 
 - [[source-adyen-docs-point-of-sale-mobile-ios-understand]] — iOS NYC1 reader/dock operations guide (2026-09-15 snapshot) for US PIN model/SDK distinction, Bluetooth versus USB dock connection, and reader/dock firmware UI obligations.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — 2026-09-15 Android Mobile checklist route for test NYC1, live reader forecast/firmware alerts and optional dock adapter, version, connection-UI and update requirements.
+- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — 2026-12-27 · Adyen’s 2026-12-27 Android Mobile checklists cover testing and launching SDK-based Tap to Pay and NYC1 reader integrations or Tap to Pay through the Adyen Payments app.
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — iOS Mobile SDK error guide (2026-09-15 snapshot) with NYC1 connection, pairing, firmware and dock error routes; shared device-security and transaction cases remain at [[adyen-mobile-pos]].
+- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile SDK troubleshooting guide covers device security and Swift errors for Tap to Pay on iPhone and NYC1 card readers.
 
 
 - [[source-adyen-docs-point-of-sale-mobile-android-understand]] — Android Mobile solution comparison (2026-09-15 webpage snapshot) for NYC1 reader PIN model/SDK qualification, built-in versus custom reader/dock UI, and firmware operations; the broader solution map belongs to [[adyen-mobile-pos]].
 
 
-- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — iOS POS Mobile SDK card-reader integration guide (2026-09-15 snapshot): NYC1 pairing/dock, device firmware, Terminal API transaction and session setup; the broader mobile POS flow belongs under [[adyen-mobile-pos]].
+- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — 2026-12-27 · The 2026-12-27 Adyen POS Mobile SDK guide covers building an iOS Terminal API app for NYC1 card readers connected by Bluetooth or USB through a dock.
 
 
 - [[source-adyen-docs-point-of-sale-user-manuals-nyc1-with-dock]] — Adyen NYC1 reader and dock user guide captured 2026-09-15 for Android/iOS mobile POS app connection, charging, pairing, PIN and update limits, and tamper checks; this mobile reader is separate from an Android payment terminal.

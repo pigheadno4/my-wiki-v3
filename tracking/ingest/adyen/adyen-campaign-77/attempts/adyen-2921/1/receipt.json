@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2921",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen ManagementNotification latest: paymentMethod.created\"\ntype: source\ndate_ingested: 2026-10-31\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/api-explorer/ManagementNotification/latest/post/paymentMethod.created\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/api-explorer/ManagementNotification/latest/post/paymentMethod.created/2026-12-27.md\"\n  - \"adyen/api-explorer/ManagementNotification/latest/post/paymentMethod.created/2026-09-15.md\"\ntags: [adyen, webhooks, management, payment-methods]\n---\n\n## Overview\n\nThe 2026-12-27 ManagementNotification latest reference describes the incoming POST paymentMethod.created webhook when a request to add a payment method completes. Required data.status distinguishes success (method added), failure (request failed) and capabilityPending (receivePayments capability is not allowed). Adyen describes a success webhook as the last webhook for that payment method (lines 5–7, 21).\n\n## Key takeaways\n\nThe request table requires createdAt, data, environment (test or live) and the notification type. Within data it requires the resource id, merchantId, status and payment method variant type. For cartebancaire, the variant description points to cartesBancaires in the linked Management paymentMethodSettings response (2026-12-27, lines 11–26).\n\nOptional data.allowed and data.verificationStatus are returned only in webhooks containing your merchant account screening results. Adyen sets allowed to true after screening. Optional data.enabled is reliable only in webhooks containing those results. The test Visa success example omits all three fields, so success alone does not establish permission to receive payments, enablement or verification status (lines 16–17, 24, 28–44).\n\nThe receiver can accept the webhook with any HTTP 2xx code. The response table lists 200 Success and an optional notificationResponse string. Acknowledgement concerns delivery, while data.status reports the add-request outcome (lines 21, 45–53).\n\n> [!info] Documentation changes\n> On 2026-09-15, lines 16–17 and 24 described optional allowed, enabled and verificationStatus without specifying which webhooks contain or reliably report them. On 2026-12-27, lines 16–17 and 24 limit the return of allowed and verificationStatus and the reliability of enabled to webhooks containing your merchant account screening results. December line 21 adds that a success webhook is the last for that payment method. December line 23 adds the cartebancaire reference to cartesBancaires in the linked Management response. September lines 21 and 23 contained neither qualification. The 2026-10-31 wiki called data.reference merchant-supplied, but both captures describe it only as your optional reference for the payment method (2026-09-15 and 2026-12-27, line 20). Both captures retain the same event, field types, required markers, listed values, test example and 2xx acceptance instructions (lines 5–7, 11–26, 28–53 in each). The additions do not establish when runtime behavior changed.\n\n## Related\n\n- [[adyen]] · [[adyen-webhooks]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 snapshot of Adyen's ManagementNotification `latest` `paymentMethod.created` reference describes an incoming webhook after a request to add a payment method has completed. It is a notification contract, not the request to add a method or proof that the method can receive payments. [[adyen]] [[adyen-webhooks]]\n\n### Key takeaways · 2026-09-15\n\n- The required `data.status` reports the add-request outcome: `success` means the method was added; `failure` means the request failed; `capabilityPending` means the `receivePayments` capability is not allowed. Keep this request status separate from optional `data.enabled`, `data.allowed`, and `data.verificationStatus`. The reference says Adyen sets `allowed` to true after merchant-account screening.\n- Required identifiers include `data.id` for the payment-method resource and `data.merchantId` for the merchant account. `data.storeId` and merchant-supplied `data.reference` are optional. `data.type` is the payment-method variant; the outer `type` is the notification type.\n- The sample is for `environment: test` and `type: paymentMethod.created`, with `data.status: success`. It does not illustrate `allowed`, `enabled`, or `verificationStatus`, so sample success alone does not establish those states.\n- The response section says any `2xx` HTTP status code accepts the webhook. That response concerns receipt, not the add-request status or permission to receive payments.\n\n### Detail locators · 2026-09-15\n\n- Request body requiredness, statuses and identifiers: pinned raw lines 9–26. `createdAt` is the webhook creation timestamp; `environment` is `test` or `live`.\n- Example payload: pinned raw lines 28–44.\n- `200 Success` and optional `notificationResponse` response-body field: pinned raw lines 45–53. The page gives no delivery ordering, retry, deduplication, or signature rule.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-webhooks]]\n\n## Raw Sources\n\n- [[raw/adyen/api-explorer/ManagementNotification/latest/post/paymentMethod.created/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/api-explorer/ManagementNotification/latest/post/paymentMethod.created/2026-09-15|Adyen ManagementNotification paymentMethod.created reference (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "Indicates whether receiving payments is allowed.",
+      "location": "line 16"
+    },
+    {
+      "text": "Only reliable in webhooks that include the screening results for your merchant account.",
+      "location": "line 17"
+    },
+    {
+      "text": "A webhook with `status` **success** is the last webhook for that payment method.",
+      "location": "line 21"
+    },
+    {
+      "text": "For payment method variant **cartebancaire**, method-specific details are returned in the",
+      "location": "line 23"
+    },
+    {
+      "text": "Payment method status. Possible values:  - **valid**  - **pending**  - **invalid**  - **rejected**  Only returned in webhooks that include the screening results for your merchant account.",
+      "location": "line 24"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2921-route",
+        "target_path": "wiki/concepts/adyen-webhooks.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification latest POST paymentMethod.created reference describes the webhook reporting completion of a request to add a payment method.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, lines 16–17 and 24 described optional allowed, enabled and verificationStatus without specifying which webhooks contain or reliably report them. On 2026-12-27, lines 16–17 and 24 limit the return of allowed and verificationStatus and the reliability of enabled to webhooks containing your merchant account screening results. December line 21 adds that a success webhook is the last for that payment method. December line 23 adds the cartebancaire reference to cartesBancaires in the linked Management response. September lines 21 and 23 contained neither qualification. The 2026-10-31 wiki called data.reference merchant-supplied, but both captures describe it only as your optional reference for the payment method (2026-09-15 and 2026-12-27, line 20). Both captures retain the same event, field types, required markers, listed values, test example and 2xx acceptance instructions (lines 5–7, 11–26, 28–53 in each). The additions do not establish when runtime behavior changed."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/api-explorer/ManagementNotification/latest/post/paymentMethod.created/2026-12-27.md",
+  "raw_sha256": "1d529e130db1f5bf0c6734f9c035c6c94a270829839700fc360520fd9b9c12a0",
+  "status": "candidate_ready"
+}

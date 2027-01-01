@@ -1,0 +1,75 @@
+--- wiki/concepts/adyen-platforms.md
++++ wiki/concepts/adyen-platforms.md
+@@ -56,12 +56,26 @@
+ For scheduled custom payouts, every priority supplied at configuration must yield a valid route. At execution Adyen uses the first priority in the configured order that yields a valid route for the transfer amount. Both dated guides offer Customer Area or webhook tracking. The webhook route requires acknowledgement. [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]]
+ 
++> [!warning] Contradiction
++> The wiki found a change in the result lists for managed payout schedule and custom sweep execution GETs. November 2 included `skipped` alongside `succeeded` and `failed` in filters and results. December 27 lists only the latter two. The sweep success and failure webhook references likewise omit `skipped` from optional `data.result` after listing it on November 7. This does not establish runtime removal, rejection of older filters or retirement of a separate event. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id-executions]] [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]]
++>
++> The November wiki overstated the sweep webhook ID. Both versions of the success and failure references call `data.id` the resource ID without specifying an execution ID. Consult each event’s own payload. The sweep GET documents an optional transfer ID but gives no return-monitoring procedure. December’s Configuration API directory adds that GET even though its individual November reference already existed. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] [[source-adyen-api-explorer-balanceplatform-latest-overview]]
++
++**Other operations.** The September 15 overview distinguished live keys for Adyen for Platforms in Customer Area and Issuing in Balance Platform Customer Area. The earlier wiki obscured this distinction. The December overview links to test and live Customer Areas without detailing those product paths. It does not establish credential migration. [[source-adyen-api-explorer-balanceplatform-latest-overview]]
++
++For the balance account’s transaction rules, November 2 allowed `enforceSCA` only for authentication. December 27 also allows authorization. For a matching rule with this outcome the 3D Secure prompt and decline on failure or timeout remain. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transactionrules]]
++
++> [!warning] Contradiction
++> The October wiki treated the legal entity creation reference’s four described types as a closed list. Both September 15 and December 27 omit `unincorporatedPartnership` from that description yet document its conditional object and use it in examples. Neither establishes runtime acceptance or an enforced closed list. [[source-adyen-api-explorer-legalentity-latest-post-legalentities]]
++
++December 27 marks `balancePlatform.managedRisk.balance.block.released` deprecated and directs subscribers to Balance Webhooks v1 `balancePlatform.balanceAccount.balance.block.released`. September 15 had no deprecation notice. Neither date establishes retirement. [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]]
++
+ ## Sources
+ 
+ - [[source-adyen-docs-platforms-kyc-verification-codes-sub-errors]] — 2026-12-27 · Adyen for Platforms and Adyen Issuing KYC suberror reference for identifying verification causes and applicable remediating action codes.
+ 
+-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] — 2026-11-07-captured incoming failed sweep-execution webhook with optional execution IDs and reason fields; 2xx accepts delivery without proving recovery, transfer booking or bank receipt.
+-
+-
+-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] — 2026-11-07 Balance Platform incoming sweep-execution-succeeded event; optional execution and transfer IDs, with 2xx receiver acknowledgement distinct from bank receipt.
++- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform Webhooks latest reference describes POST balancePlatform.balanceAccountSweepExecution.failed, which Adyen sends when a balance-account sweep execution fails.
++
++
++- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] — 2026-12-27 · The 2026-12-27 Balance Platform webhooks latest reference documents POST balancePlatform.balanceAccountSweepExecution.succeeded, the notification Adyen sends to a webhook receiver when a sweep execution succeeds.
+ 
+ 
+@@ -183,5 +197,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] — 2026-11-02-captured Balance Platform API v2 TEST paginated GET of custom payout sweep execution results; optional transfer ID and succeeded result do not prove bank receipt.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balanceAccounts/{balanceAccountId}/sweeps/{sweepId}/executions for listing a balance account’s custom payout schedule executions.
+ 
+ 
+@@ -213,5 +227,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id-executions]] — 2026-11-02-captured Balance Platform API v2 TEST GET for managed payout schedule execution attempts on one balance account, with succeeded/failed/skipped results and optional transfer ID; readback does not prove bank receipt.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id-executions]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balanceAccounts/{balanceAccountId}/payoutSchedules/{id}/executions for retrieving attempts under one balance account’s managed payout schedule.
+ 
+ 
+@@ -231,5 +245,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET reference for one balance account's associated transaction-rule list; a read result does not prove rule execution or transfer/payment outcome.
++- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transactionrules]] — 2026-12-27 · The December 27, 2026 Balance Platform API v2 TEST reference documents GET /balanceAccounts/{id}/transactionRules for retrieving rules associated with one balance account.
+ 
+ 
+@@ -282,5 +296,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]] — 2026-09-15-captured Managed Risk webhook for release of previously blocked balance-account funds, with released amount and optional blocked-balance snapshots; receiver acceptance is distinct from payout or bank receipt.
++- [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]] — 2026-12-27 · The 2026-12-27 Managed Risk Webhooks latest reference marks Adyen’s blocked-funds release notification POST balancePlatform.managedRisk.balance.block.released as deprecated and directs subscribers to Balance Webhooks v1 balancePlatform.balanceAccount.balance.block.released.
+ 
+ 
+@@ -381,5 +395,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-legalentity-latest-post-legalentities]] — 2026-09-15-captured LEM API v4 TEST legal-entity creation contract with conditional type branches and separate capability verification; a 200/ID is not approval, and its top-level type enum conflicts with the unincorporated-partnership branch/example.
++- [[source-adyen-api-explorer-legalentity-latest-post-legalentities]] — 2026-12-27 · The December 27, 2026 Legal Entity Management API v4 TEST reference covers POST /legalEntities for creating a platform user's legal entity and interpreting capability verification results.
+ 
+ 
+@@ -429,5 +443,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-balanceplatform-latest-overview]] — 2026-09-15-captured Configuration API v2 overview for balance-platform resource routes, API-key authentication and TEST/LIVE base URLs; endpoint table is navigation, not operation schemas or execution proof.
++- [[source-adyen-api-explorer-balanceplatform-latest-overview]] — 2026-12-27 · The 2026-12-27 Configuration API v2 overview covers balance-platform authentication and resource routes, including GET /balanceAccounts/{balanceAccountId}/sweeps/{sweepId}/executions for viewing custom payout schedule executions.
+ 
+ 

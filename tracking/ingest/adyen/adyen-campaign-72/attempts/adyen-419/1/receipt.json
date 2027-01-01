@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-419",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Issuing: manage a raised dispute\"\ntype: source\ndate_ingested: 2026-10-20\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/issuing/raise-disputes/manage-disputes\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/issuing/raise-disputes/manage-disputes/2026-12-27.md\"\n  - \"adyen/docs/issuing/raise-disputes/manage-disputes/2026-09-15.md\"\ntags: [adyen, issuing, disputes, lifecycle, api]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen Issuing guide covers editing, submitting or closing a draft raised dispute through the Raise disputes API. It refers platforms to the parent guide for prerequisites and limitations, links to attachment instructions and identifies the Customer Area as a way to submit and track disputes without code changes (lines 21–27).\n\n## Key takeaways\n\nUse PATCH /disputes/{id} with the dispute ID and changed fields. A complete object is unnecessary (lines 31–33). The cancelledInfo table distinguishes returns, attempted returns and service cancellations, including guaranteed reservations (lines 35–80). For notAsDescribedInfo, evidenceOfNegotiationsWithMerchant is required when more than 120 days have passed since both receipt and transaction processing. If true, supply the first negotiation date (lines 107–129).\n\nDuplicate charges must match in amount. The table labels duplicateTransactionId a boolean but describes a transaction ID (lines 86–89). Fraud reportOnly defaults to false. True requests reporting without further chargeback or fee-reversal action (line 100). Wrong-location and late-delivery conditions govern non-delivery fields (lines 157–163).\n\nPATCH status to submitted or, if abandoning a draft, closed. Closure prevents editing, submission and reopening. On success, the response and balancePlatform.dispute.updated webhook show the changed status. Notify the cardholder in either case. The TEST close request and webhook show different dispute IDs (lines 171–257, especially 224 and 241).\n\n> [!info] Documentation changes\n> On 2026-09-15, the edit tables covered duplicate, fraud and notDelivered (lines 31–67). On 2026-12-27, the guide adds cancelled and notAsDescribed tables with conditional evidence requirements, adds a status row to duplicate and explicitly routes no-code submission and tracking to the Customer Area (lines 23, 35–90, 103–151, 264). The duplicate status row makes an existing draft transition explicit. Both captures retain partial PATCH, draft-only submission or irreversible closure, updated webhooks and cardholder notification (2026-09-15 lines 19–29, 69–155 and 2026-12-27 lines 21–33, 171–257). Both retain the ambiguous duplicate ID type and mismatched close example IDs (2026-09-15 lines 36, 122, 139 and 2026-12-27 lines 87, 224, 241). The added documentation does not establish a launch date or expanded account eligibility.\n\n## Related\n\n- [[adyen]] · [[adyen-issuing]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 Issuing guide covers managing a **draft** raised dispute through the Balance Platform Transfers API: edit its information, add supporting attachments through a linked procedure, or change its status to **submitted** or **closed**. It defers general requirements and limitations to the parent Raise disputes guide. A returned status and updated webhook show a lifecycle change; this page does not establish a chargeback win or returned funds.\n\n### Key takeaways · 2026-09-15\n\n- For a draft, `PATCH /disputes/{id}` with changed fields; the whole dispute object need not be sent. The page groups patchable information under `duplicateInfo`, `fraudInfo` and `notDeliveredInfo`. It describes fraud `reportOnly=true` as a report with no further chargeback or fee-reversal action, default false. Conditional non-delivery fields include `agreedDeliveryLocation` when the delivery location was wrong and `didCardholderReturn` when delivery was late. Use the field tables for the remaining type-specific details.\n- Set `status=submitted` by PATCH to submit a draft. A successful response includes the updated dispute object, and Adyen sends `balancePlatform.dispute.updated` with the submitted status. The example uses a TEST endpoint; submission does not itself show the card scheme's final decision.\n- Only a draft can be closed when the platform no longer intends to submit it. Set `status=closed` by PATCH; after closure, it cannot be edited, submitted or reopened. A successful response and `balancePlatform.dispute.updated` show closed status, and the guide instructs the platform to notify the cardholder.\n- The duplicate-info PATCH table calls `duplicateTransactionId` a boolean even while describing it as a transaction ID; the sibling duplicate-creation field table calls it a string. The close example sends one dispute ID in the PATCH path but shows a different ID in its webhook. Treat these samples as illustrations, not proof of a valid field type or correlated record.\n\n### Detail locators · 2026-09-15\n\n- `## Requirements`, `## Edit dispute information`: parent prerequisite link, draft-only scope, partial PATCH and type-specific field tables.\n- `### Tab: duplicate`, `### Tab: fraud`, `### Tab: notDelivered`: type fields and conditional values; note the duplicate-ID type inconsistency.\n- `## Submit a dispute`: `status=submitted` PATCH, TEST example and updated webhook.\n- `## Close a dispute`: draft-only close, no reopening, PATCH and mismatched example IDs.\n\n### Related · 2026-09-15\n\n- [[adyen-issuing]] — main Issuing concept.\n- [[adyen]] — provider context.\n- [[source-adyen-docs-issuing-raise-disputes-duplicate]] — duplicate-creation field table for the transaction-ID type conflict.\n\n### Related raw API references · 2026-09-15\n\n- [[raw/adyen/docs/issuing/raise-disputes/2026-09-15|Raise disputes]] — parent guide for general requirements and lifecycle; navigation only for this entry.\n\n## Raw Sources\n\n- [[raw/adyen/docs/issuing/raise-disputes/manage-disputes/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/issuing/raise-disputes/manage-disputes/2026-09-15|Manage disputes guide (fetched 2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "To submit a dispute and follow its status without a code change",
+      "location": "line 23"
+    },
+    {
+      "text": "You do not have to provide the complete dispute object in your PATCH request.",
+      "location": "line 33"
+    },
+    {
+      "text": "The certification code for the guaranteed reservation.",
+      "location": "line 42"
+    },
+    {
+      "text": "Required if more than 120 days have passed since both `dateReceived`, and the transaction processing date.",
+      "location": "line 128"
+    },
+    {
+      "text": "After you close a dispute, you cannot edit, submit, or reopen that dispute.",
+      "location": "line 217"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-419-route",
+        "target_path": "wiki/concepts/adyen-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-issuing-raise-disputes-manage-disputes]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Raise disputes API guide covers editing, submitting and permanently closing draft raised disputes.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, the edit tables covered duplicate, fraud and notDelivered (lines 31–67). On 2026-12-27, the guide adds cancelled and notAsDescribed tables with conditional evidence requirements, adds a status row to duplicate and explicitly routes no-code submission and tracking to the Customer Area (lines 23, 35–90, 103–151, 264). The duplicate status row makes an existing draft transition explicit. Both captures retain partial PATCH, draft-only submission or irreversible closure, updated webhooks and cardholder notification (2026-09-15 lines 19–29, 69–155 and 2026-12-27 lines 21–33, 171–257). Both retain the ambiguous duplicate ID type and mismatched close example IDs (2026-09-15 lines 36, 122, 139 and 2026-12-27 lines 87, 224, 241). The added documentation does not establish a launch date or expanded account eligibility."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/issuing/raise-disputes/manage-disputes/2026-12-27.md",
+  "raw_sha256": "8ce5d47cf2b9a1afac332d904f0f2d78c119b82dd8f231a2ea11c668b54e07a1",
+  "status": "candidate_ready"
+}

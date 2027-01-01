@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for business-accounts/sca-for-funds-transfers actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires SCA for EEA or UK users transferring funds. The platform needs an Adyen for Platforms integration supporting business accounts, an API credential with the TransferService Webservice Initiate role, the Authentication SDK and a registered user device. Check eligibility before initiation. If the browser does not support SCA, the client-side web SDK method scaWebauthn.checkAvailability() throws SCA_UNAVAILABLE. On success, the method returns sdkOutput, which the client sends to the server (2026-12-27 lines 21–46, 110–132).\n\nAuthenticate the initiator through POST /transfers with realm Transfer, or create transfers with review.numberOfApprovalsRequired and review.scaOnApproval=true and use their returned IDs for POST /transfers/approve with realm ApproveTransfers. A reviewer can authenticate multiple transfers with status received and reason pendingApproval together (2026-12-27 lines 134–157, 678–694, 1207–1218). Send availability sdkOutput as WWW-Authenticate auth-param1, pass the 401 challenge’s auth-param1 to the SDK as sdkInput, and show the amount and payee. A push notification is recommended. Complete authentication and finalisation within 10 minutes after initiation by repeating the challenged request with authenticated sdkOutput and matching body values (2026-12-27 lines 625–676, 1418–1521, 1536–1549, 2054–2061).\n\nFor initiation, HTTP 2XX confirms authentication and request receipt, and an authorised balancePlatform.transfer.updated webhook confirms authorisation. Approval calls for HTTP 200 with an authorised status header and an authorised balancePlatform.transfer.updated webhook. Neither route proves settlement or bank receipt (2026-12-27 lines 2014–2048, 2261–2263).",
+    "owner": "[[source-adyen-docs-business-accounts-sca-for-funds-transfers]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/sca-for-funds-transfers",
+    "raw": [
+      "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "The 2026-12-27 guide adds the UK to the EEA scope and explicitly requires an Adyen for Platforms integration supporting business accounts. It retains the API role, SDK and device prerequisites (2026-09-15 lines 19–31, 2026-12-27 lines 21–33). For final POST /transfers after initiator authentication, September specified an authorised response header. December specifies HTTP 2XX for authentication and request receipt, then an authorised balancePlatform.transfer.updated webhook for authorisation. Both example bodies show status received and reason pending (2026-09-15 lines 1872–1904, 2026-12-27 lines 2014–2048).\n\nApplying the new 2XX check alone to reviewer approval would be unsafe. Both versions require HTTP 200 with an authorised status header and the authorised webhook for that route (2026-09-15 lines 2117–2119, 2026-12-27 lines 2261–2263). Reviewer batching, the 10-minute window and amount and payee display remain unchanged (2026-09-15 lines 129–136, 1353–1358, 2026-12-27 lines 134–141, 1450–1455). Neither version supports changing the challenged body based on inconsistent category and counterparty examples (2026-09-15 lines 149–152, 1441–1475, 2026-12-27 lines 154–157, 1538–1572). The revised wording establishes neither a UK launch date nor successful settlement.",
+    "owner": "[[source-adyen-docs-business-accounts-sca-for-funds-transfers]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/sca-for-funds-transfers",
+    "raw": [
+      "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-09-15.md"
+    ]
+  }
+]

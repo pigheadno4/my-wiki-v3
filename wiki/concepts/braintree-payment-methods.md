@@ -15,7 +15,10 @@ Availability is not uniform across the listed methods. The page qualifies method
 
 Card scope also varies by account and use case: the page distinguishes US from most international default card-brand bundles, treats major-brand online debit as credit because PINs cannot be accepted online, allows dual-branded routing only on a network supported in the merchant's region, and requires an appropriate MCC for special-use cards. Use the source and its raw detail locators to select the applicable qualification before following a dedicated integration route. [[source-braintree-get-started-payment-methods]]
 
-> [!warning] Contradiction
+> [!warning] Dated guidance on Visa Click to Pay
+> The limited-release language in the getting-started article belongs to the September 16 snapshot. See [[source-braintree-payment-methods-secure-remote-commerce]] for the December 26 notice about the January 20, 2026 end of support and the Hosted Fields route.
+
+> [!warning] Contradiction in the September 16 article
 > The page's opening note equates Visa Click to Pay with Secure Remote Commerce and gives a January 20, 2026 end-of-support date, while its final section calls Secure Remote Commerce a current limited release for eligible merchants. The snapshot does not resolve the conflict; use the source and raw locators rather than inferring current support.
 
 ## Venmo on Braintree Web 4.0.0-alpha.0
@@ -23,6 +26,12 @@ Card scope also varies by account and use case: the page distinguishes US from m
 This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodUsage: "single_use"` or `"multi_use"`. Single-use creation requires a nonempty `totalAmount` string; this is not currency or amount validation. Mobile/web-login and desktop QR do not build identical requests: the retained QR context sends usage and address options without the same amount field. Do not promise the same display. Multi-use expresses intent to save; a nonce alone does not prove a saved method or a recurring charge. This is Braintree Web evidence, not native PayPal SDK support. [[braintree-web-sdk]] [[source-github-braintree-web]]
 
 ## Sources
+
+- [[source-braintree-docs-guides-ach-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 ACH Direct Debit guide for eligible merchants outside Drop-in UI, covering required checkout mandates, client tokenization and server-side vaulting and verification before charging
+- [[source-braintree-docs-guides-google-pay-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 custom Google Pay web integration covering the SDK 3.40.0 minimum for Google Pay v2, HTTPS and merchant ID requirements, browser readiness and nonce handoff to the server
+- [[source-braintree-docs-guides-local-payment-methods-client-side-custom-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 custom local payment checkout, required webhooks and mobile app fallback, redirects from 3.111.0 and iframe redirects from 3.115.0 with domain registration in both sandbox and production
+- [[source-braintree-docs-guides-unionpay-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 guide to the deprecated UnionPay integration, credit card processing through Discover, customer network choice and enrollment before tokenization with or without Hosted Fields
+- [[source-braintree-docs-guides-venmo-client-side-javascript-v3]] - 2026-12-26 · Braintree Venmo JavaScript v3 custom checkout guide covering mobile return limitations, desktop flows from 3.88.4, multi-site profile selection, single-use vaulting restrictions and 3.96.1 requirements for address collection and purchase amounts, with `totalAmount` optional for vaulting alone
 
 - [[source-braintree-docs-guides-samsung-pay-configuration]] - 2026-09-16 unversioned Braintree Configuration route whose retained body supplies no configuration procedure; it deprecates Samsung Pay and the guide and redirects to distinct Pay Later offers documentation, without establishing technical equivalence, migration steps, exact SDK/platform/environment behavior, current availability, merchant eligibility or payment execution
 
@@ -163,7 +172,7 @@ This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodU
 
 - [[source-braintree-docs-guides-sepa-direct-debit-client-side-android-v5]] - 2026-09-16 Android v5-routed Braintree website client guide for SEPA payment-authorization launch and app-return handling, one-off mandate request example, and nonce tokenization for a separate server transaction; preserves eligible-merchant, Android v4.13+, custom-integration, Drop-in exclusion, account-enablement and execution-evidence boundaries
 
-- [[source-braintree-docs-guides-sepa-direct-debit-client-side-ios-v7]] - 2026-09-16 iOS v7-routed Braintree website client guide for required SEPA customer and bank inputs, mandate display and payment-method tokenization with nonce handoff to the merchant server; preserves eligible-merchant, iOS v5.11+ SDK-family, custom-integration, Drop-in, account-enablement and client/server scope boundaries
+- [[source-braintree-docs-guides-sepa-direct-debit-client-side-ios-v7]] - 2026-12-26 · Braintree SEPA Direct Debit iOS v7 client guide for eligible merchants using custom integrations (iOS v5.11+), mandate display, tokenization and CocoaPods migration
 
 - [[source-braintree-docs-guides-ach-overview]] - 2026-09-16 unversioned Braintree website overview of ACH Direct Debit identity and its tokenizing, vaulting, verifying and transacting lifecycle, with eligible-merchant, custom-JavaScript-v3 and Drop-in exclusion qualifications; the snapshot lists four verification options but is not current availability, enablement, exact SDK behavior or payment-execution proof
 
@@ -237,7 +246,7 @@ This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodU
 - [[source-braintree-local-payment-methods-boleto-bancario]] - unversioned Boleto Bancário developer guide for method-specific pilot applicability and non-instant lifecycle retrieval
 - [[source-braintree-local-payment-methods-multibanco]] - collected Multibanco route for limited-release merchant and Portugal-buyer applicability, voucher-based ATM or online-banking payment, linked-PayPal setup, seven-day non-instant no-capture lifecycle, server-side GraphQL routing and required outcome webhooks
 - [[source-braintree-local-payment-methods-trustly]] - collected Trustly route for direct bank-account initiation, method-specific `EUR`/`DKK`/`GBP`/`NOK`/`SEK` applicability, non-instant post-settlement transaction association, server-side GraphQL, required success/expiry webhooks and sandbox-only timing, preserving unresolved family-guide conflicts over blanket euro presentment and customer-confirmation funding
-- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - iOS v7 custom-client document route with method-specific request and initiation locators, preserving the unresolved umbrella-versus-method currency conflict and bounded webhook-versus-Payment-Context-GraphQL tension
+- [[source-braintree-local-payment-methods-client-side-custom-ios-v7]] - 2026-12-26 · iOS v7 custom Local Payment Methods requests, Swift sample defect, webhook requirement and CocoaPods migration
 - [[source-braintree-local-payment-methods-server-side-node]] - Node.js server-side Local Payment Methods guide for client-return and webhook-delivered nonce paths, one-time Transaction Sale submission, duplicate-sale rejection, and no-return refund and reversal boundaries
 - [[source-braintree-local-payment-methods-mbway]] - collected MB WAY guide for limited-release applicability, JavaScript-client and server-side SDK scope, and the payment-ID-to-webhook nonce handoff without inferring settlement, funding or instant completion
 - [[source-braintree-local-payment-methods-client-side-custom-android-v5]] - Android v5 custom client-side Local Payment Methods guide for merchant-owned UI, request/return handling and nonce handoff to separate server responsibilities, with unresolved client-page webhook versus server-page Payment Context API alternative wording
@@ -246,7 +255,7 @@ This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodU
 - [[source-braintree-local-payment-methods-bancomatpay]] - collected BANCOMAT Pay guide for limited-release applicability, JavaScript-client and server-side SDK scope, and the payment-ID-to-webhook single-use-token handoff without inferring settlement, funding or instant completion
 - [[source-braintree-credit-cards-server-side-node]] - collected Node.js-routed website guide for server-side card transaction and pre-Vault verification routes, with snapshot, package-version and execution-evidence boundaries
 - [[source-braintree-credit-cards-client-side-ios-v7]] - website iOS v7 Card Fields guide for client-side card collection and tokenization, merchant-owned submission, server nonce handoff and sandbox testing
-- [[source-braintree-credit-cards-client-side-android-v5]] - Android v5 website guide to Card Fields card-data collection and tokenization, merchant-owned surrounding checkout controls, authorization prerequisites and nonce return for server processing
+- [[source-braintree-credit-cards-client-side-android-v5]] - 2026-12-26 · Android v5 Card Fields for XML views and Jetpack Compose, the guide’s `ui-components` 5.29.0+ requirement and nonce handoff
 - [[source-braintree-credit-cards-overview]] - unversioned website overview of the Card Fields card-entry description, client-token prerequisite and nonce handoff, with platform/version selection routed to the retained JavaScript v3 boundary
 - [[source-braintree-credit-cards-configuration]] - collected credit-card configuration snapshot for the default setup posture, qualified Amex exception, and separate card-verification and AVS/CVV protection routes
 - [[source-braintree-paypal-messaging-javascript-v3]] - Braintree Pay Later Messaging route preserving the captured native iOS/Android eligibility, Drop-in exclusion and promotional-content restrictions while flagging the absence of JavaScript v3 setup content
@@ -267,7 +276,7 @@ This pinned preview, not the stable `3.148.0` baseline, requires `paymentMethodU
 
 - [[source-braintree-payment-methods-paypal-credit]] - deprecated PayPal Credit guide covering the legacy reusable credit-line identity, US/UK currency and regulatory qualifications, customer credit approval, named financing options and existing-PayPal-setup boundary, with a separate Pay Later offers redirect
 
-- [[source-braintree-payment-methods-secure-remote-commerce]] - SRC/Click to Pay identity, limited-release merchant and SDK prerequisites, credit-card-like processing routes, and the guide's unresolved January 2026 end-of-support versus current-tense availability conflict
+- [[source-braintree-payment-methods-secure-remote-commerce]] - 2026-12-26 · Visa Click to Pay (SRC) end of support, transaction error and decline risk, and JavaScript v4 Hosted Fields guidance for card payments
 
 - [[source-braintree-payment-methods-google-pay]] - dedicated Google Pay route for Android and web setup, merchant-versus-customer availability, card-or-account distinctions, method-specific fraud-tool and vaulting boundaries, and Google production approval
 

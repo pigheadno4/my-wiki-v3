@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1052",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"Adyen Clearpay Android Drop-in\"\ntype: source\ndate_ingested: 2026-10-29\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/clearpay/android-drop-in\"\ndate_updated: 2026-12-27\nraw_files:\n  - \"adyen/docs/payment-methods/clearpay/android-drop-in/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/clearpay/android-drop-in/2026-09-15.md\"\ntags: [adyen, clearpay, android, drop-in, buy-now-pay-later, online-payments]\n---\n\n## Overview\n\nAdyen’s December 27 guide adds Clearpay to existing Android Drop-in integrations. Both flows require adding Clearpay in Customer Area. Sessions requires Checkout API v68 or later. Advanced requires redirect handling. Neither needs extra Clearpay configuration (lines 17–36, 780–784, 879–893).\n\n## Key takeaways\n\nPOST /sessions and POST /payments require shopper name, email, a unique shopper reference of at least three characters, country, billing and delivery addresses, and line items. December adds server library examples. Advanced examples set paymentMethod.type to clearpay, absent from the additional fields table. RedirectShopper indicates an intermediate action (lines 40–778, 897–1691).\n\nMerchant account configuration determines automatic or manual capture. The shopper pays the first installment at authorization. If capture does not occur within 13 days, before the second installment, Clearpay cancels the payment and refunds the first installment. Partial capture requires manual capture. The remainder is automatically cancelled unless multiple partial captures are enabled through Support, with a new invoice per capture. Cancel before capture or refund afterward (lines 788–820, 1695–1725).\n\nDiscounts require a negative amount. The example contains incomplete JSON. Testing requires the regional Clearpay sandbox and a test shopper account. Live acceptance requires a request in the live Customer Area (lines 824–877, 1727–1778).\n\n> [!warning] Contradiction\n> On 2026-09-15, both Android Drop-in Sessions and Advanced specified one-day Clearpay test authorization expiry and required merchants using manual capture to capture test payments within one day after authorization (lines 130 and 336). On 2026-12-27, both specify 13 days for test authorization expiry and manual test capture after authorization (lines 796 and 1703). The general 13-day capture deadline appears in both captures (2026-09-15 lines 126–128 and 332–334, 2026-12-27 lines 792–794 and 1699–1701). The revised test guidance establishes neither a change to the live deadline nor an operational effective date.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis captured [[adyen]] guide adds Clearpay to an **existing Android Drop-in** integration, with separate Sessions and Advanced server-side flow instructions. It describes shopper and order request fields, a redirect action, capture/partial-capture behavior, cancellation versus refund, discounts, and test/live setup. The GB/GBP payloads illustrate requests and do not prove merchant enablement or a completed payment. [[adyen-online-payments]]\n\n### Key takeaways · 2026-09-15\n\n- **Flow prerequisites:** Sessions requires an existing Android Drop-in Sessions integration with Checkout API v68 or later and Clearpay added in Customer Area. Advanced requires an existing Android Drop-in Advanced integration, handling `action.type: redirect`, and Clearpay added in Customer Area. Its requirements table does not restate the Sessions API minimum (raw lines 25–34, 213–221).\n- **Fields and configuration:** Both flow tables mark `shopperName`, `shopperEmail`, `shopperReference` (minimum three characters), `countryCode`, `billingAddress`, `deliveryAddress` and `lineItems` required; `telephoneNumber` appears if provided. Both sections say no additional Clearpay Drop-in configuration is needed. The Advanced table omits `paymentMethod`, but its `/payments` example includes `paymentMethod.type: clearpay`; preserve this table/example distinction (raw lines 38–51, 114–118, 225–256).\n- **Redirect boundary:** The Advanced response example has `resultCode: RedirectShopper` and `action.type: redirect`. That is an intermediate shopper action, not proof of authorization, capture or settlement (raw lines 310–324).\n- **Capture and partial capture:** Capture can be automatic or manual depending on account configuration, and partial capture requires manual capture. Clearpay must be captured within 13 days after authorization; the guide says the first installment is charged during authorization, and an uncaptured payment past that window is cancelled with the first installment refunded. Test authorizations expire in one day. An unclaimed remainder after partial capture is normally cancelled unless the account has multiple partial captures enabled through Support; this mode creates a new invoice per capture (raw lines 122–141; repeated at 328–347).\n- **Cancellation, refund and discounts:** An uncaptured payment can be cancelled; returning funds after capture uses refund. Full or partial refund requests specify `amount.value` and can include `lineItems`. The discount prose instructs a negative amount added to original price, and its “1 GBP on Item #2” illustration uses a negative line item. The shown payload contains `...` and lacks a comma between item objects, so it is illustrative and not copy-ready JSON (raw lines 143–192; repeated at 349–394).\n- **Sandbox/live gates:** Testing requires Clearpay's sandbox and a test shopper account; the page says sandbox environments/details vary by country or region and Adyen appears as sandbox merchant name. It says a request for Clearpay in live Customer Area is needed before live acceptance (raw lines 194–211; repeated at 396–411).\n\n### Detail locators · 2026-09-15\n\n- Identity, Sessions prerequisites and request field table: pinned raw lines 15–51.\n- Sessions example, no-extra-configuration and lifecycle/test sections: pinned raw lines 53–211.\n- Advanced prerequisites, field table/example and redirect response: pinned raw lines 213–324.\n- Advanced capture, refund/cancel, discount and test/live sections: pinned raw lines 326–411.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — online payment architecture and method routes.\n- [[source-adyen-docs-payment-methods-clearpay]] — Clearpay regional/method overview.\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/clearpay/android-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/clearpay/android-drop-in/2026-09-15|Clearpay Android Drop-in, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "To partially capture a payment, you also need to use manual capture.",
+      "location": "line 790"
+    },
+    {
+      "text": "If the payment is not captured within 13 days, before the second installment, Clearpay cancels the payment and refunds the first installment to the shopper.",
+      "location": "line 794"
+    },
+    {
+      "text": "In the test environment, Clearpay authorizations expire in 13 days.",
+      "location": "line 796"
+    },
+    {
+      "text": "When you use manual capture, you must capture test Clearpay payments within 13 days after authorization.",
+      "location": "line 1703"
+    },
+    {
+      "text": "When your account is enabled for *multiple* partial captures, the unclaimed amount after an initial capture is not automatically cancelled.",
+      "location": "line 1712"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1052-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-clearpay-android-drop-in]] — 2026-12-27 · The 2026-12-27 Clearpay Android Drop-in guide covers Sessions and Advanced flows and specifies a 13-day test authorization window, with capture required within 13 days after authorization when merchants use manual capture.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, both Android Drop-in Sessions and Advanced specified one-day Clearpay test authorization expiry and required merchants using manual capture to capture test payments within one day after authorization (lines 130 and 336). On 2026-12-27, both specify 13 days for test authorization expiry and manual test capture after authorization (lines 796 and 1703). The general 13-day capture deadline appears in both captures (2026-09-15 lines 126–128 and 332–334, 2026-12-27 lines 792–794 and 1699–1701). The revised test guidance establishes neither a change to the live deadline nor an operational effective date."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/clearpay/android-drop-in/2026-12-27.md",
+  "raw_sha256": "0c10d7f52298550160ca163e181fefe73fda7939e41d4b54d48755d993eda35b",
+  "status": "candidate_ready"
+}

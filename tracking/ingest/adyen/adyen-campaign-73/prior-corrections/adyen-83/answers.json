@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for business-accounts/register-sca-devices actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires platforms to enable SCA for business account users in the EEA and UK. It requires a business-account-capable Adyen for Platforms integration, Bank SCA Webservice Role, installed Authentication SDK, supported OS or browser and additional Adyen configuration. Check eligibility before any SCA task. If the browser does not support SCA, the web SDK method `scaWebauthn.checkAvailability()` throws `SCA_UNAVAILABLE` (lines 19–45, 111–135). Register each device separately. In the recommended flow, the server POSTs eligibility sdkOutput to /scaDevices, retains scaDevice.id and supplies sdkInput for client registration after user 2FA. Only successful SDK registration produces the new sdkOutput needed to finish (lines 139–191, 431–490). The instructions specify PATCH /scaDevices/{deviceId} with top-level sdkOutput, while the TEST curl example uses /registeredDevices/{BSDR1234}. Check the response for scaDevice.id, name and type. Repeat registration is discouraged and the first association request must be submitted within three minutes of registration (lines 496–538). The deprecated flow instead checks final PATCH success, connects the payment instrument and prohibits repeat registration (lines 540–554). Registration alone does not authenticate a later transfer or transaction-history request (lines 556–576).",
+    "owner": "[[source-adyen-docs-business-accounts-register-sca-devices]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/register-sca-devices",
+    "raw": [
+      "raw/adyen/docs/business-accounts/register-sca-devices/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/register-sca-devices/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "On 2026-09-15, the server used /registeredDevices with paymentInstrumentId and strongCustomerAuthentication.sdkOutput for initiation and finalization. Only final PATCH success established the device connection to that instrument, and repeat registration was prohibited (lines 131–145, 374–390, 451–461, 690–694). On 2026-12-27, that flow is deprecated but still documented (lines 195–205, 413–429, 540–554). The recommended /scaDevices flow uses top-level sdkOutput, returns the device ID inside scaDevice, discourages repeat registration and directs the platform to submit its first entity association request within three minutes of registration. Its PATCH instructions conflict with the TEST curl path, so the example cannot establish that the endpoints are interchangeable or that registration automatically links a payment instrument (lines 139–193, 496–538). December makes the EEA and UK scope, integration requirement and eligibility check before any SCA task explicit. Device support, SDK and credential prerequisites, Adyen configuration, per-device registration and user 2FA remain applicable (2026-09-15 lines 17–39, 133, 392–449 and 2026-12-27 lines 19–45, 139, 431–490).",
+    "owner": "[[source-adyen-docs-business-accounts-register-sca-devices]]",
+    "canonical_url": "https://docs.adyen.com/business-accounts/register-sca-devices",
+    "raw": [
+      "raw/adyen/docs/business-accounts/register-sca-devices/2026-12-27.md",
+      "raw/adyen/docs/business-accounts/register-sca-devices/2026-09-15.md"
+    ]
+  }
+]

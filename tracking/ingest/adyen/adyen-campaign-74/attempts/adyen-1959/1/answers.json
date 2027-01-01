@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for platforms/managed-payouts/view-payout-executions actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide lets a platform inspect a managed payout schedule on a specific balance account. A Customer Area user needs Balance platform base role and Configure scheduled payouts to open the account holder’s balance account, select the managed schedule under Scheduled transfers and inspect Events. For GET /balanceAccounts/{balanceAccountId}/payoutSchedules/{id}/executions, the Configuration API credential needs Bank Scheduled Payouts Merchant Role. Supply both IDs to retrieve payoutScheduleExecutions (lines 29–49, 62–68). If the balance is zero or below retainedAmount, or the schedule is disabled, the payout does not execute, Events shows no entry and Adyen sends no execution webhook (lines 60, 98–102). Subscribe to Configuration and Transfer webhooks for tracking (lines 32–33). Sent and the .succeeded webhook indicate a successful execution. Use data.resultDetails.transferId to follow the resulting transfer to the user’s bank account, including any bank return. Execution success does not confirm bank receipt (lines 57, 106–130, 180–184). For Failed and the .failed webhook, inspect data.resultDetails.reasonCode and reason and resolve the cause to prevent recurring failures. Insufficient reserve funds for a collateralized payout and an amount above the configured maximum are failures. The table uses counterpartyAccountBlocked while the test webhook uses counterpartyBlocked (lines 58, 132–178). Adyen recommends prelaunch success and failure tests. The bank details are TEST only. The HU row lists hkLocal or iban and the IR row shows an IE IBAN, so these examples do not establish live routing or availability (lines 186–205, 219–221).",
+    "owner": "[[source-adyen-docs-platforms-managed-payouts-view-payout-executions]]",
+    "canonical_url": "https://docs.adyen.com/platforms/managed-payouts/view-payout-executions",
+    "raw": [
+      "raw/adyen/docs/platforms/managed-payouts/view-payout-executions/2026-12-27.md",
+      "raw/adyen/docs/platforms/managed-payouts/view-payout-executions/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "On 2026-09-15 the guide described Not sent for unmet payout conditions, showed skipped API results for no balance and disabled schedules, and recommended checking Not Sent plus a .skipped webhook in tests (lines 55–57, 80–97, 153–156, 247–249). The skipped webhook example itself reported data.result as failed despite its .skipped type (lines 180–199). On 2026-12-27 the guide explicitly says that if the balance is zero or below retainedAmount, or the managed schedule is disabled, no payout executes, no Events entry appears and Adyen sends no execution webhook (lines 57–60, 98–102). The GET example and recommended tests now show success and failure only (lines 70–94, 186–199). Do not infer that the API abolished skipped results, that silence identifies a specific cause, or that September’s minimum payout threshold or manual Adyen block falls under December’s retainedAmount rule (2026-09-15 lines 153–156, 2026-12-27 lines 60, 102, 136–151). Both captures retain the same viewing roles and account-and-schedule GET, require the cause of recurring failures to be resolved, and distinguish execution success from transfer tracking and possible bank return (2026-09-15 lines 27–31, 55–57, 63–65, 119–123, 230–234, 2026-12-27 lines 29–33, 57–58, 66–68, 106–110, 180–184). Neither capture establishes when production behavior changed or confirms receipt by a user’s bank.",
+    "owner": "[[source-adyen-docs-platforms-managed-payouts-view-payout-executions]]",
+    "canonical_url": "https://docs.adyen.com/platforms/managed-payouts/view-payout-executions",
+    "raw": [
+      "raw/adyen/docs/platforms/managed-payouts/view-payout-executions/2026-12-27.md",
+      "raw/adyen/docs/platforms/managed-payouts/view-payout-executions/2026-09-15.md"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 712,
+      "text": "Send the car rental data in the `enhancedSchemeData.carRental` object."
+    },
+    {
+      "line": 841,
+      "text": "requests have a per-account rate limit. Requests above the limit return HTTP status code **429**."
+    },
+    {
+      "line": 1559,
+      "text": "Adyen now evaluates your transaction rules with the value **0**, so SEPA Direct Debit is returned consistently."
+    },
+    {
+      "line": 1901,
+      "text": "Adyen cannot decrypt the encrypted card details in the `paymentMethod` object."
+    },
+    {
+      "line": 2166,
+      "text": "Google returned this error because your Google Pay setup has not been approved by Google."
+    }
+  ],
+  "overview": "Adyen’s December 27 online-payments reference explains how to diagnose API errors using the non-2xx HTTP status, errorCode and message. The 422 response illustrates additional fields. Generic codes can have several causes, so match the message and integration context before choosing a remedy (lines 17–59, 952–1035).",
+  "details": "On Checkout API v72 or later, send car rental data in enhancedSchemeData.carRental for /payments. For SEPA Direct Debit zero-auth requests through /sessions or /paymentMethods, Adyen evaluates transaction rules at zero and no longer returns 14_0408 for that case (lines 709–712, 1555–1559).\n\nFor 703, retry later or omit the idempotency-key header, which forfeits that protection. Check for duplicate submissions on 704. Throttle requests and wait briefly on 705 (lines 825–842). A payment can succeed without its intended split under 185 (lines 590–597).\n\nCheck recurring and stored-payment errors at lines 846–915 and 1491–1499. MOTO requires PCI validation, and Android UPI Collect is unsupported (lines 1803–1823, 1895). For the likely deprecated 3DS2 combination in 15_023, remove threeDS2RequestData or use the native flow. Do not rely on redirect (lines 1995–1998).\n\nFind Checkout errors at lines 1268–1901, 3DS2 at 1903–2014, Amazon Pay at 2016–2082, Apple Pay at 2084–2135, Google Pay at 2137–2170 and network tokens at 2172–2229.",
+  "change": "The 2026-09-15 catalog moved from 205 to 213 without a car rental entry (lines 696–709). On 2026-12-27, new code 209 directs Checkout API v72 or later /payments callers to move car rental data from additionalData to enhancedSchemeData.carRental (lines 709–712). Both captures advise throttling and waiting briefly for 705. December adds the authentication-only /payments per-account limit, HTTP 429 above it and the option to contact Support for a higher limit (2026-09-15 lines 830–833, 2026-12-27 lines 839–842). September gave only the generic 14_0408 message and the 14_0494 encrypted-card message (lines 1546–1548, 1886–1888). December identifies /sessions and /paymentMethods for 14_0408 and explains the Checkout API v72 or later SEPA Direct Debit zero-auth exception. It associates 14_0494 with HTTP 422 when Adyen cannot decrypt paymentMethod card details in /storedPaymentMethods (lines 1555–1559, 1899–1901). September’s Google Pay section ended with token reuse (lines 2142–2147). December retains that warning and adds OR_BIBED_11 for missing Google approval, including registration, production access and the Pay by Link domain check (lines 2157–2172). The recurring timeout, stored-detail diagnostics and MOTO PCI restriction remain unchanged (2026-09-15 lines 848–878, 1482–1490, 1790–1810, 2026-12-27 lines 857–887, 1491–1499, 1803–1823). These documentation additions do not establish rollout dates or merchant eligibility.",
+  "caption": "Adyen’s December 27, 2026 online-payments API error catalog covers generic and integration-specific diagnostics, including Checkout API v72 or later exceptions.",
+  "answers": [
+    "The 2026-12-27 guide directs integrators to diagnose the described non-2xx API responses using errorCode and message. The example does not guarantee every illustrated field (lines 21–50). For Checkout API v72 or later, put car rental data in enhancedSchemeData.carRental on /payments. For SEPA Direct Debit zero-auth /sessions or /paymentMethods requests with amount.value of 0, Adyen evaluates transaction rules at zero and says 14_0408 no longer occurs in that case (lines 709–712, 1555–1559). Authentication-only /payments requests exceeding the per-account limit return HTTP 429. Throttle, wait briefly and contact Support if a higher limit is needed. No numeric quota is given (lines 839–842). For 14_0494, Adyen cannot decrypt paymentMethod card details on /storedPaymentMethods and returns HTTP 422 (lines 1899–1901). For Google Pay OR_BIBED_11, verify registration in the Google Pay & Wallet Console, request web or Android production access and obtain Google approval. Pay by Link merchants must also check that eu.adyen.link is a supported domain (lines 2164–2170). A successful payment does not establish that a split succeeded (lines 590–597).",
+    "Compared with 2026-09-15, the 2026-12-27 guide adds the Checkout API v72 or later car rental field rule and SEPA Direct Debit zero-auth exception, expands 705 with the authentication-only /payments limit and HTTP 429, explains the /storedPaymentMethods decryption failure behind 14_0494, and adds Google Pay approval troubleshooting (September lines 696–709, 830–833, 1546–1548, 1886–1888, 2142–2147, December lines 709–712, 839–842, 1555–1559, 1899–1901, 2157–2172). Both captures attribute 801 timeouts to excessive paymentDetails or an integration problem for the same recurring or shopper reference. They establish no explicit shopper cancellation. For 803, check whether recurringDetailReference or storedPaymentMethodId exists and is active, whether required request data is present and whether the method matches the token. For 14_0394, include recurringProcessingModel in /payments when creating a token or using stored details. These entries do not define a complete subsequent-payment request (September lines 848–878, 1482–1490, December lines 857–887, 1491–1499). Both describe 14_0475 as a MOTO PCI validation block requiring Support assistance, without establishing a general authentication rule for non-exempt transactions (September lines 1790–1810, December lines 1803–1823). It would be unsafe to extend the SEPA exception to other methods or infer successful authorization from a returned payment method."
+  ]
+}

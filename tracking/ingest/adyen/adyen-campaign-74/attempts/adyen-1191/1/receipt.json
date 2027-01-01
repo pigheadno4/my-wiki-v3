@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1191",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"GoPay for API only\"\ntype: source\ndate_ingested: 2026-10-26\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/gopay/api-only\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/gopay/api-only/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/gopay/api-only/2026-09-15.md\"\ntags: [adyen, gopay, indonesia, wallet, api-only, online-payments, tokenization]\n---\n\n## Overview\n\nThe 2026-12-27 guide adds GoPay to an existing API-only Advanced integration. Merchants must add GoPay in Customer Area and handle redirect actions. List GoPay on the merchant-built form without extra GoPay-specific shopper fields (lines 19–44).\n\n## Key takeaways\n\nFor /paymentMethods, send countryCode ID, amount.currency IDR, amount.value in minor units and the applicable channel. The /payments table requires paymentMethod.type gopay_wallet, browserInfo and channel. Handle the redirect action (lines 48–57, 362–370, 828–842).\n\nFor recurring payments, include storePaymentMethod set to true, a unique shopperReference of at least three characters and recurringProcessingModel in the initial /payments request. Configure the server to receive recurring token lifecycle events. After settlement, recurring.token.created supplies storedPaymentMethodId (lines 844–863).\n\nLater /payments requests use paymentMethod.storedPaymentMethodId, shopperReference and shopperInteraction ContAuth. For Subscription, display the resultCode. For CardOnFile, redirect the shopper for a GoPay PIN and submit redirectResult to /payments/details on return. Both flows show AUTHORISATION with success true for successful processing (lines 865–877, 1376–1409).\n\nAdding GoPay in the test Customer Area enables Adyen simulation by default. Direct GoPay testing requires contacting Support. Request GoPay separately in the live Customer Area before accepting live payments (lines 1411–1434).\n\n> [!warning] Contradiction\n> Conflict in the Subscription examples. On 2026-09-15, Java and C# used GoPay wallet details and IDR (lines 207–237, 266–291). On 2026-12-27, the latest Java example selects ACH and uses a currency placeholder, while C# uses AchDetails with an unfinished type expression (lines 905–948, 998–1052). The December curl and Python examples still specify gopay_wallet and IDR (lines 879–903, 1150–1177). These discrepancies do not establish a switch to ACH.\n>\n> The 2026-09-15 guide directed merchants to Support for testing generally (lines 421–427). The 2026-12-27 guide limits that direction to direct GoPay testing and documents a default Adyen simulator after test Customer Area setup. The simulator excludes the GoPay app and website journey. The live Customer Area request remains necessary (lines 1411–1434).\n>\n> The API-only redirect prerequisites, discovery and payment tables, post-settlement token and distinct recurring flows remain unchanged (2026-09-15 lines 23–55, 89–97, 148–181, 386–419 and 2026-12-27 lines 25–57, 362–370, 844–877, 1376–1409). December expands the SDK examples. Their omissions do not relax the discovery table or establish new field paths (2026-09-15 lines 57–74 and 2026-12-27 lines 59–78, 102–113, 280–316).\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 GoPay guide is a method-specific add-on to an existing **API-only Advanced-flow** integration, not a full base integration. The integration must handle a `redirect` action, and the merchant must add GoPay in Customer Area. The page covers discovery, a merchant-built payment form, a `/payments` redirect, and separate tokenized Subscription and CardOnFile continuations. [[adyen-online-payments]]\n\n### Key takeaways · 2026-09-15\n\n- To discover GoPay via `/paymentMethods`, the table specifies `countryCode: ID`, `amount.currency: IDR`, minor-unit `amount.value`, and a relevant `channel` such as Web, iOS or Android. A sample response has `type: gopay_wallet`. The method needs no additional shopper form field beyond the merchant's payment-method selection. The sample discovery request omits `channel` despite the table listing it. See raw lines 38–87.\n- The `/payments` parameter table marks `paymentMethod.type: gopay_wallet`, `browserInfo`, and an applicable `channel` as required. The example `/payments` response has `RedirectShopper` and `action.type: redirect`; handle it through the base API-only redirect flow. The prose's “How it works” step says to include additional information about intended purchase items, but the dedicated request table and sample do not identify item fields. The sample also renders `browserInfo` as a quoted string containing a JSON-looking object and `channel: web` in lowercase, while the table's channel examples are title case. Treat these as documentation/sample inconsistencies, not as field-shape or casing guarantees. See raw lines 31–36 and 89–146.\n- For token creation, the initial `/payments` request includes `storePaymentMethod: true`, a shopper-unique `shopperReference` of at least three characters, and `recurringProcessingModel`. **After the initial payment is settled**, the `recurring.token.created` webhook supplies the `storedPaymentMethodId`; the server needs the Recurring tokens life cycle events webhook. [[adyen-tokenization]] See raw lines 148–167.\n- A later **Subscription** token payment uses the stored ID, shopper reference, `shopperInteraction: ContAuth`, and `recurringProcessingModel: Subscription`. The response's `resultCode` can be shown to the shopper; the page identifies the processed payment's final status via an `AUTHORISATION` webhook. The examples show `gopay_wallet` and IDR amounts but do not define universal limits. See raw lines 169–392.\n- A later **CardOnFile** token payment is different: the shopper must be redirected to GoPay for a PIN challenge. The request uses the stored ID, shopper reference, `ContAuth`, and `CardOnFile`; a `RedirectShopper` action supplies the URL. After return, call `/payments/details` with `redirectResult`, and use the later `AUTHORISATION` webhook for final status. Do not equate the redirect or the shopper's PIN entry with successful authorization. See raw lines 394–419.\n- For TEST, the guide says to contact Adyen Support and refers to GoPay's knowledge base. Before accepting live GoPay payments, it says to submit a request in the live Customer Area. This source snapshot does not establish current enablement or an executed payment. See raw lines 421–427.\n\n### Detail locators · 2026-09-15\n\n- Existing API-only integration, redirect handling and Customer Area setup: raw lines 23–29.\n- Discovery country/currency/channel table and illustrative `/paymentMethods` request/response: raw lines 38–87.\n- Required `/payments` additions, sample request and redirect response: raw lines 89–146.\n- Post-settlement token creation and webhook fields: raw lines 148–167.\n- Subscription request examples and final-status webhook: raw lines 169–392.\n- CardOnFile PIN challenge, return/details call and webhook: raw lines 394–419.\n- TEST support and live request gate: raw lines 421–427.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — API-only online integration context.\n- [[adyen-tokenization]] — recurring token lifecycle context.\n- [[source-adyen-docs-payment-methods-gopay]] — GoPay method overview.\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/gopay/api-only/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/gopay/api-only/2026-09-15|GoPay API-only guide, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "There is not any other specific field to include in the payment form to collect information from your shopper.",
+      "location": "line 44"
+    },
+    {
+      "text": "the token that you need to make recurring payments for this shopper.",
+      "location": "line 861"
+    },
+    {
+      "text": "You must redirect the shopper to GoPay so they can enter their PIN.",
+      "location": "line 1386"
+    },
+    {
+      "text": "The simulator does not recreate the shopper's journey through the GoPay app or website.",
+      "location": "line 1417"
+    },
+    {
+      "text": "This testing option is available by default when you add GoPay in your test Customer Area.",
+      "location": "line 1419"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1191-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-gopay-api-only]] — 2026-12-27 · The 2026-12-27 GoPay API-only Advanced guide covers redirect payments, tokenized recurring payments and testing for Indonesia.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict in the Subscription examples. On 2026-09-15, Java and C# used GoPay wallet details and IDR (lines 207–237, 266–291). On 2026-12-27, the latest Java example selects ACH and uses a currency placeholder, while C# uses AchDetails with an unfinished type expression (lines 905–948, 998–1052). The December curl and Python examples still specify gopay_wallet and IDR (lines 879–903, 1150–1177). These discrepancies do not establish a switch to ACH.\n\nThe 2026-09-15 guide directed merchants to Support for testing generally (lines 421–427). The 2026-12-27 guide limits that direction to direct GoPay testing and documents a default Adyen simulator after test Customer Area setup. The simulator excludes the GoPay app and website journey. The live Customer Area request remains necessary (lines 1411–1434).\n\nThe API-only redirect prerequisites, discovery and payment tables, post-settlement token and distinct recurring flows remain unchanged (2026-09-15 lines 23–55, 89–97, 148–181, 386–419 and 2026-12-27 lines 25–57, 362–370, 844–877, 1376–1409). December expands the SDK examples. Their omissions do not relax the discovery table or establish new field paths (2026-09-15 lines 57–74 and 2026-12-27 lines 59–78, 102–113, 280–316)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/gopay/api-only/2026-12-27.md",
+  "raw_sha256": "77dc9f0213de55c760ccd3214981e22bfa375bd185fde337e7c300f4adb5ec55",
+  "status": "candidate_ready"
+}

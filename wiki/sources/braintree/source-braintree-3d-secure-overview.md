@@ -2,18 +2,31 @@
 title: "Braintree 3D Secure Overview"
 type: source
 date_ingested: 2026-10-02
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/3d-secure/overview"
 raw_files:
+  - "braintree/docs/guides/3d-secure/overview-2026-12-26.md"
   - "braintree/docs/guides/3d-secure/overview-2026-09-16.md"
 tags: [braintree, 3d-secure, 3ds2, sca, card-authentication]
 ---
 
 ## Overview
 
+Braintree describes 3DS as checkout authentication that can help meet SCA requirements. 3DS2 adds device data for issuer risk assessment. The overview places SCA within transactions where both issuer and acquirer countries are PSD2-regulated (lines 21–44).
+
+December adds Hosted Fields, Fastlane and Drop-in UI to September’s generic checkout collection step. Generate a client token, collect payment information and verify the card amount. The issuer or local law may require customer authentication. After success or when authentication is unnecessary, use the returned nonce or `authentication_id` to create a transaction, customer or payment method. This handoff does not establish payment authorization (lines 49–60).
+
+> [!warning] Contradiction
+> The overview broadly claims a liability shift for verified transactions (line 21). Braintree’s support guidance limits shifts to certain cases and does not guarantee automatic chargeback representation.
+
+December 26, 2026 · [[braintree-3d-secure]] · [[raw/braintree/docs/guides/3d-secure/overview-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This 2026-09-16 snapshot of Braintree's unversioned developer overview introduces 3D Secure (3DS) and Strong Customer Authentication (SCA), describes 3DS2's added data-sharing purpose, and outlines the client-side authentication handoff before later Braintree operations. It is authentication guidance, not evidence that a payment was authorized, processor-approved, submitted for settlement or settled.
 
-## Key takeaways
+### Key takeaways
 
 - The page defines 3DS as an online-transaction security protocol that links issuer, acquirer and interoperability domains to share data and add a verification step during checkout. It says further customer information can support identity verification and fraud-risk assessment.
 - The page describes 3DS2 as adding data-transfer capabilities such as device information to improve issuer risk assessment and reduce unnecessary verification steps. Those statements describe the version's intended design and possible checkout effect, not a guaranteed issuer decision, frictionless result or conversion outcome.
@@ -24,7 +37,7 @@ This 2026-09-16 snapshot of Braintree's unversioned developer overview introduce
 > [!warning] Authentication is not payment completion
 > A successful or unnecessary 3DS authentication only supplies an input for a later Braintree operation. This page does not establish that the payment was authorized, accepted by fraud rules, submitted for settlement or settled. Its broad liability wording is also qualified by [[source-braintree-fraud-tools-3d-secure]].
 
-## Detail locators
+### Detail locators
 
 - Security and SCA purpose: `# Overview`, line 16.
 - Protocol definition, three-domain data sharing, 3DS2 purpose and supported card-brand services: `## What's 3D Secure?`, lines 21-27.
@@ -41,4 +54,5 @@ This 2026-09-16 snapshot of Braintree's unversioned developer overview introduce
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/3d-secure/overview-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/3d-secure/overview-2026-09-16|Braintree 3D Secure developer overview]] - complete collected overview covering 3DS and SCA purpose, 3DS2 context and the high-level authentication handoff

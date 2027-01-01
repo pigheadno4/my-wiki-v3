@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-998",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen · FSA/HSA healthcare payments with IIAS · online\"\ntype: source\ndate_ingested: 2026-12-28\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/fsa-hsa\"\nraw_files:\n  - \"adyen/docs/payment-methods/cards/enhanced-scheme-data/fsa-hsa/2026-12-27.md\"\ntags: [adyen, fsa-hsa, docs]\n---\n\n## Overview\n\nAdyen’s online Checkout guide explains how to accept US-issued Visa and Mastercard Flexible Spending Account (FSA) and Health Savings Account (HSA) cards for eligible Everyday Health Products. You use the Inventory Information Approval System (IIAS) to identify eligible purchases and send healthcare amounts for issuer auto-substantiation. In-person payments have a separate guide (lines 17–23, 42–48, 65–71).\n\n## Key takeaways\n\nThe limited-release integration requires the advanced flow on Checkout API v72 or later and support for partial authorizations. Contact your Adyen account team to enable both FSA/HSA payments and partial authorizations. Everyday Health Products require SIG-IS IIAS certification and this integration. Implement an IIAS using the SIG-IS Eligible Product List, complete the applicable assessment and certification with your acquirer, and maintain an archive for IRS audits. Direct Medical Services businesses on healthcare-only MCCs and pharmacies or drug stores using the 90% Rule do not send healthcare data. The applicable program and registration requirements depend on business type and MCC (lines 31–38, 46–55).\n\nCheck card eligibility before showing FSA/HSA options. With API-only checkout, send the first eight card digits to `/cardDetails` and inspect `brands[].healthcare` for each brand. With advanced-flow Components or Drop-in on adyen-web 6.41.0 or later, check all `onBinLookup` entries in `supportedBrandsRaw`, since variants can differ, and pass the signal to your server. Look for `healthcare` set to `true`. Treat a missing flag as ineligible for that entry (lines 75–97, 114–134, 136–158).\n\nYou determine eligible amounts from your inventory and the SIG-IS Eligible Product List. Adyen does not calculate them. For an eligible card, include `enhancedSchemeData.healthcare` in `/payments` to signal IIAS intent and set `additionalData.allowPartialAuth` to `true` on every FSA/HSA payment. With Components or Drop-in, your server adds these fields after `onSubmit`. Adyen forwards IIAS data to the scheme and the issuer auto-substantiates the eligible amount. The shopper’s benefit provider may still request proof later (lines 35, 44, 65–71, 162–175).\n\nUse integer minor units in the top-level payment currency. The required `totalHealthcareValue` must be positive and no greater than `amount.value`. The optional prescription, vision prescription, dental and other medical amounts together must not exceed that healthcare total. Adyen validates before authorization and rejects violations with HTTP 422 `InvalidFieldWithReason`. Correct the amounts and resubmit (lines 275–285, 291–309).\n\nRead `/payments` response `resultCode`. `Authorised` means full authorization. `PartiallyAuthorised` means the issuer authorized only the available amount. Read `additionalData.authorisedAmountValue` in minor units and collect the remainder, for example by asking the shopper for another payment method. Follow the applicable action for other results (lines 213–243).\n\nTo confirm the card product after payment, first enable the card product ID field under Developers > Additional data in the Customer Area. Check `additionalData.cardProductId` in the AUTHORISATION webhook for Visa `J3` or Mastercard `MPX` or `MHB` (lines 245–273). Test cards and expected scenarios for full authorization, partial authorization and invalid amounts appear at lines 311–330.\n\n> [!info] Scope and limitations\n> Card eligibility and valid healthcare amounts do not establish business certification. The December 27 guide distinguishes programs by business type and MCC but gives no list of excluded MCCs or specific processing outcome for an ineligible business submitting otherwise valid healthcare data (lines 34–38, 46–48, 291–309).\n\n## Related\n\n- [[adyen]] · [[adyen-fsa-hsa]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/cards/enhanced-scheme-data/fsa-hsa/2026-12-27|December 27, 2026 snapshot]]\n",
+  "quotes": [
+    {
+      "text": "FSA/HSA payments are supported for US-issued Visa and Mastercard cards.",
+      "location": "line 21"
+    },
+    {
+      "text": "A healthcare-eligible card does not mean that your business is certified to accept FSA/HSA payments.",
+      "location": "line 36"
+    },
+    {
+      "text": "Check all entries rather than matching on the brand name.",
+      "location": "line 134"
+    },
+    {
+      "text": "You must also allow partial authorizations on every FSA/HSA payment.",
+      "location": "line 164"
+    },
+    {
+      "text": "To resolve an error, adjust the amounts so that they meet the validation rules, then send the request again.",
+      "location": "line 309"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-998-route",
+        "target_path": "wiki/concepts/adyen-fsa-hsa.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-fsa-hsa]] — 2026-12-27 · Adyen’s online Checkout guide covers IIAS auto-substantiation for Everyday Health Products purchased with US-issued Visa and Mastercard FSA/HSA cards.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Card eligibility and valid healthcare amounts do not establish business certification. The December 27 guide distinguishes programs by business type and MCC but gives no list of excluded MCCs or specific processing outcome for an ineligible business submitting otherwise valid healthcare data (lines 34–38, 46–48, 291–309)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/cards/enhanced-scheme-data/fsa-hsa/2026-12-27.md",
+  "raw_sha256": "cec339cc0c61490d192fd17819c43c8f5575d799a6f46612f31999f1d89ddade",
+  "status": "candidate_ready"
+}

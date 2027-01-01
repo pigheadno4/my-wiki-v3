@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2550",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Standard integration with Web Drop-in\"\ntype: source\ndate_ingested: 2026-10-21\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/standard/integration/drop-in\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/standard/integration/drop-in/2026-12-27.md\"\n  - \"adyen/docs/standard/integration/drop-in/2026-09-15.md\"\ntags: [adyen, online-payments, standard-integration, web-drop-in, sessions, webhooks]\n---\n\n## Overview\n\nThe December 27, 2026 Standard Web Drop-in Sessions guide requires a merchant payment server, checkout website and webhook server. Use Checkout API v72 or later, a server library released on or after March 30, 2026 and Web Drop-in v6.30.0 or later. For WCAG 2.2 conformance, use v6.40.2 or later (lines 44–70).\n\n## Key takeaways\n\nPrepare the Customer Area roles, credentials, default payment roles and standard webhook subscription. WebViews are unsupported during checkout. Redirect flows require same-domain iframe hosting. With SSR, initialize checkout on the client. Strict CSP can block native 3DS2 challenges (lines 29–42).\n\nThe server posts to /sessions and passes id and sessionData to the website. Keep the payment reference separate from the case-sensitive shopperReference. Exclude personal information from shopperReference and returnUrl. Tokenization requires extra parameters (lines 453–482, 1097–1126).\n\nFor CDN embedding, give both JavaScript and CSS their respective version-specific integrity hashes (lines 1170–1189). On redirect return, configure AdyenCheckout with sessionId and submit redirectResult through submitDetails. If the shopper never returns, wait for the webhook (lines 1316–1367).\n\nClient callbacks report current status. Update orders from the standard AUTHORISATION webhook, matching merchantReference to the session request’s reference. Authorization alone cannot establish capture or settlement (lines 1369–1379, 1397–1445).\n\n> [!warning] Contradiction\n> Conflict in checkout support guidance. On 2026-09-15, Adyen discouraged WebViews in native apps and recommended native alternatives (line 36). On 2026-12-27, Adyen explicitly says WebViews are unsupported during checkout (line 38). The general Web Drop-in minimum remains v6.30.0, with December adding v6.40.2 or later for WCAG 2.2 conformance. Checkout API v72 and the March 30, 2026 server-library release threshold remain unchanged (2026-09-15 lines 44–54, 2026-12-27 lines 46–56). December separates newer and earlier SDK request examples and adds a Node.js JavaScript example (2026-09-15 lines 482–752, 2026-12-27 lines 484–1095). The earlier Go example still labels v10.4.0 while importing v9 packages (2026-09-15 lines 626–631, 2026-12-27 lines 969–974). The wiki’s earlier summary of the 2026-09-15 redirect flow overstated what is passed to submitDetails. Both captures use sessionId to configure AdyenCheckout and pass only redirectResult inside details (2026-09-15 lines 996–1021, 2026-12-27 lines 1339–1364). This corrects the wiki wording without implying an SDK behavior change.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis 2026-09-15 [[adyen]] guide describes a **Standard online-payments integration using Web Drop-in** within [[adyen-online-payments]]. Drop-in supplies the shopper-facing payment-method UI and client-side payment flow; the merchant still implements a payment server to create a Checkout session, a client website to mount Drop-in and handle redirects, and a webhook server for the payment outcome (raw lines 15–19, 42–68).\n\n### Key takeaways · 2026-09-15\n\n- **Version and setup gates:** The guide specifies Checkout API v72 or later for `/sessions`, a server-side library released March 30, 2026 or later, and Web Drop-in v6.30.0 or later. Its requirements table calls for Merchant admin and Manage API credentials Customer Area roles, an API credential/key and client key, default payment credential roles, a standard webhook with default event codes, and test-account/live-readiness preparation (raw lines 21–52). These are this guide's stated versions and preparations, not proof of live enablement.\n- **Session and client boundary:** The payment server posts `/sessions`, passes `session.id` and `session.sessionData` to the website, and the client configures `AdyenCheckout` and mounts Drop-in. The request table describes `merchantAccount`, amount in minor units, `returnUrl`, merchant `reference`, shopper country, `channel: Web` and idempotency key, alongside shopper fields; examples cover multiple server languages (raw lines 56–68, 451–775, 803–958). The raw table marks `countryCode` and `shopperEmail` with required icons while describing a locale fallback and email as “strongly recommended”; do not resolve that inconsistency into an unconditional API-schema claim (raw lines 473–475).\n- **Browser and redirect constraints:** The guide calls for same-domain iframe hosting for redirect flows, discourages native-app WebViews, requires client-side initialization under SSR, and says strict CSP can block native 3DS2 challenges unless adjusted or a redirect flow is selected. For redirects, the returning shopper's `sessionId` and `redirectResult` feed `submitDetails`; if the shopper never returns, rely on the webhook rather than assuming a browser result (raw lines 35–38, 973–1024).\n- **Outcome authority:** Client `onPaymentCompleted`/`onPaymentFailed` callbacks and `resultCode` inform the shopper of current status. The server uses the standard `AUTHORISATION` webhook, matching `merchantReference` to the session `reference`; `success: true` and `success: false` indicate the authorization event outcome (raw lines 1026–1036, 1054–1134). A shown client result, session creation or authorization webhook is not proof of capture, settlement or merchant receipt.\n\n### Detail locators · 2026-09-15\n\n- Roles, credentials, embedding and CSP prerequisites: raw lines 21–40.\n- Three-part architecture and end-to-end flow: raw lines 42–98.\n- API-library examples, session headers/body, response and errors: raw lines 100–801.\n- Adyen Web setup, global/Drop-in configuration and mount methods: raw lines 803–971.\n- Redirect, shopper result and Drop-in error handling: raw lines 973–1052.\n- Standard `AUTHORISATION` webhook and example outcomes: raw lines 1054–1134.\n\n### Evidence boundary · 2026-09-15\n\nThis is a dated Web Sessions/Drop-in integration recipe. The example requests and webhooks are illustrative, not evidence of a live transaction. The guide's own field table contains conditional-versus-required wording tension, and its UI callbacks describe current shopper-facing status; use the server webhook for order-management outcome while keeping authorization distinct from later capture or settlement.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — online-payment architecture and release context.\n- [[source-adyen-docs-standard]] — Standard integration overview route.\n\n## Raw Sources\n\n- [[raw/adyen/docs/standard/integration/drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/standard/integration/drop-in/2026-09-15|Pinned Standard Web Drop-in guide, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "we do not support WebViews during the checkout process.",
+      "location": "line 38"
+    },
+    {
+      "text": "use v6.40.2 or later.",
+      "location": "line 54"
+    },
+    {
+      "text": "Your unique reference for the shopper.",
+      "location": "line 477"
+    },
+    {
+      "text": "so browsers can verify that the script and stylesheet have not been changed unexpectedly.",
+      "location": "line 1172"
+    },
+    {
+      "text": "a call that Drop-in made to the server has failed, for example because of a timeout, or if there is missing information in the request.",
+      "location": "line 1387"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2550-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-standard-integration-drop-in]] — 2026-12-27 · The 2026-12-27 Standard Web Drop-in Sessions guide covers POST /sessions on Checkout API v72+ and Web Drop-in v6.30.0+, with v6.40.2+ specified for WCAG 2.2 conformance.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict in checkout support guidance. On 2026-09-15, Adyen discouraged WebViews in native apps and recommended native alternatives (line 36). On 2026-12-27, Adyen explicitly says WebViews are unsupported during checkout (line 38). The general Web Drop-in minimum remains v6.30.0, with December adding v6.40.2 or later for WCAG 2.2 conformance. Checkout API v72 and the March 30, 2026 server-library release threshold remain unchanged (2026-09-15 lines 44–54, 2026-12-27 lines 46–56). December separates newer and earlier SDK request examples and adds a Node.js JavaScript example (2026-09-15 lines 482–752, 2026-12-27 lines 484–1095). The earlier Go example still labels v10.4.0 while importing v9 packages (2026-09-15 lines 626–631, 2026-12-27 lines 969–974). The wiki’s earlier summary of the 2026-09-15 redirect flow overstated what is passed to submitDetails. Both captures use sessionId to configure AdyenCheckout and pass only redirectResult inside details (2026-09-15 lines 996–1021, 2026-12-27 lines 1339–1364). This corrects the wiki wording without implying an SDK behavior change."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/standard/integration/drop-in/2026-12-27.md",
+  "raw_sha256": "86adbf1c4d12fce2fb82f283173bf8eedd7a6e584cc3adb02100d605e95b75ae",
+  "status": "candidate_ready"
+}

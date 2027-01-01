@@ -1,0 +1,19 @@
+{
+  "job_id": "47-api-payouts-customize",
+  "attempt": 1,
+  "verdict": "changes_requested",
+  "reason": "The draft ambiguously identifies the batch ID to reuse after an HTTP `5xx` error. The December guide distinguishes the sender-provided `sender_batch_id` used for retries from the PayPal-returned `payout_batch_id` used for retrieval. The standalone shared caption loses that distinction entirely. The currency qualifications, dated July comparison, response example, idempotency behavior, simultaneous-request warning, five quotes, locators and reciprocal destination otherwise agree with the supplied evidence. No inherited blocker was identified.",
+  "required_changes": [
+    "In the source Overview, replace “retain the original batch ID” with “reuse the original `sender_batch_id`”. December line 160 explicitly identifies this request field for HTTP `5xx` retries. Lines 27–29 and 112–114 identify `payout_batch_id` as the returned identifier for GET requests. A reader looking up which ID to resend could select the wrong field.",
+    "In the shared caption for `47-paypal-payouts`, replace “reuse of the original batch ID and idempotency key after HTTP `5xx` errors” with “reuse of the original `sender_batch_id` and `PayPal-Request-Id` on HTTP `5xx` retries”. December lines 160 and 168–169 distinguish these two retry values. Apply the corrected caption wherever it is reused."
+  ],
+  "review_scope": "full",
+  "retry_review_scope": "full",
+  "shared_update_decisions": [
+    {
+      "update_id": "47-paypal-payouts",
+      "verdict": "rejected",
+      "reason": "The destination and anchor are appropriate, but “original batch ID” does not distinguish the sender-provided retry identifier from the PayPal-returned retrieval identifier. December line 160 specifies `sender_batch_id`."
+    }
+  ]
+}

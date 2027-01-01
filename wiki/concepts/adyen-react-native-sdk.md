@@ -121,6 +121,11 @@ Release `2.12.0` adds standalone PayByBank and Apple Pay `merchantCapabilities`.
 
 The release updates Adyen Android to `5.19.0`, Adyen iOS to `5.25.1`, and the development baseline to React Native `0.85`. UPI Smart Intent and iOS Bizum are described as capabilities arriving through those native SDK updates, so they remain delegated native-release findings rather than independent JavaScript implementations.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Cards in React Native Components.** Both the September 15 and December 27 guides say `true` displays the card storage switch, but the example sets `false` and hides it. Adyen strongly recommends explicit permission for future recurring payments. December adds installment guidance. In Sessions, send `installmentOptions` in `/sessions` because the client options are ignored. In Advanced, configure installments on the card component. The guide does not identify a specific wrapper release. [[source-adyen-docs-payment-methods-cards-react-native-component]]
+
 ## Related
 
 - [[source-adyen-docs-payment-methods-eps-react-native-component]] — 2026-09-15 EPS-specific React Native Components guide: Sessions unavailable on this page; Advanced redirect/recurring route, with Drop-in prerequisite-link caveat.
@@ -147,7 +152,7 @@ The release updates Adyen Android to `5.19.0`, Adyen iOS to `5.25.1`, and the de
 - [[source-adyen-docs-payment-methods-cards-react-native-drop-in]] — 2026-09-15 React Native Drop-in card guide for existing integration prerequisites, optional card fields, Checkout API v53+ debit/credit split, tokenized recurring examples and test/live card setup; storage-switch prose requires `true` while adjacent sample sets `false`, and the page does not pin native SDK versions or prove payment outcome.
 
 
-- [[source-adyen-docs-payment-methods-cards-react-native-component]] — 2026-09-15 React Native Card Component supplement for card settings, brand/funding presentation and token examples; storage-switch snippet conflicts with its prose and no wrapper package version is pinned.
+- [[source-adyen-docs-payment-methods-cards-react-native-component]] — 2026-12-27 · Adyen’s React Native Card Component guide covers card setup, stored-card payments and credit card installments in Sessions and Advanced flows.
 
 
 - [[source-github-adyen-react-native]] - cumulative exact-SHA wrapper evidence

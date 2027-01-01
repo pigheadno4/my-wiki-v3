@@ -1,0 +1,42 @@
+--- wiki/concepts/adyen-issuing.md
++++ wiki/concepts/adyen-issuing.md
+@@ -37,6 +37,32 @@
+ For authorized card users, the November wiki overstated the ID distinction. Both November 2 and December 27 name the path parameter `paymentInstrumentId` and describe the returned IDs as legal entity IDs. Neither specifies cross-resource constraints on account-holder or balance-account IDs. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]]
+ 
++> [!warning] Contradiction
++> **Issuing disputes.** The earlier wiki treated different lists on POST and GET as contradictory. Compare the September 15 and December 27 `POST /disputes` tables instead. December adds `cancelled` and `notAsDescribed` and changes `other` from beta to deprecated. Both dates prohibit creating or submitting `other`. Only `draft` can be set for the optional status at creation. Neither capture specifies a default. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]]
++>
++> The wiki finds unresolved differences in the December 27 creation instructions.
++>
++> - For `notAsDescribedInfo.evidenceOfNegotiationsWithMerchant`, the request reference requires the flag when more than 120 days have passed since both `lastExpectedDate` and transaction processing. The guide uses `dateReceived` and transaction processing for creation and editing. Its creation table separately lists `lastExpectedDate` without a `dateReceived` row. The governing date remains unclear. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
++> - For `cancelledInfo`, the request reference requires `lastExpectedDate` for goods. It exempts `descriptionOfIssue` for timeshare or guaranteed-reservation services when `didCardholderCancelBeforeShipment` is false. The guide’s creation table marks the description required without this exception and gives no condition for requiring `lastExpectedDate`. An unmarked field alone is insufficient evidence that it can be omitted. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-cancelled]]
++>
++> - **Cancellation details.** For `cancelledInfo` the POST reference requires `whoCancelled` for timeshare or other (`other`) services or when `didCardholderReceiveGoods` is false. It requires `wasCancellationPolicyProvided` for nonreceipt, cardholder cancellation before shipment or a guaranteed reservation. The creation guide assigns the latter three conditions to `whoCancelled` and omits the policy flag from its creation table. Its nonreceipt example lacks the flag. The wiki cannot establish which conditions the service enforces. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-cancelled]]
++> - **Returns.** For `notAsDescribedInfo`, both require `returnMethod` when `didCardholderReturn` is true. The POST reference lists `faceToFace`, `fedEx`, `dhl`, `ups`, `postalService` and `other`. The guide lists `FF`, `FE`, `D`, `U`, `P` and `O` for creation and editing. The accepted creation encoding remains unresolved. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
++> - **Other `notAsDescribedInfo` creation conditions.** For `dateOfCancellation` the POST reference specifies cardholder cancellation. The guide describes a cardholder cancelling an undelivered purchase for which the merchant charged them. The reference requires `didCardholderReturn` for goods or `defectiveMerchandise`, while the guide gives the goods condition. The reference requires `goodsOrServices` when `disputeDueTo` is `notAsDescribed`, while the guide marks it required. The reference requires `isNonFiatOrNft` for services and `reasonMerchantRefused` when `attemptedToReturn` is true. The guide gives no service-specific condition for the first and adds a goods condition for the second. Missing conditions do not establish permission to omit fields. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
++>
++> **Passkeys.** The wiki flags an ambiguity in the December 27 guide. The overview describes reuse without a new SCA challenge, while the procedure still describes completing the challenge. A cardholder who registers a passkey after successful OTP authentication can reuse it on that device and authenticate with biometrics or a PIN when prompted. Skipping registration leaves OTP in use. Transactions enrolled for out-of-band authentication are excluded. Completing authentication does not establish payment authorization. [[source-adyen-docs-issuing-3d-secure-passkeys]]
++
++**iOS secured sessions.** Use a fresh session for each card and operation. The PIN change guide gives a five-minute limit and permits only one use. Neither reveal guide states that lifetime. Delete the decrypted PIN or card details from app memory after displaying them to the cardholder. [[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]] [[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]] [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]]
++
+ ## Sources
+ 
++- [[source-adyen-docs-issuing-3d-secure-passkeys]] — 2026-12-27 · This Adyen Issuing guide covers cardholder passkey registration and reuse for online 3D Secure payments on cards enrolled with OTP.
++- [[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can change an Adyen-issued card's PIN in your iOS app using secured sessions and the Issuing SDK.
++- [[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can reveal their card details in an iOS app using secured sessions and the Adyen Issuing SDK.
++- [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders reveal their card PIN in an iOS app using secured sessions and the Adyen Issuing SDK.
++- [[source-adyen-docs-issuing-raise-disputes-cancelled]] — 2026-12-27 · This Adyen Issuing guide covers raising and submitting API disputes on a cardholder’s behalf for goods or services cancelled by the cardholder or merchant.
++- [[source-adyen-docs-issuing-raise-disputes-customer-area]] — 2026-12-27 · This Adyen Issuing guide explains how to raise and track individual disputes on behalf of cardholders in the Customer Area.
++- [[source-adyen-docs-issuing-raise-disputes-not-as-described]] — 2026-12-27 · This Adyen Issuing API guide covers raising and submitting a `notAsDescribed` dispute on a cardholder’s behalf for goods or services.
++- [[source-adyen-docs-issuing-tokens-digital-wallet-in-app-push-provisioning]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can add an Adyen-issued card from your app to Apple Pay on iOS or Google Pay on Android using push provisioning.
++- [[source-adyen-docs-issuing-tokens-digital-wallet-wallet-provisioning]] — 2026-12-27 · This Adyen Issuing guide covers pull provisioning of Adyen-issued cards initiated by cardholders in Apple Wallet.
++
+ - [[source-adyen-api-explorer-transfers-api-latest-patch-disputes-id]] — 2026-11-07 Issuing raised-dispute PATCH in the Raise disputes API v4 at a `transfers-api` BTL URL: draft information update or irreversible submit/close, with attachments before submit; 200 is not a scheme or financial outcome.
+ 
+@@ -162,5 +188,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — 2026-09-15-captured Transfers API v4 Issuing transaction-dispute creation contract: required transaction/type, conditional reason details, draft-only creation, full-amount default and fraud report-only path; `other` is beta with explicit do-not-create/submit warning.
++- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — 2026-12-27 · The 2026-12-27 Adyen Issuing API Explorer reference covers POST /disputes on the Test and Live /btl/api/v4 servers for raising a transaction dispute.
+ 
+ 

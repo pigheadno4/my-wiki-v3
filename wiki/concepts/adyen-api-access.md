@@ -21,7 +21,15 @@ The 2026-11-03-captured merchant-credential Management API v3 generation endpoin
 > This merchant-credential endpoint states a few minutes before new-key use, while the separate balance-platform Customer Area guide states immediate activation. The broad immediate-activation sentence above must be read as scoped to that guide, not universal across these routes. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateapikey]] [[source-adyen-docs-marketplaces-manage-access-api-credentials-web-service]]
 
 
-The 2026-09-15-captured balance-platform Customer Area guide says a newly generated API key becomes active immediately and its predecessor remains active for 24 hours. The separate 2026-11-03-captured Management API v3 company- and merchant-credential generation references say a new key can be used a few minutes after generation and the old key stops working after 24 hours. [[source-adyen-docs-marketplaces-manage-access-api-credentials-web-service]] [[source-adyen-api-explorer-management-latest-post-companies-companyid-apicredentials-apicredentialid-generateapikey]] [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateapikey]] Basic-authentication password replacement instead deactivates the previous password immediately, so overlapping migration requires a separate credential. Live credentials must come from the live environment. IP allowlisting can restrict request origins, and a credential can be deactivated immediately and later reactivated but cannot be deleted.
+The 2026-09-15-captured balance-platform Customer Area guide says a newly generated API key becomes active immediately and its predecessor remains active for 24 hours. The separate 2026-11-03-captured Management API v3 company- and merchant-credential generation references say a new key can be used a few minutes after generation and the old key stops working after 24 hours. [[source-adyen-docs-marketplaces-manage-access-api-credentials-web-service]] [[source-adyen-api-explorer-management-latest-post-companies-companyid-apicredentials-apicredentialid-generateapikey]] [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-apicredentials-apicredentialid-generateapikey]] Basic-authentication password replacement instead deactivates the previous password immediately, so overlapping migration requires a separate credential. Live credentials must come from the live environment. IP allowlisting can restrict request origins, and the earlier credential guidance describes immediate deactivation and later reactivation. The role tables give conflicting deletion guidance.
+
+> [!warning] Contradiction
+> The earlier lifecycle guidance describes deactivation and reactivation but rules out deletion. Both the September 15 and December 27 API role tables list deletion of accessible credentials. The role wording alone does not establish which credentials support deletion or whether it is possible in a particular account. Verify the exact operation before relying on it. [[source-adyen-docs-development-resources-api-credentials-roles]]
+
+> [!warning] Contradiction
+> The September 15 Customer Area role table included ordering, returns and replacements under **Manage terminals**. The December 27 table describes store viewing and terminal viewing and assignment at merchant level. Check the role combination for each additional action. The **Merchant terminal order** option explicitly requires **Merchant POS standard** for ordering. This is a user role distinction, separate from API credential permissions. [[source-adyen-docs-account-user-roles]]
+
+The revised role list distinguishes storing recipient details for later payouts from submitting or confirming them. **Store payout detail** covers storage. Neither that role nor **API tokenise payment details** is marked as a default. [[source-adyen-docs-development-resources-api-credentials-roles]]
 
 These snapshot statements do not prove current merchant or user eligibility, successful authentication, endpoint access, correct secret storage, API availability, idempotent processing, or payment execution. Future authentication, role-catalog, idempotency, and API-security sources should extend this route without transferring their claims before review.
 
@@ -30,6 +38,12 @@ These snapshot statements do not prove current merchant or user eligibility, suc
 ## Mutual authentication
 
 Adyen's 2026-09-15 mTLS guide adds a client certificate to API-key authentication for supported APIs using a company-level API credential. The merchant keeps the private key, links the certificate subject DN to the credential, and presents the leaf plus full CA chain at an mTLS endpoint. Linking is a cutover: supported-API requests with that credential fail without the certificate. The guide excludes merchant-level and balance-platform credentials and identifies separate supported/unsupported APIs and endpoints; see the source for scope and regions. This TLS client certificate is distinct from the JWE card-encryption certificate, whose retained EC/RSA sample conflict remains unresolved.
+## December 27, 2026 guide revisions
+
+**Management API v3.** Both September 15 and December 27 require `X-API-Key` on every request. For live requests, generate a new key in the live Customer Area and use the live endpoint. December adds two company client certificate routes and 24 terminal theme routes across company, merchant, store and terminal scopes. Catalog additions alone do not date availability or establish account permissions. [[source-adyen-api-explorer-management-latest-overview]]
+
+The earlier wiki overstated the absence of examples. Both overviews illustrate versioning with a test company webhook URL and provide no payload examples. Both include a company route for an account holder’s donation campaigns. The overview does not define Balance Platform APIs or establish a categorical exclusion of account-holder resources. [[source-adyen-api-explorer-management-latest-overview]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-management-latest-post-companies-companyid-clientcertificates]] — 2026-11-07-captured Management API `latest` v3 TEST company client-certificate generation from a CSR; Adyen derives the subject DN from company and target credential, and the DN must separately be assigned to that credential before this readback can support mTLS use.
@@ -159,7 +173,7 @@ Adyen's 2026-09-15 mTLS guide adds a client certificate to API-key authenticatio
 
 
 
-- [[source-adyen-api-explorer-management-latest-overview]] — 2026-09-15-captured Management API v3 overview for API-key and test/live endpoint orientation plus company, merchant, store and terminal route catalog; operation details remain in separate references.
+- [[source-adyen-api-explorer-management-latest-overview]] — 2026-12-27 · The 2026-12-27 Management API v3 overview documents API-key authentication, test and live endpoints and the route catalog for managing Adyen accounts, stores and terminals.
 
 
 - [[source-adyen-api-explorer-checkout-latest-post-originkeys]] — 2026-09-15-captured Checkout API v72 test-server `POST /originKeys` contract for domain-to-origin-key creation, with client-key migration recommendation; no live availability or migration proof.
@@ -171,7 +185,7 @@ Adyen's 2026-09-15 mTLS guide adds a client certificate to API-key authenticatio
 - [[source-adyen-docs-payouts-payout-service-manage-access-api-credentials-web-service]] — 2022-modified, 2026-09-15-captured Payout Service balance-platform web service credential guide covering company-level setup, roles, test/live keys, rotation and deactivation; access documentation only.
 
 
-- [[source-adyen-docs-account-user-roles]] — 2026-09-15 Customer Area user-role catalog for human permissions and role-group assignment, including API-credential management; distinct from an API credential's own roles and account scope.
+- [[source-adyen-docs-account-user-roles]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area user-role catalog covers human permissions and role-group assignment, including who can manage API credentials.
 
 
 - [[source-adyen-docs-development-resources-security-sensitive-data]] — sensitive-data security landing page routing TLS transmission and PGP card-data-exchange guides, without configuration or compliance proof (webpage snapshot, 2026-09-15).
@@ -186,7 +200,7 @@ Adyen's 2026-09-15 mTLS guide adds a client certificate to API-key authenticatio
 - [[source-adyen-docs-development-resources-security-sensitive-data-tls]] — transport TLS version, cipher, SNI and certificate-rotation guidance, with existing/new integration split and conditional root-pinning exception (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-development-resources-security-integration-security-allowlisting]] — network allowlisting guide for merchant-to-Adyen API endpoints and Adyen-to-merchant webhook traffic, with DNS rotation and Geo-IP cautions (webpage snapshot, 2026-09-15).
+- [[source-adyen-docs-development-resources-security-integration-security-allowlisting]] — 2026-12-27 · Adyen’s network allowlisting guide covers merchant connections to Adyen endpoints and inbound connections from Adyen, including webhooks.
 
 
 - [[source-adyen-docs-development-resources-client-side-authentication]] — 2026-09-15 client-key guide for public client-side credential identity, version-qualified SDK support, environment-bound allowed origins, and client-key rotation; API requests use a separate API key.
@@ -204,6 +218,6 @@ Adyen's 2026-09-15 mTLS guide adds a client certificate to API-key authenticatio
 
 - [[source-adyen-docs-development-resources-live-endpoints]] — unversioned live-endpoints documentation snapshot for test/live endpoint structure, company-specific URL prefixes, regional configuration matching, and network connection guidance
 
-- [[source-adyen-docs-development-resources-api-credentials-roles]] — unversioned documentation snapshot for role-based API credential permissions, company credential delegation, frequently used payment and Management API role locators, and PCI/Support qualifications
+- [[source-adyen-docs-development-resources-api-credentials-roles]] — 2026-12-27 · Adyen’s 2026-12-27 API credential roles guide covers company ws role delegation and frequently used payment and Management API permissions.
 
 - [[source-adyen-docs-development-resources-api-credentials]] — unversioned documentation snapshot for web service credential identity, permission and account scope, environment separation, rotation, IP restriction, and deactivation

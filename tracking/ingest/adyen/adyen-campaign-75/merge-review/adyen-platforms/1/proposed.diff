@@ -1,0 +1,134 @@
+--- wiki/concepts/adyen-platforms.md
++++ wiki/concepts/adyen-platforms.md
+@@ -41,4 +41,17 @@
+ For scheduled custom payouts, every priority supplied at configuration must yield a valid route. At execution Adyen uses the first priority in the configured order that yields a valid route for the transfer amount. Both dated guides offer Customer Area or webhook tracking. The webhook route requires acknowledgement. [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]]
+ 
++> [!warning] Onboarding scope changed between the September and December guides
++> For unincorporated partnerships from onboarding v3, September specified the Legal Entity Management API only. December also lists hosted onboarding, still limited to selected countries or regions. [[source-adyen-docs-platforms-onboard-users-onboarding-versions-onboarding-v4]]
++>
++> September grouped the US Customer Identification Program disclosure with business accounts. December groups it with all financial products for US users. For custom, non-hosted onboarding, platforms must present the disclosure before collecting personal information and show it first if it shares a screen with the fields. [[source-adyen-docs-platforms-verification-requirements]]
++
++**Payment methods.** December lists BLIK for ecommerce and POS, where September listed ecommerce only. It distinguishes `mbway` for ecommerce from `mbway_pos` for POS. For the API request, December specifies the scheme or wallet type in `type`. September’s table called this a variant despite the `visa` example. Confirm support separately from enablement. [[source-adyen-docs-platforms-payment-methods]] [[source-adyen-docs-platforms-payment-methods-api]]
++
++**On-demand top-ups.** December adds Canada to the verified bank account route with `eft_directdebit_CA` in CAD. For this route the guide requires both `receiveFromPlatformPayments` and `receiveFromTransferInstrument` to be allowed. December’s omission of the September verification status wording does not establish a waiver. [[source-adyen-docs-platforms-top-up-balance-account-on-demand-top-ups]]
++
++**Online payment splits.** The October 16 summary accurately reflected September’s overview but misses a step in December. Request instructions take precedence over matching store rules. Where neither supplies applicable instructions, December’s overview describes transaction-specific fallback rules. Only if no fallback applies does it specify booking the full amount and fees to the liable account. The narrower December split guide omits that whole-transaction rule. Its silence cannot establish a processing change. A `splits` array carries per-request instructions, while profiles can supply the rules for eligible transactions. [[source-adyen-docs-platforms-online-payments]] [[source-adyen-docs-platforms-online-payments-split-transactions]]
++
++**Scheduled top-ups.** The December guide adds verified bank accounts in Canada via EFT direct debit to September’s EU, UK and US list. Check enablement, credentials, webhook subscriptions and the user’s capability separately. The earlier wiki summary conflated evaluating a sweep with meeting its condition. In the example, an available balance below EUR 5,000 triggers a EUR 1,000 request. The transfer can fail. [[source-adyen-docs-platforms-top-up-balance-account-scheduled-top-ups]]
++
+ ## Sources
+ 
+@@ -738,5 +751,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-settle-funds]] — 2026-09-15 Platforms sales-day net-settlement guide for captured-batch timing, contract/custom delays, pass-through deprecation and 30-day reversal; settled balance is not bank receipt.
++- [[source-adyen-docs-platforms-settle-funds]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms sales-day settlement guide explains how capture determines batch assignment and how sales-day close, settlement delay and bank holidays affect balance-account availability.
+ 
+ 
+@@ -765,5 +778,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-top-up-balance-account-scheduled-top-ups]] — 2026-09-15 Platforms Configuration API pull-sweep guide for verified-bank threshold top-ups, default-active creation and later transfer-webhook tracking; no booked-credit or bank-receipt proof.
++- [[source-adyen-docs-platforms-top-up-balance-account-scheduled-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers scheduled direct-debit top-ups through Configuration API pull sweeps on users' balance accounts.
+ 
+ 
+@@ -774,5 +787,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-payout-amount]] — 2026-09-15-captured payout-cap guide for default available versus platform-wide current-balance configuration, reserve-collateral checks/failure and later release or 30-day transfer; calculations are not bank-receipt proof.
++- [[source-adyen-docs-platforms-payout-amount]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide explains available-balance and current-balance payout limits for managed and custom payouts.
+ 
+ 
+@@ -783,5 +796,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-top-up-balance-account-on-demand-top-ups]] — 2026-09-15 Platforms user-funded Checkout `/payments` top-up guide for verified-bank or other-method funding, TopUp split booking, capability/direct-debit gates and asynchronous status tracking.
++- [[source-adyen-docs-platforms-top-up-balance-account-on-demand-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers user-funded, on-demand balance account top-ups through Checkout POST /payments using a verified bank account or another payment method.
+ 
+ 
+@@ -795,5 +808,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-payout-descriptions]] — 2026-09-15 Platforms descriptor guide for scheduled placeholders, static on-demand text, originator-name setup and rail-specific accepted versus visible characters; submitted text is not bank-display or payout proof.
++- [[source-adyen-docs-platforms-payout-descriptions]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers payout descriptions for managed and custom schedules, on-demand transfers and Cashout.
+ 
+ 
+@@ -831,8 +844,8 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-payment-methods-customer-area]] — 2026-09-15 Platforms Customer Area guide for merchant/store payment-method requests, account-holder receivePayments gating, country edits and 90-day inactive deletion.
+-
+-
+-- [[source-adyen-docs-platforms-online-payments-split-transactions]] — 2024-modified, 2026-09-15-captured Platforms online split-transaction overview for store-profile versus API-request precedence, liable-account default, lifecycle request routes and split-type field navigation.
++- [[source-adyen-docs-platforms-payment-methods-customer-area]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms Customer Area guide covers store payment-method requests and management, including currency changes through the Management API.
++
++
++- [[source-adyen-docs-platforms-online-payments-split-transactions]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers API split instructions for specific online transactions between balance accounts.
+ 
+ 
+@@ -879,7 +892,7 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-payment-methods-api]] — 2026-09-15 Platforms Management API guide for store payment-method requests, reads and updates, with account-holder capability gating and 60-/90-day removal boundaries; examples are not activation or transaction proof.
+-
+-- [[source-adyen-docs-platforms-payment-methods]] — 2026-09-15 Platforms per-store ecommerce/POS payment-method and variant catalog with method-specific country, currency, approval, parameter and payment-facilitator notes; listed support is not store activation.
++- [[source-adyen-docs-platforms-payment-methods-api]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Management API guide covers requesting and maintaining payment methods for users’ stores under a merchant account.
++
++- [[source-adyen-docs-platforms-payment-methods]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms catalog covers per-store ecommerce and POS payment method types, including separate MB WAY (mbway) and MB WAY POS (mbway_pos) entries.
+ 
+ 
+@@ -890,5 +903,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-online-payments-checkout-components]] — 2026-09-15 Platforms Web Components/Sessions checkout guide for payment-server, client and webhook roles, versioned UI setup and test-to-live conditions; UI events are not financial-outcome proof.
++- [[source-adyen-docs-platforms-online-payments-checkout-components]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers building a web checkout with Web Components and the Sessions flow.
+ 
+ 
+@@ -896,5 +909,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-online-payments-surcharge]] — 2023-modified, 2026-09-15-captured pilot API-only online-card surcharge guide for compliance gating, displayed amount, user/liable split booking and webhook/report reconciliation; examples are not enablement or bank-receipt proof.
++- [[source-adyen-docs-platforms-online-payments-surcharge]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers API-only online surcharges for new card details and stored-card one-click payments.
+ 
+ 
+@@ -926,5 +939,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-online-payments]] — 2023-modified, 2026-09-15-captured Platforms online-payments overview for capability-gated user/liable balance allocation, split precedence and illustrative booking-to-payout flow; no transaction-outcome proof.
++- [[source-adyen-docs-platforms-online-payments]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms online payments guide explains how Adyen selects split instructions for transactions processed on behalf of users.
+ 
+ 
+@@ -1046,5 +1059,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-onboard-users-components]] — 2026-09-15 Adyen Platforms transfer-instrument Onboarding components guide for LEM v3/v4 entities, server-scoped session roles, bank-data entry/management and user-flow events; submission and status display do not prove verification or payout.
++- [[source-adyen-docs-platforms-onboard-users-components]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Onboarding components overview points to the Transfer Instrument component for adding and verifying bank accounts in the platform UI.
+ 
+ 
+@@ -1052,5 +1065,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines]] — 2026-09-15 in-development Platforms onboarding guide for general KYC and selected country/entity-specific ID, organization and bank-document conditions; dated guidance does not prove current eligibility or granted capabilities.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms onboarding guidelines cover general user verification and direct readers to selected country guides.
+ 
+ 
+@@ -1058,5 +1071,5 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-verification-requirements-document-requirements]] — 2023-modified, 2026-09-15-captured conditional document-upload reference for platform verification, with entity, country, business-account/issuing and onboarding-v4 limits; submission is not verification approval.
++- [[source-adyen-docs-platforms-verification-requirements-document-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers verification document uploads for API-only and hosted onboarding, including product-specific requirements.
+ 
+ 
+@@ -1067,8 +1080,8 @@
+ 
+ 
+-- [[source-adyen-docs-platforms-verification-requirements]] — 2023-modified guide captured 2026-09-15 for platform user-verification inputs by country, legal-entity type and financial product, with minor-user, business-account, issuing and Capital qualifications; requirements do not prove verification or capability approval.
+-
+-
+-- [[source-adyen-docs-platforms-onboard-users-onboarding-versions-onboarding-v4]] — 2025-modified, 2026-09-15-captured Platforms onboarding v4 change guide for hosted/API-only legal-entity validation, country/entity exceptions and separate issuing/business-account source-of-funds requirements; historical rules do not prove verification or capability activation.
++- [[source-adyen-docs-platforms-verification-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms and Issuing verification guide covers user information requirements by country, entity type and product, including US custom onboarding disclosures.
++
++
++- [[source-adyen-docs-platforms-onboard-users-onboarding-versions-onboarding-v4]] — 2026-12-27 · The December 27, 2026 Adyen Platforms onboarding v4 guide covers hosted and API-only validation and the onboarding options for unincorporated partnerships.
+ 
+ 

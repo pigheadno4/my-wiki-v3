@@ -1,0 +1,196 @@
+{
+  "batch": "E",
+  "started": "2026-12-29T11:07:15Z",
+  "ended": "2026-12-29T11:11:54Z",
+  "answers": [
+    {
+      "id": "E1",
+      "answer": "Composable Storefront supports Rakuten Pay from 4.6.0 and NaverPay from 4.7.0. SFRA explicitly marks Rakuten Pay unsupported (×). NaverPay actually has dashes for SFRA support and version. The footnote says unspecified. A blank or dash alone proves neither support nor exclusion [1]. For regional and feature coverage check Web Components for SFRA and Web Drop-in for Composable [1]. In test or live Customer Area, request available methods for the whole merchant account or selected stores if it has stores, provide required details, review and submit [1]. Submission does not establish activation. The general guide requires an online integration, checkout UI, Change payment methods and View payments roles and a payment method webhook. Further checks or failure are possible [2]. Store addition is asynchronous with paymentMethod.created after addition. Check configuration and activation separately [2]. The live list routes NaverPay to Support for setup with no local entity or extra request details required [3]. Rakuten Pay’s Web Drop-in guide requires Customer Area setup, but the live wallet list gives no Rakuten Pay setup route [3][4].",
+      "sources": [
+        "source-adyen-docs-plugins-salesforce-commerce-cloud-supported-payment-methods",
+        "source-adyen-docs-payment-methods-add-payment-methods",
+        "source-adyen-docs-payment-methods-add-payment-methods-available-on-customer-area",
+        "source-adyen-docs-payment-methods-rakutenpay-web-drop-in"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/plugins/salesforce-commerce-cloud/supported-payment-methods/2026-12-27.md",
+          "lines": "19-24,30-48,159-163,185,194,204"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/add-payment-methods/2026-12-27.md",
+          "lines": "21,29-33,40,53-68,89-109"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/add-payment-methods/available-on-customer-area/2026-12-27.md",
+          "lines": "17-25,60-104"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/rakutenpay/web-drop-in/2026-12-27.md",
+          "lines": "35-38,86-88"
+        }
+      ],
+      "gaps": "The question calls the NaverPay cells blank. The dated matrix uses dashes and explains them. The live Customer Area list omits Rakuten Pay, so its absence cannot establish non-support or a particular activation process."
+    },
+    {
+      "id": "E2",
+      "answer": "Stop using the store’s terminals. Diagnose every terminal and verify unconfirmedBatchCount = 0 in Response.AdditionalResponse. This counts payments still unsent, so zero alone cannot confirm settlement. If positive, defer closure, test and restore connectivity to Adyen, then recheck until every count is zero. Start DiagnosisRequest.HostDiagnosisFlag at false, then use true for the host test and inspect HostStatus[].IsReachableFlag. Reachability alone cannot clear the check [1][2]. Closure loses any unsent store-and-forward payments [1][3]. Using Management API—Stores read and write, PATCH /stores/{storeId} using Adyen’s unique store ID, first setting status to inactive, then to closed in a separate PATCH. The merchant-scoped update route is /merchants/{merchantId}/stores/{storeId} [1][4][5]. Inactivity blocks new transactions but permits outstanding captures and reactivation. Closure is permanent. It stops payment and refund initiation on these terminals and returns them to inventory. Reassign and board them for reuse. Reports and historical data remain [1][3].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management",
+        "source-adyen-docs-point-of-sale-diagnostics-request-diagnosis",
+        "source-adyen-docs-platforms-manage-stores",
+        "source-adyen-api-explorer-management-latest-patch-stores-storeid",
+        "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/determine-account-structure/automate-store-management/2026-12-27.md",
+          "lines": "45-49,55-59,2808-2819,2833,3144-3165"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/diagnostics/request-diagnosis/2026-12-27.md",
+          "lines": "44-52,58-76,133-138,215-223,270-274"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/manage-stores/2026-12-27.md",
+          "lines": "47-57,554-564,588-599"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/stores/(storeId)/2026-12-27.md",
+          "lines": "5-24,44,124"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/stores/(storeId)/2026-12-27.md",
+          "lines": "5-24,44,124"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "E3",
+      "answer": "No. QR wallets allow full or partial referenced refunds only [1]. Send a ReversalRequest tied to the original payment by tender and/or PSP reference. The basic POS form uses tenderReference.pspReference and the original timestamp. Success acknowledges receipt, with the asynchronous outcome via CANCEL_OR_REFUND [2][3]. An unreferenced PaymentRequest with PaymentData.PaymentType = Refund requests a credit to a presented card without that link, requires manual reconciliation and can process synchronously or asynchronously. Check REFUND_WITH_DATA for the outcome [2][4]. Merchant GET/PATCH /merchants/{merchantId}/terminalSettings exposes refunds.unreferenced.enableUnreferencedRefunds as configuration subject to store or terminal overrides. It establishes neither QR eligibility nor execution [5][6]. Despite the schema, the guide directs company or merchant enablement to Support and documents authorized self-service for stores or devices. Certain MCCs and Brazil, Mexico, Australia, Malaysia, Singapore, Hong Kong and India also block enablement [4]. The overview [2], unreferenced guide [4] and merchant GET and PATCH [5][6] each address “you” and assign full liability for losses from fraudulent or duplicate unreferenced refunds. None allocates those losses between merchant and platform. The settings references recommend a limit and delay [5][6].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-alternative-payment-methods-qr-code-wallets",
+        "source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment",
+        "source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-referenced",
+        "source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced",
+        "source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalsettings",
+        "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/alternative-payment-methods/qr-code-wallets/2026-12-27.md",
+          "lines": "313-317"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-12-27.md",
+          "lines": "23-33,39-49"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/referenced/2026-12-27.md",
+          "lines": "21-28,48-70,135-141,188"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/unreferenced/2026-12-27.md",
+          "lines": "21-27,35-52,54-67,105-119,156-178,258-277,338"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/get/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-17,143-147"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-22,144-148,419-423"
+        }
+      ],
+      "gaps": "The merchant PATCH schema includes the switch, but the dedicated guide directs merchant-level enablement to Support. The schema cannot establish self-service eligibility. The historical wiki summary attributed liability to the merchant, which the current text corrects."
+    },
+    {
+      "id": "E4",
+      "answer": "While offline, deleting the POS app loses all stored card data and transaction details. Removing the device passcode loses those captured while that passcode was set. Restarting the mobile device blocks further transactions until internet reconnection. The guide attributes no data loss to a device restart and gives no equivalent rule for merely relaunching the app [1]. On iOS, changing the passcode is allowed. Removing it blocks transactions. Set a passcode and resolve the security error online before continuing. SDK 3.18.0+ enforces a passcode for every PaymentService call. Lost payments remain unrecoverable [2][3]. Despite a crossed-out internet indicator, the iOS restart instructions explicitly require going online for security checks [3]. Mobile offline payments require enabled store and forward, prior online security attestation, and an online transaction or online warm-up. The 24-hour window after a secure evaluation cannot override the restart rule. Surviving payments forward upon reconnection for further processing [1].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-offline-payment",
+        "source-adyen-docs-point-of-sale-mobile-ios-security",
+        "source-adyen-docs-point-of-sale-mobile-ios-troubleshooting"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/offline-payment/2026-12-27.md",
+          "lines": "41-53,90-105,109-129"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-ios/security/2026-12-27.md",
+          "lines": "68-77"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/mobile-ios/troubleshooting/2026-12-27.md",
+          "lines": "19-27,35,40,69"
+        }
+      ],
+      "gaps": "iOS SYSTEM_CHANGE has an inconsistent internet indicator. The explicit restart instruction agrees with the offline guide. The passcode error description and passcodeDisabled say data may be lost, while the required action and security guide explicitly say unrecoverable. The older offline wiki summary grouped passcode removal and app deletion too broadly. Its current section corrects this."
+    },
+    {
+      "id": "E5",
+      "answer": "POST /v1/merchants/{merchantAccount}/devices/{deviceId}/async with a Cloud Device API role key in x-API-key. Use the merchant account ID and set deviceId equal to the Terminal API request’s MessageHeader.POIID. For terminals use model-serialNumber, for Mobile the SDK installation ID [1][2]. HTTP 200 OK acknowledges transport only. The reference says the device was online and Adyen sent the request. The cloud guide describes terminal receipt. Neither establishes payment approval [1][2]. Configure event notifications and WebSockets. The actual SaleToPOIResponse.PaymentResponse arrives as a webhook at the event notifications endpoint. Distinguish it from terminal state events, match the message header, store, acknowledge promptly, then process once [2][3]. A synchronous transaction status request can also retrieve the result and receipt. Check automatically if neither payment nor timeout response arrives after 150 seconds [2].",
+      "sources": [
+        "source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async",
+        "source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud",
+        "source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/cloud-device-api/latest/post/merchants/(merchantAccount)/devices/(deviceId)/async/2026-12-27.md",
+          "lines": "5-20,34-45"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/choose-your-architecture/cloud/2026-12-27.md",
+          "lines": "36-39,69,99-103,133-139,171-189,196-201,213-225,229"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/notifications/event-notifications/2026-12-27.md",
+          "lines": "21-25,43,239-261,529-547,590-593"
+        }
+      ],
+      "gaps": "The API reference describes dispatch and the integration guide describes receipt. Both separate the HTTP acknowledgment from the payment result."
+    },
+    {
+      "id": "E6",
+      "answer": "For the same amount under the documented pilot, the original authorization splits win. Adyen first checks capture instructions, then authorization instructions, and uses a matching store profile only if both requests omit splits. The priority guide is in pilot and unavailable to some platforms [1][2]. The amount matters. With explicit authorization splits and a different capture amount, including a partial capture, both channel guides require new splits at capture. Omitting them books all funds to the platform’s liable balance account. Automatic recalculation under a matching profile applies only when neither request supplied instructions [2][3][4]. Splitting at capture requires a method supporting separate capture. Enable manual capture for online payments. In person, enable manual capture or configure a capture delay. Immediate-only methods cannot gain separate capture through a timing setting [3][4][5]. The generic API marks splits optional, which does not remove the changed-amount rule. Request receipt alone cannot confirm booking [3][6].",
+      "sources": [
+        "source-adyen-docs-platforms-how-adyen-applies-split-instructions",
+        "source-adyen-docs-platforms-automatic-split-configuration",
+        "source-adyen-docs-platforms-online-payments-split-transactions-split-payments-at-capture",
+        "source-adyen-docs-platforms-in-person-payments-split-transactions-split-payments-at-capture",
+        "source-adyen-docs-online-payments-capture",
+        "source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/platforms/how-adyen-applies-split-instructions/2026-12-27.md",
+          "lines": "19-23,25-42"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/automatic-split-configuration/2026-12-27.md",
+          "lines": "25-33,71-75,258-264"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/online-payments/split-transactions/split-payments-at-capture/2026-12-27.md",
+          "lines": "27-51,57-61,634-640,685-702,1719"
+        },
+        {
+          "path": "raw/adyen/docs/platforms/in-person-payments/split-transactions/split-payments-at-capture/2026-12-27.md",
+          "lines": "26-50,56-60,682-688"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/capture/2026-12-27.md",
+          "lines": "59-75"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/(paymentPspReference)/captures/2026-12-27.md",
+          "lines": "5-11,159,315-325"
+        }
+      ],
+      "gaps": "The question does not specify the capture amount. Both channel summaries still cite September captures. The accepted December guides independently confirm the exception. The automatic split guide’s broad statement about always checking a profile is limited by its explicit condition on profile use."
+    }
+  ]
+}

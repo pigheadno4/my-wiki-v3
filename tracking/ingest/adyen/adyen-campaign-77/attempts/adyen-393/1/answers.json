@@ -1,0 +1,20 @@
+[
+  {
+    "question": "For issuing/manage-card-data/change-pin-sessions, what can the reader do, who is eligible and which important requirements or exceptions apply? Give December 27 evidence with precise locations.",
+    "answer": "You can let cardholders change the PIN of their Adyen-issued card through your iOS app using the Adyen Issuing SDK and secured sessions. Your integration must support Issuing, and your Session authentication API credential must have the `PaymentInstrument: Pin Change` role. Obtain Adyen's application certificate, check the linked iOS, Swift and Xcode requirements and complete the SDK setup (December 27, 2026, lines 19–36). Load the certificate at startup and initialize the SDK when the cardholder selects PIN change, using the target environment and a backend token provider (lines 63–67, 78–123). The client supplies the card ID and new PIN to `CardSession.changePin`. Your backend creates a `platform` session scoped to that payment instrument and includes the PIN change role in `policy.roles`. The SDK uses the returned token to send the encrypted PIN directly to Adyen without exposing it to your server (lines 40–49, 125–154, 394–407).",
+    "owner": "[[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]]",
+    "canonical_url": "https://docs.adyen.com/issuing/manage-card-data/change-pin-sessions",
+    "raw": [
+      "raw/adyen/docs/issuing/manage-card-data/change-pin-sessions/2026-12-27.md"
+    ]
+  },
+  {
+    "question": "For issuing/manage-card-data/change-pin-sessions, what practical decision, failure case or limitation could a reader get wrong? Explain the documented action or boundary, and what the capture does not establish. Cite the decisive December 27 passages.",
+    "answer": "For an iOS Issuing SDK PIN change, do not reuse a session or treat a `POST /sessions` token as proof that the PIN changed. Each session covers one card and operation, is single-use and remains active for five minutes. Verify the response contains a token and pass it from the backend to the SDK. The SDK then establishes the session and sends the encrypted new PIN to Adyen without additional calls from you. The guide gives no separate confirmation that Adyen replaced the PIN (December 27, 2026, lines 40–49, 394–409). If the token expires, create a new session from your server. For `Unauthorized`, check the credential's Session authentication API access and the `PaymentInstrument: Pin Change` role in the session request. For `Forbidden`, match the client's payment instrument ID to the ID in `POST /sessions` (lines 31–32, 131–154, 411–420).",
+    "owner": "[[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]]",
+    "canonical_url": "https://docs.adyen.com/issuing/manage-card-data/change-pin-sessions",
+    "raw": [
+      "raw/adyen/docs/issuing/manage-card-data/change-pin-sessions/2026-12-27.md"
+    ]
+  }
+]

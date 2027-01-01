@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-995",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen airline enhanced scheme data\"\ntype: source\ndate_ingested: 2026-10-24\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/cards/enhanced-scheme-data/airline\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/cards/enhanced-scheme-data/airline/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/cards/enhanced-scheme-data/airline/2026-09-15.md\"\ntags: [adyen, cards, airline, enhanced-scheme-data]\n---\n\n## Overview\n\nAdyen’s December 27 guide covers airline enhanced scheme data (ESD) for US domestic card transactions. Eligible merchants can use it to avoid Visa commercial rate downgrades or qualify for Mastercard industry rates. General ESD requirements also apply (lines 19–35).\n\n## Key takeaways\n\nMastercard and Visa cover MCCs 3000–3350 and 4511 for consumer and commercial cards. For MCC 4722, Mastercard consumer payments receive an automatic discount and commercial payments can use Level 2/3 data instead. Visa requires airline data for the discount on card-present payments of either card type, waives that requirement for card-not-present payments and prohibits Level 2/3 data for Visa commercial transactions (lines 34–56).\n\nSend enhancedSchemeData.airline with automatic or delayed automatic capture through /sessions for Sessions on Checkout API v72 or later or /payments for Advanced. For manual single or multiple partial capture, use /payments/{paymentPspReference}/captures. Check for a successful response (lines 58–77).\n\nThe shared table requires passengerName, separate passenger first and last names, airline code, ticket number and issue date, and six flight-leg fields. It specifies departure-local travel time and truncation of passengerName and customerReferenceNumber beyond 20 characters (lines 81–109). Optional fields follow through line 140. Some SDK examples omit the required ticket.issueDate, including Java for payment and capture (lines 262–264 and 1223–1225). Test cards appear at lines 1990–1997.\n\n> [!warning] Contradiction\n> Conflict between the payment instructions captured on 2026-09-15 and 2026-12-27. On 2026-09-15, automatic and delayed automatic capture used additionalData.airline in /payments, with separate payment and capture field mappings. Manual single or multiple partial capture used enhancedSchemeData.airline in /payments/{paymentPspReference}/captures (lines 56–88). On 2026-12-27, all supported requests use enhancedSchemeData.airline with the same fields. Automatic and delayed automatic capture now distinguish Sessions through /sessions on Checkout API v72 or later from Advanced through /payments. The manual capture route remains unchanged. The guide adds a successful-response check (lines 58–77). The September examples alone established no API minimum (lines 97 and 155). December explicitly qualifies Sessions only and does not establish when older payment fields ceased working.\n>\n> The 2026-09-15 table misspelled the capture field as legs.depatureAirportCode and required issue_date despite its omission from the payment example (lines 80–82, 118–147 and 188). The 2026-12-27 table uses legs.departureAirportCode, requires both passengerName and separate passenger names, and specifies field formats and limits (lines 79–140). Both December curl examples include ticket.issueDate and the corrected airport spelling (lines 182–197 and 1143–1158), but some SDK examples still omit the issue date (lines 262–264 and 1223–1225). US domestic scope, MCC and scheme restrictions, and test cards remain unchanged (2026-09-15 lines 17–54 and 214–221, 2026-12-27 lines 19–56 and 1990–1997).\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nAdyen guide for adding airline enhanced scheme data (ESD) to eligible US domestic card transactions by merchants with specified travel MCCs, aiming for scheme-specific interchange treatment. It was last modified 2023-04-06 and captured 2026-09-15. The page says its own limits supplement the parent ESD requirements, which must be checked separately. The historical eligibility and interchange statements are not proof of merchant qualification, a discounted rate, authorization, capture or settlement.\n\n### Key takeaways · 2026-09-15\n\n- Eligible MCCs listed for Mastercard and Visa are 3000–3350 and 4511; the page says airline data may be sent for commercial and consumer cards. MCC 4722 is limited: Mastercard consumer transactions automatically get a discount and commercial ones can instead submit Level 2/3 data; Visa card-present consumer/commercial transactions must send airline data for a discount, card-not-present transactions need not, and Visa commercial transactions cannot send Level 2/3 data. Preserve scheme, card and channel conditions; a payment or POS link does not broaden the rule (raw lines 26–54).\n- Capture setting determines endpoint and field container: automatic or delayed automatic capture sends `additionalData.airline` with `/payments`, while manual single or multiple partial capture sends `enhancedSchemeData.airline` with `/payments/{paymentPspReference}/captures`. The page gives no API minimum; v72 appears in examples, not as a stated requirement (raw lines 56–68, 92–212).\n- Its payment/capture mapping marks airline code, ticket number, passenger name, carrier code, class of travel, destination, travel date, departure airport, flight number and issue date as required; stopover/fare/tax/reservation/travel-agency fields are shown without that mark. The capture-column table spells the required departure airport field `legs.depatureAirportCode`, but the capture sample uses `departureAirportCode`; verify the authoritative schema before implementation. The `/payments` example also omits the table’s required `issue_date`. Do not treat either example as a complete validated payload (raw lines 69–88, 96–148, 154–212).\n- The `/payments` example includes plain card number/CVC values and a test endpoint, and the testing section lists test cards. This is illustrative source material, not authorization to handle live raw card data or evidence of PCI compliance. The examples have idempotency-key placeholders but show no result, webhook, interchange assessment or funds receipt (raw lines 94–147, 150–221).\n\n### Detail locators · 2026-09-15\n\n- MCC/scheme/card-present eligibility and parent-requirements boundary: raw lines 19–54.\n- Capture-mode endpoint selection and required/optional field mapping: raw lines 56–88.\n- Versioned test request illustrations and field-name discrepancy: raw lines 90–212.\n- Test-card fixtures: raw lines 214–221.\n\n### Related · 2026-09-15\n\n- [[adyen]]\n- [[adyen-online-payments]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/cards/enhanced-scheme-data/airline/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/cards/enhanced-scheme-data/airline/2026-09-15|Adyen airline ESD guide snapshot]]\n",
+  "quotes": [
+    {
+      "text": "The object has the same fields in each request that supports it.",
+      "location": "line 60"
+    },
+    {
+      "text": "on Checkout API v72 or later",
+      "location": "line 68"
+    },
+    {
+      "text": "Check that you get a successful response.",
+      "location": "line 73"
+    },
+    {
+      "text": "If you send more than 20 characters, Adyen truncates the name.",
+      "location": "line 81"
+    },
+    {
+      "text": "The date and time of travel, in the local time of the departure airport.",
+      "location": "line 104"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-995-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-airline]] — 2026-12-27 · Adyen’s December 27, 2026 airline ESD guide covers eligible US domestic card transactions across Sessions, Advanced and manual partial capture.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the payment instructions captured on 2026-09-15 and 2026-12-27. On 2026-09-15, automatic and delayed automatic capture used additionalData.airline in /payments, with separate payment and capture field mappings. Manual single or multiple partial capture used enhancedSchemeData.airline in /payments/{paymentPspReference}/captures (lines 56–88). On 2026-12-27, all supported requests use enhancedSchemeData.airline with the same fields. Automatic and delayed automatic capture now distinguish Sessions through /sessions on Checkout API v72 or later from Advanced through /payments. The manual capture route remains unchanged. The guide adds a successful-response check (lines 58–77). The September examples alone established no API minimum (lines 97 and 155). December explicitly qualifies Sessions only and does not establish when older payment fields ceased working.\n\nThe 2026-09-15 table misspelled the capture field as legs.depatureAirportCode and required issue_date despite its omission from the payment example (lines 80–82, 118–147 and 188). The 2026-12-27 table uses legs.departureAirportCode, requires both passengerName and separate passenger names, and specifies field formats and limits (lines 79–140). Both December curl examples include ticket.issueDate and the corrected airport spelling (lines 182–197 and 1143–1158), but some SDK examples still omit the issue date (lines 262–264 and 1223–1225). US domestic scope, MCC and scheme restrictions, and test cards remain unchanged (2026-09-15 lines 17–54 and 214–221, 2026-12-27 lines 19–56 and 1990–1997)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/cards/enhanced-scheme-data/airline/2026-12-27.md",
+  "raw_sha256": "40dab32e9f8be4961909a2a9667163edde2bcd2ad7dd0a1a67238b520ad6163e",
+  "status": "candidate_ready"
+}

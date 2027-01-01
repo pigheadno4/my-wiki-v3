@@ -2,20 +2,36 @@
 title: "Braintree Forward API Tokenization Support"
 type: source
 date_ingested: 2026-10-04
+date_updated: 2026-12-27
 original_format: webpage
 canonical_url: "https://developer.paypal.com/braintree/docs/guides/extend/forward-api/tokenization-support"
 raw_files:
+  - "braintree/docs/guides/extend/forward-api/tokenization-support-2026-12-26.md"
   - "braintree/docs/guides/extend/forward-api/tokenization-support-2026-09-16.md"
 tags: [braintree, braintree-extend, forward-api, tokenization, network-tokens, tpan]
 ---
 
 ## Overview
 
+The December 26 guide adds Visa and American Express to September’s Discover and Mastercard TPAN forwarding coverage. Production Forward API eligibility, tokenization approval and linked PayPal credentials remain prerequisites. Discover remains US-only and Mastercard EU/UK-only. Both limit PayPal to channel-initiated billing agreements. Only Discover lists Venmo support. Consult the Account Manager for Visa and American Express region, PayPal and Venmo support. American Express requires the Vault customer’s email or phone (lines 16–45, 78).
+
+`NetworkToken` replaces `NetworkTokenizedCard` in the guide. Tokenization is attempted automatically when the config supports `NetworkToken` but excludes the original payment method type. If both are supported, set `tokenize_on_forward` to true. Visa, Mastercard and American Express support `require_cryptogram` for `$cryptogram` instead of `$cvv`. Discover always returns a dynamic CVV (lines 40–41, 48–75).
+
+> [!warning] Contradiction
+> The Mastercard table lists cryptogram support but also requires CVV for authorization unless `expire_at` is specified. The guide does not explain how these conditions interact (lines 40–41).
+
+> [!warning] Contradiction in the December 26 cryptogram guidance
+> The tokenization error table lists Visa alone as eligible for cryptograms (line 43). The forwarding guide also lists Mastercard and American Express (lines 40–41 and 56–65). The table does not restrict that error to direct `/tsp` requests. The scope of the discrepancy remains unresolved. Compare [[source-braintree-reference-forward-api-tokenization-errors]].
+
+December 26, 2026 · [[braintree-payment-platform]] · [[raw/braintree/docs/guides/extend/forward-api/tokenization-support-2026-12-26|Current guide]]
+
+## September 16, 2026 snapshot
+
 This collected, unversioned Braintree developer guide describes optional Forward API conversion of a referenced payment method into Discover or Mastercard tokenized primary account number (TPAN) information for forwarding to a third party. It documents Braintree-side tokenization selection and restriction controls, not the third party's API contract or proof that a destination authorization, charge, settlement or funding action executed.
 
 The snapshot was collected on 2026-09-16. It preserves the guide's eligibility notice, supported-network and region qualifications, conditional tokenization behavior, TSP restriction route and sandbox examples, but does not establish current availability, merchant approval, linked credentials or successful production execution.
 
-## Key takeaways
+### Key takeaways
 
 - Production Forward API use is subject to eligibility. The guide separately says production tokenization requires approval and linked PayPal credentials, so possession of API keys, sandbox access or collection of this page does not establish production enablement.
 - The snapshot states support for Discover and Mastercard TPANs. Discover is restricted to US-issued credit cards, PayPal accounts and Venmo accounts; Mastercard is restricted to credit cards issued in the European Union or United Kingdom and PayPal accounts. These are captured qualifications, not current eligibility proof.
@@ -33,7 +49,7 @@ The snapshot was collected on 2026-09-16. It preserves the guide's eligibility n
 > [!warning] Keep live credentials and payment data out of examples and evidence
 > The captured snippets use environment-variable placeholders, a fake nonce and sandbox debug transformations. Do not substitute or retain live keys, merchant IDs, nonces, card numbers or CVVs in source, logs or evidence artifacts.
 
-## Detail locators
+### Detail locators
 
 - Production Forward API eligibility and contact route: `**AVAILABILITY**`, raw lines 16-17.
 - Supported TPAN networks, account/card geography and production approval plus linked-PayPal-credential prerequisite: paragraph after `**AVAILABILITY**`, raw line 19.
@@ -58,4 +74,5 @@ The snapshot was collected on 2026-09-16. It preserves the guide's eligibility n
 
 ## Raw Sources
 
+- [[raw/braintree/docs/guides/extend/forward-api/tokenization-support-2026-12-26|December 26, 2026 snapshot]]
 - [[raw/braintree/docs/guides/extend/forward-api/tokenization-support-2026-09-16|Braintree Forward API tokenization-support guide]] - complete collected guide covering eligibility, supported TPAN networks and regions, capability conditions, tokenization selection, TSP restrictions and sandbox examples

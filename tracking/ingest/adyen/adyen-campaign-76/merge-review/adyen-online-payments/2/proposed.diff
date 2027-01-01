@@ -1,0 +1,110 @@
+--- wiki/concepts/adyen-online-payments.md
++++ wiki/concepts/adyen-online-payments.md
+@@ -90,4 +90,20 @@
+ > **Walley refunds.** The September 15 matrix marked multiple partial refunds as unsupported for both B2C and B2B. The December 27 matrix supports them for both variants. [[source-adyen-docs-payment-methods-walley]]
+ 
++**Standard Web checkout.** The September 15 comparison mentioned WCAG 2.1. The December 27 feature row specifies WCAG 2.2 Level AA for Hosted Checkout and Web Drop-in, naming only the Drop-in UI as audited. For Standard Web Drop-in Sessions, the guide specifies Web Drop-in v6.30.0 or later and v6.40.2 or later for WCAG 2.2 conformance. Keep the Checkout API v72 or later and server-library release requirement of March 30, 2026 or later. [[source-adyen-docs-standard-integration]] [[source-adyen-docs-standard-integration-drop-in]]
++
++> [!warning] Contradiction
++> **Checkout v72 TEST sessions.** The wiki overstated what a successful POST guarantees. On September 14 and December 27 the `/sessions` introduction describes encrypted data. The 201 table requires `id` but marks `sessionData` and `url` individually optional without requiring either one. December explicitly excludes `channel` and `shopperIP` among other fields for Hosted Checkout. [[source-adyen-api-explorer-checkout-latest-post-sessions]]
++>
++> For PATCH on an existing non-payable session, November 2 required `amount`. December allows omission to retain it. If supplied, currency and value are still required. Use `sessionData` from `beforeSubmit` for the first update. After success, use the new data for future updates and pass it back to Drop-in or the Component. Rejection preserves the session and current data. [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]]
++
++**Payment flow.** Keep payment-method discovery, gift-card balance checks and card details separate. For December’s stored-card lookup on `/cardDetails`, supplying the stored ID requires the owner’s shopper reference and excludes both card-number fields. For API-only Apple Pay merchant validation with Adyen’s certificate, the optional `validationURL` from `onvalidatemerchant` selects a gateway. Omitting it uses the global gateway. [[source-adyen-api-explorer-checkout-latest-post-paymentmethods]] [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] [[source-adyen-api-explorer-checkout-latest-post-carddetails]] [[source-adyen-api-explorer-checkout-latest-post-applepay-sessions]]
++
++> [!warning] Contradiction
++> In `POST /payments` the wiki found changed limits for `enhancedSchemeData.airline.passengerName`. September 15 gave a maximum of 20 characters and general truncation beyond 20. December 27 gives 49 with truncation to 20 for Visa clearing. The name is required within the airline object. Even where the general schema marks the parent objects optional, processing or interchange savings may require the data. When `/payments` has no final state and the flow calls for follow-up details, submit the applicable returned details through `/payments/details`. A nonfinal state such as Received or Pending alone does not require submission. Send nonempty `threeDSPaymentData` as `paymentData`. [[source-adyen-api-explorer-checkout-latest-post-payments]] [[source-adyen-api-explorer-checkout-latest-post-payments-details]]
++>
++> **Indian tax operations.** The December Checkout directory adds PAN verification and tax calculation entries. Their individual November 2 references already documented both operations. The directory additions do not date launch. November’s `calculationType` was `LRS_TCS`. December documents `lrsTcs`. The wiki comparison does not establish runtime acceptance of either spelling on the other date. [[source-adyen-api-explorer-checkout-latest-overview]] [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] [[source-adyen-api-explorer-checkout-latest-post-calculatetax]]
++
++For a valid PAN result use `shopperTaxIdentification.verifiedShopperTaxIdentificationToken` in `/payments` with the same case-sensitive `shopperReference`. An invalid result supplies no token. For Indian LRS TCS, use the returned `taxCalculation.totalAmount` as the payment amount. In `/payments` send `taxCalculation.taxCountryCode` as `IN` and supply the returned token in `taxCalculation.taxCalculationToken`. The Brazilian Pix tax split follows a different branch. [[source-adyen-api-explorer-checkout-latest-post-payments]] The 200 schemas alone do not guarantee those values. Both tokens have a default lifetime of six hours. On expiry repeat the corresponding operation before retrying payment. [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] [[source-adyen-api-explorer-checkout-latest-post-calculatetax]]
++
+ ## Sources
+ 
+@@ -104,8 +120,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-calculatetax]] — 2026-11-02-captured Checkout API v72 TEST tax-calculation request/response for initial India LRS TCS scope and a downstream /payments token/amount route; calculation does not establish a payment outcome.
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] — 2026-11-02-captured Checkout API v72 TEST tax-identification verification reference for shopper-bound IN/PAN input, optional result fields and a successful-verification token for /payments; verification is not a payment outcome.
++- [[source-adyen-api-explorer-checkout-latest-post-calculatetax]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference for POST /calculateTax covers Indian LRS TCS calculation and use of the returned total and token in a subsequent /payments request.
++
++
++- [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference for POST /verifyShopperTaxIdentification covers Indian PAN verification and the successful verification token for /payments.
+ 
+ 
+@@ -113,5 +129,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]] — 2026-11-02-captured Checkout API v72 TEST `PATCH /sessions/{sessionId}` reference for amount and payable updates before the session becomes payable, with `200` update acknowledgement and no payment outcome schema.
++- [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]] — 2026-12-27 · The December 27, 2026 Checkout API v72 TEST reference covers PATCH /sessions/{sessionId} for updating an existing non-payable payment session before shopper submission.
+ 
+ 
+@@ -158,5 +174,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-payments]] — 2026-09-15-captured Checkout API Explorer TEST v72 `POST /payments` request, direct/action response and HTTP error reference; method-specific conditions and payment-outcome limits remain in the source.
++- [[source-adyen-api-explorer-checkout-latest-post-payments]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API Explorer TEST v72 POST /payments reference covers starting a transaction and interpreting direct results, additional actions and HTTP errors.
+ 
+ 
+@@ -164,8 +180,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-applepay-sessions]] — captured Checkout API v72 TEST reference for `POST /applePay/sessions`, returning Apple Pay merchant-validation session data for API-only integrations using Adyen's certificate (API Explorer snapshot, 2026-09-15).
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-post-carddetails]] — 2026-09-15-captured Checkout TEST v72 `POST /cardDetails` card/network-token brand-information lookup for routing and co-badged choice; request, response and evidence limits remain in the source.
++- [[source-adyen-api-explorer-checkout-latest-post-applepay-sessions]] — 2026-12-27 · The 2026-12-27 Checkout API v72 TEST reference covers POST /applePay/sessions for merchant validation in API-only Apple Pay integrations using Adyen’s Apple Pay certificate.
++
++
++- [[source-adyen-api-explorer-checkout-latest-post-carddetails]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference covers POST /cardDetails for merchant lookups of card and network-token details, including stored-card lookups.
+ 
+ 
+@@ -173,11 +189,11 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] — 2026-09-15-captured Checkout API v72 test-server `POST /paymentMethods/balance` reference for gift-card balance inquiry, request schema and result codes; it is not payment authorization or live availability evidence.
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-post-sessions]] — 2026-09-14 Checkout API v72 POST /sessions reference for session creation request/response schema, expiry and async outcome boundary.
+-
+-
+-- [[source-adyen-api-explorer-checkout-latest-overview]] — 2026-09-14-captured Checkout API v72 overview for authentication, versioned test/live URLs and endpoint navigation; its table does not supply endpoint schemas or prove live availability.
++- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers POST /paymentMethods/balance for checking a shopper’s gift-card balance and interpreting the result.
++
++
++- [[source-adyen-api-explorer-checkout-latest-post-sessions]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server POST /sessions reference covers payment session creation for Drop-in, Components and Hosted Checkout, submission controls and asynchronous payment outcomes.
++
++
++- [[source-adyen-api-explorer-checkout-latest-overview]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 overview covers authentication, versioned test and live URLs, and endpoint navigation including POST /calculateTax and POST /verifyShopperTaxIdentification.
+ 
+ 
+@@ -185,5 +201,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-payments-details]] — captured Checkout API v72 TEST reference for `POST /payments/details`, submitting follow-up `/payments` details and interpreting optional action/result states (API Explorer snapshot, 2026-09-15).
++- [[source-adyen-api-explorer-checkout-latest-post-payments-details]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference covers POST /payments/details for submitting follow-up details when a /payments request has no final state.
+ 
+ 
+@@ -191,5 +207,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods]] — Captured Checkout API v72 POST /paymentMethods test-server reference for transaction-context payment-method discovery, optional filters and method/stored-method response fields (2026-09-14 snapshot).
++- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods]] — 2026-12-27 · The December 27, 2026 Checkout API v72 test-server reference covers POST /paymentMethods for transaction-specific payment method discovery and stored-method response fields.
+ 
+ 
+@@ -3176,5 +3192,5 @@
+ 
+ 
+-- [[source-adyen-docs-standard-integration]] — 2026-09-15 Standard Hosted Checkout versus Drop-in chooser for domain/UI, merchant server/webhook ownership, Apple Pay certificate and option-specific feature marks; child guides own execution prerequisites/outcomes.
++- [[source-adyen-docs-standard-integration]] — 2026-12-27 · Adyen’s 2026-12-27 Standard online payments guide compares Hosted Checkout redirects with embedded Web Drop-in and distinguishes their implementation requirements and available features.
+ 
+ 
+@@ -3197,5 +3213,5 @@
+ 
+ 
+-- [[source-adyen-docs-standard-integration-drop-in]] — 2026-09-15 Standard Web Drop-in Sessions guide for Checkout API v72+/Web v6.30.0+, server/client/webhook integration, redirects and authorization-outcome handling; session/client status is not capture or settlement proof.
++- [[source-adyen-docs-standard-integration-drop-in]] — 2026-12-27 · The 2026-12-27 Standard Web Drop-in Sessions guide covers merchant integration using POST /sessions on Checkout API v72+ and Web Drop-in v6.30.0+, with v6.40.2+ specified for WCAG 2.2 conformance.
+ 
+ 

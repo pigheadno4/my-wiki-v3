@@ -1,0 +1,11 @@
+--- wiki/sources/adyen/source-adyen-docs-business-accounts-sca-for-transaction-history.md
++++ wiki/sources/adyen/source-adyen-docs-business-accounts-sca-for-transaction-history.md
+@@ -19,7 +19,7 @@
+ 
+ Use an API key (recommended) or basic authentication. Ask your Adyen contact to assign the TransferService Webservice Retrieve role to the API credential. Install the Authentication SDK and register the user's device (lines 31–34).
+ 
+-The client checks SCA eligibility and sends sdkOutput to the server. Unsupported browsers raise SCA_UNAVAILABLE (lines 45–139). The server initiates GET /transactions with balanceAccountId and inclusive ISO 8601 creation bounds createdSince and createdUntil. The WWW-Authenticate header uses SCA realm Transaction and the Base64-encoded eligibility output as auth-param1 (lines 141–167).
++The client checks SCA eligibility and sends sdkOutput to the server. If the browser does not support SCA, the web SDK method `scaWebauthn.checkAvailability()` throws `SCA_UNAVAILABLE` (lines 45–139). The server initiates GET /transactions with balanceAccountId and inclusive ISO 8601 creation bounds createdSince and createdUntil. The WWW-Authenticate header uses SCA realm Transaction and the Base64-encoded eligibility output as auth-param1 (lines 141–167).
+ 
+ The guide shows a 401 response. Pass the response header's auth-param1 to the SDK as sdkInput. Complete authentication and finalize the request within 10 minutes of initiation. On success, send the new sdkOutput to the server for the second GET /transactions. Present the returned data array (lines 41–43, 365–462, 670–732). The final header table points back to initiation, conflicting with step 4. The two curl examples show different header values (lines 167, 472).
+ 

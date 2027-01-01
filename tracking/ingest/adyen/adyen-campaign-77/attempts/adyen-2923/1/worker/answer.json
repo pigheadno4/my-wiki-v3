@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 7,
+      "text": "A request to add a payment method is removed."
+    },
+    {
+      "line": 16,
+      "text": "This value is set to **true** by Adyen after screening your merchant account."
+    },
+    {
+      "line": 17,
+      "text": "Only reliable in webhooks that include the screening results for your merchant account."
+    },
+    {
+      "line": 21,
+      "text": "A webhook with `status` **success** is the last webhook for that payment method."
+    },
+    {
+      "line": 23,
+      "text": "For payment method variant **cartebancaire**, method-specific details are returned"
+    }
+  ],
+  "overview": "The 2026-12-27 ManagementNotification `latest` reference describes the incoming `POST paymentMethodRequest.removed` webhook. A request to add a payment method has been removed. You must make another request to add the method. The event does not establish removal of an enabled payment method (lines 5–7).",
+  "details": "The webhook requires `createdAt`, `data`, `environment` (`test` or `live`) and notification `type`. Required fields within `data` are `id`, `merchantId`, `status` and `type`, the payment method variant (2026-12-27, lines 11–26).\n\n`data.status` describes the add request. `success` means the method was added and marks the last webhook for that method. `failure` means the request failed. `capabilityPending` means `receivePayments` is not allowed. No status is specified for removal itself (line 21).\n\nOptional `data.allowed` and `data.verificationStatus` are returned only in webhooks containing your merchant account screening results. Optional `data.enabled` is reliable only in those webhooks (lines 16–17, 24). For `cartebancaire`, the variant description points to `cartesBancaires` in the linked payment method settings response (line 23).\n\nThe receiver can accept the webhook with any HTTP `2xx` status. The reference lists `200 Success` and marks `notificationResponse` optional (lines 28–36).",
+  "change": "On 2026-09-15, lines 16–17 and 24 described optional allowance, enablement and verification fields without screening-result restrictions. The 2026-10-31 wiki summary was too broad if read as assurance that `enabled` reliably establishes enablement whenever present. The September description gave its boolean meaning without that guarantee. On 2026-12-27, lines 16–17 and 24 restrict the return of `allowed` and `verificationStatus` and the reliability of `enabled` to webhooks containing your merchant account screening results. Compared with 2026-09-15 lines 21 and 23, 2026-12-27 lines 21 and 23 add the last-webhook rule for `success` and the `cartebancaire` response pointer. The earlier wiki's statement that there was no example value for the nested variant applied to September only. Both captures retain the removal and resubmission instruction, requiredness, listed status values, environments and acceptance rule (2026-09-15 and 2026-12-27, lines 5–7, 11–26 and 28–36). Neither assigns a specific status to removal or demonstrates a runtime change.",
+  "caption": "The 2026-12-27 Adyen ManagementNotification `latest` reference describes the `POST paymentMethodRequest.removed` webhook for removal of a request to add a payment method.",
+  "answers": [
+    "The 2026-12-27 ManagementNotification `latest` reference defines `POST paymentMethodRequest.removed` as notification that a request to add a payment method was removed. You must make another request to add it (lines 5–7). The webhook requires `createdAt`, `data`, `environment` (`test` or `live`) and notification `type`. Within `data`, the resource `id`, `merchantId`, request `status` and variant `type` are required (lines 11–26). `success` means the method was added and identifies the last webhook for that method. `failure` means the request failed and `capabilityPending` means `receivePayments` is not allowed. The reference does not identify which status accompanies removal (line 21). Adyen sets optional `data.allowed` to true after screening your merchant account. Only webhooks containing those screening results return `data.allowed` or `data.verificationStatus`, and only those webhooks reliably report `data.enabled` (lines 16–17, 24). For `cartebancaire`, line 23 points to `cartesBancaires` in the payment method settings response. The receiver may return any HTTP `2xx` to accept delivery despite the `200 Success` heading. `notificationResponse` is optional. Acceptance does not establish that the add request succeeded (lines 21, 28–36).",
+    "The 2026-09-15 reference described `allowed`, `enabled` and `verificationStatus` as optional without specifying which webhooks contain screening results or when `enabled` is reliable (lines 16–17, 24). The 2026-12-27 reference says `allowed` and `verificationStatus` are returned only with merchant account screening results and `enabled` is reliable only with those results (lines 16–17, 24). The earlier wiki's unqualified description of `enabled` should not be read as a reliability guarantee. September listed request statuses and identified `data.type` as the variant (2026-09-15, lines 21, 23). December adds that a `success` webhook is the last for that payment method and directs readers to the payment method settings response's `cartesBancaires` object for `cartebancaire` (2026-12-27, lines 21, 23). This does not add a required webhook object. Both captures retain the same request-removal event, instruction to make another add request, field requirements, listed values and any-`2xx` acceptance rule (2026-09-15 and 2026-12-27, lines 5–7, 11–26, 28–36). Neither provides an example payload, maps removal to a particular status, establishes removal of the method itself or dates a change in live delivery behavior."
+  ]
+}

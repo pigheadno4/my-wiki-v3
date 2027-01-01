@@ -7,19 +7,17 @@ tags: [adyen, netsuite, plugins, payments, reconciliation]
 
 ## Definition
 
-Adyen's NetSuite payments bundle is a NetSuite integration route described for online, in-app and in-person payment acceptance. The captured landing guide also points to a reconciliation bundle that maps Adyen Settlement Detail Report records to NetSuite transactions using PSP reference and record type, then creates NetSuite account deposit records. [[source-adyen-docs-plugins-netsuite]]
+Adyen’s NetSuite bundles support online, in-app and in-person payments. The December 27 landing page directs readers to separate GitHub wikis for the payments SuiteApp and the Reconciliation Bundle. Both captures retain the same three setup destinations. Follow [[source-adyen-docs-plugins-netsuite]] for the dated routes and [[source-adyen-docs-plugins-release-notes]] for release history by bundle.
 
-## Scope and lifecycle
+## Historical scope
 
-The overview lists Card Component, 3DS2, local methods, terminal POS, tokenization, risk tools and Pay by Link as integration capabilities. It routes setup through an Adyen test account, NetSuite Chargeback Management, Customer Area and Customer Center steps, then links payment-channel guides. Its glossary separates a sales-order commitment from invoice or cash-sale payment requests and advance customer deposits. The detailed setup guides own credentials, roles, supported methods and environment-specific behavior.
+The September 15 overview listed payment capabilities, test-account preparation and NetSuite record definitions. Contrary to the earlier wiki summary, September did identify reconciliation matching fields. The Reconciliation Bundle used PSP reference and record type to match Settlement Detail Report records to NetSuite transactions before creating deposits to NetSuite accounts. It gave no exception-handling procedure. These details are absent from the December landing page. The documentation move establishes neither a change in bundle behavior nor whether the September procedures still apply. [[source-adyen-docs-plugins-netsuite]]
 
-## Evidence boundary
-
-This is a 2023-modified webpage captured 2026-09-15, without a package version or current compatibility matrix. A listed capability does not establish merchant enablement or a successful payment. The reconciliation description does not prove that an individual NetSuite deposit record matches a receiving-bank credit, or that bank reconciliation completed without exceptions.
+A NetSuite deposit record alone does not confirm bank credit or successful reconciliation. Check the relevant bundle and version before applying configuration instructions.
 
 ## Sources
 
-- [[source-adyen-docs-plugins-release-notes]] — 2019–2026 captured NetSuite Payments and separate Reconciliation Bundle release entries for versioned payment-link, SDR import, matching and deposit-record changes.
+- [[source-adyen-docs-plugins-release-notes]] — 2026-12-27 · Adyen’s December 27, 2026 release notes cover Adobe Commerce and its Express and Hyvä modules, Salesforce SFRA and Composable Storefront migrations, NetSuite Payments and Reconciliation Bundles, and Cegid Retail Y2 CPOS fixes.
 
 
 - [[source-adyen-docs-plugins-netsuite-payment-notifications-in-netsuite]] — 2023-modified NetSuite asynchronous payment/chargeback notification log guide captured 2026-09-15, including revocable `approved` status and multiple notification entries; log receipt is not financial finality.
@@ -55,7 +53,7 @@ This is a 2023-modified webpage captured 2026-09-15, without a package version o
 - [[source-adyen-docs-plugins-netsuite-set-up-netsuite-customer-center]] — 2024-modified, 2026-09-15-captured NetSuite Customer Center setup guide for ordered bundles, method/token instances, processing profiles, Hosted Checkout migration and exception alerts; configuration does not prove execution.
 
 
-- [[source-adyen-docs-plugins-netsuite]] — Adyen NetSuite payments and reconciliation bundle overview, setup navigation and ERP record glossary (2026-09-15 snapshot).
+- [[source-adyen-docs-plugins-netsuite]] — 2026-12-27 · The 2026-12-27 Adyen NetSuite landing guide directs readers to separate GitHub wikis for the payments SuiteApp and Reconciliation Bundle.
 
 ## Related
 

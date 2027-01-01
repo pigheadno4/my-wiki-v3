@@ -1,0 +1,162 @@
+{
+  "files": {
+    "wiki/sources/paypal/source-paypal-portal-v5-fastlane-reference.md": [
+      [
+        "· Fastlane v5 reference\"",
+        "· Fastlane reference on the v5 route\""
+      ],
+      [
+        "The v5 Fastlane reference covers",
+        "The Fastlane reference on the v5 route covers"
+      ]
+    ],
+    "wiki/concepts/paypal-fastlane.md": [
+      [
+        "## Sources\n",
+        "> [!info] Fastlane availability by guide\n> The July references limited payers to the US. Their December versions omit that FAQ. For platform integrations, the December [[source-paypal-portal-platforms-checkout-fastlane-integrate|integration guide]] lists desktop and mobile web markets, including Canada and the US. Check the integration before applying that list to the [[source-paypal-portal-v5-fastlane-reference|v5 route]] or the [[source-paypal-portal-platforms-checkout-fastlane-reference|platform reference]].\n\n## Sources\n"
+      ],
+      [
+        "3. Info is tokenized → passed in Orders API capture\n4. Buyer becomes a Fastlane member",
+        "3. In the December [[source-paypal-portal-platforms-checkout-fastlane-integrate|platform integration guide]], the server submits the single-use token when creating the Orders v2 order. Capture follows.\n4. Guests can check out without joining. The sandbox examples show profile creation when the buyer opts in and completes the transaction. Vaulting alone does not create a profile."
+      ],
+      [
+        "2. PayPal retrieves stored payment + shipping info\n3. Buyer receives a **one-time confirmation code** (no password)\n4. Buyer confirms pre-filled info → tokenized → Orders API capture",
+        "2. Authenticate the member before retrieving saved payment and shipping details. On each checkout reload, call `triggerAuthenticationFlow()`. The SDK can restore a session or request another one-time code. See the [[source-paypal-portal-platforms-checkout-fastlane-reference|December platform reference]].\n3. After successful authentication, retrieve the details for the buyer to confirm. If authentication fails or the buyer cancels, continue as a guest.\n4. For the platform flow, send the token when creating the order, then capture it."
+      ],
+      [
+        "when creating the Orders v2 order. Capture follows.",
+        "when creating the Orders v2 order with `CAPTURE` intent."
+      ],
+      [
+        "For the platform flow, send the token when creating the order, then capture it.",
+        "For the platform guide’s direct-capture example, submit the single-use token when creating the order with `CAPTURE` intent."
+      ]
+    ],
+    "wiki/concepts/paypal-vault.md": [
+      [
+        "## Sources\n",
+        "> [!info] Saving with or without a purchase\n> The [[source-paypal-portal-api-save-with-purchase-save-payment-methods|Payment Method Tokens guide]] says no purchase is required despite its URL. The [[source-paypal-portal-sdk-js-v5-save-with-purchase-paypal|JavaScript SDK v5 guide]] warns against saving during purchase but also describes an `ON_SUCCESS` flow for that case. Check the flow before using those instructions.\n\n## Sources\n"
+      ],
+      [
+        "Store it — it is required for all subsequent charges.",
+        "The earlier guidance here required this ID for all subsequent charges. The December 26, 2026 [[source-paypal-portal-expanded-best-practices|Expanded Checkout guide]] distinguishes who processed the first customer-initiated transaction. For PayPal, it prioritizes `previous_transaction_reference` and says retrieval is automatic. For a different processor, it lists `previous_network_transaction_reference` as the second choice (lines 146–156)."
+      ],
+      [
+        "- **Limitation**: Orders API supports PayPal and card only — no Venmo",
+        "- The December [[source-paypal-portal-api-orders-v2-save-with-purchase-cards|direct Orders API card guide]] limits saving to PayPal and cards. The separate [[source-paypal-portal-sdk-js-save-with-purchase-venmo|JavaScript SDK v6 Venmo guide]] uses Orders v2 with Venmo vault attributes for US buyers. That example does not establish standalone Venmo vaulting through the direct integration."
+      ],
+      [
+        "- **No sandbox** — must test in the live environment; use [Venmo testing guidelines](https://developer.paypal.com/docs/checkout/pay-with-venmo/integrate/#link-testandgolive)",
+        "- The July guide called for live testing. The December [[source-paypal-portal-sdk-js-save-with-purchase-venmo|v6 guide]] includes sandbox examples. The [[source-paypal-portal-venmo-test|Venmo testing guide]] lists sandbox support for one-time checkout and vault setup. It excludes later vault purchases, desktop QR checkout and settlement, and gives no SDK version."
+      ],
+      [
+        "- **payment_source field**: `venmo` (not `paypal`); `customer_type` field is absent from the payload",
+        "- The July example uses `payment_source.venmo` and omits `customer_type`. The December JavaScript SDK v6 example sets `payment_source.venmo.attributes.vault.customer_type` to `CONSUMER`."
+      ],
+      [
+        "5. After capture: `vault.id` + `customer.id` returned in response",
+        "5. Check the vault status after authorization or capture. If `VAULTED`, store the returned vault and customer IDs. If `APPROVED`, the vault ID is pending. Subscribe to `VAULT.PAYMENT-TOKEN.CREATED` for `resource.id` and `resource.customer.id`. See the [[source-paypal-portal-sdk-js-v5-save-with-purchase-paypal|December v5 instructions and conflicting warning]]."
+      ]
+    ],
+    "wiki/concepts/paypal-embedded-integration.md": [
+      [
+        "PayPal’s embedded integration lets a platform present merchant onboarding and service management inside its own experience. Start with partner setup, then check the credentials, permissions and testing steps for the chosen flow.",
+        "The December [[source-paypal-portal-platforms-embedded-integration-overview|embedded integration overview]] limits eligibility to US partners. Platforms can present merchant onboarding within their own experience. The [[source-paypal-portal-platforms-embedded-integration-build-merchant-onboarding-flow|Partner SDK guide]] says the `onComplete()` callback can run even when PayPal denies provisioning. Check the merchant’s status before treating onboarding as approved. The [[source-paypal-portal-platforms-embedded-integration-manage-merchant-services|merchant services guide]] labels that part of the integration as beta."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-platforms-embedded-integration-set-up-partner-account.md": [
+      [
+        "Create a Platform REST app in the sandbox API caller account, obtain credentials, then set up the live account.",
+        "The embedded setup guide calls this a Platform REST app (line 73). For embedded integration, the linked [[source-paypal-portal-platforms-create-account|account configuration guide]] directs partners to select **Merchant** under **Type** to choose their sandbox API caller account (lines 23–29). Obtain the credentials, then set up the live account."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-expanded-best-practices.md": [
+      [
+        "Lines 128–156 distinguish PayPal and external provider references.",
+        "For an initial CIT processed by PayPal, the guide gives priority to `previous_transaction_reference` and says PayPal retrieves it automatically. For an initial CIT processed outside PayPal, it gives second priority to `previous_network_transaction_reference` (lines 128–156). This qualifies the earlier blanket requirement in [[paypal-vault]]."
+      ]
+    ],
+    "wiki/concepts/agentic-commerce.md": [
+      [
+        "**PayPal implementation**: Agent Ready — Braintree-only; uses the **Agentic Commerce Protocol (ACP)**, an OpenAI open standard with 3 specs: product feed, agentic checkout, delegated payment. Flow: ChatGPT app calls",
+        "The [[source-paypal-portal-agent-ready-overview|December 26, 2026 Agent Ready overview]] describes delegated payment tokens through Braintree for ChatGPT Apps using the Agentic Commerce Protocol (ACP). For Google AI Mode and Gemini, it describes the Universal Commerce Protocol (UCP) with Google Pay through either Braintree or PayPal Orders v2.\n\n#### ChatGPT through Braintree\n\nThis ACP integration covers product feeds, agentic checkout and delegated payment. The ChatGPT app calls"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-platforms-embedded-integration-create-onboarding-credentials.md": [
+      [
+        "July line 145, December line 145",
+        "July line 139, December line 145"
+      ]
+    ],
+    "wiki/concepts/paypal-apm.md": [
+      [
+        "Merchant **funded immediately**; buyer pays Ratepay within 30 days via bank transfer",
+        "The merchant receives funding immediately after successful checkout. The buyer pays Ratepay by bank transfer. The [[source-paypal-portal-platforms-checkout-apm-pay-upon-invoice|December 26 platforms guide]] retains 30 days for SMEs and for orders placed before the November 20, 2026 cutover. From that date, large enterprises can continue offering the product only with a 14-day term arranged with PayPal and reflected in their buyer communications."
+      ],
+      [
+        "**VAT ID required**; **Terms acceptance required** (separate Ratepay T&C); B2C only; ship within 7 days",
+        "B2C only. A VAT ID and acceptance of separate Ratepay terms are required. For simplified integrations, the platforms guide requires shipment within seven calendar days."
+      ],
+      [
+        "- Integration: FraudNet JS library + PUI Legal Component required; `PHYSICAL_GOODS` only; `PENDING_APPROVAL` response status; `payment_reference` + `deposit_bank_details` for buyer invoice; `CHECKOUT.PAYMENT-APPROVAL.REVERSED` webhook unique to PUI",
+        "- Integrate the FraudNet JS library and PUI Legal Component for `PHYSICAL_GOODS`. The response status is `PENDING_APPROVAL`. Use `payment_reference` and `deposit_bank_details` on the buyer invoice.\n- The [[source-paypal-portal-platforms-checkout-apm|platforms guide]] covers `CHECKOUT.ORDER.APPROVED` for recovering unfinished payments. The [[source-paypal-portal-v5-checkout-uncaptured-payments|Checkout v5 guide]] describes `CHECKOUT.PAYMENT-APPROVAL.REVERSED` for missed captures across payment methods, including iDEAL."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-js-v5-save-with-purchase-paypal.md": [
+      [
+        "an existing standard or advanced card integration with server-side capture or authorization and capture, vault enablement and live vetting.",
+        "an existing standard payments or Advanced Credit and Debit Card Payments integration with server-side capture or server-side authorization and capture, a way to uniquely identify payers, vault enablement and live vetting."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-v5-checkout-best-practice-vaulted.md": [
+      [
+        "the PopUp Bridge SDK for hybrid apps and a manually rendered secure webview for merchants without an SDK.",
+        "and the PopUp Bridge SDK for hybrid apps. For merchants without an SDK, the checkout guide calls AS-WAS on iOS and CCT on Android secure webviews. The [[source-paypal-portal-reference-guidelines-info-security-guidelines|security guide]] prohibits displaying PayPal pages in a WebView or similar custom browser. It directs apps to an appropriate PayPal SDK, the system browser or an approved browser view such as Safari View Controller or Chrome Custom Tabs (line 89)."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-react-reference.md": [
+      [
+        "`PayLaterOneTimePaymentButton`, `PayPalCreditOneTimePaymentButton` and `PayPalCreditSavePaymentButton` require `useEligibleMethods`.",
+        "The portal specifies `useEligibleMethods` for `PayLaterOneTimePaymentButton`, `PayPalCreditOneTimePaymentButton` and `PayPalCreditSavePaymentButton`. The [[source-github-paypal-js|React v11 README at 9ff5746]] also allows server-prefetched eligibility through the provider’s `eligibleMethodsResponse` prop (lines 503–507, 664–668 and 713–717)."
+      ],
+      [
+        "One-time buttons accept an order ID, save buttons a vault setup token, and subscription creation returns a subscription ID.",
+        "The portal describes a pre-created `orderId` as an alternative to `createOrder` for all one-time buttons. The React v11 README excludes `ApplePayOneTimePaymentButton`, which requires `createOrder` during authorization (lines 906–927). Save buttons accept a vault setup token, and subscription creation returns a subscription ID."
+      ],
+      [
+        "## Changes since July 15, 2026",
+        "Both portal captures exclude `presentationMode` for `PayPalGuestPaymentButton`. The December 17 React v11 README lists the prop (lines 549–553). The separate [[source-paypal-portal-sdk-js-reference|JavaScript guest session]] lists only `auto` for `start()`, leaving React prop support unresolved. The React README also treats `components` as optional with the stated default.\n\n## Changes since July 15, 2026"
+      ]
+    ],
+    "wiki/concepts/paypal-web-sdk.md": [
+      [
+        "Check the SDK version before using a component or a parameter.",
+        "Check both SDK and npm package versions. The portal’s v5 examples use package-root imports. In the [[source-github-paypal-js|December 17 repository snapshot at 9ff5746]], core v12 and React v11 expose v6 at the package root and v5 through `/sdk-v5`. React v11 retains `/sdk-v6` and `/sdk-v6/server` as deprecated aliases."
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-js-v5-configuration.md": [
+      [
+        "## Changes since July 15, 2026",
+        "The package-root imports in the portal examples depend on the package version. With core v12 and React v11, use the `/sdk-v5` exports for v5. See the [[paypal-web-sdk|package version note]].\n\n## Changes since July 15, 2026"
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-v5-fastlane-upgrade.md": [
+      [
+        ", reversing the concept’s member-flow sequence",
+        ""
+      ]
+    ],
+    "wiki/sources/paypal/source-paypal-portal-sdk-android-save-without-purchase-paypal.md": [
+      [
+        "Android calls `vault()` with `PayPalWebVaultRequest`.",
+        "The guide’s unversioned `paypal-web-payments` example passes `PayPalWebVaultRequest` to `PayPalWebCheckoutClient.vault()` (lines 162–180, 204–220). For the separate v3 interface see [[paypal-android-sdk#Version 3 Baseline]]."
+      ]
+    ]
+  },
+  "captions": {
+    "16": {
+      "old": "- [[source-paypal-portal-v5-fastlane-reference]] - 2026-12-26 · Fastlane v5 reference for checkout troubleshooting, session restoration and reauthentication, vaulting limits and WCAG requirements, including guest fallback without profile creation when Fastlane is disabled in the PayPal dashboard",
+      "new": "- [[source-paypal-portal-v5-fastlane-reference]] - 2026-12-26 · Fastlane reference on the v5 route for checkout troubleshooting, session restoration and reauthentication, vaulting limits and WCAG requirements, including guest fallback without profile creation when Fastlane is disabled in the PayPal dashboard"
+    }
+  }
+}

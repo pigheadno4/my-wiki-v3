@@ -1,0 +1,185 @@
+--- wiki/concepts/adyen-terminal-api.md
++++ wiki/concepts/adyen-terminal-api.md
+@@ -21,5 +21,18 @@
+ 
+ 
+-The Adyen POS Device settings guide requires **Enable Terminal API** for both local and cloud Terminal API integrations, and **Enable WebSockets** for a cloud architecture. A terminal feature's availability in a Terminal API integration also depends on the POS app supporting it. These are website-documentation settings, distinct from the retained Postman repository baseline. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]]
++Enable Terminal API for local and cloud integrations. Cloud operation also requires WebSockets. A terminal feature’s availability through Terminal API depends on POS app support. These website instructions are separate from the retained Postman repository baseline. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]]
++
++> [!warning] Cloud enablement and connection status
++> September’s connection guide instructed operators to enable WebSockets in Customer Area. December’s connection and configuration guides assign enablement to Adyen. Check the setting and contact Support if disabled. Enablement alone does not establish an active connection. [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]]
++>
++> The wiki finds a difference between the architecture and offline guides. Both architecture captures exclude offline EMV and store-and-forward through cloud communications. The December offline guide separately considers a request that reached the terminal before internet loss. That exception cannot start a new cloud transaction during an outage or guarantee completion of a delivered request. [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] [[source-adyen-docs-point-of-sale-offline-payment]]
++
++**Standalone fallback.** The October 13 cellular-failover summary incorrectly limited offline payments to local communications. September allowed a standalone backup terminal with a built-in printer and either cellular connectivity or enabled offline payments. December’s general alternatives require a built-in printer and configured offline payments for both a standalone backup and standalone use on an integrated terminal. The wiki finds weaker wording in December’s local network-loss scenario, which only suggests considering offline payments. Do not rely on cellular connectivity alone to meet the December requirements. [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]]
++
++**Transaction status.** A status result of `Success` means processing ended. Read the repeated response for the original transaction outcome. Give the status request its own `ServiceID`. In the September and December request tables and examples, `MessageHeader` contains `POIID`. The original `SaleID`, `ServiceID` and `MessageCategory` go in `MessageReference`. The wiki flags a discrepancy with the `NotFound` troubleshooting text, which also places `POIID` in the reference. [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]]
++
++**Offline payments.** December lists Android Mobile SDK 2.18.0 or later for store-and-forward on Android Tap to Pay and Android readers, with limited availability. Request enablement from the account manager or Support and add the module to the POS app. The September Android payment-terminal test example did not establish Android Mobile SDK eligibility. For the tender reference in both captures, the wiki finds `POIData.POITransactionID.TransactionID` in JSON and `POIData.POITransactionID.Transaction.ID` in the field lists. The offline response omits the PSP reference. [[source-adyen-docs-point-of-sale-offline-payment]]
++
++**Tipping.** The October 13 wiki summary treated reaching the configured threshold as sufficient for a high-tip warning. On both dates the prose says the tip must exceed the percentage of the original purchase, but the 50% example includes EUR 50 on EUR 100. Equality remains unresolved. [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]]
+ 
+ 
+@@ -165,5 +178,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-aid-selection-rules]] — 2026-09-15 POS terminal/standalone card-application guide for automatic selection, configurable cost, PIN and menu priorities (compliance and supported-feature rules fixed), and shopper Card options choice with an EEA software 1.109 qualification.
++- [[source-adyen-docs-point-of-sale-aid-selection-rules]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers automatic card application selection and shopper brand choice on Terminal API payment terminals and standalone terminals.
+ 
+ 
+@@ -177,5 +190,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-alternative-payment-methods]] — 2026-09-15 POS alternative-methods overview for gift cards, one-time numeric codes, QR wallet payments, and Brazil voucher navigation; method behavior remains in separate guides.
++- [[source-adyen-docs-point-of-sale-alternative-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 point-of-sale overview introduces in-person alternative payment methods and routes readers to implementation guides.
+ 
+ 
+@@ -183,5 +196,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-terminal-actions-api]] — Adyen Management API guide (2026-09-15 raw snapshot) for scheduling Android terminal app/certificate actions and checking their status; distinct from Terminal API payment messages.
++- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-terminal-actions-api]] — 2026-12-27 · Adyen’s 2026-12-27 Management API guide covers scheduling app and certificate deployment on Android payment terminals and checking the status of actions you planned.
+ 
+ 
+@@ -192,5 +205,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-add-data-sale-to-acquirer-data]] — Adyen POS Terminal API website sample collection of `SaleToAcquirerData` JSON and key-value names/paths for terminal or Mobile payments, with non-exhaustive and example-only scope (2026-09-15 snapshot).
++- [[source-adyen-docs-point-of-sale-add-data-sale-to-acquirer-data]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide illustrates SaleToAcquirerData in JSON and key-value form for payment requests using payment terminals or a Mobile solution.
+ 
+ 
+@@ -258,11 +271,11 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] — Adyen Docs 2026-09-15 guide to checking live terminal cloud WebSocket status via Customer Area, Cloud device API, legacy Terminal API endpoint, or terminal diagnostics; a connectivity check is not a payment result.
+-
+-
+-- [[source-adyen-docs-point-of-sale-mail-and-telephone-order-moto]] — Adyen Docs website guide to card-not-present MOTO tender-option payments keyed on a terminal, standalone/Terminal API scope, AVS, PCI and liability limits (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced]] — unversioned Adyen POS guide captured 2026-09-15 for unreferenced Terminal API PaymentType Refund, enablement limits, merchant fraud liability and qualified refund outcomes
++- [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers WebSocket enablement and live terminal connection checks for Terminal API cloud communications.
++
++
++- [[source-adyen-docs-point-of-sale-mail-and-telephone-order-moto]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers card-not-present MOTO payments keyed by staff on standalone and Terminal API payment terminals.
++
++
++- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers enabling and issuing unreferenced point-of-sale refunds to a card presented at the terminal.
+ 
+ 
+@@ -273,5 +286,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-error-scenarios-refusal-reasons-pos]] — 2026-09-15 Adyen Docs Terminal API declined-response reference for codeable `ErrorCondition`, explanatory refusal fields, and condition-specific retry flags.
++- [[source-adyen-docs-point-of-sale-error-scenarios-refusal-reasons-pos]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API guide covers point-of-sale decline responses and retry guidance, including unsupported cards on Tap to Pay on iPhone.
+ 
+ 
+@@ -282,11 +295,11 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]] — 2026-09-15 Adyen terminal-tipping guide for tip/total prompts, configuration, `AskGratuity` payment request, authorized amount, response, and optional warnings.
+-
+-
+-- [[source-adyen-docs-point-of-sale-diagnostics-request-diagnosis]] — Adyen Terminal API diagnosis guide captured 2026-09-15 for terminal health/host checks, Mobile SDK security/offline checks, conditional response fields, and Busy failure boundary
+-
+-
+-- [[source-adyen-docs-point-of-sale-pay-at-x]] — 2026-09-15 Adyen Pay-at-table Terminal API guide for terminal-initiated staff wake-up, POS bill selection and successive equal/unequal split requests.
++- [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers shopper entry of a tip or total on an attended payment terminal before the terminal submits the purchase amount plus any tip for authorization.
++
++
++- [[source-adyen-docs-point-of-sale-diagnostics-request-diagnosis]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API diagnosis guide covers payment terminal health and host checks and Android or iOS Mobile SDK diagnostics for Tap to Pay or card reader integrations.
++
++
++- [[source-adyen-docs-point-of-sale-pay-at-x]] — 2026-12-27 · Adyen’s 2026-12-27 Pay-at-table Terminal API guide explains how staff start the flow on the terminal, which sends SaleWakeUp to the POS so it can identify the bill and issue split-payment requests.
+ 
+ 
+@@ -294,11 +307,11 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-generate-receipts]] — Adyen Docs 2026-09-15 Terminal API receipt-data, scheme-compliance, language, and terminal-printer guide for shopper and merchant receipts.
+-
+-
+-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]] — Adyen Docs website guide to TransactionStatusRequest recovery of missing terminal/mobile transaction responses and original-result interpretation (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment]] — Adyen POS Terminal API refund overview comparing referenced `ReversalRequest` and unreferenced refund `PaymentRequest`, method/routing limits, and asynchronous outcomes (2026-09-15 webpage snapshot).
++- [[source-adyen-docs-point-of-sale-basic-tapi-integration-generate-receipts]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers shopper and merchant receipts for payment terminals and mobile solutions, with separate guidance for terminal printing.
++
++
++- [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers TransactionStatusRequest recovery of missing transaction responses for payment terminals, Android and iOS Mobile SDK solutions and the Android Payments app.
++
++
++- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment]] — 2026-12-27 · Adyen’s 2026-12-27 POS Terminal API guide compares referenced ReversalRequest refunds with unreferenced PaymentRequest refunds and explains method restrictions and merchant liability.
+ 
+ 
+@@ -366,11 +379,11 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications]] — unversioned Adyen POS guide captured 2026-09-15 for terminal-generated EventNotification callbacks and asynchronous cloud SaleToPOIResponse delivery
+-
+-
+-- [[source-adyen-docs-point-of-sale-cardholder-verification-methods]] — Adyen POS Terminal API CVM guide (2026-09-15 webpage snapshot) for PIN, signature, card CVM lists, response results and qualified contactless limits.
+-
+-
+-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] — 2026-09-15 Adyen Docs website network guide for Terminal API POS/terminal local and cloud communication, addressing, TLS, Wi-Fi, and connectivity limits.
++- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers terminal event callbacks and asynchronous cloud Terminal API response delivery to the event notifications endpoint.
++
++
++- [[source-adyen-docs-point-of-sale-cardholder-verification-methods]] — 2026-12-27 · Adyen's 2026-12-27 POS Terminal API guide explains cardholder verification for credit and debit card payments on payment terminals.
++
++
++- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] — 2026-12-27 · Adyen’s 2026-12-27 network configuration guide covers Terminal API payment terminals using local or cloud POS communications.
+ 
+ 
+@@ -378,5 +391,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] — Adyen website guide to terminal cellular failover, local/cloud failure boundaries, SIM management, and model-specific options (2026-09-15 snapshot).
++- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] — 2026-12-27 · Adyen’s 2026-12-27 cellular failover guide covers Terminal API cloud and local connectivity failures, standalone backup terminals and standalone fallback on integrated terminals.
+ 
+ 
+@@ -387,5 +400,5 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] — Adyen POS feature-setting and Customer Area inheritance guide (2026-09-15 webpage snapshot), including Terminal API local/cloud enablement.
++- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] — 2026-12-27 · Adyen’s 2026-12-27 POS configuration guide covers Customer Area settings and inheritance for local and cloud Terminal API integrations and standalone terminal use.
+ 
+ 
+@@ -396,14 +409,14 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud]] — 2026-09-15 Adyen Docs website guide to cloud Terminal API transport, result delivery, credentials, regional endpoints, and legacy endpoint migration; distinct from commit-qualified GitHub examples.
+-
+-
+-- [[source-adyen-docs-point-of-sale-offline-payment]] — Adyen Docs website guide to configured POS offline EMV/store-and-forward payments, later processing, and merchant risk across eligible terminal and Mobile SDK paths (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-display-notifications]] — Adyen Docs website guide to configuring terminal-generated DisplayRequest webhooks for POS staff messages (2026-09-15 snapshot).
+-
+-
+-- [[source-adyen-docs-point-of-sale-card-acquisition]] — Adyen Docs website guide to POS card acquisition, payment referencing, completed cancellation, and in-progress abort (2026-09-15 snapshot).
++- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud]] — 2026-12-27 · Adyen’s 2026-12-27 website guide describes cloud Terminal API integration through Cloud device API endpoints and synchronous or asynchronous payment result delivery.
++
++
++- [[source-adyen-docs-point-of-sale-offline-payment]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers terminal offline EMV and store and forward, including store and forward on eligible iOS and limited-availability Android Mobile SDK integrations.
++
++
++- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-display-notifications]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers configuring and acknowledging terminal-generated DisplayRequest webhooks for POS staff messages.
++
++
++- [[source-adyen-docs-point-of-sale-card-acquisition]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers POS card acquisition before or outside payment and how to finish or stop the interaction.
+ 
+ 
+@@ -417,8 +430,8 @@
+ 
+ 
+-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-wi-fi-profiles]] — Adyen webpage guide (2026-09-15 snapshot) to remote terminal Wi-Fi profiles through Customer Area or Management API; terminal connectivity settings affect Terminal API communication.
+-
+-
+-- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] — 2026-09-15 Adyen Docs website guide to local versus cloud Terminal API communication and architecture selection; distinct from the commit-qualified Postman and SDK examples.
++- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-wi-fi-profiles]] — 2026-12-27 · Adyen’s 2026-12-27 webpage guide covers remote Wi-Fi profile configuration through the Customer Area or Management API for Wi-Fi-capable payment terminals in Terminal API and standalone solutions.
++
++
++- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers choosing between local and cloud Terminal API communications for a POS integrated with Adyen payment terminals.
+ 
+ 

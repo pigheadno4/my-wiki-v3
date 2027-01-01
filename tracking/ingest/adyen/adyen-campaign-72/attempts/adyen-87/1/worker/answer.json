@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "This documentation is only for platforms or marketplaces operating in the Netherlands."
+    },
+    {
+      "line": 81,
+      "text": "After authorizing the payment, your mobile app must only show a success or confirmation screen."
+    },
+    {
+      "line": 318,
+      "text": "request within 10 minutes of the initial request in order to complete authentication."
+    },
+    {
+      "line": 482,
+      "text": "A payment is considered canceled when the `links.cancel.href` in the API response is opened."
+    },
+    {
+      "line": 542,
+      "text": "These endpoints are not required for standard iDEAL payment processing"
+    }
+  ],
+  "overview": "The December 27 guide covers iDEAL account-to-account checkout payments from Adyen Business Accounts for platforms or marketplaces operating in the Netherlands. It requires an Adyen for Platforms integration supporting Business Accounts, a business account, the API user role Role for A2A Issuer payments - API, and Strong Customer Authentication (SCA). Payments use iDEAL exclusively (lines 21–43).",
+  "details": "Configure both HTTPS redirect URLs and supply them and a platform logo to Adyen. Share compliant screen wireframes before going live (lines 39–43, 139–155, 523–536).\n\nAfter redirect login or an in-app QR scan, the server posts the iDEAL payload and its source to /payments/details. The returned token lasts around 15 minutes (lines 157–197).\n\nBoth POST /payments/confirm requests include the token and source balanceAccountId. Send eligibility sdkOutput first, pass the HTTP 401 challenge to the SDK, then submit the authenticated sdkOutput within 10 minutes of the first request (lines 226–358, 360–440). For desktop QR payments, the app shows confirmation only and the desktop browser handles checkout redirection (lines 73–82, 476).\n\nPOST /payments/cancel applies only to pending, unexpired, unconfirmed payments. Cancellation takes effect when links.cancel.href opens (lines 480–507). Optional profile operations require redirection within five seconds of each response (lines 538–542, 571, 611, 651).",
+  "change": "Conflict within both captures concerns the confirmation response. The prose describes a success object containing links, while the field table and example put success inside links at links.success.href (2026-09-15 lines 460–478, 2026-12-27 lines 456–474). The guide alone does not establish a separate top-level success field. The 2026-09-15 eligibility tabs introduced each device check with a sentence (lines 224–316). On 2026-12-27 those introductions are absent, but the Android, iOS and web checks and server handoff remain (lines 226–312). December adds a general SDK note and changes documentation and image URLs (2026-09-15 lines 11–19, 94–135, 2026-12-27 lines 11–21, 96–137). Neither capture identifies a new required Authentication SDK version. The Netherlands and iDEAL restrictions, desktop QR exception, confirmation deadline and cancellation trigger remain unchanged (2026-09-15 lines 32–41, 71–80, 322, 486, 2026-12-27 lines 34–43, 73–82, 318, 482).",
+  "caption": "The December 27, 2026 Adyen Business Accounts guide covers the iDEAL account-to-account issuer integration for online checkout in the Netherlands.",
+  "answers": [
+    "The December 27 guide limits this issuer flow to platforms or marketplaces operating in the Netherlands using iDEAL, an Adyen for Platforms integration supporting Business Accounts, a business account, the designated A2A Issuer API role and SCA (2026-12-27 lines 21–43). After redirect login or an in-app QR scan, the server sends method ideal, source redirect or qr and the payload to POST /payments/details. The token lasts around 15 minutes (lines 157–197). Both POST /payments/confirm calls require the token and source balanceAccountId. The first sends eligibility sdkOutput in WWW-Authenticate and returns an HTTP 401 SCA challenge. After successful user authentication, the second must submit the new sdkOutput within 10 minutes of the first call (lines 314–358, 360–440). The response example shows links.success.href despite ambiguous success-object prose. Desktop QR checkout returns through the desktop browser only (lines 79–82, 456–476). POST /payments/cancel requires a pending, unexpired, unconfirmed payment and cancellation depends on opening links.cancel.href (lines 480–507). A locked payment may already be confirmed, canceled or processing concurrently (line 675). Neither an SDK result nor a return link proves settlement.",
+    "The December 27 capture shows editorial changes without a demonstrated change to the payment procedure. It adds a general SDK note, updates link and image destinations and drops introductory sentences from the eligibility tabs while retaining the Android, iOS and web checks (2026-09-15 lines 11–19, 94–135, 224–316, 2026-12-27 lines 11–21, 96–137, 226–312). Both retain the Netherlands-only iDEAL scope, desktop QR return through the desktop browser, approximately 15-minute token, 10-minute second-confirm deadline and cancellation upon opening the returned link for an eligible pending payment (2026-09-15 lines 32–41, 77–80, 186, 322, 486, 2026-12-27 lines 34–43, 79–82, 188, 318, 482). Both describe a success object containing links but illustrate links.success.href (2026-09-15 lines 460–478, 2026-12-27 lines 456–474). Inferring a new SDK requirement, removal of eligibility checks, a guaranteed top-level success field or live payment execution from these edits and test examples would be unsafe."
+  ]
+}

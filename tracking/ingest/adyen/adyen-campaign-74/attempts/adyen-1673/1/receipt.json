@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1673",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Titres-restaurant iOS Drop-in integration\"\ntype: source\ndate_ingested: 2026-10-29\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/titres-restaurant/ios-drop-in\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/payment-methods/titres-restaurant/ios-drop-in/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/titres-restaurant/ios-drop-in/2026-09-15.md\"\ntags: [adyen, titres-restaurant, meal-voucher, ios, drop-in, partial-payments]\n---\n\n## Overview\n\nAdyen’s 2026-12-27 guide covers Titres-restaurant on iOS Drop-in 5.4.0 or later. Activate the method to obtain a Carte de domiciliation CONECS, then add it in Customer Area with your SIRET and Conecs MID. The general Sessions default from v5.0.0 does not lower the method minimum. No extra method-specific request fields are required (lines 23–36).\n\n## Key takeaways\n\nFor Sessions partial payments, send the full purchase amount in POST /sessions and set AdyenSession as partialPaymentDelegate at initialization. Drop-in handles subsequent requests. The result returns in didComplete (lines 35–52, 136–154).\n\nIf voucher balance and transaction limit both cover the purchase, Drop-in pays without an order. Otherwise it creates a full-amount order and offers another method for the remainder. Once authorizations cover the total, ORDER_CLOSED with success true permits fulfillment before capture (lines 110–128). Shopper cancellation cancels the order through Drop-in. An unpaid remainder causes expiry. Adyen schedules cancellation or refund and sends ORDER_CLOSED with success false, without individual reversal webhooks (lines 161–166).\n\nAdvanced partial payments require merchant balance, order and cancellation callbacks. Show the /payments resultCode and expect an asynchronous webhook. Manual capture remains required after Authorised when configured (lines 60–82, 89–98).\n\nObtain test credentials directly from Bimpli, Sodexo or Up Déjeuner. Contact Adyen Support for live activation before accepting live payments (lines 100–104).\n\n> [!warning] Contradiction\n> Conflict between the 2026-09-15 Sessions statement that no Titres-restaurant-specific iOS integration was required (lines 40–48) and the 2026-12-27 instruction to assign AdyenSession as partialPaymentDelegate when initializing Drop-in for partial payments (lines 42–52). The earlier blanket statement no longer applies to that use case. December specifies one full-amount server request, explains the balance and transaction-limit branches, and documents fulfillment on full authorization and unsuccessful closure with scheduled cancellation or refund (lines 35, 108–128, 136–166). September described /payments as an additional use case (lines 33–34, 50–62). December identifies it as Advanced and retains its partial-payment callbacks, including the low-balance trigger for a full-amount order (lines 35–36, 54–66). The 5.4.0 minimum, Customer Area setup with SIRET and Conecs MID, Sessions didComplete result, manual capture duty after Authorised when configured, issuer test credentials and Support activation remain unchanged (2026-09-15 lines 25–33, 48, 85–100 and 2026-12-27 lines 27–35, 52, 89–104).\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis captured Adyen guide adds Titres-restaurant to an existing iOS Drop-in integration. It distinguishes the default `/sessions` path, which needs no method-specific iOS Drop-in configuration, from an additional-use-case `/payments` path with balance and order callbacks for split tender. It is documentation, not proof of current merchant or issuer eligibility, live activation, or a completed payment. [[adyen]] [[adyen-online-payments]]\n\n### Key takeaways · 2026-09-15\n\n- **Setup and version qualification:** The requirements table sets a minimum iOS Drop-in version of **5.4.0**. Activate Titres-restaurant to obtain a *Carte de domiciliation CONECS*, then add the meal-voucher method in Customer Area with SIRET and Conecs MID. The API reference and Sessions tab also call `/sessions` the default from v5.0.0; that broader statement does not remove this page's 5.4.0 requirement. The page says no additional Titres-restaurant request fields are needed. [Raw: lines 21–44]\n- **Sessions result:** For the `/sessions` tab, the page says no Titres-restaurant-specific iOS Drop-in integration is required. The payment result is returned in `didComplete`. This is distinct from the `/payments` callback configuration below. [Raw: lines 40–52]\n- **Balance and order callbacks for `/payments`:** For the additional-use-case `/payments` path, configure `checkBalance` to call `/paymentMethods/balance` when the shopper pays with the meal voucher. When balance is below the transaction total, `requestOrder` calls `/orders` for the **total transaction amount** so the voucher and another method can fund a partial-payment order. If the shopper cancels the meal-voucher transaction, `cancelOrder` calls `/orders/cancel`. The Swift `PartialPaymentDelegate` block is an illustrative callback sketch, not evidence that an order or payment succeeded. [Raw: lines 50–81]\n- **Outcome and capture boundary:** On the `/payments` path, use its `resultCode` to show the shopper a result and expect the outcome asynchronously by webhook. The listed outcomes are `Authorised`, `Cancelled`, `Error`, and `Refused`. If manual capture is used, an `Authorised` payment still needs capture. A low-balance order request or balance check is not itself payment authorization. [Raw: lines 83–94]\n- **Test and live gate:** Test credentials must come directly from Bimpli, Sodexo, or Up Déjeuner. Live acceptance requires contacting Adyen Support to activate Titres-restaurant in the live environment. [Raw: lines 96–100]\n\n### Detail locators · 2026-09-15\n\n- iOS Drop-in purpose, CONECS/SIRET/MID setup, version and endpoint statements: pinned raw lines 15–44.\n- Sessions `didComplete` result and `/payments` conditional callbacks with Swift sketch: pinned raw lines 46–81.\n- `/payments` result codes, asynchronous webhook, manual capture, and test/live steps: pinned raw lines 83–106.\n\n### Related · 2026-09-15\n\n- [[adyen-online-payments]] — provider online payment architecture and method routes.\n- [[source-adyen-docs-payment-methods-titres-restaurant]] — separate meal-voucher method overview.\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/titres-restaurant/ios-drop-in/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/titres-restaurant/ios-drop-in/2026-09-15|Titres-restaurant iOS Drop-in, captured 2026-09-15]]\n",
+  "quotes": [
+    {
+      "text": "To accept partial payments, set your instance of `AdyenSession` as the `partialPaymentDelegate`",
+      "location": "line 46"
+    },
+    {
+      "text": "If the balance and the transaction limit cover the full amount, Drop-in makes the payment with the meal voucher, and does not create an order.",
+      "location": "line 118"
+    },
+    {
+      "text": "If the balance or the transaction limit is less than the amount, Drop-in creates an order for the full amount.",
+      "location": "line 120"
+    },
+    {
+      "text": "You can use this to fulfill the order, without waiting for the payments to be captured.",
+      "location": "line 128"
+    },
+    {
+      "text": "We do not send a separate webhook message for each partial payment that we will cancel or refund.",
+      "location": "line 166"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1673-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-titres-restaurant-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen guide covers Titres-restaurant partial payments in iOS Drop-in for Sessions and Advanced integrations.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "Conflict between the 2026-09-15 Sessions statement that no Titres-restaurant-specific iOS integration was required (lines 40–48) and the 2026-12-27 instruction to assign AdyenSession as partialPaymentDelegate when initializing Drop-in for partial payments (lines 42–52). The earlier blanket statement no longer applies to that use case. December specifies one full-amount server request, explains the balance and transaction-limit branches, and documents fulfillment on full authorization and unsuccessful closure with scheduled cancellation or refund (lines 35, 108–128, 136–166). September described /payments as an additional use case (lines 33–34, 50–62). December identifies it as Advanced and retains its partial-payment callbacks, including the low-balance trigger for a full-amount order (lines 35–36, 54–66). The 5.4.0 minimum, Customer Area setup with SIRET and Conecs MID, Sessions didComplete result, manual capture duty after Authorised when configured, issuer test credentials and Support activation remain unchanged (2026-09-15 lines 25–33, 48, 85–100 and 2026-12-27 lines 27–35, 52, 89–104)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/titres-restaurant/ios-drop-in/2026-12-27.md",
+  "raw_sha256": "c1757b99f837cceeac88a7cbb30740c854d9c191a6795abeec64c5bf55556dfe",
+  "status": "candidate_ready"
+}

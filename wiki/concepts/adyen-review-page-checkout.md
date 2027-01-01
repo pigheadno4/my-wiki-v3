@@ -56,9 +56,14 @@ Configuring `onAction` also changes ordinary mounted UIElement response handling
 
 No browser, payment, upstream test, or delegated wallet runtime verification was performed. Current merchant eligibility remains outside repository evidence.
 
+## December 27, 2026 guide revisions
+
+> [!info] Documentation changes
+> The September 15 web guide required Advanced flow. December 27 covers Sessions and Advanced for Web Drop-in and Components. Check the Web version and payment method first. For a supported review path, `onReview` supplies valid data before payment. On Pay in Sessions use the same browser and original session ID with `checkout.processPayment()`. In Advanced the merchant server submits `/payments`. Stored data for that flow expires after one hour and expired data requires a fresh checkout. Methods that bypass review can take payment earlier, including an insufficient-balance gift card paying part of an order. The dated SDK observations above remain version-specific. [[source-adyen-docs-online-payments-two-step-checkout]]
+
 ## Sources and related
 
-- [[source-adyen-docs-online-payments-two-step-checkout]] - separate unversioned manual Advanced-flow guide for adding a pre-payment review page, retaining payment data server-side with a one-hour expiry, and submitting `/payments` from the review step (webpage snapshot, 2026-09-15)
+- [[source-adyen-docs-online-payments-two-step-checkout]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers payment review pages for Web Drop-in and Components in the Sessions and Advanced flows.
 
 - [[source-github-adyen-web]] - exact-SHA implementation links and grounding excerpts
 - [[changelog-github-adyen-web]] - 6.44.0 to 6.45.0 changes and preserved history

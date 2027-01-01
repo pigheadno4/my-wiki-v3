@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 31,
+      "text": "the funds are visible on the pending available balance of User A's balance account immediately after capture."
+    },
+    {
+      "line": 35,
+      "text": "the sum of the cashout amount and the fee cannot be higher than the pending available balance."
+    },
+    {
+      "line": 44,
+      "text": "if it is specified in the cashout request"
+    },
+    {
+      "line": 46,
+      "text": "When the funds from the payments that were captured settle (in this example, January 3)"
+    },
+    {
+      "line": 69,
+      "text": "Payments from these payment methods are not included in the pending available balance of the balance accounts, so these funds cannot be cashed out."
+    }
+  ],
+  "overview": "At a user's request, a marketplace can ask Adyen to make pending available funds accessible before settlement. Adyen credits the user's balance account on the request day and debits the cashout amount when the captured payments settle. Instant payout requires the marketplace to specify the user's transfer instrument in the request (December 27, lines 19–23, 33–46).",
+  "details": "The amount plus any optional fee must fit the pending available balance. Adyen transfers the fee from the user's balance account to the marketplace's liable balance account. Pass-through settlement payments, including Affirm, are excluded (lines 33–35, 45, 69).\n\nThe guide lists Australia/AUD, EEA/EUR, US/USD and UK/GBP. If the receiving bank cannot accept instant payouts, the funds return to the source account's pending available balance. ANZ rate limiting may delay Australian payouts (lines 48–59).\n\nThe minimum is 0.01. The rolling 24-hour maximum per balance account requires Adyen approval at platform level. Daily counts are unlimited, but after a successful request the same account must await processing, usually about one minute and up to ten (lines 65–68).\n\nThe Statement report runs daily. A full cashout leaves no scheduled payout or Payout report for that account that day. Transfer webhooks track transfers in real time. Use the specified test bank details only in TEST (lines 75–98).",
+  "change": "Conflict in the 2026-09-15 example. Lines 29–33 place sales on January 1, pending visibility after the sales day ends, the request on January 2 and normal availability on January 3 after a two-day delay. Line 46 nevertheless places settlement and repayment on January 1, before funding on January 2 (line 43). The 2026-12-27 example places sales and the request on January 2, shows pending funds immediately after capture and gives a one-business-day delay, with normal availability, settlement and repayment on January 3 (lines 29–33, 43–46). This resolves the example's chronology without establishing a universal settlement schedule or an effective date for a change in processing. Both captures retain the pending-balance ceiling including any fee, conditional instrument payout, repayment at settlement, bank-return conditions and cashout limits. Line 69 in both still excludes pass-through settlement payments such as Affirm (both captures, lines 33–35, 41–46, 50–69).",
+  "caption": "Adyen Marketplace CashOut overview for accessing pending available funds before settlement, with optional instant payout to a user's transfer instrument.",
+  "answers": [
+    "The 2026-12-27 guide says a marketplace can request a cashout for a user up to the user's pending available balance, including any optional fee. Adyen credits the user's balance account on the request day, pays out instantly only if the request specifies the user's transfer instrument, transfers any fee from the user's account to the marketplace's liable balance account and debits the cashout amount from the user's account when the captured payments settle (lines 19–23, 33–46). Pass-through settlement payments such as Affirm are excluded. The minimum is 0.01. The marketplace configures a rolling 24-hour maximum per balance account at balance-platform level, subject to Adyen approval. There is no daily count limit. After a successful request, another for that account must wait until processing finishes, usually about one minute and up to ten. Other accounts can proceed meanwhile (lines 65–69). The guide lists Australia/AUD, EEA/EUR, US/USD and UK/GBP. If the receiving bank cannot accept instant payouts, the cashout amount returns to the source account's pending available balance. Australian payouts may face ANZ delays. A request alone does not establish bank receipt (lines 44, 50–59). For a successful test, use POST /cashouts with the cashout-priority test bank details only in TEST. Failure tests cover exceeding the pending available balance and an account holder lacking sendToTransferInstrument (lines 89–98).",
+    "The 2026-09-15 example showed January 1 sales becoming visible as pending after the sales day ended, a two-day delay and normal availability on January 3. It placed repayment at settlement on January 1, contradicting January 2 funding (lines 29–33, 43–46). The 2026-12-27 example shows January 2 sales visible as pending immediately after capture, a January 2 request and funding, and normal availability and repayment at settlement on January 3 after a one-business-day delay (lines 29–33, 43–46). Both guides have the marketplace request funds for the user, cap the amount plus any fee at the pending available balance, condition instant payout on specifying the user's transfer instrument and tie repayment to settlement. Both retain the receiving-bank return rule, rolling amount limit, same-account cooldown and exclusion of pass-through settlement payments such as Affirm (2026-09-15 and 2026-12-27, lines 33–35, 41–46, 50–69). The revised example resolves the date conflict. It cannot establish when production behavior changed, that every capture immediately qualifies for cashout or that every account settles in one business day."
+  ]
+}

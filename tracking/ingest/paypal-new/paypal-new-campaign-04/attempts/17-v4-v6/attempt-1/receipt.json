@@ -1,0 +1,52 @@
+{
+  "job_id": "17-v4-v6",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Upgrade from JavaScript SDK v4 to latest version\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/v4-v6\"\nraw_files:\n  - \"paypal-new/v4-v6-2026-12-26.md\"\ntags: [paypal, web-sdk]\n---\n\n## Overview\n\nPayPal’s December 26, 2026 guide moves merchants from deprecated checkout.js (JavaScript SDK v4) and `paypal-checkout` to Web SDK v6. Changing only the script URL breaks the integration. Check country availability first. The capture lists no countries. Merchants using Payments v1 `payment:` and `onAuthorize:` callbacks must migrate their server to Orders v2 before continuing (lines 16–34).\n\nDeclare every component in `createInstance()`, then call `findEligibleMethods({ currencyCode })` before rendering. Rendering an ineligible method throws an error (lines 124–158). The card-fields example omits this check even though its comparison table requires it (lines 272–307).\n\nFor one-time PayPal payments, replace `paypal.Buttons()` with a payment session. The merchant’s server creates and captures orders. The callback passed to `session.start()` must return `{ orderId }`. A string causes a runtime error. Buyer approval triggers `onApprove`, which requests capture. The sandbox checklist separately verifies `COMPLETED` in the capture response (lines 160–205, 465–468).\n\nThe guide uses npm `/sdk-v6` imports for JavaScript and React. Its unpkg IIFE exposes a v5-compatible loader. Check package versions against the web SDK concept before using these imports (lines 103, 129, 401–404).\n\n## Integration detail\n\nFor v4 integrations using `onShippingChange`, v6 separates address and shipping option changes into two handlers. Each patches the order independently. Surface patch failures through `onError` because `actions.reject()` is unavailable (lines 329–371).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-web-sdk]]\n\n## Raw Sources\n\n- [[raw/paypal-new/v4-v6-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "checkout.js, served from `www.paypalobjects.com/api/checkout.js`, and the `paypal-checkout` npm package are deprecated.",
+      "location": "line 18"
+    },
+    {
+      "text": "Your server also needs to move from the Payments v1 API to the Orders v2 API before you continue.",
+      "location": "line 28"
+    },
+    {
+      "text": "Call `findEligibleMethods()` after `createInstance()` and before you render any component.",
+      "location": "line 156"
+    },
+    {
+      "text": "Confirm the function you pass to `session.start()` returns an object with an `orderId` key, not a plain string.",
+      "location": "line 205"
+    },
+    {
+      "text": "The capture response returns a `COMPLETED` status",
+      "location": "line 468"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "17-paypal-web-sdk",
+        "target_path": "wiki/concepts/paypal-web-sdk.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-v4-v6]] - 2026-12-26 · PayPal checkout.js migration from deprecated JavaScript SDK v4 to Web SDK v6, with eligibility checks before rendering and a required server migration to Orders v2 for Payments v1 callback users",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/v4-v6-2026-12-26.md",
+  "raw_sha256": "ed361c517aa4e63ccf895d53255a008dbda2df93cf46cc4a7cf0b28e791a0bbe",
+  "status": "candidate_ready"
+}

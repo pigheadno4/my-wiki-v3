@@ -24,7 +24,7 @@ When Adyen Support has enabled multiple partial captures, a documented card exce
 
 - Each card update expresses the new total authorized amount rather than only the increment.
 - Card adjustments cannot use a zero value, and the card-flow section permits at most 50 adjustments per payment; later adjustment requests are declined while capture remains possible up to the last successfully authorized amount.
-- Card authorization validity depends on the card scheme. Extension uses an amount update equal to the current authorized balance and remains issuer-dependent. Visa and Discover support only asynchronous extension adjustments, while a Mastercard amount adjustment also extends validity.
+- Card authorization validity depends on the card scheme. Where the scheme supports extension, request it with an amount update equal to the current authorized balance. An issuer refusal of the extension ends the initially authorized payment. China UnionPay adjustments do not extend validity. Visa and Discover support only asynchronous extension adjustments, while a Mastercard amount adjustment also extends validity.
 - For normal final capture, merchants must finish all intended adjustments before starting capture and use webhook outcomes as the authoritative result; the Support-enabled multiple-partial-capture exception remains separately qualified above.
 
 These limits and scheme-specific extension statements are documented in the card-flow section; the snapshot does not state that they apply to Klarna.
@@ -32,6 +32,15 @@ These limits and scheme-specific extension statements are documented in the card
 ## Klarna path
 
 Klarna is pre-authorized by default and supports only asynchronous authorization adjustment. An authorization can be adjusted while it has not been cancelled, expired or fully captured. After a partial capture, the adjusted amount cannot be below the already captured amount. Increasing the amount triggers another risk assessment or credit lookup; if that rejects the transaction, the customer must place a new order while the original authorization remains valid.
+
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Setup.** Compared with September, the December 27 overview makes the prerequisites explicit. Enable manual capture for each pre-authorization or for the whole account, where it affects all payments. Synchronous card adjustments and multiple partial captures each require Support enablement. Omitting the latest `adjustAuthorisationData` from a synchronous adjustment switches that payment permanently to asynchronous adjustments. For asynchronous adjustments, including after fallback, wait for `AUTHORISATION_ADJUSTMENT` to confirm authorization of the final amount before capture. For synchronous card adjustment, `Authorised` in the response immediately confirms the adjusted amount. Capture itself is asynchronous in either flow. [[source-adyen-docs-online-payments-adjust-authorisation]] [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]]
+>
+> **Partial captures.** The December card guide still describes the multiple-partial-capture exception above. The conflict with the November 2 Checkout v72 endpoint restriction remains unresolved. [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]]
+>
+> **Klarna reconciliation.** Both dated guides use the original payment PSP reference in the update and capture paths. However, the adjustment table describes the initial reference as the primary merchant reference while the capture table names the initial `pspReference`. Keep those table descriptions separate and verify the reconciliation field before relying on it. [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]]
 
 ## Sources
 
@@ -50,6 +59,6 @@ Klarna is pre-authorized by default and supports only asynchronous authorization
 - [[source-adyen-docs-point-of-sale-pre-authorisation]] - unversioned Adyen POS guide, captured 2026-09-15, for terminal-initiated pre-authorization, backend adjustments and capture, and scheme-validity qualifications
 
 
-- [[source-adyen-docs-online-payments-adjust-authorisation]] - unversioned Adyen website overview, captured 2026-09-15, for authorization types, asynchronous and synchronous adjustment models, payment-method and MCC availability, and scheme-validity warnings
+- [[source-adyen-docs-online-payments-adjust-authorisation]] — 2026-12-27 · Adyen’s online payments overview explains pre-authorization adjustment before manual capture for eligible card, card wallet and Klarna payments.
 
-- [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]] - unversioned Adyen website guide, captured 2026-09-15, for the card and Klarna pre-authorization adjustment and capture procedure
+- [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]] — 2026-12-27 · Adyen’s December 27, 2026 online payments guide covers authorization adjustment with pre-authorization and manual capture for cards and Klarna.

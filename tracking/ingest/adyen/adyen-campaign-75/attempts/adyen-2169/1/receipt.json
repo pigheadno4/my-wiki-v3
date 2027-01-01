@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-2169",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen Terminal API point-of-sale refund overview\"\ntype: source\ndate_ingested: 2026-10-13\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/point-of-sale/basic-tapi-integration/refund-payment\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-12-27.md\"\n  - \"adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-09-15.md\"\ntags: [adyen, point-of-sale, terminal-api, refunds, reversals]\n---\n\n## Overview\n\nAfter payment approval, a merchant can implement one or both POS Terminal API refund types, subject to payment method and routing. A referenced ReversalRequest identifies the original payment by tender reference, PSP reference or both. An unreferenced PaymentRequest with PaymentType set to Refund can return an amount to a card presented at the terminal, including a gift recipient’s card. Customer Area is another option. Initiation deducts the amount from the merchant’s in-process funds (2026-12-27, lines 19–33, 51–53).\n\n## Key takeaways\n\nOnly referenced refunds support QR wallets and PSP-based omnichannel refunds. Unreferenced refunds require manual reconciliation. The merchant bears all losses from fraudulent or duplicate unreferenced refunds (2026-12-27, lines 41–44).\n\nReferenced refunds are asynchronous. The response acknowledges receipt, webhooks report the processing result and funds can take up to 40 business days to arrive depending on payment method. Unreferenced processing depends on scheme and country or region. For synchronous processing, acquirerResponseCode indicates whether the refund was approved (lines 45–49).\n\nBankAxept requires an additional scheme contract and a store where the shopper has purchased. Dankort, Interac and single-messaging debit routes require unreferenced refunds. Check paymentMethodVariant for routing and fundingSource for card type (lines 57–71). Adyen still attempts processing after an issuer declines refund authorization (lines 75–93).\n\n> [!info] Documentation changes\n> On 2026-09-15, line 42 warned of duplicate unreferenced refunds and human error. On 2026-12-27, line 42 broadens the warning to various forms of return fraud and explicitly assigns the merchant full liability for losses from fraudulent or duplicate unreferenced refunds. This establishes when the warning appeared in these captures, not when liability began. The 2026-10-13 wiki summary of the September capture overstated the response rule at line 19 by saying only synchronous processing yields an approval indication from acquirerResponseCode. Both 2026-09-15 and 2026-12-27, line 49, say that synchronous processing supplies the field and it indicates whether approval was granted. Neither specifies its absence or meaning in asynchronous responses. Both captures retain referenced receipt and webhook timing at line 47, method and routing restrictions at lines 53–71 and continued processing attempts after an authorization decline at line 93.\n\n## Related\n\n- [[adyen]] · [[adyen-terminal-api]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nThis Adyen Docs overview compares two **point-of-sale Terminal API** refund routes after an approved payment: a referenced refund using `ReversalRequest` tied to the original payment's tender and/or PSP reference, and an unreferenced refund using `PaymentRequest` with `PaymentType: Refund` for a card presented at the terminal. A merchant may implement one or both, subject to the payment method and transaction-routing limits below. Customer Area is an alternate route for merchants that refund POS payments infrequently. This is not the Checkout API online-payment refund, capture, or cancellation guide.\n\n### Key takeaways · 2026-09-15\n\n- Referenced refunds connect to the original transaction and simplify reconciliation; the comparison table says they support PSP-reference omnichannel refunds and QR-code wallets. Unreferenced refunds are manually reconciled, can return an amount to a presented card without the original shopper, and carry greater duplicate/wrong-amount risk. QR-code wallet and omnichannel refunds are not supported on the unreferenced route. Initiating a refund deducts the amount from the merchant's in-process funds.\n- Referenced refunds are **always asynchronous**: the Terminal API response confirms receipt of the request, not the processing result. The result comes through refund webhooks, and funds can take up to 40 business days to reach the shopper depending on payment method. Unreferenced refunds can be synchronous or asynchronous depending on card scheme and country/region; only when synchronous does `acquirerResponseCode` in the response indicate approval. Do not treat a request acknowledgment or an example response as settlement proof.\n- BankAxept refunds require an additional scheme contract and are possible only at stores where the shopper purchased. Dankort and Interac support only unreferenced refunds in this guide. A debit card's routing, not its funding source alone, determines whether a referenced refund is allowed: some debit networks are single-messaging. Retain `paymentMethodVariant` for routed network and `fundingSource` for credit/debit/prepaid card type.\n- Refund authorization is an automatic issuer validity check for American Express, Discover, Mastercard, and Visa. An issuer decline of this check does **not** end processing; Adyen says it still tries to process the refund. The page links separate guides for refund-webhook outcomes and canceling an unreferenced refund **before completion**; those linked procedures are not established by this overview.\n\n### Detail locators · 2026-09-15\n\n- Terminal API refund identities, Customer Area alternative, and in-process funds: `# Refund a payment`, raw lines 15–33.\n- Reconciliation/risk/QR/omnichannel comparison and timing/response interpretation: `## Referenced and unreferenced refunds`, raw lines 35–49.\n- Scheme and routing restrictions, `paymentMethodVariant` versus `fundingSource`: `## Allowed refund method`, raw lines 51–71. Issuer refund authorization and declined-check continuation: `## Refund authorization`, raw lines 73–93.\n- Linked detailed refund, cancellation, and webhook-result routes: `## Next steps`, raw lines 95–111; read those pages before asserting their request fields, partial/split handling, or cancellation mechanics.\n\n### Related · 2026-09-15\n\n- [[adyen]] — provider context.\n- [[adyen-terminal-api]] — POS Terminal API message ownership and payment/refund boundary.\n- [[adyen-refunds]] — separate online-payment Checkout API refund concept; its captured-payment and webhook lifecycle must not be applied wholesale to this POS Terminal API overview.\n- [Referenced POS refund](https://docs.adyen.com/point-of-sale/basic-tapi-integration/refund-payment/referenced), [unreferenced POS refund](https://docs.adyen.com/point-of-sale/basic-tapi-integration/refund-payment/unreferenced), [cancel an unreferenced refund](https://docs.adyen.com/point-of-sale/basic-tapi-integration/refund-payment/cancel-unreferenced), and [refund webhooks](https://docs.adyen.com/point-of-sale/basic-tapi-integration/refund-payment/refund-webhooks) — linked next-step navigation; not read as evidence here.\n\n## Raw Sources\n\n- [[raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-09-15|Adyen Docs: Refund a payment (2026-09-15 snapshot)]]\n",
+  "quotes": [
+    {
+      "text": "Referenced refunds are connected to the original payment using the unique identifier of that payment.",
+      "location": "line 27"
+    },
+    {
+      "text": "You are fully liable for losses resulting from fraudulent or duplicate unreferenced refunds.",
+      "location": "line 42"
+    },
+    {
+      "text": "The Terminal API response only confirms we received the request.",
+      "location": "line 47"
+    },
+    {
+      "text": "If processed synchronously, you get the `acquirerResponseCode` field in the response which indicates whether the refund is approved.",
+      "location": "line 49"
+    },
+    {
+      "text": "When a refund authorization is declined, we still try to process the refund.",
+      "location": "line 93"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-2169-route",
+        "target_path": "wiki/concepts/adyen-terminal-api.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Related",
+        "proposed_markdown": "- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment]] — 2026-12-27 · Adyen’s 2026-12-27 POS Terminal API guide compares referenced ReversalRequest refunds with unreferenced PaymentRequest refunds and explains method restrictions and merchant liability.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "On 2026-09-15, line 42 warned of duplicate unreferenced refunds and human error. On 2026-12-27, line 42 broadens the warning to various forms of return fraud and explicitly assigns the merchant full liability for losses from fraudulent or duplicate unreferenced refunds. This establishes when the warning appeared in these captures, not when liability began. The 2026-10-13 wiki summary of the September capture overstated the response rule at line 19 by saying only synchronous processing yields an approval indication from acquirerResponseCode. Both 2026-09-15 and 2026-12-27, line 49, say that synchronous processing supplies the field and it indicates whether approval was granted. Neither specifies its absence or meaning in asynchronous responses. Both captures retain referenced receipt and webhook timing at line 47, method and routing restrictions at lines 53–71 and continued processing attempts after an authorization decline at line 93."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-12-27.md",
+  "raw_sha256": "35b01a44ffd18d05115ceb28279affea63bbff367f1d38b4947d79c2959d0109",
+  "status": "candidate_ready"
+}

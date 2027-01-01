@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1978",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen for Platforms: Checkout components\"\ntype: source\ndate_ingested: 2026-10-16\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/platforms/online-payments/checkout-components\"\ndate_updated: 2026-12-28\nraw_files:\n  - \"adyen/docs/platforms/online-payments/checkout-components/2026-12-27.md\"\n  - \"adyen/docs/platforms/online-payments/checkout-components/2026-09-15.md\"\ntags: [adyen, platforms, online-payments, checkout, web-components]\n---\n\n## Overview\n\nThe December 27, 2026 Adyen for Platforms guide describes web checkout with payment-method-specific Web Components and the Sessions flow. The platform’s payment server creates a session, its website presents available Components and its webhook server receives the payment outcome. Adyen introduces Web v6 separately from the server libraries (lines 21–87, 136–144, 727–731).\n\n## Key takeaways\n\nWebViews are unsupported during checkout. Adyen discourages iframes and requires the parent’s domain for redirect flows. With server-side rendering, initialize checkout and Components on the client. Strict CSP can block native 3D Secure 2 challenges. Setting authenticationData.threeDSRequestData.nativeThreeDS to disabled at session creation selects redirects (lines 127–130, 502, 573).\n\nPOST /sessions requires merchantAccount, amount with currency and minor-unit value, a returnUrl without personal information and a unique reference of at least three characters. Expiry defaults to one hour and cannot exceed 24 hours from creation (lines 487–497).\n\nUse the relevant completion or failure callback to show the shopper the current result. If the shopper never returns from a redirect, skip submitDetails and wait for the webhook. Match the asynchronous AUTHORISATION webhook’s merchantReference to the order and check success. Authorization alone establishes neither capture nor split booking, settlement or payout (lines 892–935, 984–996, 1032).\n\n> [!info] Documentation changes\n> The 2026-09-15 guide discouraged WebViews in native apps and recommended native equivalents (line 126). The 2026-12-27 guide explicitly says Adyen does not support WebViews during checkout (line 128). This strengthens the documented limitation without establishing when support changed or whether WebViews previously had support. The iframe redirect restriction and client-side initialization rule remain unchanged (2026-09-15 lines 125–127, 2026-12-27 lines 127–129).\n>\n> The wiki’s 2026-10-16 summary of the 2026-09-15 capture overstated testing by instructing platforms to test every intended method. Both guides instruct platforms to test the integration before going live and recommend testing each intended method (2026-09-15 line 1066, 2026-12-27 line 1068). Both also require one live endpoint region per session and a matching Component environment (2026-09-15 lines 1084–1096, 2026-12-27 lines 1086–1098).\n\n## Related\n\n- [[adyen]] · [[adyen-platforms]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nAdyen's 2026-09-15 snapshot explains how a platform can build a web checkout page with payment-method-specific Adyen Web Components. It contrasts API-only, Hosted Checkout, Drop-in, and Components, and recommends Components for prebuilt UI with per-method customization. This guide's concrete flow creates a Checkout `/sessions` payment session on the server, then initializes `AdyenCheckout` and mounts available Components on the client. [[adyen]] [[adyen-platforms]] [[adyen-online-payments]]\n\n### Key takeaways · 2026-09-15\n\n- The integration separates a payment server, client website, and webhook server. The client presents the Component and current payment result; an asynchronous `AUTHORISATION` webhook provides the outcome used to update the order management system, matched by `merchantReference`. A UI callback or session-result display alone is not proof of capture, settlement, or payout.\n- This Components/Sessions guide does not specify platform split instructions or establish allocation to a user's balance account. For split instructions and platform liable-account booking conditions, see [[source-adyen-docs-platforms-online-payments]] and its pinned raw; neither checkout setup nor an `AUTHORISATION` event alone proves a user split was booked.\n- Session creation requires merchant account, amount with currency and minor-unit value, return URL, and unique reference. Shopper country and currency filter available methods. The return URL must exclude personally identifiable information; session expiry defaults to one hour and cannot exceed 24 hours when set.\n- `AdyenCheckout` represents one payment and its session/environment/amount; individual Components present payment-method-specific UI. The page introduces Web v6, while server API libraries and Checkout API versions are separate version surfaces. Payment-method-specific configuration and eligibility still depend on the relevant method and account setup.\n- Customer Area merchant-admin and API-credential-management roles, an API credential, API key, client key, payment API roles, and a Standard webhook are stated prerequisites. The page also flags iframe/redirect, WebView, client-side SSR initialization, and strict-CSP/3DS2 constraints.\n- For redirects, the return URL may carry `sessionId` and `redirectResult`; if the shopper does not return, wait for the webhook. The server-side session-result `status` is a fixed response, not a polling route for later changes. Test each intended method, then complete live account/PCI/account/HTTPS/payment-method/endpoint setup. Keep one live endpoint region for the same session and match the Component environment to it.\n\n### Detail locators · 2026-09-15\n\n- Raw `How it works`, `Integration steps`, and `Payment flow` (lines 52–85): three integration parts and Sessions-flow sequence.\n- Raw `Requirements` (lines 111–130): roles, credentials, webhook, browser/embedding/SSR/CSP limitations, and test-account preparation.\n- Raw `Install an API library` and `Create a session` (lines 134–510): language-specific server libraries, request fields, minor units, country/method filtering, expiry, and example response.\n- Raw `Prepare your front end`, `Create the Component`, and `Localization` (lines 514–869): npm/CDN/SRI delivery, initialization, amount/locale/event configuration, available-method check, and per-method Component mounting.\n- Raw `Handle the payment`, `Get the payment outcome`, and `Update your order management system` (lines 870–1063): redirect handling, client events, fixed session-result status, and asynchronous webhook.\n- Raw `Test and go live` (lines 1064–1105): test-to-live checklist, endpoint-region consistency, environment mapping, and update guidance.\n\n### Related · 2026-09-15\n\n- [[adyen-platforms]] — platform integration context.\n- [[source-adyen-docs-platforms-online-payments]] — platform split-instruction and liable-account booking route.\n- [[adyen-online-payments]] — general online-payment architecture and lifecycle.\n- [[source-adyen-docs-online-payments-build-your-integration]] — general Sessions and Advanced-flow selection; this page details the Sessions Components route.\n- [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6]] — separate Web v6 migration details.\n- [[source-adyen-docs-online-payments-go-live-checklist]] — broader live-readiness route.\n\n## Raw Sources\n\n- [[raw/adyen/docs/platforms/online-payments/checkout-components/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/platforms/online-payments/checkout-components/2026-09-15|Adyen Checkout components webpage snapshot (2026-09-15)]]\n",
+  "quotes": [
+    {
+      "text": "we do not support WebViews during the checkout process.",
+      "location": "line 128"
+    },
+    {
+      "text": "Use the `integrity` attribute so browsers can verify that the script and stylesheet have not been changed unexpectedly.",
+      "location": "line 547"
+    },
+    {
+      "text": "a call that the Component made to the server has failed, for example because of a timeout, or if there is missing information in the request.",
+      "location": "line 638"
+    },
+    {
+      "text": "If the shopper doesn't return to your website, do not call `submitDetails`, because the result doesn't change when you attempt the request.",
+      "location": "line 917"
+    },
+    {
+      "text": "We recommend testing each payment method that you intend to offer to your shoppers.",
+      "location": "line 1068"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1978-route",
+        "target_path": "wiki/concepts/adyen-platforms.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-platforms-online-payments-checkout-components]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers building a web checkout with Web Components and the Sessions flow.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 guide discouraged WebViews in native apps and recommended native equivalents (line 126). The 2026-12-27 guide explicitly says Adyen does not support WebViews during checkout (line 128). This strengthens the documented limitation without establishing when support changed or whether WebViews previously had support. The iframe redirect restriction and client-side initialization rule remain unchanged (2026-09-15 lines 125–127, 2026-12-27 lines 127–129).\n\nThe wiki’s 2026-10-16 summary of the 2026-09-15 capture overstated testing by instructing platforms to test every intended method. Both guides instruct platforms to test the integration before going live and recommend testing each intended method (2026-09-15 line 1066, 2026-12-27 line 1068). Both also require one live endpoint region per session and a matching Component environment (2026-09-15 lines 1084–1096, 2026-12-27 lines 1086–1098)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/platforms/online-payments/checkout-components/2026-12-27.md",
+  "raw_sha256": "3391deddbcc2fd474a24a14d780ccfb69fe7a7022e3e8e68c925dd9e70ff3c27",
+  "status": "candidate_ready"
+}

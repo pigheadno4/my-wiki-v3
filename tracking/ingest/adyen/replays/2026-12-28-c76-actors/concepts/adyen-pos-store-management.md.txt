@@ -1,0 +1,77 @@
+---
+title: "Adyen POS Store Management"
+type: concept
+category: technology
+tags: [adyen, point-of-sale, management-api, stores]
+---
+
+## Definition
+
+Adyen POS store administration is distinct from Terminal API payment messaging. Merchants can create stores in the Customer Area, or automate store retrieval, creation, updates, status changes and payment-method settings through Management API. The two setup routes have their own credential and configuration requirements; see the respective source guides.
+
+## Operational boundary
+
+The POS Customer Area guide has the merchant account request additional payment methods, while adding a method to a store is asynchronous and can be reported by a Management `paymentMethod.created` webhook. After addition, the terminal picks up the method on its next configuration maintenance call or a manual update. A submitted request, a store webhook, and terminal readiness are distinct stages; the source gives no universal scheme or region availability. [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]]
+
+
+**Management API.** A store created through the API starts active without payment methods. Assign and board terminals before processing. Use the platform-unique store ID for store PATCH requests. The human-readable reference is unique within the merchant account. The October 13 wiki summary of the September automation guide said PATCH takes only intended changes. Both captures instruct the caller to include only intended changes, including nested parameters. Neither establishes automatic filtering. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
+
+**Customer Area.** The December guide moves merchant account requests from Account to Settings > Merchant accounts. In both captures store creation shows regional defaults and lets users select additional payment methods. December specifies a POS integration and the Merchant POS Terminal Management Admin role for creating, editing or closing stores. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]
+
+> [!warning] Permanent closure through either channel
+> Both December guides require operators to stop terminal use and verify `unconfirmedBatchCount` is zero in each terminal’s diagnosis response. If positive, defer closure, check connectivity to Adyen and repeat until zero. Closing a store loses unsent store-and-forward payments, prevents initiating payments or refunds on its terminals and returns them unassigned to inventory. Reassign and board terminals before reuse. Reports remain available and past data is retained. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
+>
+> **API.** The October 13 wiki summary omitted the channel when it said to make the store inactive first. The September procedure concerned Management API status changes. December explicitly requires separate PATCH requests to `inactive` and then `closed`. Inactivity is reversible and blocks new transactions while permitting outstanding captures. September specified immediate return to inventory on closure. December leaves the timing unspecified. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]]
+>
+> **Customer Area.** After the terminal checks, select one or more stores under Devices > Stores, choose Close store, review the impact and confirm. This procedure does not prescribe an inactive-first step. [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]]
+
+## Sources
+
+- [[source-adyen-api-explorer-management-latest-patch-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store-update reference for selected fields and irreversible closure; example self links use /v1, and a returned store does not establish terminal or payment readiness.
+
+> [!warning] Contradiction
+> This Management API reference lists a `/v3` TEST server while both 200 example store `self.href` links use `/v1/stores/`. The examples do not establish a v3 self-link route or the correct Live route.
+
+
+- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]] — 2026-11-03-captured Management API v3 TEST merchant-scoped store-creation contract, conditional fields and status effects; its 200 example uses a /v1 self-link despite the /v3 server, and an active store is not transaction proof.
+
+> [!warning] Contradiction
+> The pinned POST /merchants/{merchantId}/stores reference lists a TEST /v3 server, while its 200 response example self-link uses /v1/stores/. The example does not resolve which versioned route applies to a subsequent call. [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]]
+
+
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store PATCH by merchant/store IDs, with country fixed, role-gated updates and active/inactive/irreversibly closed transitions; a `200` store or bodyless `204` is not terminal or payment readiness.
+> [!warning] Contradiction
+> This operation lists a `/v3` TEST server but its `200` examples link to `/v1/stores/`; the captured page does not reconcile the version difference. [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]]
+
+
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores]] — 2026-11-03-captured Management API v3 TEST, role-gated merchant-account store list with optional reference/page filters, counts and store status readback; listing does not establish terminal or payment readiness.
+
+> [!warning] Contradiction
+> This source lists a TEST v3 server but its example links use v1; its example's page count also conflicts with its last/next page links. Treat the example as illustrative, not a reliable v3 pagination contract.
+
+
+- [[source-adyen-api-explorer-management-latest-get-stores-storeid]] — 2026-11-03-captured Management API v3 TEST store lookup by store ID, with merchant/business-line, split and status readback; status is not terminal or payment readiness, and the example self-link uses `/v1` despite the listed `/v3` server.
+
+> [!warning] Contradiction
+> The captured `GET /stores/{storeId}` reference lists the TEST `/v3` server, but its response example links to `/v1/stores/...`; the example does not resolve the route-version mismatch. [[source-adyen-api-explorer-management-latest-get-stores-storeid]]
+
+
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-storeid]] — 2026-11-03-captured Management API v3 TEST merchant-scoped store GET with role gate, store status and optional configuration details; the v1 self link and spaced reference in its example conflict with the v3 server and reference character rule. Readback does not prove terminal or payment readiness.
+
+
+- [[source-adyen-api-explorer-management-latest-post-stores]] — 2026-09-15-captured Management API v3 TEST store-creation contract for merchant-linked request, conditional address/business-line fields, automatic active status and irreversible closure effects; `/v1` example link does not prove v3 route behavior or terminal readiness.
+
+
+- [[source-adyen-api-explorer-management-latest-get-stores]] — 2026-09-15-captured Management API v3 TEST store-list reference for role-gated merchant/reference filters, page counts and status descriptions; its example has v1/v3 path and page-count inconsistencies, and a read does not establish terminal or payment readiness.
+
+
+- [[source-adyen-docs-point-of-sale-payment-facilitators]] — POS payment-facilitator guide (2026-09-15 snapshot) for sub-merchant store `subMerchantData`, Management API role and standalone store-only route; full commercial/data model belongs to [[adyen-pos-payment-facilitators]].
+
+
+- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]] — Adyen 2026-09-15 POS Customer Area request guide, asynchronous store method addition, Management webhook, and terminal configuration timing.
+
+
+- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — 2026-12-27 · The 2026-12-27 Adyen point-of-sale guide covers account structure and Customer Area store creation, editing and permanent closure.
+
+
+- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-12-27 · The 2026-12-27 Adyen POS Management API guide covers merchant store administration, store-specific payment methods and precautions for permanent store closure through the API.

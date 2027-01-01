@@ -1,0 +1,9 @@
+# B47 dispatch and review record
+
+The [local approval](authorization.json) pins the [manifest and questions](manifest.json), [initial baselines](baselines.json) and [Braintree rules](../../../../rules/psp/braintree-ingest.md). The [preflight](preflight.json) checked the launcher, prior owners, December and September pins, route uniqueness and catalog state. All 45 changed pages already had a primary source. Each received a dated refresh, including existing curated references. No new source was assigned to a raw-only endpoint.
+
+The Stripe admission pool limited all roles to ten shared slots with a fallback of eight. Separate ephemeral read-only Codex sessions used medium effort for workers and high effort for reviews and audits. Ready reviews had priority. The coordinator retained sole write access. Three worker submissions per destination were allowed. The reviewer inspected the exact rendered receipt, dated evidence and proposed routes. Inherited corrections are separately recorded in [history-review](history-review/). No fourth worker attempt was issued.
+
+At 276 s a local marketplace update timeout reported by the launcher in a review response for position 05 triggered rejection of the whole response. After the call ended, the coordinator reduced admissions to eight and retried that same prompt once. The limit remained eight. This does not establish that the host was saturated at ten. The [journal](events.jsonl) records 161 dispatches, 161 releases, 160 successful independent sessions, one discarded transport and zero admission violations.
+
+The [source sample](source-audit.json) passed without expansion. The [merged reviews](merge-review/summary.json) and [installed plan](promotion/installed.json) bind final inputs to outputs. Fifteen [query groups](queries/summary.json) checked the same 45 destinations after installation. See [results and exceptions](retrospective.md).

@@ -44,6 +44,8 @@ Aggregated troubleshooting and error reference for the PayPal Orders v2 API. Cov
 | 500 | `INTERNAL_SERVER_ERROR` | Server error |
 | 503 | `SERVICE_UNAVAILABLE` | Service unavailable |
 
+The [[source-paypal-portal-api-rest-troubleshooting-rest-validation-error|December 26, 2026 validation guide]] puts the listed Orders v2 validation issues under `INVALID_REQUEST`. Payments v1 uses the generic `VALIDATION_ERROR` name. Check the API and the response field before using the troubleshooting table.
+
 ## Key Error Codes (31 total)
 
 | Code | Fix |
@@ -93,7 +95,7 @@ Aggregated troubleshooting and error reference for the PayPal Orders v2 API. Cov
 ## Raw Sources
 
 - [[paypal-rest-api-common-errors-2025]] — Orders v2 common errors: 31 codes with fixes, HTTP status table (incl. 503), 4 curl+JSON error samples (500/422/400/403)
-- [[paypal-error-validation-error-2025]] — VALIDATION_ERROR (Orders v2 + Payments v1): 6 causes incl. outdated API version (validation rules change between versions); check details[].field + issue in error response
+- [[paypal-error-validation-error-2025]] — General validation problems in Orders v2 and Payments v1, six possible causes including API version differences, and how to correct the request. See the API-specific error names above.
 - [[paypal-error-unsupported-payee-currency-2025]] — UNSUPPORTED_PAYEE_CURRENCY (Payments V1): payee account doesn't support currency (vs platform-level CURRENCY_NOT_SUPPORTED); causes: account restrictions, disabled in payee settings, region limits; contact payee to enable
 - [[paypal-error-not-authorized-2025]] — NOT_AUTHORIZED (403) sub-codes: PAYEE_ACCOUNT_NOT_VERIFIED (verify email/bank/card); PAYEE_NOT_CONSENTED (add payee to purchase_units.payee + PARTNER_FEE for Complete Payments); PERMISSION_DENIED (sandbox vs live env mismatch, expired tokens, personal account using business tools)
 - [[paypal-error-merchant-reference-transaction-2025]] — MERCHANT_NOT_ENABLED_FOR_REFERENCE_TRANSACTION (Payments V1): not enabled by default; contact customer support to enable; may require additional account info; see reference transactions guide

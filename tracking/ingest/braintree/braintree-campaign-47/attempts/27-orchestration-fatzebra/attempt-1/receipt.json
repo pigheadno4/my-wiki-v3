@@ -1,0 +1,52 @@
+{
+  "job_id": "27-orchestration-fatzebra",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Braintree Orchestration: Fat Zebra Integration Guide\"\ntype: source\ndate_ingested: 2026-10-04\ndate_updated: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/braintree/docs/guides/orchestration/fatzebra\"\nraw_files:\n  - \"braintree/docs/guides/orchestration/fatzebra-2026-12-26.md\"\n  - \"braintree/docs/guides/orchestration/fatzebra-2026-09-16.md\"\ntags: [braintree, orchestration, fat-zebra, australia, new-zealand, card-payments]\n---\n\n## Overview\n\nMerchants in Australia and New Zealand can use their existing Braintree integration to process Fat Zebra transactions through PayPal Orchestration Platform. Use Braintree for all transaction operations and the Fat Zebra portal for settlement, chargebacks, reporting and reconciliation. Setup requires currency-specific Braintree merchant accounts, Fat Zebra credentials for each environment and `cardholderName` during tokenization (lines 16–18, 109–129).\n\nDecember’s `Failure response code mapping` lists `91` as retryable and `09` and `99` as system errors. September called `09` and `99` retryable system errors. All three still map to Braintree `3000` (lines 331–333, 427–431). Avoid duplicate capture or refund retries while `SETTLING` despite `success: true`. A timed-out charge reconciled from `FAILED` to `SETTLED` triggers a separate automatic refund. Find or Search before repeating an uncertain create (lines 264–277).\n\nDecember 26, 2026 · [[braintree-payment-platform]] · [[raw/braintree/docs/guides/orchestration/fatzebra-2026-12-26|Current guide]]\n\n## September 16, 2026 snapshot\n\nThis Braintree-hosted integration guide describes using an existing Braintree integration to process transactions through PayPal Orchestration Platform with Fat Zebra. It applies only in Australia and New Zealand. Transaction operations stay on the Braintree platform, while settlement, chargebacks, reporting, and reconciliation are handled through the Fat Zebra portal. The guide is Braintree authority for this integration route, not independent Fat Zebra API authority, and the snapshot does not prove merchant enablement, transaction execution, settlement, or funding.\n\n### Key takeaways\n\n- Setup requires currency-specific Braintree merchant accounts plus a Fat Zebra account and environment-specific Fat Zebra API credentials. The guide directs merchants to share the required credentials securely with their Braintree AM or TAM; merchants without one are routed to Braintree client onboarding.\n- Every Fat Zebra transaction requires `cardholderName`, supplied during payment-method tokenization. Wallet processing must be enabled in the Fat Zebra merchant account for Apple Pay or Google Pay; Braintree webhooks require integration-specific configuration through an AM or TAM; EFTPOS enablement is through Fat Zebra and is supported by Braintree only for single-step charge transactions.\n- Supported central operations include single-step charge, standalone authorization followed by capture, full and partial capture, void, refund, verification, and selected SDK or GraphQL transaction operations. Exact capability, payment-method, field-mapping, response-code, and sandbox-test details remain in the raw locators below.\n- Status is the operational source of truth. An authorization expires after five calendar days if not captured. Capture or refund API errors can remain `SETTLING` while Braintree reconciles the result, and the guide says not to ship or provide service until the status becomes `SETTLED`. A charge with no inline response can become `FAILED`, then later be reconciled to `SETTLED` with an automatic refund initiated.\n- Do not create duplicate capture or refund retry loops when `success: true` is paired with `SETTLING`. After a timeout or uncertain create outcome, use Find or Search with the internal transaction reference before attempting another create; merchant-account-level retry for `FAILED` transactions requires TAM configuration.\n\n### Detail locators\n\n- **Feature matrix:** `Features` covers core lifecycle support, voids and refunds, payment instruments, data and fraud signals, and card verification.\n- **Prerequisites and credentials:** `Before you begin`.\n- **Transaction requirements and ownership:** `Transactions`; required fields and Braintree-to-Fat-Zebra mappings are under `Transaction creation`.\n- **Vaulting and CVV behavior:** `Vaulted payment methods` and `Transaction object support` → `CVV handling`.\n- **Statuses and reconciliation:** `Transaction status`, including `SETTLING status with HTTP errors` and `FAILED status during charge`.\n- **Duplicate protection:** `Retries`.\n- **Network tokens and diagnostics:** `Network tokens` and `Response codes`.\n- **Sandbox behavior:** `Test cards`, including mapped card numbers, amount-based failure triggers, and Apple Pay test cryptograms.\n\n## Related\n\n- [[braintree]]\n- [[braintree-payment-platform]]\n\n## Related raw API references\n\nThe guide links to Braintree SDK and GraphQL transaction guides, transaction response documentation, and Fat Zebra documentation. Those linked targets were not read for this entry and are navigation only.\n\n## Raw Sources\n\n- [[raw/braintree/docs/guides/orchestration/fatzebra-2026-12-26|December 26, 2026 snapshot]]\n- [[raw/braintree/docs/guides/orchestration/fatzebra-2026-09-16|Fat Zebra Integration Guide (2026-09-16 snapshot)]]\n",
+  "quotes": [
+    {
+      "text": "Fat Zebra integrations are available only in Australia and New Zealand.",
+      "location": "line 18"
+    },
+    {
+      "text": "Use the Braintree platform for all transaction operations. Performing operations directly with Fat Zebra could cause discrepancies and synchronization errors to occur.",
+      "location": "line 129"
+    },
+    {
+      "text": "If the transaction is identified as successful during reconciliation, the status is updated from FAILED to SETTLED and a refund is automatically initiated.",
+      "location": "line 266"
+    },
+    {
+      "text": "- System error codes:09,99",
+      "location": "line 332"
+    },
+    {
+      "text": "- Retryable error codes:91",
+      "location": "line 333"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "27-braintree-payment-platform",
+        "target_path": "wiki/concepts/braintree-payment-platform.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "- [[source-braintree-orchestration-fatzebra]] - Braintree-hosted Australia/New Zealand Fat Zebra integration guide for PayPal Orchestration Platform transaction processing, Braintree-operation ownership, currency-specific merchant-account and Fat Zebra credential prerequisites, and reconciliation-safe status and retry handling; not independent Fat Zebra API authority or payment, settlement, or funding proof",
+        "proposed_markdown": "- [[source-braintree-orchestration-fatzebra]] - 2026-12-26 · Braintree’s Fat Zebra integration guide for Australia and New Zealand covering PayPal Orchestration Platform setup, transaction reconciliation and retry codes",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/braintree/docs/guides/orchestration/fatzebra-2026-12-26.md",
+  "raw_sha256": "28a3ba3e5a85a063ccea6c72827922029d9e2f827128e3d714b80149db7de842",
+  "status": "candidate_ready"
+}

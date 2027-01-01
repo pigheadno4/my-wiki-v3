@@ -1,0 +1,108 @@
+{
+  "batch": "F",
+  "started": "2026-12-29T08:46:38Z",
+  "ended": "2026-12-29T08:50:41Z",
+  "answers": [
+    {
+      "id": "F1",
+      "answer": "No. In a PayPal inquiry (RFI), the marketplace can make one partial offer per dispute for the seller via Customer Area or /acceptDispute. The API amount uses a three-character ISO currency and a minor-unit value capped at the original payment. Both buyer acceptance and PayPal approval are needed to resolve the dispute and book a partial chargeback, shown in Customer Area within three days. Adyen’s defense period can end while PayPal still has the case open [1]. Full RFI acceptance creates a chargeback and closes defense. A separate refund can fail during an open dispute [1]. Buyer refusal triggers PayPal escalation to claim and Notification of Chargeback (NoC), with no second offer. The normal inquiry window is 20 days, subject to shopper escalation. Defense is possible only after NoC, with 10 days to accept or submit reason-specific evidence once [1]. Accepting the defensible chargeback forfeits defense and opens a chargeback, losing the dispute. DisputeDefensePeriodEnded records acceptance. General Customer Area guidance ties final Lost status and closure to acceptance plus defense-period expiry [1][2].",
+      "sources": [
+        "source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks",
+        "source-adyen-docs-risk-management-manage-disputes"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/risk-management/chargeback-guidelines/paypal-chargebacks/2026-12-27.md",
+          "lines": "24-26,37-55,84-89,95-103,107-115,146,181-189,193-199"
+        },
+        {
+          "path": "raw/adyen/docs/risk-management/manage-disputes/2026-12-27.md",
+          "lines": "50,64,72-77"
+        }
+      ],
+      "gaps": "The inquiry list includes a full refund, but the same guide explicitly says to avoid refunding while a dispute is open. PayPal requires NoC before submitting defense documents despite general RFI upload guidance. The general guide gives no separate booking time for the acceptance journal."
+    },
+    {
+      "id": "F2",
+      "answer": "No. Optional ISO 8601 expiresAt defaults to one hour after creation. The maximum is 24 hours. Hosted Checkout excludes channel, shopperIP and authenticationData. Embedded (Drop-in or Components) is the default. There, channel=Web is optional [1]. Supply amount (currency and minor-unit value), merchantAccount, reference and a web returnUrl (HTTP or HTTPS, no personal information). Set authenticationData.attemptAuthentication=always to override all rules including Dynamic 3D Secure and request authentication. The browser payment request needs complete browserInfo and origin. Without them 3DS2 cannot start and authorization may proceed without liability shift. The reference lists 2.1.0 and 2.2.0 for optional authenticationData.threeDSRequestData.threeDSVersion [1]. For Visa or JCB requiring 3DS2 without shopperEmail, include shopperIP and a valid telephoneNumber. Without either email or telephoneNumber, see the required threeDS2RequestData homePhone, mobilePhone and workPhone rows. Some merchants independently require shopperIP. HTTP 201 creates a session. The payment outcome comes via the asynchronous AUTHORISATION webhook [1].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/sessions/2026-12-27.md",
+          "lines": "5-14,52-54,77-84,94,183,295,298,322-323,330-331,356,361-372,513-514,675"
+        }
+      ],
+      "gaps": "The warning names browserInfo and origin on the payment request. The /sessions body table does not define them as top-level session fields or specify how to supply them. Its phone rows do not clearly state whether a single alternate phone field suffices."
+    },
+    {
+      "id": "F3",
+      "answer": "No. Use POST /payments/details when /payments has not reached a final state. The schema requires details and marks its individual members, including redirectResult, optional. Send the data returned for the flow. The redirect example submits details.redirectResult from the return URL. The native 3DS2 example instead submits details.threeDSResult, the Component’s Base64 challenge result. Top-level paymentData is optional in the schema but has specific instructions for subsequent authorization after authentication-only [1]. HTTP 200 means the request succeeded. Check resultCode, any further action and refusalReason. Authorised is one example. Other possibilities include Pending, Refused, Cancelled, Error, AuthenticationFinished and further actions such as ChallengeShopper. HTTP success alone establishes neither authorization nor capture [1].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/details/2026-12-27.md",
+          "lines": "5-10,20-26,36-47,49-76,111-114,225-233"
+        }
+      ],
+      "gaps": "The schema describes threeDSResult as containing transStatus and authorisationToken. The illustrative Base64 string at line 64 decodes to transStatus=Y alone, so the example cannot establish a required inner token format."
+    },
+    {
+      "id": "F4",
+      "answer": "No. The only documented PATCH is forced expiry. Supply the unique linkId in the path and status=\"expired\" in the body. This sets expiresAt to now. A later expiry belongs on POST at creation, with a 24-hour default and a 70-day maximum from creation. Five unsuccessful attempts can expire the link earlier [1][2][3]. The response status can be active (usable), expired (unusable), completed (shopper finished payment) or paymentPending (asynchronous payment in progress). The 200 schema requires status, amount, id, merchantAccount, reference and url. expiresAt is optional in the response. HTTP 200 alone confirms only request success. The example returns expired [1]. For payment evidence check the AUTHORISATION webhook, matching additionalData.paymentLinkId and payment pspReference. success=true indicates success, false a failed attempt. Manual capture, if enabled, is still required [2].",
+      "sources": [
+        "source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-api",
+        "source-adyen-docs-unified-commerce-pay-by-link-create-payment-links"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/patch/paymentLinks/(linkId)/2026-12-27.md",
+          "lines": "5-10,14-44,87,157,190-192,200,203,227,244,318-335"
+        },
+        {
+          "path": "raw/adyen/docs/unified-commerce/pay-by-link/create-payment-links/api/2026-12-27.md",
+          "lines": "95-103,753-755,767-780,995,7568-7572,7581-7587,7995-8011"
+        },
+        {
+          "path": "raw/adyen/docs/unified-commerce/pay-by-link/create-payment-links/2026-12-27.md",
+          "lines": "37-49"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "F5",
+      "answer": "No. The credential needs Management API—Payment methods read and the path requires merchantId. pageNumber, pageSize (10 by default, 100 maximum), businessLineId and storeId are optional query parameters [1]. A 200 requires itemsTotal and pagesTotal. The data array, _links and typesWithErrors are optional. If present, _links requires first, last and self. Each returned data item requires id. The businessLineId response description also calls it required for a platform model. Its allowed, enabled, type and verificationStatus are optional. Adyen sets allowed=true after screening the merchant account to permit receiving payments. enabled separately indicates whether the method is turned on. Verification can be valid, pending, invalid or rejected. HTTP success guarantees none of those outcomes [1]. Entries in the separate optional associatedPaymentMethods array require enabled, id and type. A 204 also succeeds with no content [1].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/get/merchants/(merchantId)/paymentMethodSettings/2026-12-27.md",
+          "lines": "5-14,18-30,34-51,63,72-75,81,107,118,197,202,214-220"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "F6",
+      "answer": "No. The APN configures the second SIM, while status controls activation at the individual terminal [1][3]. The merchant PATCH requires merchantId and Management API—Terminal settings read and write. The setup guide also lists a POS integration, API key and Terminal settings read. Sensitive settings additionally need Management API—Terminal settings Advanced read and write. The guide lists nexo, passcodes and wifiProfiles as sensitive, without identifying these SIM fields as sensitive [1][2]. Merchant settings apply unless overridden at store or terminal level. Send the full connectivity object, retaining values to keep. Omitting a parameter there restores inheritance, while omitted objects stay unchanged [1][2]. connectivity.simcardStatus can only be read or changed one terminal at a time at /terminals/{terminalId}/terminalSettings on cellular models. INVENTORY disables cellular. ACTIVATED can still require enabling Cellular in Network on non-Android reactivation. Restart Android after a status change [1][3]. connectivity.sim2Apn is the network access point name for a third-party SIM in slot two. For merchant-level setup give your Adyen account manager the operator APN and terminal serial. Only AMS1, S1U2, S1F2, S1F2L or S1E2L with firmware 1.93+ qualify. Leave the preinstalled SIM in place [1][3].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-automating-terminal-management-configure-terminals-api",
+        "source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-24,31-34,42-44,317-319"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/automating-terminal-management/configure-terminals-api/2026-12-27.md",
+          "lines": "29-34,49,65-77,81-94,1252-1256,2206-2221"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/network-and-connectivity/cellular-failover/2026-12-27.md",
+          "lines": "29-31,114-127,601-619,621-638"
+        }
+      ],
+      "gaps": "API Explorer calls the sensitive role 'Terminal settings Advanced read and write'. The guide reverses 'settings' and 'Advanced'. The documents do not establish that supplying sim2Apn alone activates a SIM."
+    }
+  ]
+}

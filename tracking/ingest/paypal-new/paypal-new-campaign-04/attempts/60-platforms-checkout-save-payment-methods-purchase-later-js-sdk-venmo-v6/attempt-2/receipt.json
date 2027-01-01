@@ -1,0 +1,52 @@
+{
+  "job_id": "60-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6",
+  "attempt": 2,
+  "source_page": "---\ntitle: \"PayPal developer portal · Save Venmo for purchase later with JavaScript SDK v6\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6\"\nraw_files:\n  - \"paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md\"\ntags: [paypal, vault]\n---\n\n## Overview\n\nThe December 26, 2026 guide covers US-only Venmo saving without a purchase through JavaScript SDK v6. Platforms and marketplaces save a payer’s account in the seller’s vault. Sandbox setup requires a Vault-enabled app, an onboarded seller and a Venmo sandbox payer account obtained outside self-service. Going live requires seller onboarding and PayPal vetting (lines 15–37).\n\n- Send the seller’s assertion and platform BN code on every PayPal call. Vault objects resolve only under the assertion that created them. A lookup under another assertion returns `404`. The recommended seller-scoped client token enables the optional, informational eligibility check. Client ID plus seller `merchantId` works for saving but `findEligibleMethods` fails (lines 47–54, 184).\n- Call `start()` synchronously on click with the unawaited setup-token Promise. Resolution indicates token creation. Payer approval arrives in `onApprove`, where `orderId` equals `session.vaultSetupToken`. The server exchanges it through Payment Method Tokens v3 and stores the payment token’s vault ID and customer ID (lines 58–81, 316–325).\n- Sandbox requires `sandboxSupport` and cannot test subsequent purchases. Remove it for live use (lines 70, 112, 331).\n- PayPal requires Risk Data Acquisition. Send the matching FraudNet CMID even for absent payers or risk declines. In production, authenticate the payer and retrieve the vault ID and CMID from your own server records, never from the browser. Create an Orders v2 order with the same seller assertion and vault ID. Capture `APPROVED` orders. Verify capture status `COMPLETED` before fulfillment because completed orders can include declined payments (lines 39, 331–355).\n\n## Integration detail\n\nThe Venmo setup-token request accepts `return_url` and `cancel_url` only with `app_switch_context`. For an in-app flow, set `source` to `NATIVE_APP` and omit `buyer_user_agent` (December line 282).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-vault]]\n\n## Raw Sources\n\n- [[raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "This integration is for platforms and marketplaces that save Venmo accounts for their sellers. The vault belongs to the seller, and your server calls PayPal on the seller's behalf with the `PayPal-Auth-Assertion` header.",
+      "location": "line 17"
+    },
+    {
+      "text": "The `start()` method resolves when the setup token exists, not when the payer approves. Approval arrives in `onApprove`.",
+      "location": "line 64"
+    },
+    {
+      "text": "This check requires a client token, and the result is informational. The Venmo flow doesn't enforce it.",
+      "location": "line 184"
+    },
+    {
+      "text": "Store the `id` (the vault ID) and the `customer.id` for your payer. This `customer.id` differs from the one on the setup token. Keep this one.",
+      "location": "line 316"
+    },
+    {
+      "text": "An order status of `COMPLETED` can include a declined payment.",
+      "location": "line 333"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "60-paypal-vault",
+        "target_path": "wiki/concepts/paypal-vault.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-js-sdk-venmo-v6]] - 2026-12-26 · JavaScript SDK v6 guide for platforms saving US Venmo accounts in a seller’s vault without a purchase, with seller onboarding and PayPal vetting for live use, a client-token-only optional eligibility check and no sandbox support for subsequent purchases",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/js-sdk/venmo-v6-2026-12-26.md",
+  "raw_sha256": "e9777ae13b2bdb833fe54eaadd7a57bb20ed4e6d98bf82f2c342c5403f7e9e02",
+  "status": "candidate_ready"
+}

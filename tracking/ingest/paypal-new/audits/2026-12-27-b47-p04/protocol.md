@@ -1,0 +1,9 @@
+# Protocol for the 377-page audit
+
+Use the six local manifests ending in P04 and the December 26, 2026 evidence. Audit the current wiki against the local snapshots. No web refresh or new ingestion.
+
+1. Inventory every selected URL, capture, comparison and route. Compare with committed content and accepted receipts. Check individual paths and ownership independently of query scoring.
+2. Run two new deterministic searches per primary capture. Test exact URL lookup and a separate title or intent search against the provider catalog. Pass requires the correct owner or explicit direct route. Report ambiguous matches and top-k results separately. The catalog search is a diagnostic baseline.
+3. Test 48 new questions with eight separate model contexts, six questions per context. Each starts with local query rules and indexes. Withhold expected paths, the historical bank, prior responses and all grades. Subjects can search again within the answer pass. Save their first submitted answers unchanged. Time from start to submission includes reading, retrieval and writing. No forced correction credit.
+4. Grade each first submission against the dated raw evidence in a separate context. A pass needs a correct conclusion covering each requested part, material exceptions, correct actor, route, market, date and version, plus traceable supporting citations. Partial means useful and directionally correct with an omission or citation defect. Fail means a wrong central conclusion, unsafe conflation, invented authority or no usable answer. An explicitly documented uncertainty can pass. Record answer content and evidence defects separately. Adjudicate close calls against the raw. Repeated wording or a self-grade does not establish accuracy.
+5. Keep underlying documentation conflicts separate from wiki errors, coverage, answer completeness and retrieval ranking. Make no source or concept edits this round.

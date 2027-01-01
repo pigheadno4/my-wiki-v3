@@ -13,7 +13,56 @@ Adyen Issuing is a platform-facing card program for creating virtual and physica
 
 The overview says an Issuing integration must accept and handle webhooks for asynchronous events, including payments, captures and refunds. Its EEA, UK and US support list is a dated snapshot; the page does not establish current availability, a particular platform's eligibility, PCI scope for a particular use case, an active issued card, successful authorization, capture or settled funds. Keep Issuing separate from Business accounts and Capital; their own guides govern those products.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Lifetime limits.** September described declines when limits were met. The December overview allows the transaction that reaches the exact lifetime limit. At equality, `maxUsage` suspends the payment instrument while `limitUsage` leaves it active but unable to transact. Both decline excess. After raising a `maxUsage` limit, reactivate the instrument before reuse. The Customer Area maximum-usage guidance describes suspension on reaching the lifetime limit. [[source-adyen-docs-issuing-authorisation-transaction-rules]] · [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]]
+>
+> **Combining conditions.** The overview requires all conditions in a rule to match. The Customer Area instructions say any condition triggers the outcome. Confirm the combination behavior before deploying a rule with several conditions. [[source-adyen-docs-issuing-authorisation-transaction-rules]] · [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]]
+>
+> **3D Secure enrollment.** For cards issued in the EEA or UK that support online payments in either region, the December guide requires enrollment. September listed OTP and out-of-band authentication (OOB). December adds passkeys and still instructs the platform to choose a method. The December device-registration guide separately requires OOB enablement for users in the EEA and UK. The guides do not establish whether OTP or passkeys alone satisfy that regional instruction. Enabling OOB does not require its use on every transaction. Exempt or out-of-scope payments proceed to authorization without a 3D Secure challenge. Authorization remains a separate decision. [[source-adyen-docs-issuing-3d-secure]] · [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]]
+>
+> **Device registration.** The September guide prohibited registering a device twice. December discourages repeat registration on the recommended `/scaDevices` route and retains the prohibition for deprecated `/registeredDevices`. On the recommended route, submit the first association request within three minutes of registration. The change alone does not establish how many devices can share a card. [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]]
+
+For recurring top-ups, use the stage table to interpret the webhook examples. Both `received` and `authorised` are outgoing, while `booked` is incoming. The guide’s broader statement that direction changes with every status change does not match that sequence. [[source-adyen-docs-issuing-add-manage-funds-top-ups-top-up-webhooks]]
+
+> [!warning] Contradiction
+> **US onboarding.** The September 15 and December 27 verification guides both say existing Adyen for Platforms or Issuing integrations have no additional requirements. December also specifies a US Customer Identification Program disclosure for all financial products. For US users outside hosted onboarding, present the disclosure before collecting any personal information. If the disclosure shares a location with those fields, put it first. Adyen checks the onboarding flow. The general statement does not waive this specific requirement. [[source-adyen-docs-issuing-verification-requirements]]
+
+> [!warning] Contradiction
+> In the Balance Platform v2 TEST references, the September 15 creation tables and November 3 single-rule read, update and delete tables allowed `enforceSCA` only for `requestType` set to `authentication`. December 27 also allows `authorization`. The references retain the 3D Secure prompt on a rule match with that outcome and decline on authentication failure or timeout. A returned configuration does not establish a particular card transaction’s outcome. [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]]
+>
+> The lists for a balance platform, account holder and payment instrument (November 2) and a payment instrument group (November 3) show the same expansion on December 27 and add `limitUsage` to the types. These documentation dates do not establish rollout timing. [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
+
+For authorized card users, the November wiki overstated the ID distinction. Both November 2 and December 27 name the path parameter `paymentInstrumentId` and describe the returned IDs as legal entity IDs. Neither specifies cross-resource constraints on account-holder or balance-account IDs. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]]
+
+> [!warning] Contradiction
+> **Issuing disputes.** The earlier wiki treated different lists on POST and GET as contradictory. Compare the September 15 and December 27 `POST /disputes` tables instead. December adds `cancelled` and `notAsDescribed` and changes `other` from beta to deprecated. Both dates prohibit creating or submitting `other`. Only `draft` can be set for the optional status at creation. Neither capture specifies a default. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]]
+>
+> The wiki finds unresolved differences in the December 27 creation instructions.
+>
+> - For `notAsDescribedInfo.evidenceOfNegotiationsWithMerchant`, the request reference requires the flag when more than 120 days have passed since both `lastExpectedDate` and transaction processing. The guide uses `dateReceived` and transaction processing for creation and editing. Its creation table separately lists `lastExpectedDate` without a `dateReceived` row. The governing date remains unclear. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
+> - For `cancelledInfo`, the request reference requires `lastExpectedDate` for goods. It exempts `descriptionOfIssue` for timeshare or guaranteed-reservation services when `didCardholderCancelBeforeShipment` is false. The guide’s creation table marks the description required without this exception and gives no condition for requiring `lastExpectedDate`. An unmarked field alone is insufficient evidence that it can be omitted. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-cancelled]]
+>
+> - **Cancellation details.** For `cancelledInfo` the POST reference requires `whoCancelled` for timeshare or other (`other`) services or when `didCardholderReceiveGoods` is false. It requires `wasCancellationPolicyProvided` for nonreceipt, cardholder cancellation before shipment or a guaranteed reservation. The creation guide assigns the latter three conditions to `whoCancelled` and omits the policy flag from its creation table. Its nonreceipt example lacks the flag. The wiki cannot establish which conditions the service enforces. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-cancelled]]
+> - **Returns.** For `notAsDescribedInfo`, both require `returnMethod` when `didCardholderReturn` is true. The POST reference lists `faceToFace`, `fedEx`, `dhl`, `ups`, `postalService` and `other`. The guide lists `FF`, `FE`, `D`, `U`, `P` and `O` for creation and editing. The accepted creation encoding remains unresolved. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
+> - **Other `notAsDescribedInfo` creation conditions.** For `dateOfCancellation` the POST reference specifies cardholder cancellation. The guide describes a cardholder cancelling an undelivered purchase for which the merchant charged them. The reference requires `didCardholderReturn` for goods or `defectiveMerchandise`, while the guide gives the goods condition. The reference requires `goodsOrServices` when `disputeDueTo` is `notAsDescribed`, while the guide marks it required. The reference requires `isNonFiatOrNft` for services and `reasonMerchantRefused` when `attemptedToReturn` is true. The guide gives no service-specific condition for the first and adds a goods condition for the second. Missing conditions do not establish permission to omit fields. [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] [[source-adyen-docs-issuing-raise-disputes-not-as-described]]
+>
+> **Passkeys.** The wiki flags an ambiguity in the December 27 guide. The overview describes reuse without a new SCA challenge, while the procedure still describes completing the challenge. A cardholder who registers a passkey after successful OTP authentication can reuse it on that device and authenticate with biometrics or a PIN when prompted. Skipping registration leaves OTP in use. Transactions enrolled for out-of-band authentication are excluded. Completing authentication does not establish payment authorization. [[source-adyen-docs-issuing-3d-secure-passkeys]]
+
+**iOS secured sessions.** Use a fresh session for each card and operation. The PIN change guide gives a five-minute limit and permits only one use. Neither reveal guide states that lifetime. Delete the decrypted PIN or card details from app memory after displaying them to the cardholder. [[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]] [[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]] [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]]
+
 ## Sources
+
+- [[source-adyen-docs-issuing-3d-secure-passkeys]] — 2026-12-27 · This Adyen Issuing guide covers cardholder passkey registration and reuse for online 3D Secure payments on cards enrolled with OTP.
+- [[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can change an Adyen-issued card's PIN in your iOS app using secured sessions and the Issuing SDK.
+- [[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can reveal their card details in an iOS app using secured sessions and the Adyen Issuing SDK.
+- [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders reveal their card PIN in an iOS app using secured sessions and the Adyen Issuing SDK.
+- [[source-adyen-docs-issuing-raise-disputes-cancelled]] — 2026-12-27 · This Adyen Issuing guide covers raising and submitting API disputes on a cardholder’s behalf for goods or services cancelled by the cardholder or merchant.
+- [[source-adyen-docs-issuing-raise-disputes-customer-area]] — 2026-12-27 · This Adyen Issuing guide explains how to raise and track individual disputes on behalf of cardholders in the Customer Area.
+- [[source-adyen-docs-issuing-raise-disputes-not-as-described]] — 2026-12-27 · This Adyen Issuing API guide covers raising and submitting a `notAsDescribed` dispute on a cardholder’s behalf for goods or services.
+- [[source-adyen-docs-issuing-tokens-digital-wallet-in-app-push-provisioning]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can add an Adyen-issued card from your app to Apple Pay on iOS or Google Pay on Android using push provisioning.
+- [[source-adyen-docs-issuing-tokens-digital-wallet-wallet-provisioning]] — 2026-12-27 · This Adyen Issuing guide covers pull provisioning of Adyen-issued cards initiated by cardholders in Apple Wallet.
 
 - [[source-adyen-api-explorer-transfers-api-latest-patch-disputes-id]] — 2026-11-07 Issuing raised-dispute PATCH in the Raise disputes API v4 at a `transfers-api` BTL URL: draft information update or irreversible submit/close, with attachments before submit; 200 is not a scheme or financial outcome.
 
@@ -63,22 +112,22 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-api-explorer-balanceplatform-latest-get-networktokens-networktokenid]] — 2026-11-03-captured Balance Platform API v2 TEST GET for one network token by token ID, with optional status and payment-instrument link, and conditional short-lived role-gated device phone; readback is not provisioning, activation or payment proof.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST PATCH reference for an existing transaction rule; status-only changes retain other fields, while other updates remove omitted parameters. A 200 response is configuration readback, not transaction-outcome proof.
+- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference covers updating an existing transaction rule by ID through PATCH /transactionRules/{transactionRuleId}.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-get-cardorders-id-items]] — 2026-11-03-captured Balance Platform API v2 TEST GET reference for one card order’s paginated items, optional delivery fields and card/PIN label mismatch; readback is not delivery or transaction-outcome proof.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — 2026-11-03-captured Balance Platform API v2 TEST GET for rules associated with a payment instrument group; returned configuration and status do not prove rule evaluation or transaction outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference documents GET /paymentInstrumentGroups/{id}/transactionRules for retrieving group rules and omits the bypass-specific instructions documented on 2026-11-03.
 
 > [!warning] Contradiction
-> This source's response table describes `ruleRestrictions` as containing one or more condition objects, while its `bypass` description instructs an empty object with `overridesRule`. The GET reference does not resolve valid bypass input. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
+> The November 3 wiki overstated the ambiguity in the payment instrument group GET reference. Its general `ruleRestrictions` description called for one or more conditions, but its specific `bypass` instruction required the overridden rule ID in `overridesRule` and an empty `ruleRestrictions` object. December 27 retains the optional override field and general description but drops that specific instruction. Neither GET reference establishes valid write inputs or a change in runtime enforcement. [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]]
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST DELETE reference for one transaction rule by path ID; 200 includes a rule representation, while propagation, future rule evaluation and payment outcomes are not established.
+- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference covers DELETE /transactionRules/{transactionRuleId} for deleting one transaction rule by ID.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-11-03-captured Balance Platform API v2 TEST GET for one transaction rule's configuration; the bypass restriction wording conflicts within the schema, and readback does not prove rule evaluation or a transaction outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /transactionRules/{transactionRuleId} for retrieving one transaction rule’s configuration.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id]] — 2026-11-02-captured Balance Platform API v2 TEST GET readback for one payment instrument group and its platform/transaction variant; readback does not establish instrument activation or transaction outcome.
@@ -93,7 +142,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-api-explorer-balanceplatform-latest-post-paymentinstruments-id-networktokenactivationdata]] — 2026-11-02-captured Balance Platform API v2 TEST POST for wallet network-token provisioning data, with `sdkOutput` table/prose requiredness tension and optional response `sdkInput` needed by the SDK; 200 does not prove token activation or payment.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET for rules associated with a payment instrument and their scoped configuration, with conflicting bypass restriction wording; list readback does not prove rule evaluation or a transaction outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{id}/transactionRules for retrieving rule configurations associated with a payment instrument.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-post-balanceaccounts-balanceaccountid-recurringtopups]] — 2026-11-02-captured Balance Platform API v2 TEST recurring-top-up POST; 200 and an ID are request evidence, while the created Configuration webhook confirms asynchronous creation and later transfer/credit remain separate; threshold equality wording differs from the linked Issuing guide.
@@ -114,7 +163,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-recurringtopups]] — 2026-11-02-captured Balance Platform API v2 TEST GET for one balance account's configured recurring top-ups, with cursor pagination and trigger/status fields; readback is not a funds-transfer or booked-credit result.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST GET for legal-entity IDs of authorized users linked to a card payment instrument; readback does not prove card activation, verification or transaction outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{paymentInstrumentId}/authorisedCardUsers for retrieving the legal entity IDs of a card’s authorized users.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST DELETE reference for a card payment instrument's assigned authorized-user list; 204 shows operation success, not card deletion or payment outcome.
@@ -126,19 +175,19 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-api-explorer-balanceplatform-latest-post-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-11-02-captured Balance Platform API v2 TEST POST for assigning legal-entity users to a card payment instrument; card use requires `authorisedPaymentInstrumentUser` capability, and bodyless 204 does not prove activation or transaction outcome.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET reference for account-holder transaction-rule readback, returned rule scope/conditions/status and generic-error sample caveat; readback is not rule activation or transaction outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes GET /accountHolders/{id}/transactionRules for retrieving an account holder’s associated transaction rules.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-paymentinstruments]] — 2026-11-02-captured Balance Platform API v2 TEST paginated list of card or bank-account payment instruments linked to a balance account, with status and resource IDs; readback does not establish card activation or transaction outcome.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — 2026-11-02-captured Balance Platform API v2 TEST GET reference for listing a platform's transaction rules; the response is rule configuration/state, not proof of rule execution or payment outcome.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balancePlatforms/{id}/transactionRules for listing a balance platform’s transaction rule configurations.
 
 
 - [[source-adyen-api-explorer-transfers-api-latest-get-disputes]] — 2026-09-15-captured Issuing Raise disputes API v4 `GET /disputes` list reference at a `transfers-api` URL, with optional filters and pagination; 200 has no response-body schema and this is separate from funds-movement Transfers API.
 
 
-- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — 2026-09-15-captured Transfers API v4 Issuing transaction-dispute creation contract: required transaction/type, conditional reason details, draft-only creation, full-amount default and fraud report-only path; `other` is beta with explicit do-not-create/submit warning.
+- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — 2026-12-27 · The 2026-12-27 Adyen Issuing API Explorer reference covers POST /disputes on the Test and Live /btl/api/v4 servers for raising a transaction dispute.
 
 
 - [[source-adyen-api-explorer-transfers-api-latest-overview]] — 2026-09-15-captured Raise disputes API v4 Issuing catalog at a `transfers-api` URL, listing dispute and attachment routes, credentials and TEST/LIVE bases; it is distinct from the funds-movement Transfers API.
@@ -183,7 +232,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccount-recurringtopup-updated]] — 2026-09-15-captured API Explorer event contract for a successful recurring top-up configuration update, separate from direct-debit transfer and booked-credit events.
 
 
-- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — 2026-09-15-captured Balance Platform API v2 TEST POST transaction-rule reference for scoped conditions, intervals and outcomes; schema also lists bank-transfer request type, and creation does not prove a transaction result.
+- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes how a platform creates scoped transaction rules through POST /transactionRules.
 
 
 - [[source-adyen-api-explorer-balanceplatform-latest-post-registereddevices]] — 2026-09-15-captured Balance Platform API v2 TEST reference for initiating an eligible issued-card SCA-device registration with SDK output; initiation is separate from completed enrollment.
@@ -240,7 +289,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-manage-card-data-change-pin]] — 2026-09-15-captured Issuing PIN-change encryption and Configuration API guide, including public-key expiry, role prerequisite, request-status boundary and encrypted-key wording.
 
 
-- [[source-adyen-docs-issuing-manage-card-data]] — 2026-09-15 Issuing hub for cardholder PAN/details reveal and PIN reveal/change, with encrypted sensitive-data transfer and an iOS-only card-management SDK snapshot.
+- [[source-adyen-docs-issuing-manage-card-data]] — 2026-12-27 · The 2026-12-27 Adyen Issuing Manage card data guide covers cardholder access to card details and PIN management, including optional SDK secured sessions.
 
 - [[source-adyen-docs-issuing-manage-card-data-reveal-pin-ios-sdk]] — 2026-09-15-captured iOS 13+ Card Reveal SDK PIN-display flow with PIN Reveal role, public-key/session-key exchange, encrypted PIN block and client decryption; SDK release version unspecified.
 
@@ -297,13 +346,13 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-balance-updates-configure-balance-webhook]] — 2026-09-15-captured pilot Balance webhook subscription and Configuration API settings guide for balance-change notifications; prose and curl example differ on endpoint path.
 
 
-- [[source-adyen-docs-issuing-add-manage-funds-funds-transfers]] — 2020-modified, 2026-09-15-captured Issuing guide for external-bank funding and same-platform balance-account push/pull transfers, with source-role prerequisites and later completion tracking; its linked webhook guide is bank-transfer scoped and does not establish an internal-transfer event sequence.
+- [[source-adyen-docs-issuing-add-manage-funds-funds-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers verified external bank funding and internal push and pull transfers between balance accounts on the same balance platform.
 
 
 - [[source-adyen-docs-issuing-report-types-received-payments-report]] — 2021-modified, 2026-09-15-captured deprecated card-payment report guide; points to the Accounting Report and qualifies selected-day status by a two-week generation recommendation.
 
 
-- [[source-adyen-docs-issuing-raise-disputes-manage-disputes]] — 2026-09-15 guide to draft-only raised-dispute edits and submitted/closed transitions; closure prevents editing, submission or reopening, and updated webhooks record state changes rather than outcomes.
+- [[source-adyen-docs-issuing-raise-disputes-manage-disputes]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Raise disputes API guide covers editing, submitting and permanently closing draft raised disputes.
 
 
 - [[source-adyen-docs-issuing-report-types-balance-platform-accounting-report-payment-lifecycle]] — 2022-modified, 2026-09-15-captured Accounting Report row examples for issued-card capture, partial capture/expiry, cancellation, adjustment and refund; cancellation prose conflicts with its captured row.
@@ -312,7 +361,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-add-manage-funds-external-bank-transfer]] — 2026-09-15 Issuing push-funding guide: onboarded external bank account to Adyen funding account, then booking to the account holder's primary balance account after matching; verification and booked-webhook availability gates.
 
 
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-sign-terms-of-service]] — 2026-04-28-modified, 2026-09-15-captured guide to `directDebit` top-up contract Terms of Service acceptance through Legal Entity Management API, with main-entity/individual-signatory roles and Customer Area wizard alternative.
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-sign-terms-of-service]] — 2026-12-27 · Adyen Issuing guide to accepting directDebit contract terms for recurring top-ups configured through the API, including Embedded issuing.
 
 
 - [[source-adyen-docs-issuing-raise-disputes-fraud]] — 2026-09-15 Issuing cardholder fraud-dispute guide: card closure, transaction-linked draft/review/submission, report-only option and ARN-linked outcome tracking; source leaves no-transaction reporting versus required transactionId unresolved.
@@ -321,7 +370,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-webhook-types-network-tokens-events]] — 2026-03-16-modified, 2026-09-15-captured issuer-side wallet-network-token created/updated webhook guide; created is inactive even with approval, later updated confirms active or closed lifecycle states.
 
 
-- [[source-adyen-docs-issuing-raise-disputes]] — 2026-09-15 Issuing guide for cardholder dispute reasons, 35-dispute limit, reason-specific 120-day windows, draft/closed/submitted lifecycle and chargeback versus won outcomes.
+- [[source-adyen-docs-issuing-raise-disputes]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers raising and tracking cardholder disputes for captured Adyen-issued card payments through the API or Customer Area.
 
 
 - [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-authenticate-cardholders]] — 2023-modified, 2026-09-15-captured Issuing OOB Authentication SDK challenge guide: relayed webhook, SDK output, ACS finalization deadlines and outcome webhook; flags the troubleshooting guide's broad no-webhook conflict.
@@ -336,7 +385,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-tokens-digital-wallet]] — 2026-09-15-captured Issuing digital-wallet network-token provisioning guide for prerequisites, inactive creation, risk-based activation/authentication or closure, and related webhooks.
 
 
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-top-up-webhooks]] — 2020-modified, 2026-09-15-captured Issuing recurring top-up Configuration, Transfer and Transaction webhook guide; accepted API responses are asynchronous, and its examples conflict on direct-debit transfer direction.
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-top-up-webhooks]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 guide covers webhooks for recurring top-up configuration changes and the direct debits they trigger.
 
 
 - [[source-adyen-docs-issuing-webhook-types-fund-transfers-webhooks]] — 2020-modified, 2026-09-15-captured Issuing bank-transfer webhook guide: outgoing and incoming balance-account states, later transaction events and possible post-booking outgoing failure.
@@ -345,7 +394,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-tokens-digital-wallet-authentication-data]] — 2023-modified, 2026-09-15-captured Issuing guide for phone/email authentication data and OTP during digital-wallet card addition; its creation-time wording is qualified by the later card-update route.
 
 
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]] — 2023-modified, 2026-09-15-captured iOS/Android OOB SCA device-registration flow, server POST/SDK/PATCH completion, Adyen-side configuration and one-device-per-card replacement boundary.
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]] — 2026-12-27 · Adyen Issuing guide to iOS and Android OOB Authentication SDK device registration using recommended /scaDevices and deprecated /registeredDevices.
 
 
 - [[source-adyen-docs-issuing-raise-disputes-not-delivered]] — 2026-09-15 Issuing non-delivery dispute guide: merchant-contact/refund checks, draft evidence and cardholder review, irreversible submission, and later webhook/ARN reconciliation; examples do not prove outcome.
@@ -354,19 +403,19 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-report-types-balance-platform-accounting-report]] — 2026-09-15-captured Balance Platform Accounting Report guide for transfer/transaction reconciliation, CET report window and column definitions; `cancelled` rows can have a Transaction Id without money movement.
 
 
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-manage-recurring-top-ups]] — 2026-09-15-captured Issuing guide to Configuration API/Customer Area viewing, updating and deleting recurring balance-account top-up schedules; includes transfer-instrument capability, no on-demand support and immutable funding-source boundary.
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-manage-recurring-top-ups]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 guide covers recurring balance-account top-up management through the API for Embedded issuing and through the API or Customer Area for Enterprise issuing.
 
 
 - [[source-adyen-docs-issuing-tokens-digital-wallet-apple-pay-provisioning]] — 2023-modified, 2026-09-15-captured work-in-progress SDK guide for issuer-app and direct-Wallet Apple Pay card provisioning, activation data and extension time limits.
 
 
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-create-recurring-top-ups]] — 2026-09-15-captured Issuing recurring direct-debit top-up setup and tracking guide; EUR/USD and capability/Terms limits, with unresolved threshold-equality and payload-example differences.
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-create-recurring-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers recurring direct debit top-ups for balance accounts, including API-only setup for Embedded issuing and the Enterprise issuing Customer Area flow.
 
 
 - [[source-adyen-docs-issuing-components-overview-before-payment-transfer-instrument-component]] — 2026-09-15 Issuing-path Transfer Instrument Configuration/Management component guide for bank-account onboarding, scoped sessions, user events, and verification/payout outcome boundaries.
 
 
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]] — 2022-modified, 2026-09-15-captured Issuing guide for SCA device lookup, authenticated card association and per-card deregistration; flags conflicting GET SDK snippets.
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]] — 2026-12-27 · The 2026-12-27 Adyen Issuing OOB Authentication SDK guide covers recommended legal-entity SCA device management and the deprecated payment-instrument flow.
 
 
 - [[source-adyen-docs-issuing-manage-network-tokens]] — 2026-09-15-captured Issuing guide for card-linked digital-wallet network-token lookup, asynchronous status updates and example transaction rules; flags path/type inconsistencies and the authorization-rule versus token-count-limit ambiguity.
@@ -414,13 +463,13 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-authorisation]] — 2023-modified, 2026-09-15-captured Issuing authorization flow: mandatory Adyen checks, optional platform transaction rules and relayed decisions with a 2000 ms response window/fallback, followed by possible scheme-advice precedence.
 
 
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-install-sdk-mobile]] — 2023-modified, 2026-09-15-captured mobile issuer-side OOB Authentication SDK installation and device/build prerequisites; Issuing-path page specifies Adyen for Platforms support.
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-install-sdk-mobile]] — 2026-12-27 · Adyen Issuing’s mobile Authentication SDK installation guide covers native Android and iOS prerequisites for out-of-band cardholder authentication with Adyen for Platforms.
 
 
-- [[source-adyen-docs-issuing-3d-secure]] — 2026-09-15 Issuing 3D Secure card-enrollment guide for conditional EEA/UK scope, OTP/OOB issuer authentication, acquirer-related exemptions and later authorisation boundary.
+- [[source-adyen-docs-issuing-3d-secure]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers 3D Secure enrollment for Adyen-issued cards, including passkey authentication and EEA and UK transaction scope.
 
 
-- [[source-adyen-docs-issuing-payment-stages-authorisation-holds]] — 2026-09-15-captured Issuing guide to merchant-only reversals, Visa/Mastercard hold expiry and capture after expiry.
+- [[source-adyen-docs-issuing-payment-stages-authorisation-holds]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers authorisation holds on Adyen-issued Visa and Mastercard cards, including Visa Japan matching rules.
 
 
 - [[source-adyen-docs-issuing-kyc-verification-codes]] — 2024-modified, 2026-09-15-captured overview of Issuing/Platforms verification code structure, account-holder capability `problems` retrieval and separate general/suberror/remediating-action catalogues.
@@ -456,7 +505,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-verification-overview-capabilities]] — 2024-modified, 2026-09-15-captured Issuing-path account-holder capability catalog, verification statuses, allowed/enabled controls and per-card/day levels.
 
 
-- [[source-adyen-docs-issuing-authorisation-transaction-rules-view-available-limits]] — 2025-modified, 2026-09-15-captured guide to card-level available-limit lookup, supported rule restrictions and authorization-based counters; flags example timezone-field mismatch.
+- [[source-adyen-docs-issuing-authorisation-transaction-rules-view-available-limits]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide explains how to look up available amount and count limits for an individual issued card.
 
 
 - [[source-adyen-docs-issuing-kyc-insights]] — 2026-09-15-captured Customer Area KYC analytics guide for role-gated balance-platform onboarding cohorts, verification attempts/time, historical error categories and daily refresh.
@@ -471,7 +520,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-3d-secure-password-otp]] — 2021-modified, 2026-09-15-captured Issuing guide for cardholder password and SMS/email OTP authentication data, separate authorisation, and outcome webhooks.
 
 
-- [[source-adyen-docs-issuing-verification-requirements]] — 2021-modified, 2026-09-15-captured Issuing/Platforms guide to country, legal-entity and capability-level verification factors, including dated minor-onboarding and UBO conditions; VAT wording differs from the sole-proprietorship list.
+- [[source-adyen-docs-issuing-verification-requirements]] — 2026-12-27 · The 2026-12-27 Adyen Issuing verification guide covers user information requirements and US CIP disclosure timing for custom onboarding.
 
 
 - [[source-adyen-docs-issuing-kyc-verification-codes-remediating-actions]] — 2021-modified, 2026-09-15-captured Issuing-path remediation action-code catalog for verification errors/suberrors; source flags conditional messages and duplicate `2_198`.
@@ -480,7 +529,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-payment-stages-check-details-payment]] — 2019-modified, 2026-09-15-captured guide to Transfers API/Customer Area payment-detail lookup and webhook tracking, with a Platforms-integration requirement and conflicting list-query examples.
 
 
-- [[source-adyen-docs-issuing-authorisation-transaction-rules]] — 2022-modified, 2026-09-15-captured Issuing transaction-rule concepts: scope, limits, outcomes, hierarchy and relayed-authorisation ordering; condition logic conflicts with the companion creation guide.
+- [[source-adyen-docs-issuing-authorisation-transaction-rules]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Use transaction rules guide covers authorization, authentication and tokenization decisions and usage limits based on authorized transactions.
 
 - [[source-adyen-docs-issuing-authorisation-relayed-authorisation]] — 2023-modified, 2026-09-15-captured platform webhook decision guide with 2000 ms response/fallback wording, endpoint/configuration requirements, and response-shape example conflict; validation-checks separately says 1500 ms stand-in.
 
@@ -495,7 +544,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 
 
 
-- [[source-adyen-docs-issuing-onboard-users-components]] — 2026-09-15-captured Issuing-path Transfer Instrument Configuration/Management component guide; LEM v3/v4, Adyen for Platforms and scoped session prerequisites, with verification and payout outcome boundaries.
+- [[source-adyen-docs-issuing-onboard-users-components]] — 2026-12-27 · The 2026-12-27 Adyen Issuing onboarding components overview directs platforms to the Transfer Instrument component for adding and verifying bank accounts.
 
 - [[source-adyen-docs-issuing-onboard-users]] — 2023-modified, 2026-09-15-captured hosted versus API-only user onboarding guide, with dated location/feature limits and v4 issuing business-line/source-of-funds requirements; prose/table differ on the Adyen-processed-funds field path.
 
@@ -510,7 +559,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-kyc-verification-codes-sub-errors]] — 2021-modified, 2026-09-15-captured Issuing-path KYC suberror catalog for granular causes, linked action codes and the `1_5052` setup stop condition.
 
 
-- [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]] — 2025-modified, 2026-09-15-captured Issuing guide for creating, viewing, overriding, skipping, updating and activating transaction rules; source flags payout/card and sample-response conflicts.
+- [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers creating and managing transaction rules through Customer Area and the Balance Platform Configuration API.
 
 
 - [[source-adyen-docs-issuing-verification-requirements-document-requirements]] — 2023-modified, 2026-09-15-captured Issuing verification document-upload requirements after automatic verification fails, including document categories and section-specific conditions.
@@ -528,7 +577,7 @@ The overview says an Issuing integration must accept and handle webhooks for asy
 - [[source-adyen-docs-issuing-integration-checklist]] — Adyen Issuing integration and go-live checklist (captured 2026-09-15): test setup, account-holder verification, card/payment checks and separate live transition.
 
 
-- [[source-adyen-docs-business-accounts-compliance-guidelines-account-statements]] — 2023-modified, 2026-09-15-captured statement-template guidelines including Issuing's pre-issuance sample review and EU UI versus UK durable-download rule; not legal advice.
+- [[source-adyen-docs-business-accounts-compliance-guidelines-account-statements]] — 2026-12-27 · Adyen’s guide captured on 2026-12-27 covers statement templates for EU and US Bank Accounts, UK Business Accounts and Adyen Issuing card programs.
 
 
 - [[source-adyen-docs-issuing-get-started]] — Adyen Issuing get-started webpage (captured 2026-09-15): contact-led design, test integration, and separate live-account setup.

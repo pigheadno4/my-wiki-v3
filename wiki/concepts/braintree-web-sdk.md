@@ -108,6 +108,12 @@ Instant Verification removes only a trailing literal `?customer_id=` from string
 
 ## Related
 
+- [[source-braintree-docs-guides-client-sdk-setup-javascript-v3]] - 2026-12-26 · JavaScript v3 client setup guide comparing Drop-in and custom Hosted Fields, with required client loading, optional payment components and guidance to update each component
+- [[source-braintree-docs-guides-hosted-fields-setup-and-integration-javascript-v3]] - 2026-12-26 · JavaScript v3 Hosted Fields setup and card tokenization guide covering nonce handoff to the server, tokenization errors and recommended verification when vaulting, with a 3.147.0 sample and 3.92.1 API references
+- [[source-braintree-docs-start-hello-client-javascript-v3]] - 2026-12-26 · JavaScript v3 client setup with Drop-in 1.48.0, server-generated client tokens and nonce submission. Migrate to the Braintree JavaScript SDK following Drop-in deprecation on October 1, 2026. Support ends October 1, 2027, when payment processing may be suspended at any time
+- [[source-braintree-docs-start-tutorial-hosted-fields-node]] - 2026-12-26 · JavaScript 3.147.0 Hosted Fields and Node.js/Express sandbox tutorial for a $10 sale with submission for settlement, with an unspecified Node SDK version and outdated test data
+- [[source-braintree-docs-guides-hosted-fields-overview-javascript-v3]] - 2026-12-26 · JavaScript v3 Hosted Fields overview covering iframe hosting for SAQ A eligibility, Drop-in comparison and the required PayPal privacy notice to buyers at or before collection
+
 - [[source-braintree-docs-guides-hosted-fields-styling-ios-v7]] - 2026-09-16 iOS v7-routed Hosted Fields styling availability notice whose retained body points only to JavaScript v3; not native iOS styling, SDK lifecycle, current availability, or runtime evidence
 
 - [[source-braintree-docs-guides-hosted-fields-setup-and-integration-android-v5]] - 2026-09-16 Android v5-routed setup snapshot whose captured body only says Hosted Fields is available for JavaScript; route/body mismatch evidence, not native Android setup, current availability, exact-package behavior or payment-execution proof

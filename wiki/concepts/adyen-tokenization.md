@@ -13,12 +13,40 @@ Adyen tokenization replaces sensitive payment details with a token. The 2026-09-
 
 A token must be associated with a shopper-unique reference. References and tokens are limited to one merchant account by default; cross-merchant-account sharing requires Support-enabled Token Groups. Collecting raw card data requires full PCI DSS compliance. The documentation snapshot does not prove current eligibility, enablement, compliance status, payment-method availability, or successful execution.
 
-## Node.js SDK and forwarding
+## December 27, 2026 guide revisions
 
 > [!warning] Contradiction
-> **Node `32.3.0` still types `shopperReference` as required** even though the December 27 v72 TEST reference permits omission for PAN forwarding when `options.tokenize` is false. [[source-adyen-api-explorer-checkout-latest-post-forward]] Its `RecurringApi.forward` result can report `accountUpdate.result` (pilot in the December guide) and `networkToken.swapped`: true means a network token, false means PAN fallback, and absence proves neither. These are outcomes, not options that guarantee a swap. [[source-github-adyen-node-api-library]]
+> For recurring contracts imported from another provider, the September 15 guide required a PayPal `BillingAgreementId`. The December 27 table accepts `PaypalVaultId` as an alternative. Supply each when the other is absent. The separate third-party payout instructions still call for all listed PayPal fields, leaving their interaction with the conditional entries unresolved. [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]]
+
+> [!warning] Contradiction
+> **Wallet scope.** September did not address these wallets in the reuse guide. December excludes one-click payments with Apple Pay, Google Pay and Samsung Pay using Adyen-stored tokens. The tokens remain usable for subscriptions and unscheduled card-on-file charges through `/payments`, even when created through `/sessions`. [[source-adyen-docs-online-payments-tokenization-make-token-payments]]
+>
+> **SDK and method scope.** In the Android Advanced Card Component, the instructions say to display the storage switch with `setShowStorePaymentField(true)` while the Kotlin example hides it with `false`. For BLIK One Click on Web Components, contact BLIK for certification and enablement before implementation. Initial consent and returning use are distinct steps. [[source-adyen-docs-payment-methods-cards-android-component]] [[source-adyen-docs-payment-methods-blik-web-component]]
+>
+> **Deletion.** December adds `POST /storedPaymentMethods/batchDelete` from Checkout API v72 for all tokens for one shopper. List the stored methods again later for a pending result. After deletion, remove remaining shopper details from merchant servers. [[source-adyen-docs-online-payments-tokenization-managing-tokens]]
+
+> [!warning] Contradiction
+> **Stored Canadian PAD accounts in Web Drop-in.** December requires a disclaimer linking to the PAD agreement in both Sessions and Advanced, including for stored accounts. The form can work without the disclaimer and a checkbox-only example omits it. The optional save-details checkbox does not satisfy that requirement. September’s Sessions instructions required no PAD-specific configuration. [[source-adyen-docs-payment-methods-pad-web-drop-in]]
+
+> [!warning] Contradiction
+> **GoPay API-only subscriptions.** September’s Java and C# examples use GoPay wallet details and IDR. In December the latest Java and C# examples reference ACH, even though curl and Python still use `gopay_wallet` and IDR. The examples do not demonstrate a switch to ACH. [[source-adyen-docs-payment-methods-gopay-api-only]]
+
+**From an in-person payment to a later Checkout charge.** Obtain the shopper’s consent for the intended future payments. For the initial Terminal API payment, both captures prohibit personal information in the case-sensitive `shopperReference`. Where PSD2 applies, the guide requires initial authentication. Its usual PIN step has specific exceptions for wallets with built-in password or biometric authentication and contactless payments below the CVM limit. The earlier wiki summary described those exceptions too broadly.
+
+Keep the payment-method token with its original shopper reference. `PaymentToken.TokenValue` is a recognition alias. For the later charge, the merchant sends Checkout `POST /payments` directly to Adyen’s back end with an API key, the saved payment-method token and the original shopper reference. This bypasses the terminal and its cloud endpoint. December explicitly covers recurring and card-on-file charges and adds a receipt instruction. After confirming that `resultCode` is `Authorised`, the merchant sends the shopper a receipt because the terminal does not print one for this charge, even at the point of sale. September’s wording alone cannot date the start of support. See [[source-adyen-docs-point-of-sale-recurring-payments]].
+
+> [!warning] Contradiction
+> **Forwarding.** The wiki found a change in the Checkout v72 TEST `POST /forward` reference. September 15 required `shopperReference` unconditionally. December 27 marks the field optional but requires it unless forwarding a PAN with `options.tokenize` set to false, the documented default. The earlier wiki also described the test dry run too broadly. On both dates `options.dryRun=true` in test returns a copy of Adyen’s outgoing third-party request and masks sensitive information in the response. [[source-adyen-api-explorer-checkout-latest-post-forward]]
+>
+> **Node `32.3.0` still types `shopperReference` as required** even for that REST exception. Its `RecurringApi.forward` result can report `accountUpdate.result` (pilot in the December guide) and `networkToken.swapped`: true means a network token, false means PAN fallback, and absence proves neither. These are outcomes, not options that guarantee a swap. [[source-github-adyen-node-api-library]]
 
 **Node payment tokens.** In `32.3.0`, `opi.includeTransToken` requests an OPI transaction token when the payment creates a stored method. Do not substitute it for `storedPaymentMethodId`. For UPI, `TokenMandate.previousMandateId` preserves the prior mandate number after a move. `purposeCode` distinguishes the registering provider only (`14`) from any provider (`AZ`). [[adyen-node-api-library]] · [[source-github-adyen-node-api-library]]
+>
+> **Listing stored methods.** Both introductions refer to a shopper identifier in the path. The wiki found no placeholder in `GET /storedPaymentMethods` and the table lists `shopperReference` as a query parameter. An optional `billingAddress` still requires `stateOrProvince` for the US and Canada despite the field’s optional marker. [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]]
+>
+> **Creating stored methods.** The October wiki implied a single resource. Both POST 201 descriptions allow one or more new resources and mark `id` optional. The wiki found that the table describes two digits for `expiryYear` while the examples show 2030. Both GET and POST tables describe `holderName` as a payment method code despite examples showing a person’s name. The examples do not resolve these discrepancies. [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]]
+
+The December GET and POST references for `/storedPaymentMethods` explicitly require the **API tokenise payment details** role. September did not specify that role. This does not date a permissions change. [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]]
 
 ## Sources
 
@@ -64,13 +92,13 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-api-explorer-recurring-latest-overview]] — Captured legacy Recurring API v68 overview for token management, authentication, test/live URL patterns and endpoint directory; it recommends Checkout recurring endpoints when possible (2026-09-15).
 
 
-- [[source-adyen-api-explorer-checkout-latest-post-forward]] — Captured Checkout API Explorer `POST /forward` v72 test-server request and third-party-response contract for forwarding card details or network tokens (2026-09-15); the `200` response does not itself establish a payment outcome.
+- [[source-adyen-api-explorer-checkout-latest-post-forward]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer documents POST /forward on the v72 test server for merchants asking Adyen to forward stored card details or network tokens to a specified third-party API and return its reply.
 
 
-- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — Captured Checkout API Explorer `POST /storedPaymentMethods` v72 test-server request and `201` stored-token response contract (2026-09-15); separate from payment authorization and future token use.
+- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — 2026-12-27 · The December 27, 2026 Adyen Checkout API Explorer documents the v72 test-server POST /storedPaymentMethods request and 201 response for creating a shopper’s stored payment method token.
 
 
-- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — Checkout API v72 test-server API Explorer reference for listing shopper stored-payment-method tokens and response summaries (2026-09-15 snapshot); source flags its path-versus-query shopper-reference discrepancy.
+- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference documents GET /storedPaymentMethods for merchants retrieving a shopper’s available stored-payment tokens and summaries.
 
 
 - [[source-adyen-docs-payment-methods-eps-react-native-component]] — EPS React Native Components guide's SEPA Direct Debit recurring-token path after initial settlement, with permission recommendation and later stored-ID/ContAuth fields (2026-09-15).
@@ -91,7 +119,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-bancontact-bancontact-mobile-android-drop-in-earlier-versions]] — Bancontact mobile WIP-gated recurring: initial SCA/consent, token webhook after settlement and later `bcmc_mobile` stored-ID/ContAuth payments, subject to signup/limits (v4 guide).
 
 
-- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — PAD Canada Web Drop-in initial-payment token creation and recurring reuse in Sessions/Advanced; future recurring debits require shopper mandate and later requests omit mandate ID (2026-09-15).
+- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — 2026-12-27 · The 2026-12-27 Pre-Authorized Debit Canada Web Drop-in guide covers agreement display and recurring payments in Sessions and Advanced flows.
 
 
 - [[source-adyen-docs-payment-methods-pad-api-only]] — 2026-09-15 PAD initial-payment token fields, conditional token response, mandatory shopper agreement and later recurring-token route; initial `Authorised` remains bank-pending.
@@ -100,7 +128,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-bacs-api-only]] — 2026-09-15 BACS API-only `/payments` shopper-reference/storage-flag token step, conditional `recurring.token.created` receipt and later `ContAuth` reuse; notice and funds outcomes remain source-qualified.
 
 
-- [[source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact]] — ACH giact zero-value account check with optional stored method for a later real-amount payment; source scopes zero option to API-only and shows `/sessions`/`/payments` tabs (2026-09-15).
+- [[source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact]] — 2026-12-27 · Adyen’s 2026-12-27 ACH Direct Debit giact gVERIFY guide describes configured zero amount validation regardless of shopperInteraction or SEC code without explicitly confirming Drop-in or Components eligibility.
 
 
 - [[source-adyen-docs-payment-methods-bacs-ios-drop-in]] — 2026-09-15 BACS iOS Drop-in initial `/payments` token fields, `recurring.token.created` ID and later stored-method `ContAuth` reuse; notice and `Received` limitations stay in source.
@@ -142,19 +170,19 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-twint-flutter-component]] — TWINT Flutter Components `/payments` token-creation fields, `recurring.token.created` webhook and Subscription/UnscheduledCardOnFile `ContAuth` reuse; consent/outcome proof remains outside this guide.
 
 
-- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — TWINT iOS Drop-in `/payments` token creation and `recurring.token.created` receipt, then `ContAuth` Subscription or UnscheduledCardOnFile stored-method reuse; duplicated guide block adds no second lifecycle (2026-09-15 capture).
+- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — 2026-12-27 · The 2026-12-27 TWINT iOS Drop-in guide covers callback configuration and recurring payments for existing Sessions and Advanced integrations.
 
 
-- [[source-adyen-docs-payment-methods-twint-ios-component]] — TWINT iOS Components `/payments` storage fields, `recurring.token.created` webhook and later Subscription/UnscheduledCardOnFile `ContAuth` reuse; token/consent outcomes remain source-qualified.
+- [[source-adyen-docs-payment-methods-twint-ios-component]] — 2026-12-27 · The 2026-12-27 Adyen guide covers adding TWINT to iOS Components with Sessions or Advanced flow, including callback configuration and recurring payments.
 
 
 - [[source-adyen-docs-payment-methods-pay-by-bank-us-ios-drop-in]] — iOS Drop-in guide notes recurring tokenization and strongly recommends explicit shopper permission; creation and reuse steps are delegated to the general guide (2026-09-15 capture).
 
 
-- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — 2026-09-15 Web Drop-in guide says Pay by Bank (US) supports recurring tokenization and recommends explicit shopper permission; token request details remain in its linked general guide.
+- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — 2026-12-27 · The 2026-12-27 Pay by Bank (US) Web Drop-in guide covers Sessions and Advanced integration and the payment-terms disclaimer for new and stored bank accounts.
 
 
-- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — Pay by Bank (US) Web Components guide notes recurring tokenization and strongly recommends explicit shopper permission; method-specific token requests are delegated to the general guide (2026-09-15 capture).
+- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — 2026-12-27 · The 2026-12-27 Pay by Bank (US) Web Component guide covers Sessions and Advanced integration, including payment terms for new and stored bank accounts.
 
 
 - [[source-adyen-docs-payment-methods-twint-android-drop-in]] — TWINT Android Drop-in token-creation webhook and Subscription/UnscheduledCardOnFile `ContAuth` reuse, plus distinct Sessions/Advanced stored-method UI steps; source preserves `storedPaymentMethodMode` spelling caveat.
@@ -166,10 +194,10 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-blik-ios-drop-in]] — BLIK iOS guide's OneClick consent fields and `recurring.token.created` notification for later no-code use; the source does not provide a complete reuse request and the BLIK overview marks recurring unsupported.
 
 
-- [[source-adyen-docs-payment-methods-blik-web-component]] — BLIK One Click shopper-consent and recurring.token.created stored-method route (2026-09-15 capture); conflicting code-free prose and request/example fields remain source-qualified.
+- [[source-adyen-docs-payment-methods-blik-web-component]] — 2026-12-27 · The December 27, 2026 BLIK Web Component guide covers code payments and One Click enrollment, saved-account checkout and token removal.
 
 
-- [[source-adyen-docs-payment-methods-gopay-api-only]] — GoPay API-only post-settlement recurring token webhook, later Subscription ContAuth and shopper-PIN CardOnFile redirect/details paths (2026-09-15 snapshot).
+- [[source-adyen-docs-payment-methods-gopay-api-only]] — 2026-12-27 · The 2026-12-27 GoPay API-only Advanced guide covers Indonesian redirect payments, recurring payments and integration testing.
 
 
 - [[source-adyen-docs-payment-methods-ideal-ios-drop-in]] — iDEAL | Wero iOS Drop-in guide routes recurring payments through SEPA Direct Debit `recurring.token.created` and shopper-absent Subscription or UnscheduledCardOnFile reuse; `Received` requires webhook outcome tracking.
@@ -208,7 +236,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-ideal-android-component]] — 2026-09-15 Android Components guide for iDEAL | Wero recurring through SEPA Direct Debit token creation and shopper-absent Subscription/UnscheduledCardOnFile payments; `Received` still needs webhook outcome.
 
 
-- [[source-adyen-docs-payment-methods-gcash-api-only]] — GCash API-only recurring route: shopper reference (minimum three characters), token-creation fields and post-settlement recurring.token.created webhook precede later stored-method ContAuth payments.
+- [[source-adyen-docs-payment-methods-gcash-api-only]] — 2026-12-27 · The 2026-12-27 Adyen GCash API-only Advanced guide covers redirect payments, recurring tokens and the distinction between simulated and direct testing.
 
 
 - [[source-adyen-docs-payment-methods-dana-flutter-component]] — DANA Flutter Components recurring route: initial settlement precedes recurring.token.created, then stored-method ContAuth and interval-specific processing-model requests; base no-extra-fields wording excludes recurring.
@@ -235,7 +263,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-kakaopay-android-component]] — KakaoPay Android Component recurring route: shopper confirms, token ID arrives in recurring.token.created after initial settlement, then specified ContAuth token payments; request examples vary.
 
 
-- [[source-adyen-docs-payment-methods-upi-upi-autopay-api-only]] — 2026-09-15 UPI Autopay API-only mandate/token, initial approval, 24-hour pre-debit, recurring charge, webhook, retry and cancellation guide; Collect transition, conflicting rule text and sample faults are qualified in the source.
+- [[source-adyen-docs-payment-methods-upi-upi-autopay-api-only]] — 2026-12-27 · The 2026-12-27 Adyen UPI Autopay API-only guide covers shopper-approved mandates and recurring payments using stored payment details.
 
 
 - [[source-adyen-docs-payment-methods-cards-cards-recurring-india]] — 2021-modified India locally acquired recurring-card guide for issuer mandate, pre-debit notification and later token charge; mixed v66/v72 examples, later 48-hour cooling guidance and broad /disable omission effect are qualified in the source.
@@ -244,7 +272,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-payment-methods-cards-flutter-drop-in]] — 2026-09-15 Flutter card Drop-in Sessions/Advanced token creation and one-click, subscription and unscheduled examples; explicit-permission advice and storage-setting/mode conflicts remain source-qualified.
 
 
-- [[source-adyen-docs-payment-methods-cards-android-component]] — Android Card Component v5.0.0+ card-token creation, stored-card display and one-click/subscription/unscheduled example routes; shopper-permission advice and the Advanced storage-switch example conflict remain source-qualified.
+- [[source-adyen-docs-payment-methods-cards-android-component]] — 2026-12-27 · The December 27, 2026 Adyen Android Card Component v5.0.0+ guide covers Sessions and Advanced card acceptance and tokenization.
 
 
 - [[source-adyen-docs-standard-integration-drop-in-tokenization]] — 2026-09-15 Standard Drop-in shopper-consented token creation and one-click CardOnFile reuse via Sessions/webhooks, with recurring-role/method gates, zero-value limits and unresolved Ecommerce-versus-ContAuth one-click example.
@@ -280,7 +308,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-tokenization-store-payment-details]] — inactive Classic `/authorise` guide for storing a shopper-linked recurring detail after successful payment and selecting it for later use (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-point-of-sale-recurring-payments]] — Adyen Docs website guide to consented Terminal API POS token creation and later online Checkout token charges (2026-09-15 snapshot).
+- [[source-adyen-docs-point-of-sale-recurring-payments]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers consented Terminal API point-of-sale tokenization and subsequent online Checkout charges using the saved payment method.
 
 
 - [[source-adyen-docs-online-payments-account-updater-batch-account-updater]] — Adyen Batch Account Updater guide (webpage snapshot, 2026-09-15) for SFTP or scheduled single-card requests, encrypted batch result files, and follow-up stored-card actions.
@@ -289,7 +317,7 @@ A token must be associated with a shopper-unique reference. References and token
 - [[source-adyen-docs-online-payments-account-updater-real-time-account-updater]] — Adyen Real Time Account Updater guide for eligible in-processing card updates and retry, optional response data, statuses, and test scenarios (webpage snapshot, 2026-09-15).
 
 
-- [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]] — 2026-09-15 Adyen webpage guide to provider-assisted encrypted CSV import of recurring payment details, method-specific input and output-result handling.
+- [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers encrypted CSV imports of recurring payment details from another provider and interpretation of migration results.
 
 
 - [[source-adyen-docs-online-payments-tokenization-forward-payment-details]] — 2026-09-15 Adyen webpage guide to Checkout API v70-or-later forwarding of stored card details or network tokens to a PCI-compliant third party, including setup and fallback conditions.
@@ -300,10 +328,10 @@ A token must be associated with a shopper-unique reference. References and token
 
 - [[source-adyen-docs-development-resources-testing-tokenization]] — 2026-09-15 pre-live test guide for one-off CardOnFile and optional Subscription token storage/reuse, stored-detail update and removal routes, and Real Time Account Updater fixtures; preserves the Step 4 one-off/subscription wording conflict and PCI/encrypted-test credential boundary
 
-- [[source-adyen-docs-online-payments-tokenization-managing-tokens]] — 2026-09-15 guide to listing tokens, CardOnFile-only and API v70-or-later eligibility-gated updates, deletion with merchant-side cleanup, and recurring-token lifecycle webhooks
+- [[source-adyen-docs-online-payments-tokenization-managing-tokens]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout API guide covers online payment token management, including single-token deletion and shopper-wide deletion on v72 or later.
 
-- [[source-adyen-docs-online-payments-tokenization-make-token-payments]] — Adyen webpage guide, last modified 2023-07-28 and snapshotted 2026-09-15, for reusing online-payment tokens in shopper-initiated one-click and merchant-initiated subscription or unscheduled card-on-file payments, with endpoint, SCA, lifecycle-webhook, and CVC/PCI qualifications.
+- [[source-adyen-docs-online-payments-tokenization-make-token-payments]] — 2026-12-27 · Adyen’s online payments guide covers stored-token reuse for eligible shopper-initiated one-click checkout and merchant-initiated subscription or unscheduled card-on-file payments.
 
 - [[source-adyen-docs-online-payments-tokenization-create-tokens]] — Adyen guide to creating online-payment tokens, including consent, endpoint and API-version choices, authorization and webhook timing, SCA, and import conditions (webpage snapshot, 2026-09-15)
 
-- [[source-adyen-docs-online-payments-tokenization]] - 2026-09-15 guide to tokenization purpose, implementation routes, recurring types, shopper-reference scope, and PCI DSS boundary
+- [[source-adyen-docs-online-payments-tokenization]] — 2026-12-27 · Adyen’s 2026-12-27 online payments tokenization guide covers recurring payments through Sessions and Advanced, including wallet restrictions on one-click checkout.

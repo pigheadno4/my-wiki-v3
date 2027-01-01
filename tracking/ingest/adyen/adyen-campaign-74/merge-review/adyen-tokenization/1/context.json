@@ -1,0 +1,191 @@
+{
+  "prior": "---\ntitle: \"Adyen Tokenization\"\ntype: concept\ncategory: technology\ntags: [adyen, tokenization, recurring-payments, stored-payment-methods]\n---\n\n## Definition\n\nAdyen tokenization replaces sensitive payment details with a token. The 2026-09-15 guide calls Tokenize an Adyen Uplift module. With shopper consent, Adyen stores the details in the Adyen Vault; the merchant uses the token for later one-click, subscription, or non-fixed-schedule payments. Sessions and Advanced are distinct server-side implementation routes, and a Sessions integration still uses `/payments` for shopper-not-present token payments. [[source-adyen-docs-online-payments-tokenization]]\n\n## Scope boundaries\n\nA token must be associated with a shopper-unique reference. References and tokens are limited to one merchant account by default; cross-merchant-account sharing requires Support-enabled Token Groups. Collecting raw card data requires full PCI DSS compliance. The documentation snapshot does not prove current eligibility, enablement, compliance status, payment-method availability, or successful execution.\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> For recurring contracts imported from another provider, the September 15 guide required a PayPal `BillingAgreementId`. The December 27 table accepts `PaypalVaultId` as an alternative. Supply each when the other is absent. The separate third-party payout instructions still call for all listed PayPal fields, leaving their interaction with the conditional entries unresolved. [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]]\n\n> [!warning] Contradiction\n> **Wallet scope.** September did not address these wallets in the reuse guide. December excludes one-click payments with Apple Pay, Google Pay and Samsung Pay using Adyen-stored tokens. The tokens remain usable for subscriptions and unscheduled card-on-file charges through `/payments`, even when created through `/sessions`. [[source-adyen-docs-online-payments-tokenization-make-token-payments]]\n>\n> **SDK and method scope.** In the Android Advanced Card Component, the instructions say to display the storage switch with `setShowStorePaymentField(true)` while the Kotlin example hides it with `false`. For BLIK One Click on Web Components, contact BLIK for certification and enablement before implementation. Initial consent and returning use are distinct steps. [[source-adyen-docs-payment-methods-cards-android-component]] [[source-adyen-docs-payment-methods-blik-web-component]]\n>\n> **Deletion.** December adds `POST /storedPaymentMethods/batchDelete` from Checkout API v72 for all tokens for one shopper. List the stored methods again later for a pending result. After deletion, remove remaining shopper details from merchant servers. [[source-adyen-docs-online-payments-tokenization-managing-tokens]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — PAD Canada Web Drop-in initial-payment token creation and recurring reuse in Sessions/Advanced; future recurring debits require shopper mandate and later requests omit mandate ID (2026-09-15).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — TWINT iOS Drop-in `/payments` token creation and `recurring.token.created` receipt, then `ContAuth` Subscription or UnscheduledCardOnFile stored-method reuse; duplicated guide block adds no second lifecycle (2026-09-15 capture).\n\n\n- [[source-adyen-docs-payment-methods-twint-ios-component]] — TWINT iOS Components `/payments` storage fields, `recurring.token.created` webhook and later Subscription/UnscheduledCardOnFile `ContAuth` reuse; token/consent outcomes remain source-qualified.\n\n\n\n\n- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — 2026-09-15 Web Drop-in guide says Pay by Bank (US) supports recurring tokenization and recommends explicit shopper permission; token request details remain in its linked general guide.\n\n\n- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — Pay by Bank (US) Web Components guide notes recurring tokenization and strongly recommends explicit shopper permission; method-specific token requests are delegated to the general guide (2026-09-15 capture).\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gopay-api-only]] — GoPay API-only post-settlement recurring token webhook, later Subscription ContAuth and shopper-PIN CardOnFile redirect/details paths (2026-09-15 snapshot).\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gcash-api-only]] — GCash API-only recurring route: shopper reference (minimum three characters), token-creation fields and post-settlement recurring.token.created webhook precede later stored-method ContAuth payments.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-upi-upi-autopay-api-only]] — 2026-09-15 UPI Autopay API-only mandate/token, initial approval, 24-hour pre-debit, recurring charge, webhook, retry and cancellation guide; Collect transition, conflicting rule text and sample faults are qualified in the source.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-ios-sdk.md",
+        "line": 99,
+        "passage": "Cash App Pay can request one-time and on-file grants and requires a redirect URL. Twint uses its own SDK and callback scheme. WeChat Pay requires a real device, configured URL-query schemes, and its independently versioned SDK. These native handoffs require app-return handling and must not be inferred from the generic presence of a payment-method model alone.",
+        "scope": [
+          "adyen-1711",
+          "adyen-1712"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1551,
+        "passage": "- [[source-adyen-docs-payment-methods-pad-api-only]] — 2026-09-15 PAD Canada API-only guide for CA/CAD bank-detail requests, merchant mandate, delayed bank authorization, conditional token data and reason-specific returns/retries; source qualifies example fields.",
+        "scope": [
+          "adyen-1429"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1620,
+        "passage": "- [[source-adyen-docs-payment-methods-pad]] — 2026-09-15 Canadian PAD/ACSS overview covering merchant-held mandate prerequisites, CA/CAD feature marks and non-real-time, nondefensible return/chargeback exposure; Web/API-only routes are separate.",
+        "scope": [
+          "adyen-1429"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1650,
+        "passage": "- [[source-adyen-docs-payment-methods-pay-by-bank-us-web]] — 2026-09-15 Pay by Bank (US) Web chooser for Drop-in and Components child guides and general Web integration routes; implementation and outcomes require linked authority.",
+        "scope": [
+          "adyen-1444",
+          "adyen-1445"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1704,
+        "passage": "- [[source-adyen-docs-payment-methods-twint-api-only]] — 2026-09-15 TWINT API-only CH/CHF discovery, redirect/sdk action, seven-day capture and token route; source records form and partial-capture example conflicts.",
+        "scope": [
+          "adyen-1711",
+          "adyen-1712"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1746,
+        "passage": "- [[source-adyen-docs-payment-methods-pay-by-bank-us-api-only]] — 2019-modified, 2026-09-15-captured Pay by Bank (US) API-only redirect and ACH lifecycle guide covering shopper debit authorization, webhook-qualified result, capture risk, recurring tokens and Plaid live registration.",
+        "scope": [
+          "adyen-1444",
+          "adyen-1445"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1755,
+        "passage": "- [[source-adyen-docs-payment-methods-twint]] — 2026-09-15 TWINT CH/CHF overview for mobile/desktop app, QR or short-code handoff, capture-qualified transfer statement and platform routes; feature marks require source-qualified reading.",
+        "scope": [
+          "adyen-1711",
+          "adyen-1712"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1782,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-ios]] — 2026-09-15 GoPay iOS chooser linking Drop-in/Components child guides and Sessions/Advanced base integrations; request and outcome details require child evidence.",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1830,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-react-native-component]] — 2026-09-15 GoPay React Native Components Advanced-only redirect guide with settlement-gated token creation and distinct Subscription/CardOnFile continuation; request example is malformed.",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1854,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-flutter-component]] — 2026-09-15 GoPay Flutter Components Sessions (Checkout API v68+) and Advanced redirect add-on with required request additions, settlement-gated token creation and distinct Subscription/CardOnFile routes; source records link/example conflicts.",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 1857,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-react-native-drop-in]] — 2026-09-15 GoPay React Native Drop-in Sessions (Checkout API v68+) and Advanced redirect add-on with required request additions, settlement-gated token creation and distinct Subscription/CardOnFile flows; source records sample conflicts.",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2493,
+        "passage": "- [[source-adyen-docs-payment-methods-gcash-android]] — 2026-09-15 GCash Android chooser for Drop-in or InstantPaymentComponent child guides and the Android Sessions/Advanced main integration routes; child setup and outcomes require separate evidence.",
+        "scope": [
+          "adyen-1146"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2526,
+        "passage": "- [[source-adyen-docs-payment-methods-gcash-react-native-component]] — 2026-09-15 GCash React Native Components Advanced-only redirect add-on (Sessions unsupported), with base no-extra-fields, three-character token shopper reference and settlement-gated recurring webhook; prerequisite link misroutes to Drop-in.",
+        "scope": [
+          "adyen-1146"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2574,
+        "passage": "- [[source-adyen-docs-payment-methods-gcash-web-drop-in]] — 2026-09-15 GCash Web Drop-in Sessions/Advanced add-on for redirect setup, optional import, settlement-gated recurring tokens and live request; its Advanced prerequisite URL has an encoded platform template.",
+        "scope": [
+          "adyen-1146"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2622,
+        "passage": "- [[source-adyen-docs-payment-methods-gcash]] — 2026-09-15 GCash PH/PHP redirect-wallet overview covering one-time versus recurring shopper journeys, default 30-minute redirect expiry, capability marks and channel routes; return/SMS and matrix marks do not prove transaction outcome or merchant eligibility.",
+        "scope": [
+          "adyen-1146"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2634,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-web]] — 2026-09-15 UPI Web navigation chooser for Drop-in/Components child guides and Sessions/Advanced main Web guides; child requirements and payment outcomes remain separate authority.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2640,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-android]] — 2026-09-15 UPI Android navigation chooser for Drop-in or redirect-oriented UPIComponent, plus four Android Sessions/Advanced base guides; child versions, method flows and outcomes require separate evidence.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2682,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-react-native-component]] — 2026-09-15 UPI React Native Components: Sessions unsupported; Advanced `await`, conditional Intent `appId` and TEST v72 example; QR is web-only in simulator checklist and AUTHORISED spelling conflicts with API-only AUTHORISATION outcome tables.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2691,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-react-native-drop-in]] — 2026-09-15 UPI React Native Drop-in Sessions (Checkout v68+) and Advanced add-on for conditional Intent `appId` and TEST simulator; Sessions base link, `await`/redirect contexts, Web-only QR wording and webhook spelling remain qualified in the source.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2700,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-ios-component]] — 2026-09-15 iOS Components guide for UPI Intent: Sessions v68+ and Smart Intent declared app schemes, Advanced `await` handling plus required Intent `appId`; simulator/web-only QR mention and webhook/Customer Area test checks do not prove an iOS QR/Collect flow or live result.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-online-payments.md",
+        "line": 2712,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-ios-drop-in]] — 2026-09-15 iOS Drop-in UPI Intent guide: Sessions v68+, Smart Intent privacy-limited declared schemes, Advanced `await` and required Intent `appId`; QR is mentioned only for web testing, while webhook/Customer Area checks bound simulator outcomes.",
+        "scope": [
+          "adyen-1728"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-capture.md",
+        "line": 45,
+        "passage": "- [[source-adyen-docs-payment-methods-pay-by-bank-us-ios-drop-in]] — iOS Drop-in method guide warns that Plaid authorization checks do not hold funds and even immediate ACH capture can fail for insufficient funds (2026-09-15 capture).",
+        "scope": [
+          "adyen-1444",
+          "adyen-1445"
+        ]
+      }
+    ],
+    "complete": {},
+    "supplement_sha256": "165172fa429e803fa17a454ee5f44f549f6f67611fdf4ed5b93b4473178da731"
+  }
+}

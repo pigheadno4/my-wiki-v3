@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-399",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen · Reveal a PIN using secured sessions\"\ntype: source\ndate_ingested: 2026-12-28\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/issuing/manage-card-data/reveal-pin-sessions\"\nraw_files:\n  - \"adyen/docs/issuing/manage-card-data/reveal-pin-sessions/2026-12-27.md\"\ntags: [adyen, issuing, docs]\n---\n\n## Overview\n\nThe Adyen Issuing guide explains how cardholders can reveal the PIN of their Adyen-issued card in an iOS app using secured sessions. The Adyen Issuing SDK communicates directly with Adyen over an end-to-end encrypted connection, keeping sensitive PIN data off your server (lines 27–29, 46–55).\n\n## Key takeaways\n\nYour integration must support Adyen Issuing. The Session authentication API credential needs the `PaymentInstrument: Pin Reveal` role. Check the SDK’s iOS, Swift and Xcode requirements, obtain an application certificate from Adyen, integrate the iOS SDK and follow its starting guide prerequisites (lines 31–42).\n\nLoad the certificate when the app starts. When the cardholder selects PIN reveal, initialize the SDK with the certificate and the target environment, `.test` or `.live`. Define a token provider that passes the session token from your backend to the client and supply it with the configuration to `CardSession` (lines 70–74, 85–130).\n\nThe client calls `CardSession.revealPin` with the card’s `paymentInstrumentId`. This triggers the backend to POST `/sessions` with `product` set to `platform`, `policy.resources.type` set to `paymentInstrument`, the matching `policy.resources.paymentInstrumentId` and `PaymentInstrument: Pin Reveal` in `policy.roles`. Each session is single-use and scoped to a particular card and operation (lines 53–54, 132–156). The test request examples appear at lines 158–394.\n\nCheck that the response contains a `token` and pass it through the token provider to the SDK. On success, the SDK retrieves the encrypted PIN directly from Adyen and decrypts it automatically without additional calls. `CardSession.revealPin` returns a string containing the decrypted PIN. Show it to the cardholder in the app, then delete it from the app’s memory (lines 396–420).\n\nFor an expired token, create a new session from your server. For `Unauthorized`, check the credential’s Session authentication API access and the PIN reveal role in the session request. For `Forbidden`, check that the payment instrument ID matches the one in POST `/sessions` (lines 422–431).\n\n> [!info] Scope and limitations\n> The December 27 guide limits each secured session to one use for a specific card and operation. It directs your server to create a new session if the token expires but gives no token lifetime (lines 53–54, 422–428).\n\n## Related\n\n- [[adyen]] · [[adyen-issuing]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/issuing/manage-card-data/reveal-pin-sessions/2026-12-27|December 27, 2026 snapshot]]\n",
+  "quotes": [
+    {
+      "text": "You can allow your cardholders to access the PIN of their Adyen-issued card within your app.",
+      "location": "line 27"
+    },
+    {
+      "text": "Sessions are scoped to a specific card and operation.",
+      "location": "line 53"
+    },
+    {
+      "text": "Sessions are single-use, which prevents replay attacks.",
+      "location": "line 54"
+    },
+    {
+      "text": "Then, the SDK decrypts the PIN automatically.",
+      "location": "line 409"
+    },
+    {
+      "text": "After you reveal the PIN, delete it from your app's memory.",
+      "location": "line 420"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-399-route",
+        "target_path": "wiki/concepts/adyen-issuing.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders reveal their card PIN in an iOS app using secured sessions and the Adyen Issuing SDK.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The December 27 guide limits each secured session to one use for a specific card and operation. It directs your server to create a new session if the token expires but gives no token lifetime (lines 53–54, 422–428)."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/issuing/manage-card-data/reveal-pin-sessions/2026-12-27.md",
+  "raw_sha256": "690ecc35833b6d5df791b50e4df7c9ae7f1752fb76aa07735b4f13bc5a6431fc",
+  "status": "candidate_ready"
+}

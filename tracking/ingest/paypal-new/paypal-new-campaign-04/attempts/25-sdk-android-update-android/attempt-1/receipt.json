@@ -1,0 +1,52 @@
+{
+  "job_id": "25-sdk-android-update-android",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Android SDK · Update Android SDK from v2 to v3\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/sdk/android/update-android\"\nraw_files:\n  - \"paypal-new/sdk/android/update-android-2026-12-26.md\"\ntags: [paypal, android-sdk]\n---\n\n## Overview\n\nThe guide covers migrating an existing PayPal Mobile SDK v2.x Android integration to v3.0.0. Merchants need their encrypted merchant account ID, distinct from the client ID, to initialize `CoreConfig`. The late-v2.x toolchain still applies (lines 44–45, 64–69).\n\n- For PayPal Checkout, replace `paypal-web-payments` with `paypal-payments` and `PayPalWebCheckoutClient` with `PayPalClient`. Call `createPayPalSession()` before `start()` or `vault()` (lines 32–36, 49–56).\n- For session-based checkout, pass return and cancel URLs through `ReturnToAppUrlConfig` at session creation and remove them from the server’s Orders v2 create call. Keep the manifest App Link and custom-scheme fallback (lines 35, 116).\n- The `start()` callback reports only whether the SDK presented checkout. When the buyer returns, call `finishStart(intent)` in `onNewIntent` for the outcome. The example initiates capture separately on success (lines 37–38, 99–110).\n- Card (ACDC) retains its own client and v2.x result-type pattern but also requires `merchantId` (line 40).\n\n## Integration detail\n\nFor Pay Later and PayPal Credit, v3 removes the v2 non-session `start()` overload and `PayPalWebCheckoutRequest`. The merchant’s server selects funding through `payment_source.paypal.experience_context.payment_method_selected` when creating the order (lines 120–122).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-android-sdk]]\n\n## Raw Sources\n\n- [[raw/paypal-new/sdk/android/update-android-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Move an existing PayPal Mobile SDK v2.x Android integration to v3.0.0.",
+      "location": "line 17"
+    },
+    {
+      "text": "You must call `createPayPalSession()` before `start()` / `vault()`",
+      "location": "line 34"
+    },
+    {
+      "text": "The `start()` callback reports `PayPalPresentAuthChallengeResult` (`Success`/`Failure`), showing only whether the SDK presented the checkout UI.",
+      "location": "line 37"
+    },
+    {
+      "text": "Remove them from your Orders v2 create call for the session-based flow.",
+      "location": "line 116"
+    },
+    {
+      "text": "The client-side `createPayPalSession()` → `start(activity, orderId, callback)` flow is identical regardless of funding source.",
+      "location": "line 122"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "25-paypal-android-sdk",
+        "target_path": "wiki/concepts/paypal-android-sdk.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-sdk-android-update-android]] - 2026-12-26 · PayPal Checkout migration from Android SDK v2.x to v3.0.0, requiring `merchantId`, a session before `start()` or `vault()`, and SDK-managed return URLs for session-based checkout",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/sdk/android/update-android-2026-12-26.md",
+  "raw_sha256": "423873534e3449621a21ed9425459cc0ac878a78ad184b53e47b3fc123cefdeb",
+  "status": "candidate_ready"
+}

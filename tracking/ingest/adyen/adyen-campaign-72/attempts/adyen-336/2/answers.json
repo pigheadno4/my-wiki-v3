@@ -1,0 +1,22 @@
+[
+  {
+    "question": "Which actions, conditions and limits does the December 27 guide for issuing/3d-secure/oob-auth-sdk/manage-devices actually establish? Give the decisive evidence and any important exceptions.",
+    "answer": "The 2026-12-27 guide requires an Issuing integration, an API credential with the Bank SCA Webservice Role, an SCA-capable OS and the installed Authentication SDK. In the recommended flow, associate the registered device with the authorized user’s legal entity for authentication across its authorized issued cards. Each entity can have one device at a time, with automatic replacement by default. Contact Adyen to avoid automatic replacement. A device can serve unlimited entities (lines 28–49). The server submits POST /scaDevices/{deviceId}/scaAssociations with up to five entries in entities, each containing type legalEntity and its ID. Only the first association must be submitted within three minutes of registration. Missing that deadline causes failure and requires re-registration. The batch fails if any association fails. Check the returned scaAssociations for active status (lines 51–105). GET /scaAssociations requires entityType=legalEntity, entityId, pageNumber and pageSize of 1–10 (lines 831–857). Replacement requires no prior removal and preserves the old device’s other associations. DELETE /scaDevices/{deviceId} removes all its legal-entity associations and disables its use for those entities. HTTP 204 confirms deletion (lines 1144–1150, 1331–1348).",
+    "owner": "[[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]]",
+    "canonical_url": "https://docs.adyen.com/issuing/3d-secure/oob-auth-sdk/manage-devices",
+    "raw": [
+      "raw/adyen/docs/issuing/3d-secure/oob-auth-sdk/manage-devices/2026-12-27.md",
+      "raw/adyen/docs/issuing/3d-secure/oob-auth-sdk/manage-devices/2026-09-15.md"
+    ]
+  },
+  {
+    "question": "Compared with 2026-09-15, which guidance changed for this specific guide, what still applies and which inference would be unsafe?",
+    "answer": "The 2026-09-15 card-based instructions (lines 31–50, 256–262, 480–484, 559–567, 813, 900–918) became the deprecated variant in the 2026-12-27 capture. December recommends legal-entity association and lookup, replacement without prior removal, and separate device-wide deletion (lines 43–105, 831–857, 1144–1150, 1331–1348). Deprecation alone does not establish shutdown. The older flow still limits each instrument to one device and each association request to five instruments. The server POSTs to /registeredDevices/{deviceId}/associations, the client authenticates with sdkInput, and the server PATCHes the same device with matching instrument IDs, type PaymentInstrument and strongCustomerAuthentication.sdkOutput. Verify each instrument after a successful response (2026-12-27 lines 107–134, 354–368, 449–457, 738). For POST 422 Device limit reached, clear existing links for all submitted instruments before retrying. For PATCH 422 Challenge not found, check that the client challenge device matches the deviceId used in both the POST and PATCH paths. The sdkOutput is device-specific (2026-09-15 lines 837–886, 2026-12-27 lines 762–811). Neither WebAuthn example proves explicit cancellation from a timeout. The cancellation example permits retry with the same sdkInput in the same session (2026-09-15 lines 545, 890–898, 2026-12-27 lines 435, 815–823). December explicitly covers active or pendingApproval links for deprecated per-instrument removal. Keep the paymentInstrumentId query parameter despite its omission from the final curl example (2026-12-27 lines 1152–1183, 1325, 1350–1367).",
+    "owner": "[[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]]",
+    "canonical_url": "https://docs.adyen.com/issuing/3d-secure/oob-auth-sdk/manage-devices",
+    "raw": [
+      "raw/adyen/docs/issuing/3d-secure/oob-auth-sdk/manage-devices/2026-12-27.md",
+      "raw/adyen/docs/issuing/3d-secure/oob-auth-sdk/manage-devices/2026-09-15.md"
+    ]
+  }
+]

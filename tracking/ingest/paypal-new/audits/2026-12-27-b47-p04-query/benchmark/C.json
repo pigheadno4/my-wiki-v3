@@ -1,0 +1,590 @@
+{
+  "started": 1798380152,
+  "finished": 1798380401,
+  "answers": [
+    {
+      "id": "C1",
+      "answer": "No. UK/EU access is by request through a Braintree Account Manager. It requires eligibility, Braintree approval, a signed FXaaS contract and account activation. Request a supported currency pair via SDK or GraphQL. Cache the rate (including Braintree’s FX fee and any merchant markup) and exchangeRateQuoteId for local pricing. Pass that ID with the SDK sale for settlement. Reuse across checkouts only while valid and before refresh is due. The contract sets both times. Braintree recommends refreshing at least every two hours. Market events can force earlier refresh and market-rate settlement, while the buyer pays the quoted amount.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-fxaas-overview.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-fxaas-integration-node.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-fxaas-reference.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/fxaaS/overview-2026-12-26.md",
+          "lines": [
+            [
+              38,
+              43
+            ],
+            [
+              46,
+              47
+            ],
+            [
+              52,
+              56
+            ],
+            [
+              74,
+              74
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/fxaaS/integration/node-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              16
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              40,
+              53
+            ],
+            [
+              55,
+              68
+            ],
+            [
+              69,
+              77
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/fxaaS/reference-2026-12-26.md",
+          "lines": [
+            [
+              13,
+              17
+            ],
+            [
+              22,
+              24
+            ],
+            [
+              157,
+              159
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "C2",
+      "answer": "No. Even in the US, one-time Continue returns the buyer to the merchant to finish and is excluded. The December iOS v7 guide supports US merchants using one-time Pay Now (commit in PayPal), saving without purchase, or saving with purchase and billing-agreement consent. Onboard a verified PayPal Business account with Braintree Direct, configure Universal Links and return handling, allowlist paypal, initialize BTPayPalClient at app load and set enablePayPalAppSwitch to true. At tokenization the SDK attempts switching only for eligible buyers with PayPal installed, otherwise it falls back to web via ASWebAuthenticationSession. A nonce confirms approval. September’s beta additionally specified US buyers and custom integrations.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-features-app-switch-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-checkout-with-paypal-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-paypal-app-switch-ios-v7.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-overview.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-setup-guide.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/paypal/features/app-switch/ios/v7-2026-12-26.md",
+          "lines": [
+            [
+              28,
+              45
+            ],
+            [
+              55,
+              60
+            ],
+            [
+              66,
+              79
+            ],
+            [
+              127,
+              131
+            ],
+            [
+              139,
+              149
+            ],
+            [
+              156,
+              158
+            ],
+            [
+              168,
+              174
+            ],
+            [
+              183,
+              184
+            ],
+            [
+              199,
+              201
+            ],
+            [
+              262,
+              264
+            ],
+            [
+              279,
+              295
+            ],
+            [
+              314,
+              316
+            ],
+            [
+              347,
+              360
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/paypal/checkout-with-paypal/ios/v7-2026-09-16.md",
+          "lines": [
+            [
+              189,
+              203
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/paypal/app-switch/ios/v7-2026-09-16.md",
+          "lines": [
+            [
+              29,
+              40
+            ],
+            [
+              77,
+              90
+            ],
+            [
+              203,
+              205
+            ],
+            [
+              243,
+              243
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/overview-2026-09-16.md",
+          "lines": [
+            [
+              21,
+              28
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/setup-guide-2026-09-16.md",
+          "lines": [
+            [
+              16,
+              21
+            ],
+            [
+              43,
+              45
+            ]
+          ]
+        }
+      ],
+      "issue": "September’s beta iOS v7 route required userAuthenticationEmail and used paypal-app-switch-checkout. The December feature guide makes email optional, assigns that scheme to v6 and uses paypal for v7. It does not enumerate all buyer criteria or demonstrate removal of the beta’s US-buyer condition."
+    },
+    {
+      "id": "C3",
+      "answer": "The December GraphQL guide says a successful chargePayPalAccount captures and settles immediately, without batch processing. The September PayPal processing article distinguishes the reported status, initially Settling and then Settled within two hours on success. Pending or declined outcomes are possible. authorizePayPalAccount only authorizes a specified amount (captureId is null). Use captureTransaction with the transaction ID within 29 days (availability is not guaranteed), or use partialCaptureTransaction against the parent authorization for split shipments. In either mutation merchantAccountId selects the transaction currency. The general PayPal overview says omission uses the default account. Multiple currencies require a Braintree account per currency and PayPal foreign-currency acceptance.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-transaction-management.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-processing.md",
+        "wiki/sources/braintree/source-braintree-graphql-guides-transactions.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-overview.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-setup-guide.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/transaction-management-2026-12-26.md",
+          "lines": [
+            [
+              21,
+              25
+            ],
+            [
+              224,
+              231
+            ],
+            [
+              288,
+              309
+            ],
+            [
+              312,
+              319
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/processing-2026-09-16.md",
+          "lines": [
+            [
+              26,
+              36
+            ],
+            [
+              45,
+              54
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/guides/transactions-2026-09-16.md",
+          "lines": [
+            [
+              148,
+              150
+            ],
+            [
+              191,
+              199
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/overview-2026-09-16.md",
+          "lines": [
+            [
+              31,
+              33
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/setup-guide-2026-09-16.md",
+          "lines": [
+            [
+              89,
+              97
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "C4",
+      "answer": "No. Mastercard reviews each merchant account ID monthly. Both count and ratio must meet or exceed the applicable thresholds. Divide that calendar month’s first Mastercard chargebacks by the prior month’s Mastercard sales count (June chargebacks divided by May sales). Include wins and chargebacks on refunded purchases. Exclude retrievals and second chargebacks or pre-arbitrations. Excessive Chargeback Merchant (ECM) is 100–299 and 1.50–2.99%. High Excessive Chargeback Merchant (HECM) is 300 or more and at least 3.00%. The old 100 and 1% CMM threshold ended in April 2020.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-articles-risk-and-security-card-brand-monitoring-programs-mastercard-programs-excessive-chargeback-program.md",
+        "wiki/sources/braintree/source-braintree-articles-risk-and-security-card-brand-monitoring-programs-frequently-asked-questions.md",
+        "wiki/sources/braintree/source-braintree-articles-risk-and-security-card-brand-monitoring-programs-overview.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/articles/risk-and-security/card-brand-monitoring-programs/mastercard-programs/excessive-chargeback-program-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              19
+            ],
+            [
+              32,
+              39
+            ],
+            [
+              42,
+              52
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/risk-and-security/card-brand-monitoring-programs/frequently-asked-questions-2026-12-26.md",
+          "lines": [
+            [
+              48,
+              61
+            ],
+            [
+              66,
+              86
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/risk-and-security/card-brand-monitoring-programs/overview-2026-09-16.md",
+          "lines": [
+            [
+              26,
+              34
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "C5",
+      "answer": "No. Merchants need Control Panel dispute access and an open dispute. gateway.documentUpload.create takes a file stream and DocumentUpload.Kind.EvidenceDocument (EVIDENCE_DOCUMENT). The temporary upload has its own ID and expiresAt. Attach it separately with gateway.dispute.addFileEvidence(disputeId, documentUpload.id). For compelling evidence pass {documentId, category} as the second argument, categorizing every item per reason code. Allow 4 MB per file and normally 5 MB per dispute. Verify attachment success, then call gateway.dispute.finalize(disputeId) before the reply-by date. Success submits evidence for bank review and changes Open to Disputed. Missing the deadline forfeits the challenge and triggers acceptance on your behalf.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-reference-request-dispute-add-file-evidence-node.md",
+        "wiki/sources/braintree/source-braintree-document-upload-create-node.md",
+        "wiki/sources/braintree/source-braintree-docs-reference-response-document-upload-node.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-disputes-evidence-requirements-node.md",
+        "wiki/sources/braintree/source-braintree-dispute-finalize-node.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-disputes-managing.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/request/dispute/add-file-evidence/node-2026-12-26.md",
+          "lines": [
+            [
+              7,
+              9
+            ],
+            [
+              17,
+              30
+            ],
+            [
+              47,
+              67
+            ],
+            [
+              82,
+              86
+            ],
+            [
+              96,
+              109
+            ],
+            [
+              112,
+              129
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/document-upload/create/node-2026-09-16.md",
+          "lines": [
+            [
+              19,
+              33
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/response/document-upload/node-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              27
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/disputes/evidence-requirements/node-2026-12-26.md",
+          "lines": [
+            [
+              13,
+              23
+            ],
+            [
+              46,
+              52
+            ],
+            [
+              60,
+              60
+            ],
+            [
+              161,
+              161
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/dispute/finalize/node-2026-09-16.md",
+          "lines": [
+            [
+              16,
+              28
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/disputes/managing-2026-09-16.md",
+          "lines": [
+            [
+              62,
+              69
+            ],
+            [
+              79,
+              95
+            ]
+          ]
+        }
+      ],
+      "issue": "The standalone Node create example binds result but reads response. The add-file example consistently reads document_result.documentUpload.id after checking upload success."
+    },
+    {
+      "id": "C6",
+      "answer": "A charged one-time token is consumed and cannot be vaulted retroactively. Recurring billing needs a vaulted method and upfront payer approval. Use Checkout with Vault for a new purchase (createPayPalOneTimePayment with requestBillingAgreement true) or Vaulted Payments without a purchase. For recurring setup the merchant server calls createPayPalBillingAgreement with approved-host HTTPS returnUrl and cancelUrl. Optional recurringBillingPlan specifies cycles, frequency and pricing. Braintree returns billingAgreementToken and approvalUrl. The client redirects there for PayPal authentication and agreement approval. On approval and return, tokenize the agreement and call vaultPaymentMethod on its payment method ID. The merchant initiates scheduled chargePaymentMethod calls using the vaulted ID without fresh payer approval each time.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-overview.md",
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-one-time-payments.md",
+        "wiki/sources/braintree/source-braintree-graphql-guides-transactions.md",
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-recurring-payments.md",
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-checkout-with-vault.md",
+        "wiki/sources/braintree/source-braintree-graphql-integration-guides-paypal-vaulted-payments.md",
+        "wiki/sources/braintree/source-braintree-payment-methods-paypal-best-practices.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/overview-2026-12-26.md",
+          "lines": [
+            [
+              29,
+              40
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/one-time-payments-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              20
+            ],
+            [
+              273,
+              275
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/guides/transactions-2026-09-16.md",
+          "lines": [
+            [
+              38,
+              40
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/recurring-payments-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              33
+            ],
+            [
+              45,
+              69
+            ],
+            [
+              86,
+              96
+            ],
+            [
+              156,
+              165
+            ],
+            [
+              218,
+              224
+            ],
+            [
+              262,
+              275
+            ],
+            [
+              289,
+              293
+            ],
+            [
+              323,
+              329
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/checkout-with-vault-2026-12-26.md",
+          "lines": [
+            [
+              16,
+              20
+            ],
+            [
+              28,
+              46
+            ],
+            [
+              104,
+              105
+            ],
+            [
+              205,
+              218
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/graphql/integration_guides/paypal/vaulted-payments-2026-12-26.md",
+          "lines": [
+            [
+              19,
+              27
+            ],
+            [
+              35,
+              47
+            ],
+            [
+              158,
+              171
+            ],
+            [
+              200,
+              210
+            ],
+            [
+              235,
+              240
+            ],
+            [
+              293,
+              298
+            ],
+            [
+              316,
+              326
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/articles/guides/payment-methods/paypal/best-practices-2026-09-16.md",
+          "lines": [
+            [
+              243,
+              245
+            ],
+            [
+              258,
+              263
+            ]
+          ]
+        }
+      ],
+      "issue": "The recurring guide’s last sample calls createPayPalOneTimePayment with requestBillingAgreement false, conflicting with the agreement workflow. The vault-only guide’s tokenization prose lists payment ID, payer ID and payment token, but its variables use merchantAccountId and billingAgreementToken. These examples do not establish an executable recurring setup."
+    }
+  ]
+}

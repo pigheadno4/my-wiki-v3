@@ -25,6 +25,10 @@ The pinned Braintree Web alpha tries to load Apple Pay JS `1.latest` automatical
 
 ## Sources
 
+- [[source-braintree-docs-guides-apple-pay-client-side-javascript-v3]] - 2026-12-26 · Braintree Apple Pay web integration with JavaScript v3 (3.4.0+), merchant validation, server nonce handoff, required MPAN support for Visa recurring payments and Safari 16.5+ limits on recurring, automatic reload and deferred requests
+- [[source-braintree-docs-guides-apple-pay-decrypted-server-side-node]] - 2026-12-26 · Node.js guide to decrypted Apple Pay transactions requiring ECI when present, with vaulting without tokenization limited to Python SDK `Customer.create` and `Customer.update`
+- [[source-braintree-docs-guides-apple-pay-server-side-node]] - 2026-12-26 · Braintree Apple Pay Node.js server guide covering nonce-based transaction creation after user authorization, client device data and vaulting limited to supported use cases
+
 - [[source-braintree-docs-guides-apple-pay-configuration-android-v5]] - 2026-09-16 captured Braintree Apple Pay configuration page at an Android v5 route whose body provides no Android configuration and instead directs readers to iOS or JavaScript SDK v3; snapshot navigation only, not native Android support, current platform or SDK availability, environment enablement, completed configuration, or payment-execution proof
 
 - [[source-braintree-docs-guides-apple-pay-provision-for-decrypted-node]] - 2026-09-16 captured Braintree Apple Pay decrypted-processing provisioning page at a Node route whose body says API provisioning is available only through the linked Ruby SDK route; no Node procedure, decryption mechanics, current account eligibility or enablement, completed provisioning, or payment-execution proof
@@ -48,7 +52,7 @@ The pinned Braintree Web alpha tries to load Apple Pay JS `1.latest` automatical
 
 - [[source-braintree-docs-guides-apple-pay-configuration-ios-v7]] - 2026-09-16 captured Braintree iOS v7 configuration route for Apple Merchant ID, payment processing certificate, separate sandbox/production provisioning, renewal, and Xcode setup, with a dated mobile-SDK certificate warning and enterprise-provisioning exclusion
 
-- [[source-braintree-docs-guides-apple-pay-client-side-ios-v7]] - 2026-09-16 captured Braintree iOS v7 custom Apple Pay client flow from PassKit request through Braintree nonce handoff, with Drop-in exclusion, a dated certificate warning and qualified MPAN guidance
+- [[source-braintree-docs-guides-apple-pay-client-side-ios-v7]] - 2026-12-26 · Braintree iOS v7 Apple Pay client guide covering PassKit tokenization, server-side nonce processing, recurring payment MPAN requirements and CocoaPods migration
 
 - [[source-braintree-docs-reference-response-apple-pay-card-node]] - 2026-09-16 collected Node.js website response reference for Apple Pay Card product-ID metadata and its code-to-name table; not native-client or direct-Apple authority, current availability, authentication, acceptance or payment-lifecycle proof
 - [[source-braintree-graphql-integration-guides-apple-pay]] - 2026-09-16 unversioned Braintree website GraphQL guide to Apple Pay environment accounts, web-domain setup, authorized single-use payment-method charging and qualified Vault routes; distinct from exact-version SDK/schema evidence, current enablement or execution proof

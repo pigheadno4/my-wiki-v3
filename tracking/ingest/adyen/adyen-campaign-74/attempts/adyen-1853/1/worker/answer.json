@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 21,
+      "text": "This is required if you configure top-ups using the API."
+    },
+    {
+      "line": 23,
+      "text": "For organizations, the document must be accepted by an authorized signatory of the organization."
+    },
+    {
+      "line": 65,
+      "text": "If this object is present, you have already accepted the Terms of Service for top-up contracts and you can skip the remaining steps."
+    },
+    {
+      "line": 135,
+      "text": "Depending on your integration, you may need to accept more than one Terms of Service document."
+    },
+    {
+      "line": 225,
+      "text": "After receiving a successful response, confirm that the document is now correctly linked to the legal entity record."
+    }
+  ],
+  "overview": "The 2026-12-27 Payout Service guide requires acceptance of Adyen’s top-up contract terms before configuring recurring top-ups through the API. Enterprise payouts integrations need Legal Entity Management API credentials and an existing legal entity connected to the account holder. An authorized signatory represented by an individual legal entity must accept for the organization (lines 21–37).",
+  "details": "Optionally, GET /legalEntities/{id}/termsOfServiceAcceptanceInfos using the organization’s ID. An empty data array indicates no acceptance. Skip the remaining steps if data contains an object whose type is directDebit. acceptedBy identifies the individual and acceptedFor identifies the main entity (lines 43–46, 52–75).\n\nOtherwise, POST /legalEntities/{id}/termsOfService for the main entity with type directDebit and a language. English is listed, and French availability depends on integration type and country or region. Present every required document for review and acceptance. Decode the Base64 content for Adyen Document Viewer with JSON, the default, or display decoded PDF or TXT in the UI (lines 97–106, 126–135, 150–171).\n\nAfter acceptance, PATCH /legalEntities/{id}/termsOfService/{termsOfServiceDocumentId} using the organization’s ID and generated document ID. Supply the individual’s ID in acceptedBy. ipAddress is optional. After success, repeat the GET to verify directDebit on the main entity’s record (lines 177–186, 205–225).",
+  "change": "On 2026-09-15, the guide said the separate workflow was required only for API configuration and the Customer Area setup wizard handled acceptance (lines 19–21, 33–35). On 2026-12-27, the introduction explicitly requires acceptance for API configuration, while the setup row retains the linked legal entity prerequisite and omits the wizard explanation (lines 21–23, 35–37). This leaves Customer Area handling unconfirmed in December. Both captures retain the authorized signatory rule, optional directDebit lookup, conditional multiple documents, presentation, PATCH and post-success GET verification (2026-09-15 lines 21, 41–63, 133, 148–184, 223 and 2026-12-27 lines 23, 43–65, 135, 150–186, 225). The three related links changed from Issuing to Payout Service, and “Top-up webhooks” became “Webhooks for recurring top-ups” (2026-09-15 lines 225–237 and 2026-12-27 lines 227–239). Both captures report the same 2026-04-28 modification date (line 11 in each), so the effective date of these edits is unclear.",
+  "caption": "The 2026-12-27 Payout Service guide covers accepting and verifying direct-debit contract terms for recurring top-ups configured through the API.",
+  "answers": [
+    "The 2026-12-27 guide requires acceptance before API setup of recurring top-ups. An enterprise payouts integration needs Legal Entity Management API credentials and the legal entity connected to the account holder. The organization’s authorized signatory accepts through an individual legal entity (lines 21–37). The integration may first GET /legalEntities/{id}/termsOfServiceAcceptanceInfos for the organization and skip the remaining steps if data contains type directDebit. An empty array or another type alone does not establish acceptance (lines 43–65). Otherwise, POST /legalEntities/{id}/termsOfService for the organization with type directDebit and a language. French is limited to certain integrations and countries or regions. Decode and present every required document for review and acceptance, using JSON by default or PDF or TXT (lines 97–106, 126–135, 150–171). After acceptance, PATCH /legalEntities/{id}/termsOfService/{termsOfServiceDocumentId} with the organization and generated document IDs in the path and the individual’s ID in acceptedBy. ipAddress is optional. After a successful response, repeat the GET and verify directDebit for the organization (lines 177–186, 205–225). The test examples and acceptance check establish neither a live top-up schedule nor movement of funds (lines 57, 112, 191, 225).",
+    "The 2026-09-15 guide explicitly limited the separate acceptance workflow to API setup and said the Customer Area wizard handled acceptance (lines 19–21, 33–35). The 2026-12-27 guide puts the API requirement in the introduction and no longer describes the wizard (lines 21–23, 35–37). Silence about the wizard establishes neither its removal nor a new manual requirement for Customer Area users. Both guides require an authorized signatory for an organization and allow the integration to skip the remaining steps when the main entity’s optional GET returns a directDebit entry. Otherwise, the integration generates and presents all required documents, confirms acceptance by PATCH using the individual’s ID in acceptedBy, then verifies directDebit by GET after success (2026-09-15 lines 21, 41–63, 95–101, 133, 148–184, 223 and 2026-12-27 lines 23, 43–65, 97–103, 135, 150–186, 225). The related creation, management and webhook links now point to Payout Service instead of Issuing (2026-09-15 lines 225–237 and 2026-12-27 lines 227–239). That navigation change does not establish a change in how top-ups execute."
+  ]
+}

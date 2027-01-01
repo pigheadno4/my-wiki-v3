@@ -13,12 +13,30 @@ Adyen for Platforms UI components are embeddable libraries for platform user flo
 
 Component availability depends on product, region, user role, and each child guide. Business-financing components have narrower regional availability, and the snapshot's cashout/Capital-update roadmap is future-looking. Component rendering, a session token, or a displayed status does not establish a completed payment, transfer, bank receipt, dispute outcome, or financing grant.
 
+## December 27, 2026 guide revisions
+
+The Issuing-path Transactions guide still requires Adyen for Platforms. Its September 15 Type table explicitly grouped `grant`, `repayment` and `capitalFundsCollection` under Capital. The December table omits that mapping. Neither a change in runtime classification nor a loss of transaction support follows from the omission. [[source-adyen-docs-issuing-components-overview-after-payment-transactions-component]]
+
+> [!warning] Contradiction
+> **Marketplace payouts.** For a separate Payout Details view, the example placeholder suggests a payout ID. Both the September and December parameter tables specify the balance account ID, consistent with the selection callback. Pair it with the payout date. December documents optional `currencyCode` from library version 1.14.4 for distinguishing currencies on the same date. The underlying report covers automatic payouts with the default settlement delay and excludes manual, pass-through and sales day T+0 payouts. [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]]
+
+> [!warning] Contradiction
+> **Transactions filter by guide.** The Platforms guide changed in the opposite direction to the Issuing guide above. Its September 15 Transactions-only Type table had no separate Capital entry. On December 27 it groups `grant`, `repayment` and `capitalFundsCollection` under Capital and retains Other. The documentation differs by path. Neither capture establishes whether the runtime mapping changed, when any such change occurred or how earlier versions grouped those transactions. [[source-adyen-docs-platforms-components-overview-after-payment-transactions-component]]
+
+> [!warning] Contradiction
+> **Platforms payouts.** Both snapshots use a placeholder that suggests a payout ID in the linked-record example. For separate Payout Details, the parameter table and selection callback support passing the balance account ID as `id` with the ISO payout date. December documents optional `currencyCode` from library version 1.14.4 to distinguish currencies for the same account and date. [[source-adyen-docs-platforms-components-overview-after-payment-payouts-component]]
+
+> [!warning] Contradiction
+> **Session Authentication API v1.** The earlier wiki incorrectly described setups and integrations as generating keys. September 15 instructed you to use the Customer Area for platform and marketplace setups and the Balance Platform Customer Area for Issuing. December 27 links to test and live Customer Areas without resolving whether the earlier Issuing instructions still apply. [[source-adyen-api-explorer-sessionauthentication-latest-overview]]
+>
+> September marked `allowOrigin` required in `POST /sessions`. December 27 marks it optional in the table but expressly requires it for Platform Experience and Onboarding. Omission produces an unusable session token. Both versions require an SSL-protected HTTPS URL in live. The change does not establish a specific HTTP status for omission. [[source-adyen-api-explorer-sessionauthentication-latest-post-sessions]]
+
 ## Sources
 
-- [[source-adyen-api-explorer-sessionauthentication-latest-post-sessions]] — 2026-09-15 Session Authentication API v1 component-token request/response: live HTTPS origin, product-specific legal-entity or account-holder policy scope, token output and 400/401/403 boundary; separate from Checkout payment sessions.
+- [[source-adyen-api-explorer-sessionauthentication-latest-post-sessions]] — 2026-12-27 · The 2026-12-27 Session Authentication API v1 POST /sessions reference covers session tokens for Adyen for Platforms Onboarding and Platform Experience UI components.
 
 
-- [[source-adyen-api-explorer-sessionauthentication-latest-overview]] — Session authentication API v1 overview for component JWTs, API-key and test/live endpoint orientation, and `POST /sessions` navigation (2026-09-15 snapshot).
+- [[source-adyen-api-explorer-sessionauthentication-latest-overview]] — 2026-12-27 · The 2026-12-27 Session authentication API v1 overview covers component JWTs and lists POST /sessions for session token creation.
 
 
 - [[source-adyen-docs-marketplaces-components-overview-during-payment]] — 2026-09-15 short Marketplace-path during-payment navigation page linking Checkout components and the component library; no implementation or outcome proof.
@@ -51,7 +69,7 @@ Component availability depends on product, region, user role, and each child gui
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-pay-by-link-component]] — 2026-09-15 Marketplace-path Platform Experience Pay by Link component guide for portal link management, role/store setup, link states and split-routing boundary.
 
 
-- [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]] — 2026-09-15 Marketplace-path Platform Experience Payouts Overview/Details guide for role-scoped automatic-payout reporting, account/UTC+0 filters, report-coverage limits and versioned integration; UI is not bank-receipt proof.
+- [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]] — 2026-12-27 · The December 27, 2026 Adyen Marketplaces guide covers embedding Platform Experience Payouts Overview and Payout Details for automatic payout reporting.
 
 
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-transactions-component]] — 2026-09-15 Marketplace-path Platform Experience Transactions Overview/Details guide for account-holder-scoped sessions, balance-account views, first-100 CSV export and role-gated refund requests; UI status is not final refund proof.
@@ -66,7 +84,7 @@ Component availability depends on product, region, user role, and each child gui
 - [[source-adyen-docs-marketplaces-components-overview]] — 2026-09-15 Marketplace UI component-suite inventory, including legal-entity/Terms of Service before-payment routes, server role-bearing sessions, regional/product limits and future cashout/Capital-update roadmap; UI is not outcome proof.
 
 
-- [[source-adyen-docs-issuing-components-overview-after-payment-transactions-component]] — 2026-09-15 Issuing-path copy of the Platform Experience Transactions Overview/Details guide; its stated prerequisite is Adyen for Platforms, with platform-scoped session and role-gated refunds.
+- [[source-adyen-docs-issuing-components-overview-after-payment-transactions-component]] — 2026-12-27 · The Issuing-path Platform Experience guide covers Transactions Overview and Transaction Details for Adyen for Platforms user portals.
 
 
 - [[source-adyen-docs-platforms-build-user-dashboards]] — 2026-09-15 Platform Experience user-dashboard hub linking Transactions, Payouts, Reports, Disputes and Pay by Link component guides; inventory, not operation proof.
@@ -87,10 +105,10 @@ Component availability depends on product, region, user role, and each child gui
 - [[source-adyen-docs-platforms-components-overview-before-payment-transfer-instrument-component]] — Transfer Instrument Configuration/Management, LEM v3/v4 and legal-entity-scoped onboarding session (2026-09-15).
 
 
-- [[source-adyen-docs-platforms-components-overview-after-payment-payouts-component]] — 2026-09-15 Platforms payout-reporting component guide for balance-account overview/details views, scoped session role and payout-report coverage/version limits; displayed net payout is not independent bank-receipt proof.
+- [[source-adyen-docs-platforms-components-overview-after-payment-payouts-component]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers embedding Platform Experience Payouts Overview and Payout Details for balance-account payout reporting.
 
 
-- [[source-adyen-docs-platforms-components-overview-after-payment-transactions-component]] — Transactions Overview/Details data, role-gated refunds, session setup, and CSV limits (2026-09-15).
+- [[source-adyen-docs-platforms-components-overview-after-payment-transactions-component]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers integrating Transactions Overview and Transaction Details into a platform’s user portal.
 
 
 - [[source-adyen-docs-platforms-components-overview-after-payment-pay-by-link-component]] — 2026-09-15 Platform Experience guide to role-gated Pay by Link portal components, store/terms setup, link state, versioned integration and unchanged payment split routing.

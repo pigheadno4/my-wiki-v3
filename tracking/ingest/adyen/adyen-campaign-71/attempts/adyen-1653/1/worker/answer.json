@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 36,
+      "text": "Make sure that you use Checkout API v68 or later."
+    },
+    {
+      "line": 442,
+      "text": "Only use tokenised payments in scenarios where the shopper is not present, that is, `UnscheduledCardOnFile` and `Subscription` payments."
+    },
+    {
+      "line": 1253,
+      "text": "The IBAN of the bank account. Make sure that you do not encrypt this value."
+    },
+    {
+      "line": 1618,
+      "text": "If you do not use automatic capture, you must capture the payment in one of the following ways:"
+    },
+    {
+      "line": 1623,
+      "text": "SEPA Direct Debit authorizations expire after 60 days, so make sure you capture the payment before the authorization expires."
+    }
+  ],
+  "overview": "The 2026-12-27 guide adds SEPA Direct Debit to existing Sessions or Advanced Web Components integrations. Both require Customer Area setup and use the SepaDirectDebit Component. Sessions requires Checkout API v68 or later and needs no extra SEPA parameters for ordinary session creation or Component configuration (lines 17–77, 1204–1240).",
+  "details": "Advanced requires handling the direct action. The /payments table requires the account holder’s name and unencrypted IBAN, plus a billing address for listed non-EEA SEPA IBANs. Several SDK examples omit both bank fields. The curl example lacks a continuation after -X POST. The example result Received does not establish authorization or settlement (lines 1211, 1244–1280, 1309–1317, 1450–1460, 1606–1614).\n\nBoth flows strongly recommend explicit shopper permission for recurring payments. Advanced token examples omit a storage flag despite instructions to use standard tokenization parameters. When a token is created, recurring.token.created supplies storedPaymentMethodId. Subsequent token payments use /payments only for shopper-absent Subscription or UnscheduledCardOnFile transactions (lines 81–113, 438–471, 817–844, 1629–1666, 2016–2041, 2136–2167, 2513–2540).\n\nTest data and the separate live Customer Area request appear at lines 1190–1202 and 2886–2898.",
+  "change": "The 2026-09-15 Advanced Web Component capture section said SEPA Direct Debit authorizations never expired and allowed capture any time after authorization (lines 1006–1015). The 2026-12-27 equivalent says authorizations expire after 60 days and merchants must capture before expiry (lines 1616–1625). The earlier unlimited capture instruction is historical. Neither capture establishes when the change took effect or how it applies to existing authorizations.",
+  "caption": "The 2026-12-27 Adyen SEPA Direct Debit Web Component guide covers Sessions and Advanced flows and instructs merchants in the Advanced capture section to capture before authorization expires after 60 days.",
+  "answers": [
+    "The 2026-12-27 Advanced Web Component guide says SEPA Direct Debit authorizations expire after 60 days and merchants must capture before expiry. If they do not use automatic capture, they must configure delayed automatic capture or manually request capture through /payments/{paymentPspReference}/captures. Multiple partial captures require Support enablement (2026-12-27, lines 1616–1625).",
+    "The Advanced capture instructions changed from allowing capture any time after authorization without expiry (2026-09-15, lines 1006–1015) to requiring capture before the 60-day authorization expires (2026-12-27, lines 1616–1625). The captures establish neither an effective date nor retroactive application. The deadline concerns payment authorization, not mandate validity. The example Received response does not prove authorization, capture or settlement (2026-12-27, lines 1606–1614)."
+  ]
+}

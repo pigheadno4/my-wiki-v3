@@ -12,6 +12,17 @@ The 2023-modified, 2026-09-15-captured [[source-adyen-docs-payouts]] landing pag
 
 Adyen's payout documentation covers outbound disbursements to suppliers, partners, or customers. The 2026-09-15 Online payouts snapshot describes a legacy Payout API with instant card and staged bank/PayPal-wallet paths, but says Adyen no longer accepts new Payout API integrations. New integrations are directed to the Transfers API; existing Payout API users are directed to their Adyen contact for migration information. Legacy Payout API use requires Adyen approval and configuration, and staged payouts require a separate reviewer to confirm and check each payout.
 
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> **Payout Service bank requests.** In the September table `priority` is required, yet the fallback example supplies `priorities` alone. The December table for `POST /transfers` requires each field when the other is absent. When the sender supplies multiple priorities, Adyen tries the first listed priority and retries with the next available one if that route is unavailable. The token example omits both fields and `accountIdentification`. It does not establish an exemption. [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request]]
+
+> [!warning] Contradiction
+> **Scheduled card disbursements.** Use `executionDate.date` for the future date. Both the September and December tables require it and the curl examples include it. Some December Java examples set only the time zone. They do not establish that the date can be omitted. [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-funds-disbursement]]
+
+> [!warning] Contradiction
+> **Bank payout availability.** Both the September and December European support overviews list only regular priority for CZK payouts in the Czech Republic. Elsewhere both list a CZK wire cutoff and wire statement limits. Those entries alone cannot establish that the wire route is available. [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts]]
+
 ## Sources
 
 - [[source-adyen-api-explorer-webhooks-latest-post-payout-expire]] — 2026-09-15-captured deprecated PAYOUT_EXPIRE incoming webhook reference for legacy Payout API users; event-scoped success and HTTP acceptance are separate from payout completion.
@@ -50,7 +61,7 @@ Adyen's payout documentation covers outbound disbursements to suppliers, partner
 - [[source-adyen-docs-payment-methods-mobilepay-flutter-component]] — 2026-09-15 Flutter Components guide's experimental `/payments` payout-token creation, recurring lifecycle webhook and `/transfers` handoff; it does not document a completed payout.
 
 
-- [[source-adyen-docs-payment-methods-mobilepay]] — 2026-09-15 MobilePay overview's experimental Transfers API route for payouts to linked cards, with a payout-only token generated through `/payments`; the legacy Payout API does not support this feature.
+- [[source-adyen-docs-payment-methods-mobilepay]] — 2026-12-27 · The 2026-12-27 MobilePay online payments overview covers the planned Vipps rebranding in Denmark and Finland and experimental payouts to linked cards.
 
 
 - [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts]] — 2020-modified, 2026-09-15-captured Payout Service recurring direct-debit funding overview for balance accounts, with fixed/target amounts, account-timezone trigger checks and bank-instrument source; linked setup/status guides govern consent, capability and credited-funds evidence.
@@ -59,7 +70,7 @@ Adyen's payout documentation covers outbound disbursements to suppliers, partner
 - [[source-adyen-docs-payouts-payout-service-transfer-transactions-transaction-webhooks]] — 2026-09-15 Payout Service-path booked balance-account transaction-webhook guide for external bank/card and internal movement, distinct from transfer-status webhooks; TEST bank request/event amounts conflict and booked debit is not bank receipt.
 
 
-- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-sign-terms-of-service]] — 2026-04-modified, 2026-09-15-captured Payout Service direct-debit top-up Terms guide for authorized-signatory/API-only presentation and LEM acceptance readback, with conditional multiple documents; not schedule or debit proof.
+- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-sign-terms-of-service]] — 2026-12-27 · The 2026-12-27 Payout Service guide covers accepting and verifying direct-debit contract terms for recurring top-ups configured through the API.
 
 
 - [[source-adyen-docs-payouts-payout-service-transfer-transactions]] — 2023-modified, 2026-09-15-captured Transfers API transaction lookup for Platforms/Issuing/Payouts, signed balance-account booking and distinct transaction/transfer IDs; sample bank-payout ID/currency conflict and booked debit is not bank receipt.
@@ -77,19 +88,19 @@ Adyen's payout documentation covers outbound disbursements to suppliers, partner
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-transfer-routes]] — 2023-modified, 2026-09-15-captured Payout Service Configuration API preflight for country or counterparty bank routes, priorities and route requirements; calculation is separate from a payout request or bank receipt.
 
 
-- [[source-adyen-docs-payouts-payout-service-transaction-rules]] — 2022-modified, 2026-09-15-captured limited-pilot Payout Service-path rule guide for scoped blocklist/velocity/bypass evaluation and hard-block decline evidence; rule decision and authorised-limit accounting are not booked payout or recipient proof.
+- [[source-adyen-docs-payouts-payout-service-transaction-rules]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers the limited business-account pilot for evaluating and declining third-party payout requests with transaction rules.
 
 
 - [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-manage-recurring-top-ups]] — 2020-modified, 2026-09-15-captured Payout Service recurring top-up schedule GET/PATCH/DELETE guide with role/capability gates, immutable funding source and sample pagination-path and funding-source-ID conflicts; schedule changes do not prove debit reversal or mandate revocation.
 
 
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request]] — 2023-modified, 2026-09-15-captured Payout Service Transfers API request guide for third-party bank payouts, one-off/token counterparty, priority fallback, optional approval and future one-attempt execution; HTTP 2XX is not bank receipt.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide explains how to request third-party bank payouts through the Transfers API or Customer Area.
 
 
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-approve-cancel-payouts]] — 2020-modified, 2026-09-15-captured Payout Service optional bank-transfer review guide for role-gated approve/cancel batches of up to 500, 30-day expiry and review webhooks; approval precedes processing and bank receipt.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-approve-cancel-payouts]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers optional review of pending bank payouts through the Transfers API or Customer Area.
 
 
-- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-create-recurring-top-ups]] — 2020-modified, 2026-09-15-captured enterprise-payouts guide for role/capability/terms-gated recurring EUR/USD direct-debit top-ups into balance accounts; API versus Customer Area threshold and fixed-field examples conflict, and a schedule is not credit proof.
+- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-create-recurring-top-ups]] — 2026-12-27 · Adyen Payout Service’s 2026-12-27 guide covers recurring bank direct-debit top-ups for enterprise balance accounts through the Configuration API or Customer Area.
 
 
 - [[source-adyen-docs-payouts-payout-service-view-transfers-details]] — 2019-modified, 2026-09-15-captured Payout Service-path Customer Area/Transfers API list, detail and bank confirmation-letter guide; explicitly requires Platforms integration, has inconsistent list-query examples, and sent instruction is not bank receipt.
@@ -101,13 +112,13 @@ Adyen's payout documentation covers outbound disbursements to suppliers, partner
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-payout-webhooks]] — 2023-modified, 2026-09-15-captured Payout Service card-payout Transfer webhook guide for initiation, reservation, nonfinal booking, internal review, scheme acceptance and post-booking failure; sample bank wording and EUR amount figures remain unresolved.
 
 
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-funds-disbursement]] — 2023-modified, 2026-09-15-captured Payout Service Transfers API guide for third-party Mastercard/Visa card payouts using PCI-gated raw data or CardOnFile/Subscription tokens, with future-date one-attempt and webhook-booking boundaries.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-funds-disbursement]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide explains how to request and track one-off and recurring Transfers API payouts to third-party Mastercard or Visa cards.
 
 
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-cards]] — 2023-modified, 2026-09-15-captured Payout Service guide for one-off/recurring third-party Mastercard/Visa payouts via Transfers API, with region/currency matrix, optional zero-auth and PCI-dependent tokenization; 30-minute availability is issuer-dependent, not guaranteed.
 
 
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts]] — 2023-modified, 2026-09-15-captured Payout Service Transfers API third-party bank-payout route, country/currency/priority/cut-off/statement-text tables, screening and unresolved local-currency/instant-support wording conflicts; no bank-receipt proof.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers route selection and transfer limits for Transfers API payouts from a balance account to third-party bank accounts.
 
 
 - [[source-adyen-docs-payouts-payout-service-manage-access]] — 2026-09-15 Payout Service Customer Area team-access overview for signup admin roles and routes to users, API credentials, webhooks and reports; role listing is not live authorization or payout proof.
@@ -140,10 +151,10 @@ Adyen's payout documentation covers outbound disbursements to suppliers, partner
 - [[source-adyen-docs-payouts-payout-service-payout-lifecycle]] — 2026-09-15 Payout Service Transfers API lifecycle separating received/authorised/booked accounting events from optional review, post-booking screening, bank/card tracking and bank returns; distinct from the legacy Payout API.
 
 
-- [[source-adyen-docs-payouts-payout-service-getting-paid-transfer-statement]] — 2026-09-15 Payout Service recipient-bank statement description/reference matrix, separating accepted characters from bank-visible characters by currency and priority, including zero-visibility routes.
+- [[source-adyen-docs-payouts-payout-service-getting-paid-transfer-statement]] — 2026-12-27 · Adyen Payout Service’s 2026-12-27 transfer statement guide distinguishes request field limits from recipient-bank statement visibility by country, currency and payout priority.
 
 
-- [[source-adyen-docs-payouts-payout-service-getting-paid]] — 2024-modified, 2026-09-15-captured Payout Service guide for merchant proceeds to company balance/payout account, scheduled/on-demand routes, irreversible instrument deletion, regional priorities and TEST fixtures; separate from legacy Payout API.
+- [[source-adyen-docs-payouts-payout-service-getting-paid]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service Getting paid guide covers scheduled and on-demand payouts of merchant proceeds to the company’s own bank account.
 
 
 - [[source-adyen-docs-payouts-payout-service-get-started]] — 2026-09-15 Payout Service Transfers API onboarding overview for Adyen-contact design, TEST credentials/build/test and separately configured LIVE account; distinct from the legacy Payout API.

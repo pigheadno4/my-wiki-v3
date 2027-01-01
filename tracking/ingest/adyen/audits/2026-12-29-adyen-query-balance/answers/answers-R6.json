@@ -1,0 +1,164 @@
+{
+  "batch": "R6",
+  "started": "2026-12-29T11:28:46Z",
+  "ended": "2026-12-29T11:33:36Z",
+  "answers": [
+    {
+      "id": "C5",
+      "answer": "An existing Sessions integration needs changes. Both wallets support Web Components from 5.0.0 with Advanced flow and 6.31.0 with Sessions. Enable both wallets in Customer Area and check isAvailable() before mounting. Apple requires a certificate, supported browser/device and the API Clientside Encryption Payments role for live payments. Google requires web setup and production approval for live use and excludes Android express checkout [1][2][3][5].\nApple sets isExpress=true and requests shipping contact fields (billing allows only postalAddress). onShippingContactSelected updates shipping choices, line items and total. The example returns the existing total plus shippingContactInvalid for a rejected address. The table calls the list newShippingMethod but the code uses newShippingMethods [2]. onShippingMethodSelected recalculates line items and total [2].\nGoogle requires isExpress=true from Web 6.0.0 or the update callback will not fire. Configure SHIPPING_ADDRESS and SHIPPING_OPTION intents, shippingAddressRequired and shippingOptionRequired, default shippingOptionParameters and initial transactionInfo. In paymentDataCallbacks.onPaymentDataChanged validate the address, return newShippingOptionParameters and newTransactionInfo for INITIALIZE/address changes, and recalculate transaction info for option changes [3].\nNeither wallet sends revised totals to Adyen. Validate the amount and resolve or reject onAuthorized after wallet approval. Advanced passes the amount through onSubmit to /payments. For Sessions use Checkout API v72+, create with payable=false (default true [6]) and have the server PATCH /sessions/{sessionId} in beforeSubmit with callback sessionData, server-calculated final amount and payable=true. Pass fresh sessionData to actions.resolve and reject on error. A successful update supersedes earlier data. Rejection preserves it. Payable or submitted sessions cannot be updated [2][3][4].",
+      "sources": [
+        "source-adyen-docs-payment-methods-express-checkout",
+        "source-adyen-docs-payment-methods-apple-pay-web-component-express-checkout",
+        "source-adyen-docs-payment-methods-google-pay-web-component-express-checkout",
+        "source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid",
+        "source-adyen-docs-payment-methods-google-pay",
+        "source-adyen-api-explorer-checkout-latest-post-sessions"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/payment-methods/express-checkout/2026-12-27.md",
+          "lines": "31,39-50"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/apple-pay/web-component/express-checkout/2026-12-27.md",
+          "lines": "21-40,76-96,100-145,152-186,188-201,217-232,236-279"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/google-pay/web-component/express-checkout/2026-12-27.md",
+          "lines": "23-38,80-115,120-153,216-269,295-308,312-355,448-449"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/patch/sessions/(sessionId)/2026-12-27.md",
+          "lines": "21-30,37-45,73-75,85-93"
+        },
+        {
+          "path": "raw/adyen/docs/payment-methods/google-pay/2026-12-27.md",
+          "lines": "79-85,103-107"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/sessions/2026-12-27.md",
+          "lines": "5-14,298,312"
+        }
+      ],
+      "gaps": "The table calls the list newShippingMethod but the code uses newShippingMethods [2]."
+    },
+    {
+      "id": "E3",
+      "answer": "No. QR wallets allow full or partial referenced refunds only. Send a Terminal API ReversalRequest linked to the original tender reference, PSP reference or both. The response acknowledges receipt and the webhook gives the asynchronous result [1][2].\nAn unreferenced refund uses PaymentRequest with PaymentData.PaymentType=Refund for a presented card, without linking the purchase. Reconcile manually. Success acknowledges receipt. Processing can be synchronous by scheme and country (check acquirerResponseCode) or asynchronous. Check REFUND_WITH_DATA for outcome [2][3].\nThe merchant GET and PATCH field refunds.unreferenced.enableUnreferencedRefunds describes configuration subject to lower overrides. It proves neither method eligibility nor refund execution [4][5]. Despite the merchant PATCH schema, the setup guide directs company or merchant enablement to Support and documents Customer Area or API enablement for stores or individual devices. Enablement is blocked for certain MCCs and in Brazil, Mexico, Australia, Malaysia, Singapore, Hong Kong and India [3].\nThe POS overview, unreferenced guide and merchant GET/PATCH warnings each address “you,” the reader, with full liability for losses from fraudulent or duplicate unreferenced refunds. None allocates those losses between merchant and platform or singles out staff [2][3][4][5]. A per-refund limit and review delay are recommended safeguards [3][4][5].",
+      "sources": [
+        "source-adyen-docs-point-of-sale-alternative-payment-methods-qr-code-wallets",
+        "source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment",
+        "source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced",
+        "source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalsettings",
+        "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/point-of-sale/alternative-payment-methods/qr-code-wallets/2026-12-27.md",
+          "lines": "313-317"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/2026-12-27.md",
+          "lines": "23-33,39-49"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/basic-tapi-integration/refund-payment/unreferenced/2026-12-27.md",
+          "lines": "21-27,35-52,54-67,73-82,105-119,156-178,258-277,338"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/get/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-7,143-147"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-14,144-148,307-312,419-423,492-493"
+        }
+      ],
+      "gaps": "Despite the merchant PATCH schema, the setup guide directs company or merchant enablement to Support and documents Customer Area or API enablement for stores or individual devices."
+    },
+    {
+      "id": "F6",
+      "answer": "No. Management v3 TEST PATCH /merchants/{merchantId}/terminalSettings lists both under connectivity, but connectivity.simcardStatus can be set or returned only for one cellular-capable terminal at a time via /terminals/{terminalId}/terminalSettings. INVENTORY disables cellular use. ACTIVATED can still require enabling Cellular in Network settings on non-Android reactivation. Android requires restarting after a status change [1][2].\nThe optional connectivity.sim2Apn configures a third-party SIM’s second-slot access point at merchant scope. It does not establish activation. The linked guide restricts third-party SIMs to AMS1, S1U2, S1F2, S1F2L and S1E2L with firmware 1.93+. Give the account manager the operator APN and terminal serial number and keep the preinstalled SIM in place [1][2].\nThe PATCH credential needs Management API—Terminal settings read and write, plus Management API—Terminal settings Advanced read and write for sensitive settings. The guide lists nexo, passcodes and wifiProfiles as sensitive, without classifying these SIM fields that way [1][3]. Supply merchantId and the full connectivity object. Omitted parameters in that object revert to inheritance, omitted objects stay unchanged and store or terminal overrides take precedence [1].",
+      "sources": [
+        "source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings",
+        "source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover",
+        "source-adyen-docs-point-of-sale-automating-terminal-management-configure-terminals-api"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Management/latest/patch/merchants/(merchantId)/terminalSettings/2026-12-27.md",
+          "lines": "5-22,26-34,37-44,317-319"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/design-your-integration/network-and-connectivity/cellular-failover/2026-12-27.md",
+          "lines": "25-31,112-127,599-638"
+        },
+        {
+          "path": "raw/adyen/docs/point-of-sale/automating-terminal-management/configure-terminals-api/2026-12-27.md",
+          "lines": "29-34,49,65-77,81-94,1252-1256"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "G3",
+      "answer": "No. Both status tables give a deduction as an example. Check account, category, type, direction and signed accounting mutations [1][2]. In the outgoing bank payout, authorised reserves funds and booked debits the source by 10,000 EUR minor units. That does not prove beneficiary-bank receipt. In the incoming ordinary internalTransfer, booked credits the target by 1,000. Even direction alone can mislead. The internalDirectDebit examples show incoming −1,000 and outgoing +1,000 [2].\nPOST /transfers uses the TEST /btl/v4 server (v1 and v2 deprecated). HTTP 200/202 accept processing without confirming completion. Adyen reports outcomes by webhook [1][3]. The captured balancePlatform.transfer.updated reference says latest and supplies no numeric event version. Its /1/ link points to balancePlatform.transfer.created [2].\nOn status changes, match data.id (optional in the schema) to the original balancePlatform.transfer.created transfer and the POST response id if present. referenceForBeneficiary helps track both sides. Optional sequenceNumber starts at 1 per transfer and helps reorder deliveries. data.status is the transfer result, data.events[].status describes an individual event. transactionId is limited to balance-changing accounting events. A 2xx acknowledges delivery [1][2].",
+      "sources": [
+        "source-adyen-api-explorer-transfers-latest-post-transfers",
+        "source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated",
+        "source-adyen-api-explorer-transfers-latest-overview"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/post/transfers/2026-12-27.md",
+          "lines": "1-9,19-30,66-71,315-316,358-362,369-375,399-400,442-446,458,667-671,708-715"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfer-webhooks/latest/post/balancePlatform.transfer.updated/2026-12-27.md",
+          "lines": "1-9,21-34,50-52,60-71,79,90-96,142-156,180-197,201-238,266-297,369-403,430-457,764-797,825-846,854-887,915-936,1283-1289,1327-1332,1371-1379"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers/latest/overview/2026-12-27.md",
+          "lines": "5-9,26-39,51-52"
+        }
+      ],
+      "gaps": "The captured balancePlatform.transfer.updated reference says latest and supplies no numeric event version."
+    },
+    {
+      "id": "C2",
+      "answer": "No. Set authenticationData.authenticationOnly=true on the initial POST /payments and again with the returned details in POST /payments/details when an action requires completion. The generic v72 details schema marks the flag optional overall, defaults it to false and requires it for authentication-only. The separate threeDSAuthenticationOnly changes a previous setting. The PHP 28.3.0–29.0.0 and C# 32.2.1–33.0.0 snippets omit request construction, so they cannot establish safe omission. The guide, curl and newer SDK examples explicitly include true [1][2][3].\nUse Advanced flow with native or redirect 3DS2. The guide excludes /sessions and Hosted Checkout. Use an API credential with a key and the Checkout webservice role, enable Standard AUTHENTICATION webhooks, 3D Secure result and 3DS2 Additional Fields, and trigger 3DS via Dynamic rules or authenticationData.attemptAuthentication=always [1].\nAuthenticationNotRequired allows standard authorization. Otherwise follow the action for ChallengeShopper (challenge), IdentifyShopper (fingerprint) or RedirectShopper. Refused can mean authentication failed to finish. AuthenticationFinished signals completion. Check threeDS2Result.transStatus=Y for success or additionalData.threeDAuthenticatedResponse for redirects. AUTHENTICATION reports authentication only [1][2].\nSeparately authorize with Adyen or another PSP before expiry. The standalone guide uses a new Adyen POST /payments with standard fields plus mpiData, including authenticationValue mapped to cavv despite SDK omissions. Retain the authenticating co-badged brand and applicable returned Cartes Bancaires fields. Authorised confirms payment authorization [1]. The generic API separately directs nonempty threeDSPaymentData to /payments/details as paymentData. It does not establish that this replaces the standalone guide’s separate authorization [1][2][3].",
+      "sources": [
+        "source-adyen-docs-online-payments-3d-secure-standalone-authentication",
+        "source-adyen-api-explorer-checkout-latest-post-payments-details",
+        "source-adyen-api-explorer-checkout-latest-post-payments"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/online-payments/3d-secure/standalone-authentication/2026-12-27.md",
+          "lines": "19-43,47-55,63-83,118-123,880-890,960-984,1010-1022,1044-1061,1096-1115,1275-1338,1340-1348,1375-1392,1456-1464,1483-1503,1521-1530,1587-1594,1811-1819,2069-2094,2113"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/details/2026-12-27.md",
+          "lines": "5-10,20-25,39-47,70-76,114,136-151"
+        },
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/payments/2026-12-27.md",
+          "lines": "5-15,77-79,362-371,1062,1098"
+        }
+      ],
+      "gaps": "The PHP 28.3.0–29.0.0 and C# 32.2.1–33.0.0 snippets omit request construction, so they cannot establish safe omission."
+    },
+    {
+      "id": "F2",
+      "answer": "No. In Checkout v72 TEST, omitting expiresAt defaults to one hour from creation. The maximum is 24 hours from creation, using ISO 8601 for an explicit expiry. Hosted Checkout supports neither channel nor shopperIP and also excludes authenticationData [1].\nFor embedded Drop-in or Components (default mode), set authenticationData.attemptAuthentication=always to override other rules. The browser payment request needs complete browserInfo and origin. Without them 3DS2 cannot start and authorization may occur without liability shift. Neither browserInfo nor origin has its own /sessions request row, so their placement in session creation is unestablished [1].\nFor embedded Web, channel=Web is optional. shopperIP is recommended and required for Visa/JCB requiring 3DS2 without shopperEmail, as well as for some business models. Those no-email cases also require phone information. Provide amount with currency and minor-unit value, merchantAccount, reference and an HTTP(S) returnUrl free of personal information. HTTP 201 confirms creation. AUTHORISATION reports the payment outcome asynchronously [1].",
+      "sources": [],
+      "evidence": [
+        {
+          "path": "raw/adyen/api-explorer/Checkout/latest/post/sessions/2026-12-27.md",
+          "lines": "5-14,24-373,52-54,77-79,94,183,295-298,322-323,330-331,356,361-371,513-514,675"
+        }
+      ],
+      "gaps": "Neither browserInfo nor origin has its own /sessions request row, so their placement in session creation is unestablished [1]."
+    }
+  ]
+}

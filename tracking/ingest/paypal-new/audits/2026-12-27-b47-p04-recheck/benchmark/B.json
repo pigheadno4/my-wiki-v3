@@ -1,0 +1,231 @@
+{
+  "started": 1798378526,
+  "finished": 1798378635,
+  "answers": [
+    {
+      "id": "B1",
+      "answer": "No. In the Node Amex Express Checkout card response, `bin` is the first six digits of the device-specific account number (DPAN). This bank identification number differs from the underlying card’s BIN. `cardMemberNumber` is the last four digits of the card number. Both fields are strings. Don’t combine them as portions of one number.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/amex-express-checkout-card/node-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              15
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B2",
+      "answer": "Read `mandateType` on the Node SEPA debit account. `ONE_OFF` means a single payment and `RECURRENT` means a recurring mandate. Give the customer the link in `viewMandateUrl` to view the mandate. `bankReferenceToken` represents the tokenized funding source for a payment. It is separate from the URL and from `token`, the Vault payment-method reference.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/sepa-debit-account/node-2026-12-26.md",
+          "lines": [
+            [
+              9,
+              11
+            ],
+            [
+              33,
+              35
+            ],
+            [
+              49,
+              51
+            ],
+            [
+              57,
+              59
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B3",
+      "answer": "No. `verifiable: true` only means the underlying instrument can be verified. Display “verified” only when the US bank account’s separate `verified` flag is true. The string `achMandate` contains the customer’s authorization text allowing their account to be debited. Consent and completed verification are separate facts.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/reference/response/us-bank-account/node-2026-12-26.md",
+          "lines": [
+            [
+              27,
+              29
+            ],
+            [
+              90,
+              96
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B4",
+      "answer": "Use GraphQL `search { transactions(input: $input) { … } }` with `$input: TransactionSearchInput!`. Filter on the routing network with `debitNetwork: { is: \"STAR\" }`. Set `createdAt.greaterThanOrEqualTo` to `2022-03-20T11:52:26+00:00` and `createdAt.lessThanOrEqualTo` to `2022-03-30T11:52:26+00:00`. Both endpoints count. The example returns `id` and `debitNetwork` on each matching node without requiring a transaction ID as input.",
+      "sources": [
+        "wiki/braintree-index.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/pinless-debit/optimized-debit-routing/transaction-search-with-debit-network-2026-12-26.md",
+          "lines": [
+            [
+              58,
+              66
+            ],
+            [
+              73,
+              80
+            ],
+            [
+              238,
+              248
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B5",
+      "answer": "No. A CVV-only nonce represents just the CVV. For a 3DS sale, send `amount`, the vaulted card’s `paymentMethodToken`, the CVV-only `paymentMethodNonce` and the `threeDSecureAuthenticationId` returned by client-side authentication to `gateway.transaction.sale`. The guide also calls for client `deviceData`. A 3DS-enriched nonce can carry authentication directly. Using that enriched nonce in `Customer.create()` or `PaymentMethod.create()` without `verify_card` loses its 3DS information. Default validation alone does not verify a card. For manual verification set `creditCard.options.verifyCard` or `options.verifyCard` respectively to true.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-guides-3d-secure-applying-3ds-to-transactions-and-verifications-node.md",
+        "wiki/sources/braintree/source-braintree-transaction-sale-node.md",
+        "wiki/sources/braintree/source-braintree-customer-create-node.md",
+        "wiki/sources/braintree/source-braintree-payment-method-create-node.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/guides/3d-secure/applying-3ds-to-transactions-and-verifications/node-2026-12-26.md",
+          "lines": [
+            [
+              20,
+              24
+            ],
+            [
+              55,
+              61
+            ],
+            [
+              66,
+              72
+            ],
+            [
+              82,
+              94
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/transaction/sale/node-2026-09-16.md",
+          "lines": [
+            [
+              17,
+              17
+            ],
+            [
+              269,
+              280
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/customer/create/node-2026-09-16.md",
+          "lines": [
+            [
+              155,
+              169
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/reference/request/payment-method/create/node-2026-09-16.md",
+          "lines": [
+            [
+              172,
+              183
+            ]
+          ]
+        }
+      ],
+      "issue": null
+    },
+    {
+      "id": "B6",
+      "answer": "Android SDK v5 explicitly excludes Drop-in UI. The client setup guide directs Drop-in users to the Android v4 SDK documentation and recommends migrating to the Braintree Android SDK. The December 26 website dates deprecation to October 1, 2026, ending features, improvements and bug fixes while processing remains supported for a year. On October 1, 2027 Drop-in becomes unsupported, assistance ends and processing may be suspended at any time. Neither milestone establishes an automatic shutdown. The Android Drop-in README at `72c0586` conflicts, listing September 1, 2026 and September 1, 2027 respectively.",
+      "sources": [
+        "wiki/sources/braintree/source-braintree-docs-start-hello-client-android-v5.md",
+        "wiki/sources/braintree/source-braintree-docs-guides-drop-in-overview-android-v5.md",
+        "wiki/sources/braintree/github/source-github-braintree-android-drop-in.md"
+      ],
+      "evidence": [
+        {
+          "path": "raw/braintree/docs/start/hello-client/android/v5-2026-12-26.md",
+          "lines": [
+            [
+              25,
+              30
+            ],
+            [
+              35,
+              36
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/guides/drop-in/overview/android/v5-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              22
+            ]
+          ]
+        },
+        {
+          "path": "raw/braintree/docs/start/hello-client/android/v4-2026-12-26.md",
+          "lines": [
+            [
+              17,
+              22
+            ],
+            [
+              33,
+              51
+            ]
+          ]
+        },
+        {
+          "path": "raw/github/braintree/braintree-android-drop-in/snapshots/2026-10-20-72c0586/files/README.md",
+          "lines": [
+            [
+              5,
+              10
+            ],
+            [
+              70,
+              72
+            ]
+          ]
+        }
+      ],
+      "issue": "The wiki already flags a source conflict. The December website places both dates a month later than the Android Drop-in default-branch README. The local evidence does not resolve which schedule governed actual processing."
+    }
+  ]
+}

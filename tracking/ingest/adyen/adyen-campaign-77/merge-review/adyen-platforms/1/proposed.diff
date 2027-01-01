@@ -1,0 +1,61 @@
+--- wiki/concepts/adyen-platforms.md
++++ wiki/concepts/adyen-platforms.md
+@@ -70,5 +70,25 @@
+ December 27 marks `balancePlatform.managedRisk.balance.block.released` deprecated and directs subscribers to Balance Webhooks v1 `balancePlatform.balanceAccount.balance.block.released`. September 15 had no deprecation notice. Neither date establishes retirement. [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]]
+ 
++> [!warning] Contradiction
++> **Transfers v4.** The October 30 wiki obscured September’s separate live key instructions for Adyen for Platforms and Issuing. The December 27 overview links to test and live Customer Areas without establishing an Issuing credential migration. The wiki finds a December bank transfer example returning HTTP 202 with status `refused` and reason `notEnoughBalance`, beyond the documented refusal descriptions. The GET list examples on both dates span more than the stated six-month limit. They do not establish an exception. [[source-adyen-api-explorer-transfers-latest-overview]] [[source-adyen-api-explorer-transfers-latest-post-transfers]] [[source-adyen-api-explorer-transfers-latest-get-transfers]]
++>
++> **Transfer notifications.** Check the direction of the transfer before interpreting `booked`. The earlier wiki’s deduction wording was too broad. An outgoing bank payout can debit the balance account while an incoming ordinary internal transfer can credit it. The wiki flags conflicts between beneficiary reference rules and creation examples, and between outer and nested statuses in direct-debit update examples. [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]]
++>
++> **Country-specific verification.** The wiki finds inconsistent instructions in the December 27 onboarding guides.
++>
++> - France and Germany list dated direct deposit forms with a bank stamp or signature. For an unsupported document error both advise against those forms and recommend a bank statement or voided check. [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-france]] [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-germany]]
++> - The UK guide lists a company number or UTR for organizations, but the organization row in its format table marks only VAT. The separate VAT or absence-reason requirement does not establish that VAT alone suffices for registration. [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-kingdom]]
++> - The US guide exempts online banking screenshots and voided checks or deposit slips from its date rule. General upload and rejection lists do not restate the exceptions. Acceptance of an undated upload remains unresolved. [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-states]]
++
++The Australian and Canadian guides describe a usual 24–48-hour manual review period. This is an estimate without a guarantee of approval. [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-australia]] [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-canada]]
++
+ ## Sources
++
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-australia]] — 2026-12-27 · Adyen for Platforms’ Australian onboarding guide covers organization, individual and payout bank account verification and how to resolve failed checks.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-canada]] — 2026-12-27 · Adyen for Platforms’ Canadian onboarding guide covers organization, individual and payout bank account verification and how to resolve failed checks.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-france]] — 2026-12-27 · This Adyen for Platforms guide covers organization, individual and payout bank account verification when onboarding users in France.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-germany]] — 2026-12-27 · Adyen for Platforms’ Germany onboarding guide covers business, individual and payout bank account verification and how to resolve failed checks.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-kingdom]] — 2026-12-27 · Adyen for Platforms’ UK onboarding guide covers verification of organizations, individuals and users’ payout bank accounts.
++- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-states]] — 2026-12-27 · This Adyen for Platforms guide covers US onboarding checks and remedies for failed organization, individual and payout bank account verification.
+ 
+ - [[source-adyen-docs-platforms-kyc-verification-codes-sub-errors]] — 2026-12-27 · Adyen for Platforms and Adyen Issuing KYC suberror reference for identifying verification causes and applicable remediating action codes.
+@@ -320,8 +340,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-09-15-captured status-change reference across bank, internal, issued-card, platform-payment and top-up transfers; booked bank payout is source balance-account deduction, not bank receipt, and direct-debit examples have status/enum conflicts.
+-
+-
+-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-09-15-captured balance-platform transfer-created event schema spanning internal, bank, card, issued-card, platform-payment and top-up categories; initial event is not payout completion or bank receipt.
++- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-12-27 · The December 27, 2026 Adyen Transfer webhooks latest reference describes POST balancePlatform.transfer.updated notifications for transfer status changes, including internal transfer examples and delivery acknowledgement.
++
++
++- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-12-27 · The 2026-12-27 Adyen Transfer webhooks reference describes the POST balancePlatform.transfer.created notification for platform fund movements and how the receiver acknowledges delivery.
+ 
+ 
+@@ -419,8 +439,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-transfers-latest-post-transfers]] — 2026-09-15-captured Transfers API v4 test-server `POST /transfers` reference for initiating balance-account, bank, card or transfer-instrument requests; requires transfer-initiate role and holder capability, while `200`/`202` only acknowledge processing and later outcomes use webhooks.
+-
+-
+-- [[source-adyen-api-explorer-transfers-latest-get-transfers]] — 2026-09-15-captured Transfers API v4 test-server `GET /transfers` reference for scoped, date-bounded, cursor-paged transfer lists across categories; returned status needs category-specific outcome interpretation.
++- [[source-adyen-api-explorer-transfers-latest-post-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Transfers API v4 test reference covers initiating funds transfers through POST /transfers and interpreting responses alongside webhook outcomes.
++
++
++- [[source-adyen-api-explorer-transfers-latest-get-transfers]] — 2026-12-27 · The December 27, 2026 Transfers API v4 test-server reference documents GET /transfers for listing transfers by balance account, account holder or balance platform within a creation-date range.
+ 
+ 
+@@ -428,5 +448,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-transfers-latest-overview]] — 2026-09-15-captured Transfers API v4 overview spanning platform payouts, Business Account transfers, Capital grants, transaction reads and endpoint routes; states v1/v2 deprecation, API-key/role/source-account prerequisites and separate TEST/LIVE bases without proving transfer outcome.
++- [[source-adyen-api-explorer-transfers-latest-overview]] — 2026-12-27 · The December 27, 2026 Transfers API v4 overview covers API access and routes for platform and marketplace payouts, business bank account transfers and Capital grants.
+ 
+ 

@@ -10,33 +10,35 @@ Operations history: [[adyen-log]]
 
 ## Sources
 
+The headings identify the original ingestion round. The December 27, 2026 refresh added 54 guides and updated 577 existing sources. Each revision keeps its earlier snapshots. See [[adyen-log]] for the reviewed scope.
+
 ### Website documentation — Campaign 01
 
 - [[source-adyen-docs-online-payments]] — Adyen Docs: Online payments (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-build-your-integration]] — Adyen Build Your Integration (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-tokenization]] — Adyen Tokenization (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-build-your-integration]] — 2026-12-27 · Adyen’s online payments guide compares the Sessions and Advanced server-side flows for integrations using Adyen client-side libraries.
+- [[source-adyen-docs-online-payments-tokenization]] — 2026-12-27 · Adyen’s 2026-12-27 online payments tokenization guide covers recurring payments through Sessions and Advanced, including wallet restrictions on one-click checkout.
 - [[source-adyen-docs-online-payments-3d-secure]] — Adyen 3D Secure 2 authentication (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-webhooks]] — Adyen Webhooks (webpage, 2026-10-10)
 - [[source-adyen-docs-online-payments-psd2-sca-compliance-and-implementation-guide-sca-options]] — Adyen docs: Implement SCA compliance (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]] — Adyen Docs: Adjust an authorization with pre-authorization (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]] — Adyen Docs: Standalone authentication (webpage, 2026-10-10)
-- [[source-adyen-docs-development-resources-webhooks-webhook-types]] — Adyen Webhook Structure and Types (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]] — Adyen Redirect 3DS Web Drop-in Integration (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-capture]] — Capture | Adyen Docs (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-adjust-authorisation-adjust-with-preauth]] — 2026-12-27 · Adyen’s December 27, 2026 online payments guide covers authorization adjustment with pre-authorization and manual capture for cards and Klarna.
+- [[source-adyen-docs-online-payments-3d-secure-standalone-authentication]] — 2026-12-27 · Adyen’s December 27, 2026 Advanced-flow guide covers standalone 3DS2 authentication and separate payment authorization, including conditional cross-PSP retries.
+- [[source-adyen-docs-development-resources-webhooks-webhook-types]] — 2026-12-27 · Adyen’s December 27, 2026 webhook catalog covers Payments and Platforms event selection, payload formats and Standard webhook configuration.
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 Web Drop-in guide covers redirect 3DS2 for card payments in the Checkout API v49+ Advanced flow.
+- [[source-adyen-docs-online-payments-capture]] — 2026-12-27 · Adyen’s online payments capture guide explains direct and separate capture flows, timing options and manual capture outcomes.
 - [[source-adyen-docs-online-payments-tokenization-create-tokens]] — Adyen Docs: Create tokens (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-refund]] — Adyen Online Payments Refund (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-tokenization-make-token-payments]] — Adyen Make Token Payments (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-partial-payments]] — Adyen Docs: Partial payments (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-refund]] — 2026-12-27 · Adyen Online Payments guide to referenced and approved unreferenced refunds of captured payments and their Standard webhook outcomes.
+- [[source-adyen-docs-online-payments-tokenization-make-token-payments]] — 2026-12-27 · Adyen’s online payments guide covers stored-token reuse for eligible shopper-initiated one-click checkout and merchant-initiated subscription or unscheduled card-on-file payments.
+- [[source-adyen-docs-online-payments-partial-payments]] — 2026-12-27 · Adyen’s online partial payments guide explains Advanced flow order handling and the Sessions exception for gift cards, Titres-Restaurant and ANCV with Drop-in or Components.
 - [[source-adyen-docs-online-payments-partial-authorizations]] — Adyen Docs: Partial authorizations (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-network-tokenization]] — Adyen Network Tokenization (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-network-tokenization]] — 2026-12-27 · Adyen’s 2026-12-27 online card payments guide covers Adyen-managed and merchant-managed network tokens, including optional PAN fallback for fully PCI-compliant merchants managing their own tokens.
 - [[source-adyen-docs-online-payments-3d-secure-for-regulation-compliance]] — Adyen 3D Secure for regulation compliance (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-adjust-authorisation]] — Adyen Docs: Authorization adjustment (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-adjust-authorisation]] — 2026-12-27 · Adyen’s online payments overview explains pre-authorization adjustment before manual capture for eligible card, card wallet and Klarna payments.
 - [[source-adyen-docs-online-payments-cancel]] — Adyen Docs: Cancel an online payment (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-webhooks-configure-and-manage]] — Adyen Docs: Configure and manage webhooks (webpage, 2026-10-10)
-- [[source-adyen-docs-development-resources-webhooks-webhook-types-additional-settings]] — Adyen Standard Webhook Additional Settings (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-surcharge]] — Adyen Online Payments Surcharge (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-web-best-practices]] — Adyen Best Practices for Web Integrations (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-tokenization-managing-tokens]] — Adyen Docs: Manage tokens (webpage, 2026-10-10)
+- [[source-adyen-docs-development-resources-webhooks-webhook-types-additional-settings]] — 2026-12-27 · Adyen’s Standard webhook Additional Settings guide covers optional shopper and transaction fields in additionalData and the conditions for receiving them.
+- [[source-adyen-docs-online-payments-surcharge]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers API-only online card surcharges for new card details and stored-card one-click payments.
+- [[source-adyen-docs-online-payments-web-best-practices]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers secure Web Drop-in and Web Components integration and the limits on embedding checkout in native mobile apps.
+- [[source-adyen-docs-online-payments-tokenization-managing-tokens]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout API guide covers online payment token management, including single-token deletion and shopper-wide deletion on v72 or later.
 - [[source-adyen-docs-development-resources-webhooks-secure-webhooks-verify-hmac-signatures]] — Adyen Verify HMAC Signatures (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-api-credentials]] — Adyen API Credentials (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-api-idempotency]] — Adyen Docs: API idempotency (webpage, 2026-10-10)
@@ -45,17 +47,17 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-development-resources-testing-payments-and-modifications]] — Testing payments and modifications | Adyen Docs (webpage, 2026-10-10)
 - [[source-adyen-docs-online-payments-checkout-settings]] — Adyen Checkout Settings (webpage, 2026-10-10)
 - [[source-adyen-docs-online-payments-build-your-integration-payment-result-codes]] — Adyen Payment Result Codes (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-two-step-checkout]] — Adyen Docs: Two-step checkout (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-3d-secure-data-only]] — Adyen Docs: Data-only flow (webpage, 2026-10-10)
+- [[source-adyen-docs-online-payments-two-step-checkout]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers payment review pages for Web Drop-in and Components in the Sessions and Advanced flows.
+- [[source-adyen-docs-online-payments-3d-secure-data-only]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout guide covers the Visa and Mastercard 3DS2 data-only flow and Visa DCAP discount eligibility.
 - [[source-adyen-docs-online-payments-co-badged-cards-compliance]] — Adyen Co-badged Cards Compliance (webpage, 2026-10-10)
-- [[source-adyen-docs-development-resources-api-credentials-roles]] — Adyen API Credential Roles (webpage, 2026-10-10)
+- [[source-adyen-docs-development-resources-api-credentials-roles]] — 2026-12-27 · Adyen’s 2026-12-27 API credential roles guide covers company ws role delegation and frequently used payment and Management API permissions.
 - [[source-adyen-docs-development-resources-live-endpoints]] — Adyen Docs: Live endpoints (webpage, 2026-10-10)
-- [[source-adyen-docs-development-resources-webhooks-troubleshoot]] — Adyen Docs: Troubleshoot webhooks (webpage, 2026-10-10)
+- [[source-adyen-docs-development-resources-webhooks-troubleshoot]] — 2026-12-27 · Adyen’s December 27 Customer Area guide covers troubleshooting webhook delivery failures and resolving queued events.
 - [[source-adyen-docs-online-payments-3d-secure-authorize-mpidata]] — Adyen Docs: Third-party authentication (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-webhooks-secure-webhooks]] — Adyen Docs: Secure webhooks (webpage, 2026-10-10)
 - [[source-adyen-docs-online-payments-card-encryption-with-jwe]] — Adyen Card Encryption with JWE (webpage, 2026-10-10)
-- [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] — Adyen Docs: Handle webhook events (webpage, 2026-10-10)
-- [[source-adyen-docs-online-payments-accessibility]] — Adyen Web Drop-in and Components Accessibility (webpage, 2026-10-10)
+- [[source-adyen-docs-development-resources-webhooks-handle-webhook-events]] — 2026-12-27 · Adyen’s webhook handling guide covers receiver verification, storage, acknowledgement and processing, including HTTP 200 requirements for three terminal management events.
+- [[source-adyen-docs-online-payments-accessibility]] — 2026-12-27 · Adyen’s accessibility guide describes the WCAG 2.2 assessment of default Web Drop-in and Web Components checkout UIs and the scope of the v6.40.2 report.
 - [[source-adyen-docs-development-resources-testing-tokenization]] — Adyen Docs: Testing tokenization (webpage, 2026-10-10)
 - [[source-adyen-docs-development-resources-security-api-security]] — Adyen API Security (webpage, 2026-10-10)
 - [[source-adyen-docs-online-payments-integration-checklist]] — Adyen Online Payments Integration Checklist (webpage, 2026-10-11)
@@ -71,41 +73,41 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-online-payments-auto-rescue]] — Adyen Docs: Auto Rescue (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-account-updater]] — Adyen Docs: Account Updater (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-online-payouts-instant-payouts]] — Adyen Instant Card Payouts (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-error-codes]] — Adyen Error Codes and Messages (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-error-codes]] — 2026-12-27 · Adyen’s December 27, 2026 online-payments API error catalog covers generic and integration-specific diagnostics, including Checkout API v72 or later exceptions.
 - [[source-adyen-docs-online-payments-3d-secure-api-reference]] — Adyen 3D Secure 2 API reference (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-test-cards-and-credentials-alternative-payment-method-credentials]] — Alternative payment methods test credentials | Adyen Docs (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-test-cards-and-credentials-alternative-payment-method-credentials]] — 2026-12-27 · Adyen’s December 27, 2026 alternative payment methods test credentials guide covers method-specific simulations and live payment checks for existing online payments integrations.
 - [[source-adyen-docs-online-payments-online-payouts-payouts-to-bank-accounts-and-wallets]] — Adyen Payouts in Stages to Bank Accounts and Wallets (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-donations-integration-options-advanced-flow]] — Adyen Docs: Donations with Advanced flow (webpage, 2026-10-12)
 - [[source-adyen-docs-development-resources-pci-dss-compliance-guide]] — Adyen PCI DSS Compliance Guide (webpage, 2026-10-12)
 - [[source-adyen-docs-risk-management-disputes-api-disputes-api-reference]] — Adyen Docs: Disputes API reference (webpage, 2026-10-12)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-component]] — Adyen Redirect 3D Secure Web Component Integration (webpage, 2026-10-12)
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-web-component]] — 2026-12-27 · Adyen’s December 27, 2026 Web Card Component guide covers redirect 3D Secure in the Checkout API v49+ Advanced flow, including server validation and version-specific return handling.
 - [[source-adyen-docs-online-payments-tokenization-forward-payment-details]] — Adyen Docs: Forward payment details (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-paymentmethodvariant]] — Adyen PaymentMethodVariant Reference (webpage, 2026-10-12)
-- [[source-adyen-docs-risk-management-dispute-and-fraud-monitoring]] — Adyen Risk and Dispute Analytics Monitoring (webpage, 2026-10-12)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-drop-in]] — Adyen Redirect 3DS Android Drop-in Integration (webpage, 2026-10-12)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-drop-in]] — Redirect 3DS2 iOS Drop-in integration | Adyen Docs (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-paymentmethodvariant]] — 2026-12-27 · Adyen’s PaymentMethodVariant reference distinguishes Management API setup types from transaction variants and explains wallet variants such as mc_applepay in settings responses.
+- [[source-adyen-docs-risk-management-dispute-and-fraud-monitoring]] — 2026-12-27 · Adyen’s December 27, 2026 Customer Area Risk & dispute analytics guide covers the Allowed by risk and Blocked by risk tabs, dispute and refund analysis, and company-account Visa and Mastercard monitoring.
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers redirect 3D Secure 2 card authentication and payment result handling with Android Drop-in v4.0.0 or later.
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 iOS Drop-in guide covers redirect 3DS2 card authentication and the Advanced flow for handling the shopper’s return to the app.
 - [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-ios-component]] — Adyen Redirect 3DS2 iOS Components Integration (webpage, 2026-10-12)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component-earlier-versions]] — Adyen Docs: Android Redirect 3DS2 Component — earlier versions (webpage, 2026-10-12)
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component-earlier-versions]] — 2026-12-27 · Adyen’s December 27, 2026 earlier-version Android Redirect Component guide covers card payment authentication and the Checkout API v66/v67 handoff.
 - [[source-adyen-docs-online-payments-auto-rescue-cards]] — Adyen Auto Rescue for Card Payments (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-auto-rescue-sepa]] — Adyen Docs: Auto Rescue for SEPA payments (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6-from-v3]] — Adyen Web v3 to v6 Upgrade Guide (webpage, 2026-10-12)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-ach-chargebacks]] — Adyen Docs: ACH Direct Debit chargebacks (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]] — Adyen Import Payment Details for Recurring Payments (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-migrating-payment-data-import-payment-details-for-recurring-payments]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers encrypted CSV imports of recurring payment details from another provider and interpretation of migration results.
 - [[source-adyen-docs-risk-management-dynamic-3d-secure]] — Adyen Dynamic 3D Secure (webpage, 2026-10-12)
-- [[source-adyen-docs-risk-management-disputes-api-dispute-notifications]] — Adyen Dispute Webhooks (webpage, 2026-10-12)
+- [[source-adyen-docs-risk-management-disputes-api-dispute-notifications]] — 2026-12-27 · Adyen’s December 27, 2026 Standard webhook guide covers merchant setup and interpretation of dispute events, including optional dispute categories and payment references.
 - [[source-adyen-docs-risk-management-understanding-disputes-dispute-process-and-flow]] — Dispute flow | Adyen Docs (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6-from-v4]] — Adyen Web v4 to v6 Upgrade Guide (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-web-v6]] — Adyen Docs: Upgrade to Adyen Web v6 (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-test-cards-and-credentials-test-card-numbers]] — Adyen Test Card Numbers (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-test-cards-and-credentials-test-card-numbers]] — 2026-12-27 · Adyen’s online test card catalog identifies Visa cards for successful card payout testing on the Adyen test platform.
 - [[source-adyen-docs-risk-management-disputes-api]] — Adyen Docs: Manage disputes with the Disputes API (webpage, 2026-10-12)
 - [[source-adyen-docs-risk-management-avs-checks]] — Adyen Address Verification System (AVS) Checks (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-donations-integration-options-sessions-flow]] — Adyen Docs: Donations with Sessions flow (webpage, 2026-10-12)
-- [[source-adyen-docs-development-resources-surcharge-compliance]] — Adyen Surcharge Compliance Guide (webpage, 2026-10-12)
+- [[source-adyen-docs-development-resources-surcharge-compliance]] — 2026-12-27 · Adyen’s 2026-12-27 surcharge compliance guide covers merchant and platform responsibilities for API-only ecommerce and configured in-person surcharges.
 - [[source-adyen-docs-risk-management-case-management]] — Adyen Case Management (webpage, 2026-10-12)
-- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component]] — Adyen Redirect 3DS2 Android Component Integration (webpage, 2026-10-12)
+- [[source-adyen-docs-online-payments-3d-secure-redirect-3ds2-android-component]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers redirect 3DS2 for API-only Android card integrations using Redirect Component v5.0.0 with the Advanced flow.
 - [[source-adyen-docs-development-resources-pci-dss-compliance-guide-script-security]] — Adyen Docs: Script security for ecommerce (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-account-updater-real-time-account-updater]] — Adyen Real Time Account Updater (webpage, 2026-10-12)
-- [[source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks]] — Adyen Docs: PayPal chargeback process for marketplaces (webpage, 2026-10-12)
+- [[source-adyen-docs-risk-management-chargeback-guidelines-paypal-chargebacks]] — 2026-12-27 · Adyen’s December 27, 2026 guide explains how marketplaces handle PayPal inquiries and defend claims for sellers through the Disputes API or Customer Area.
 - [[source-adyen-docs-risk-management-chargeback-guidelines-visa-chargebacks]] — Adyen Visa Chargebacks Guide (webpage, 2026-10-12)
 - [[source-adyen-docs-development-resources-mtls]] — Adyen Docs: Mutual authentication (webpage, 2026-10-12)
 - [[source-adyen-docs-online-payments-upgrade-your-integration]] — Adyen Upgrade Your Integration (webpage, 2026-10-12)
@@ -124,21 +126,21 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-risk-management-understanding-disputes]] — Adyen Understanding and Defending Disputes (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines]] — Adyen Docs: Chargeback guidelines (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-fraud-data-collection]] — Adyen Docs: Data collection to detect fraud (webpage, 2026-10-13)
-- [[source-adyen-docs-online-payments-go-live-checklist]] — Adyen Online Payments Go-Live Checklist (webpage, 2026-10-13)
-- [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]] — Klarna chargebacks | Adyen Docs (webpage, 2026-10-13)
+- [[source-adyen-docs-online-payments-go-live-checklist]] — 2026-12-27 · Adyen’s December 27, 2026 Online Payments go-live checklist covers live Customer Area setup and end-to-end testing with real payments.
+- [[source-adyen-docs-risk-management-chargeback-guidelines-klarna-chargebacks]] — 2026-12-27 · Adyen’s December 27, 2026 Klarna chargeback guide covers merchant responses to Klarna disputes through the Disputes API or Customer Area during the transition to direct RFI handling.
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-custom-rules]] — Adyen Protect Custom Risk Rules (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-risk-lists]] — Adyen Docs: Risk lists (webpage, 2026-10-13)
 - [[source-adyen-docs-online-payments-account-updater-batch-account-updater]] — Adyen Docs: Batch Account Updater (webpage, 2026-10-13)
 - [[source-adyen-docs-online-payments-analytics-and-data-tracking]] — Adyen Drop-in and Components analytics and data tracking (webpage, 2026-10-13)
-- [[source-adyen-docs-risk-management-manage-disputes]] — Adyen Docs: Manage disputes (webpage, 2026-10-13)
+- [[source-adyen-docs-risk-management-manage-disputes]] — 2026-12-27 · Adyen’s December 27, 2026 Customer Area guide covers merchant chargeback handling, conditional Adyen auto-defense and eligible merchants’ responses to issuer-initiated pre-arbitration with Adyen approval.
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-machine-learning-rules]] — Adyen Machine Learning Risk Rules (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-riverty-chargebacks]] — Riverty chargebacks | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-automate-submitting-referrals-referrals-api-reference]] — Adyen Referrals API Reference (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-pulse-chargebacks]] — Adyen Docs: PULSE chargebacks (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-accel-star-chargebacks]] — Adyen Docs: Accel and STAR chargebacks (webpage, 2026-10-13)
-- [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]] — Adyen dispute timeframes (webpage, 2026-10-13)
+- [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]] — 2026-12-27 · Adyen’s 2026-12-27 dispute timeframes guide gives merchants 21 calendar days from the Klarna RFI date for consumer reason codes and allows responses only at the RFI stage.
 - [[source-adyen-docs-risk-management-chargeback-guidelines-elo-chargebacks]] — Adyen Docs: Elo chargebacks (webpage, 2026-10-13)
-- [[source-adyen-docs-online-payments-auspaynet-compliance-guide]] — Adyen AusPayNet Card-Not-Present Compliance Guide (webpage, 2026-10-13)
+- [[source-adyen-docs-online-payments-auspaynet-compliance-guide]] — 2026-12-27 · Adyen’s 2026-12-27 AusPayNet CNP compliance guide describes quarterly fraud calculations at company account level and requires SCA after two consecutive threshold breaches for all non-exempt CNP transactions within the framework’s scope.
 - [[source-adyen-docs-online-payments-payments-india-compliance-guide-go-live-india]] — India go-live checklist | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-afterpay-chargebacks]] — Adyen Afterpay and Clearpay Chargebacks (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-automate-submitting-referrals]] — Adyen Referrals API: automate submitting referrals (webpage, 2026-10-13)
@@ -150,7 +152,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-post-auth-rules]] — Adyen Post-authorization Risk Rules (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-unionpay-chargebacks]] — Adyen Docs: UnionPay chargebacks (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-american-express-chargebacks]] — Adyen American Express chargebacks (webpage, 2026-10-13)
-- [[source-adyen-docs-online-payments-payments-india-compliance-guide]] — Adyen Docs: Payments India compliance guide (webpage, 2026-10-13)
+- [[source-adyen-docs-online-payments-payments-india-compliance-guide]] — 2026-12-27 · Adyen’s December 27, 2026 Payments India compliance guide covers merchant onboarding and payment data and recurring payment rules for local acquiring in India, excluding cross-border payments.
 - [[source-adyen-docs-risk-management-chargeback-guidelines-jcb-chargebacks]] — Adyen JCB Chargebacks (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-chargeback-guidelines-mexicodomestic-chargebacks]] — Adyen Docs: Mexico domestic chargebacks (webpage, 2026-10-13)
 - [[source-adyen-docs-risk-management-configure-your-risk-profile-risk-field-reference]] — Adyen Data Quality and Risk Field Reference (webpage, 2026-10-13)
@@ -175,32 +177,32 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-get-started]] — Adyen point-of-sale integration overview (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration]] — Adyen Docs: Design your in-person integration (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-terminal-api]] — Adyen Terminal API structure and transport (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] — Choose an integration architecture | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-wi-fi-profiles]] — Adyen Wi-Fi Profiles for Payment Terminals (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — Adyen Docs: Automate store management (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers choosing between local and cloud Terminal API communications for a POS integrated with Adyen payment terminals.
+- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-wi-fi-profiles]] — 2026-12-27 · Adyen’s 2026-12-27 webpage guide covers remote Wi-Fi profile configuration through the Customer Area or Management API for Wi-Fi-capable payment terminals in Terminal API and standalone solutions.
+- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-automate-store-management]] — 2026-12-27 · The 2026-12-27 Adyen POS Management API guide covers merchant store administration, store-specific payment methods and precautions for permanent store closure through the API.
 - [[source-adyen-docs-point-of-sale-pre-authorisation]] — Adyen POS pre-authorization and authorization adjustment (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-local-protect]] — Protect with your own code | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-capturing-payments]] — Capture in-person payments | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-local]] — Adyen Docs: Building a local Terminal API integration (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-card-acquisition]] — Adyen POS card acquisition (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-display-notifications]] — Adyen Docs: Display notifications for POS apps (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-offline-payment]] — Adyen point-of-sale offline payments (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud]] — Building a cloud integration | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] — Adyen Configure POS Terminal Features (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-card-acquisition]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers POS card acquisition before or outside payment and how to finish or stop the interaction.
+- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-display-notifications]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers configuring and acknowledging terminal-generated DisplayRequest webhooks for POS staff messages.
+- [[source-adyen-docs-point-of-sale-offline-payment]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers terminal offline EMV and store and forward, including store and forward on eligible iOS and limited-availability Android Mobile SDK integrations.
+- [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-cloud]] — 2026-12-27 · Adyen’s 2026-12-27 website guide describes cloud Terminal API integration through Cloud device API endpoints and synchronous or asynchronous payment result delivery.
+- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure-configure-features]] — 2026-12-27 · Adyen’s 2026-12-27 POS configuration guide covers Customer Area settings and inheritance for local and cloud Terminal API integrations and standalone terminal use.
 - [[source-adyen-docs-point-of-sale-error-scenarios]] — Handle responses | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]] — In-person payment methods | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] — Adyen Docs: Cellular failover for payment terminals (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 in-person payment methods guide covers market availability and payment and refund restrictions for point-of-sale integrations using Terminal API.
+- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-cellular-failover]] — 2026-12-27 · Adyen’s 2026-12-27 cellular failover guide covers Terminal API cloud and local connectivity failures, standalone backup terminals and standalone fallback on integrated terminals.
 - [[source-adyen-docs-point-of-sale-design-your-integration-choose-your-architecture-local-protect-with-library]] — Adyen local Terminal API protection with libraries (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-recurring-payments]] — Adyen Docs: Tokenize a POS payment for later online charges (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-recurring-payments]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers consented Terminal API point-of-sale tokenization and subsequent online Checkout charges using the saved payment method.
 - [[source-adyen-docs-point-of-sale-add-data]] — Adyen POS payment SaleToAcquirerData (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] — Network configuration | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-cardholder-verification-methods]] — Adyen POS Cardholder Verification Methods (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications]] — Adyen POS event notifications (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-network-configuration]] — 2026-12-27 · Adyen’s 2026-12-27 network configuration guide covers Terminal API payment terminals using local or cloud POS communications.
+- [[source-adyen-docs-point-of-sale-cardholder-verification-methods]] — 2026-12-27 · Adyen's 2026-12-27 POS Terminal API guide explains cardholder verification for credit and debit card payments on payment terminals.
+- [[source-adyen-docs-point-of-sale-design-your-integration-notifications-event-notifications]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers terminal event callbacks and asynchronous cloud Terminal API response delivery to the event notifications endpoint.
 - [[source-adyen-docs-point-of-sale-partial-authorizations]] — Partial authorizations for POS | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-what-we-support-select-your-terminals]] — Select payment terminals | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-get-started-tapi-checklist]] — Adyen Docs: Terminal API integration checklist (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — Adyen in-person account structure and store creation (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-testing-pos-payments]] — Adyen Docs: Test a point-of-sale integration (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-design-your-integration-determine-account-structure]] — 2026-12-27 · The 2026-12-27 Adyen point-of-sale guide covers account structure and Customer Area store creation, editing and permanent closure.
+- [[source-adyen-docs-point-of-sale-testing-pos-payments]] — 2026-12-27 · Adyen’s 2026-12-27 POS integration testing guide covers dummy card payments, gift-card simulation and payment-method-specific QR wallet tests.
 - [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-set-up-beacons]] — Adyen Bluetooth terminal beacons for POS routing (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-get-started-go-live-tapi]] — Terminal API go-live checklist | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-bluetooth-pan]] — Adyen Bluetooth PAN and Tethering for POS Terminals (webpage, 2026-10-13)
@@ -210,7 +212,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-design-your-integration-notifications-display-notifications-tender-state-reference-sheet]] — Adyen Docs: POS tender states reference (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-end-of-3g]] — Adyen terminal 2G/3G coverage sunset (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-what-we-support-supported-languages]] — Locations and languages | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]] — Adyen Add POS Payment Methods (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-add-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers how users request additional payment methods for a merchant account or selected stores in the test or live Customer Area.
 - [[source-adyen-docs-point-of-sale-what-we-support-solutions]] — Adyen Docs: Point-of-sale solutions (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-what-we-support-payment-methods-manage-payment-methods]] — Adyen POS manage payment methods (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-design-your-integration-network-and-connectivity-networking-issues]] — Networking issues | Adyen Docs (webpage, 2026-10-13)
@@ -225,29 +227,29 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 05
 
 - [[source-adyen-docs-point-of-sale-basic-tapi-integration-make-a-payment]] — Adyen Docs: Make an in-person Terminal API payment (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment]] — Adyen Terminal API point-of-sale refund overview (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]] — Adyen Docs: Verify a missing Terminal API transaction response (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-generate-receipts]] — Adyen Terminal API receipt generation (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment]] — 2026-12-27 · Adyen’s 2026-12-27 POS Terminal API guide compares referenced ReversalRequest refunds with unreferenced PaymentRequest refunds and explains method restrictions and the loss warning for unreferenced refunds.
+- [[source-adyen-docs-point-of-sale-basic-tapi-integration-verify-transaction-status]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers TransactionStatusRequest recovery of missing transaction responses for payment terminals, Android and iOS Mobile SDK solutions and the Android Payments app.
+- [[source-adyen-docs-point-of-sale-basic-tapi-integration-generate-receipts]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers shopper and merchant receipts for payment terminals and mobile solutions, with separate guidance for terminal printing.
 - [[source-adyen-docs-point-of-sale-error-scenarios-raw-acquirer-responses]] — Raw responses | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-donate]] — Adyen POS Donations Using Giving (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]] — Adyen Docs: Tipping from the terminal (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-donate]] — 2026-12-27 · The 2026-12-27 Adyen POS Giving guide covers in-store donation campaigns on standalone and Terminal API payment terminals.
+- [[source-adyen-docs-point-of-sale-tipping-tipping-from-terminal]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers shopper entry of a tip or total on an attended payment terminal before the terminal submits the purchase amount plus any tip for authorization.
 - [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-referenced]] — Adyen POS referenced refund (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-pay-at-x]] — Make Pay-at-table payments | Adyen Docs (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-diagnostics-request-diagnosis]] — Make a POS diagnosis request | Adyen Docs (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-pay-at-x]] — 2026-12-27 · Adyen’s 2026-12-27 Pay-at-table Terminal API guide explains how staff start the flow on the terminal, which sends SaleWakeUp to the POS so it can identify the bill and issue split-payment requests.
+- [[source-adyen-docs-point-of-sale-diagnostics-request-diagnosis]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API diagnosis guide covers payment terminal health and host checks and Android or iOS Mobile SDK diagnostics for Tap to Pay or card reader integrations.
 - [[source-adyen-docs-point-of-sale-installments-brazil-installments]] — Adyen Docs: In-person installments in Brazil (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v2]] — Adyen blue-green POS physical test card v2 (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-surcharge-dynamic]] — Adyen Docs: Dynamic POS surcharge (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v3]] — Adyen white-green v3 POS test card (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-error-scenarios-refusal-reasons-pos]] — Terminal API refusal reasons | Adyen Docs (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-error-scenarios-refusal-reasons-pos]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API guide covers point-of-sale decline responses and retry guidance, including unsupported cards on Tap to Pay on iPhone.
 - [[source-adyen-docs-point-of-sale-card-acquisition-identifiers]] — Adyen POS Card and Shopper Identifiers (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-testing-pos-payments-test-card-v1]] — Adyen Docs: White POS test card v1 (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced]] — Adyen POS unreferenced refund (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-basic-tapi-integration-refund-payment-unreferenced]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide covers enabling and issuing unreferenced point-of-sale refunds to a card presented at the terminal.
 - [[source-adyen-docs-point-of-sale-currency-conversion]] — Dynamic Currency Conversion for POS | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-surcharge-configuration]] — Configuration-based POS surcharge | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-basic-tapi-integration-make-a-payment-greece-tax]] — Adyen Docs: Greece in-person tax signature flow (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-surcharge]] — Adyen point-of-sale surcharge overview (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-mail-and-telephone-order-moto]] — Adyen Docs: MOTO payments on POS terminals (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] — Adyen POS cloud WebSocket connection checks (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-mail-and-telephone-order-moto]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers card-not-present MOTO payments keyed by staff on standalone and Terminal API payment terminals.
+- [[source-adyen-docs-point-of-sale-diagnostics-check-cloud-connection]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers WebSocket enablement and live terminal connection checks for Terminal API cloud communications.
 - [[source-adyen-docs-point-of-sale-tipping-tipping-on-receipt]] — Tipping on the receipt | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-basic-tapi-integration-cancel-a-transaction]] — Adyen Cancel an In-Progress POS Transaction (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-quick-chip]] — Adyen Docs: Quick chip (webpage, 2026-10-13)
@@ -271,23 +273,23 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-reconciling-totals-reconcile-a-balance-mismatch]] — Reconcile a balance mismatch | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-mail-and-telephone-order-moto-avs-responses-pos]] — POS MOTO AVS responses | Adyen Docs (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-installments-japan-installments]] — Adyen Docs: In-person installments in Japan (webpage, 2026-10-13)
-- [[source-adyen-docs-point-of-sale-add-data-sale-to-acquirer-data]] — Adyen POS SaleToAcquirerData sample collection (webpage, 2026-10-13)
+- [[source-adyen-docs-point-of-sale-add-data-sale-to-acquirer-data]] — 2026-12-27 · Adyen’s 2026-12-27 Terminal API guide illustrates SaleToAcquirerData in JSON and key-value form for payment requests using payment terminals or a Mobile solution.
 - [[source-adyen-docs-point-of-sale-tipping]] — Adyen Docs: In-person tipping options (webpage, 2026-10-13)
 - [[source-adyen-docs-point-of-sale-installments]] — Adyen POS installments regional overview (webpage, 2026-10-13)
 
 ### Website documentation — Campaign 06
 
-- [[source-adyen-docs-point-of-sale-automating-terminal-management]] — Adyen Docs: Automate the management of your terminals (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-automating-terminal-management]] — 2026-12-27 · Adyen’s 2026-12-27 POS Management API overview covers terminal fleet automation, credential roles and live endpoint rate limits.
 - [[source-adyen-docs-point-of-sale-managing-terminals]] — Manage your terminal fleet | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals]] — Adyen Android payment terminals (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-standalone]] — Adyen standalone terminal solution (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-standalone]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal overview covers direct payment initiation and standalone fallback on POS-integrated terminals.
 - [[source-adyen-docs-point-of-sale-release-updating]] — Update to a new release | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-automating-terminal-management-order-terminals-api]] — Adyen Docs: Order terminals with Management API (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-terminal-actions-api]] — Schedule terminal actions to deploy Android apps and certificates (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-automating-terminal-management-configure-terminals-api]] — Adyen Docs: Configure terminal features with Management API (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]] — Adyen Docs: Standalone terminal setup (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-terminal-actions-api]] — 2026-12-27 · Adyen’s 2026-12-27 Management API guide covers scheduling app and certificate deployment on Android payment terminals and checking the status of actions you planned.
+- [[source-adyen-docs-point-of-sale-automating-terminal-management-configure-terminals-api]] — 2026-12-27 · The 2026-12-27 Adyen Management API guide covers POS terminal settings and standby logos at company, merchant, store and terminal levels.
+- [[source-adyen-docs-point-of-sale-standalone-standalone-build-set-up-standalone]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal setup guide covers Customer Area and Management API configuration for test devices and separate setup at go-live.
 - [[source-adyen-docs-point-of-sale-automating-terminal-management-assign-terminals-api]] — Adyen Docs: Assign terminals with Management API (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-managing-terminals-order-terminals]] — Adyen Docs: Order, return, or replace terminals (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-managing-terminals-order-terminals]] — 2026-12-27 · Adyen’s December 27, 2026 Customer Area guide covers physical terminal orders, returns and Terminal Replacement Service requests for in-person payments.
 - [[source-adyen-docs-point-of-sale-user-manuals-nyc1-with-dock]] — Adyen NYC1 card reader with dock user guide (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-nyc1]] — Adyen NYC1 mobile card reader user guide (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-v400m-with-bt-base]] — V400m with Bluetooth base station | Adyen Docs (webpage, 2026-10-14)
@@ -295,35 +297,35 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-user-manuals-v400m-user-manual]] — V400m user manual | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-v210-user-manual]] — Adyen Docs: V210 user manual (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-s1e-user-manual]] — S1E and S1E Barcode payment terminal user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-s1f4pro-user-manual]] — Adyen Docs: S1F4Pro user manual (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-user-manuals-s1f4pro-user-manual]] — 2026-12-27 · The December 27, 2026 S1F4Pro Android terminal manual covers device setup and connection checks for standalone and POS-integrated use.
 - [[source-adyen-docs-point-of-sale-user-manuals-v240m-user-manual]] — Adyen Docs: V240m Plus user manual (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-e285-user-manual]] — e285p and e285 user manual | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-upload]] — Adyen Android terminal app and certificate upload (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-s1e2l-user-manual]] — Adyen S1E2L payment terminal user manual (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-s1e4pro-user-manual]] — S1E4Pro user manual | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-standalone-standalone-use]] — Adyen Docs: Use a standalone terminal (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-managing-terminals-maintain-performance]] — Maintain performance | Adyen Docs (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-standalone-standalone-use]] — 2026-12-27 · Adyen’s 2026-12-27 standalone terminal guide covers operator and shopper payment steps, including shopper-initiated BLIK and MB WAY, and terminal refund procedures.
+- [[source-adyen-docs-point-of-sale-managing-terminals-maintain-performance]] — 2026-12-27 · The 2026-12-27 Adyen maintenance guide explains when Terminal API and standalone payment terminals apply configuration changes and release updates.
 - [[source-adyen-docs-point-of-sale-managing-terminals-board-terminal]] — Adyen board a payment terminal (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals]] — Adyen get-started terminal manuals catalog (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-user-manuals]] — 2026-12-27 · Adyen’s 2026-12-27 physical payment terminal directory covers model selection and manual lookup, including separate S1F4Pro Android entries with and without a Bluetooth base station.
 - [[source-adyen-docs-point-of-sale-android-terminals-scan-barcode-batch-session]] — Adyen Docs: Batch barcode scanning with Terminal API (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-app-requirements]] — Adyen Android payment-terminal app requirements (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-android-terminals-app-requirements]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers app requirements and testing on Android payment terminals in Terminal API or standalone solutions, including WebView permissions on Verifone terminals.
 - [[source-adyen-docs-point-of-sale-release-updating-manual-deployment]] — Adyen Docs: Manually schedule terminal software updates (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals-scan-barcode-single-session]] — Adyen Docs: Activate one barcode scan with Terminal API (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-managing-terminals-battery-management]] — Adyen Docs: Manage battery power (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-themes]] — Customize your Android payment terminals with themes | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-profiles]] — Adyen Android terminal app deployment using profiles (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-android-terminals-themes]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers Android payment terminal themes through the Customer Area and Management API for Terminal API and standalone integrations.
+- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-profiles]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area guide covers automatic app deployment to Android payment terminals using Android profiles.
 - [[source-adyen-docs-point-of-sale-standalone-standalone-build-standalone-checklist]] — Adyen standalone terminal integration checklist (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-standalone-standalone-build-go-live-standalone]] — Standalone go-live checklist | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-managing-terminals-assign-terminals]] — Adyen Docs: Assign terminals in Customer Area (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-managing-terminals-assign-terminals]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area guide covers initial assignment and reassignment of Terminal API and standalone payment terminals.
 - [[source-adyen-docs-point-of-sale-android-terminals-accessibility-mode-accessibility-from-terminal]] — Turn on accessibility mode from an Adyen Android terminal (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-managing-terminals-security-inspection]] — Adyen Docs: Payment terminal security inspection (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals-accessibility-mode-accessibility-from-pos]] — Adyen Docs: Accessibility mode from the POS app (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-schedule]] — Adyen Docs: Schedule Android app deployment in Customer Area (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps-schedule]] — 2026-12-27 · The 2026-12-27 Adyen guide covers scheduling app and certificate installation or removal through the Customer Area on Android payment terminals.
 - [[source-adyen-docs-point-of-sale-android-terminals-scan-barcode]] — Barcode scanning | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals-scan-barcode-button-scan]] — Adyen Android terminal barcode scan-button activation (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-android-terminals-start-remote-session]] — Adyen Android terminal remote troubleshooting session (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps]] — Deploy apps to your terminals | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-android-terminals-kiosk-mode]] — Adyen Docs: Android terminal kiosk mode (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-android-terminals-deploy-apps]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers app deployment to Android payment terminals and restart behavior on Verifone Android terminals.
+- [[source-adyen-docs-point-of-sale-android-terminals-kiosk-mode]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers Customer Area kiosk-mode configuration for unattended Android payment terminals using Terminal API or standalone solutions.
 - [[source-adyen-docs-point-of-sale-android-terminals-accessibility-mode]] — Adyen Android terminal accessibility mode overview (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-managing-terminals-customize-terminals]] — Adyen Docs: Customize terminal settings (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-standalone-standalone-build]] — Adyen Docs: Build a standalone solution (webpage, 2026-10-14)
@@ -332,47 +334,47 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-point-of-sale-mobile-android]] — Adyen Android Mobile solutions (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-mobile-ios]] — Adyen iOS Mobile solutions overview (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-alternative-payment-methods]] — Adyen Docs: Alternative payment methods at point of sale (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-alternative-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 point-of-sale overview introduces in-person alternative payment methods and routes readers to implementation guides.
 - [[source-adyen-docs-point-of-sale-classic-library-deprecation]] — Deprecation of classic libraries | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — Adyen iOS Mobile SDK card-reader solution (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] — Adyen Card reader solution for Android (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] — Adyen Tap to Pay on Android Mobile SDK build (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]] — Adyen Tap to Pay on iPhone with iOS Mobile SDK (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] — Adyen Android Payments app build guide (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-menu-access]] — Menus and passcodes | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-manage]] — Manage your Android Mobile solution | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-manage]] — Manage an Adyen iOS Mobile solution (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-mobile-ios-build-card-reader]] — 2026-12-27 · The 2026-12-27 Adyen POS Mobile SDK guide covers building an iOS Terminal API app for NYC1 card readers connected by Bluetooth or USB through a dock.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-card-reader]] — 2026-12-27 · The 2026-12-27 Adyen Mobile SDK for Android build guide covers integrating an NYC1 card reader with a merchant’s Terminal API POS app.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-tap-to-pay]] — 2026-12-27 · The 2026-12-27 Tap to Pay on Android build guide covers integrating the Mobile SDK with a Terminal API POS app for contactless payments through the mobile device’s own NFC reader.
+- [[source-adyen-docs-point-of-sale-mobile-ios-build-tap-to-pay]] — 2026-12-27 · The 2026-12-27 build guide explains how a merchant’s iOS POS app integrates the Adyen iOS Mobile SDK and Terminal API for Tap to Pay on iPhone.
+- [[source-adyen-docs-point-of-sale-mobile-android-build-payments-app]] — 2026-12-27 · The 2026-12-27 Android Payments app build guide covers Tap to Pay through Android App Links from an installed or browser-based Terminal API POS app without integrating the POS Mobile SDK.
+- [[source-adyen-docs-point-of-sale-menu-access]] — 2026-12-27 · Adyen’s 2026-12-27 Menus and passcodes guide covers terminal access controls for Android and Verifone Engage non-Android devices in Terminal API and standalone integrations.
+- [[source-adyen-docs-point-of-sale-mobile-android-manage]] — 2026-12-27 · The 2026-12-27 Android Mobile management guide covers go-live and maintenance for merchant-built Tap to Pay and Card reader integrations and separate Android Payments app maintenance.
+- [[source-adyen-docs-point-of-sale-mobile-ios-manage]] — 2026-12-27 · The 2026-12-27 Adyen iOS Mobile management guide covers deployment and maintenance for Tap to Pay on iPhone and Card reader on iOS.
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-payment]] — Adyen Docs: Make a gift card payment at point of sale (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-brazil-vouchers]] — Meal voucher payments in Brazil | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-deactivate]] — Adyen POS gift card cashback and deactivation (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]] — Adyen AMS1 payment terminal user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-troubleshooting]] — Adyen Android Mobile solution error handling (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-user-manuals-ams1-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen AMS1 payment terminal manual covers physical setup, on-device menus and operating modes.
+- [[source-adyen-docs-point-of-sale-mobile-android-troubleshooting]] — 2026-12-27 · The 2026-12-27 Android Mobile troubleshooting guide covers Android Mobile SDK device and payment security errors and Android Payments app UI and App Link failures.
 - [[source-adyen-docs-point-of-sale-mobile-android-understand]] — Adyen Android Mobile solution choices and flows (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]] — V400c Plus user manual | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]] — P630 user manual | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-e280-user-manual]] — Adyen e280 payment terminal user manual (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-user-manuals-v400c-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen V400c Plus terminal manual covers discontinuation, setup and operation and recommends the S1F4Pro with Bluetooth base station as a replacement.
+- [[source-adyen-docs-point-of-sale-user-manuals-p630-user-manual]] — 2026-12-27 · The December 27, 2026 P630 payment terminal manual covers physical setup, keypad access to on-device menus and default kiosk mode.
+- [[source-adyen-docs-point-of-sale-user-manuals-e280-user-manual]] — 2026-12-27 · The December 27, 2026 Adyen e280 physical payment terminal manual covers Wi-Fi setup, store boarding, connection tests and version-specific menu access.
 - [[source-adyen-docs-point-of-sale-user-manuals-ux300-user-manual]] — Adyen UX300 unattended terminal user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-alternative-payment-methods-qr-code-wallets]] — Adyen Docs: QR code wallet payments at point of sale (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-alternative-payment-methods-qr-code-wallets]] — 2026-12-27 · Adyen’s 2026-12-27 POS QR code wallet guide covers terminal-displayed and shopper-presented codes, including method-specific payment testing.
 - [[source-adyen-docs-point-of-sale-user-manuals-ux410-user-manual]] — UX410 user manual | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]] — Adyen M450 payment terminal user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-user-manuals-sfo1-user-manual]] — Adyen SFO1 payment terminal user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — Adyen iOS Mobile POS error handling (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-user-manuals-m450-user-manual]] — 2026-12-27 · The 2026-12-27 Adyen M450 payment terminal manual covers physical setup, on-device menus and passcodes, and connection diagnostics.
+- [[source-adyen-docs-point-of-sale-user-manuals-sfo1-user-manual]] — 2026-12-27 · The December 27, 2026 SFO1 payment terminal manual covers physical setup, network-specific power procedures and terminal boarding, while the separate Android terminal catalog covers Android version and model availability.
+- [[source-adyen-docs-point-of-sale-mobile-ios-troubleshooting]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile SDK troubleshooting guide covers device security and Swift errors for Tap to Pay on iPhone and NYC1 card readers.
 - [[source-adyen-docs-point-of-sale-user-manuals-s1u2-user-manual]] — Adyen S1U2 unattended terminal user manual (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-p400-plus-user-manual]] — Adyen P400 Plus payment terminal user manual (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-user-manuals-m400-user-manual]] — Adyen Docs: M400 user manual (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-ipp-mobile]] — What we support in our Mobile solutions | Adyen Docs (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-ipp-mobile]] — 2026-12-27 · Adyen’s 2026-12-27 Mobile POS guide compares Tap to Pay and card readers on Android and iOS, including the Android Payments app option.
 - [[source-adyen-docs-point-of-sale-mobile-ios-understand]] — Adyen iOS Mobile solutions concepts and reader operations (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api]] — Adyen Docs: Gift cards and other stored value cards at point of sale (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-refund-gift-cards]] — Adyen POS gift-card refunds (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-pos-troubleshooting-connection-tests]] — Adyen payment-terminal connection tests (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — Get-started and go-live checklists for Android | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] — iOS Mobile get-started and go-live checklists | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] — Adyen iOS Mobile system requirements (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-pos-troubleshooting-connection-tests]] — 2026-12-27 · Adyen’s 2026-12-27 guide explains on-device connection diagnostics for non-legacy standalone and POS-integrated Terminal API payment terminals.
+- [[source-adyen-docs-point-of-sale-mobile-android-checklists]] — 2026-12-27 · Adyen’s 2026-12-27 Android Mobile checklists cover testing and launching SDK-based Tap to Pay and NYC1 reader integrations or Tap to Pay through the Adyen Payments app.
+- [[source-adyen-docs-point-of-sale-mobile-ios-checklists]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile checklist covers testing and launching Tap to Pay on iPhone or NYC1 card reader integrations, including optional NYC1 docks.
+- [[source-adyen-docs-point-of-sale-mobile-ios-requirements]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile system requirements guide covers Tap to Pay on iPhone and Card reader on iOS, including countertop docking.
 - [[source-adyen-docs-point-of-sale-mobile-android-security]] — Adyen Android Mobile POS security guidance (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-alternative-payment-methods-otc-digit-based-payments]] — One-time numeric code payments | Adyen Docs (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-alternative-payment-methods-otc-digit-based-payments]] — 2026-12-27 · Adyen’s 2026-12-27 Digit-based payments guide covers in-person BLIK code payments in Poland and MB WAY phone-number payments in Portugal, with shopper-only initiation on standalone terminals.
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-activate]] — Adyen Docs: Activate a gift card at point of sale (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-load-a-balance]] — Adyen POS load funds to a gift card (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-mobile-ios-security]] — Adyen iOS Mobile POS security guidance (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-mobile-ios-security]] — 2026-12-27 · Adyen’s 2026-12-27 iOS Mobile POS security guide covers Tap to Pay on iPhone compliance and Mobile SDK safeguards for Tap to Pay and card-reader payments.
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-void]] — Undo a gift-card load transaction | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-query-the-balance]] — Adyen Terminal API gift-card balance inquiry (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-mobile-android-requirements]] — Adyen Docs: Android Mobile system requirements (webpage, 2026-10-14)
@@ -391,12 +393,12 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-unified-commerce-referenced-refunds]] — Adyen Unified Commerce referenced refunds (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-loyalty-wallet-passes]] — Adyen POS Apple Wallet loyalty passes (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-recognition-tax-free-shopping]] — Adyen tax-free shopping with secure card capture (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-shopper-engagement-third-party-interactions]] — Adyen POS third-party terminal interactions (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-shopper-engagement-third-party-interactions]] — 2026-12-27 · Adyen’s December 27, 2026 Terminal API guide covers merchant-authorized third-party non-payment Input and Display interactions on supported WebSocket-enabled payment terminals.
 - [[source-adyen-docs-point-of-sale-loyalty-payment-data]] — Card and shopper identifiers for loyalty use cases | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-unified-commerce-loyalty-program-payment-linked-loyalty]] — Payment-linked loyalty program | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-print-data]] — Adyen Terminal API print data outside payments (webpage, 2026-10-14)
 - [[source-adyen-docs-unified-commerce-mail-order-telephone-order-api-request]] — Adyen Docs: MOTO payments through Checkout API and Web Drop-in (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-shopper-engagement-display-data-display-receipt]] — Show a virtual receipt on the terminal | Adyen Docs (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-shopper-engagement-display-data-display-receipt]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API guide covers pre-payment virtual receipts with or without a QR code on supported terminal displays using DisplayRequest.
 - [[source-adyen-docs-unified-commerce-loyalty-program-create-profiles]] — Creating customer profiles | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-payment-facilitators]] — Adyen POS payment-facilitator sub-merchant data (webpage, 2026-10-14)
 - [[source-adyen-docs-unified-commerce-digital-receipts]] — Adyen Unified Commerce digital receipts for in-person payments (webpage, 2026-10-14)
@@ -405,13 +407,13 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-menu]] — Adyen POS single-answer menu input (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-multi-menu]] — Adyen Terminal API multiple-answer menu input (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-recognition-identification]] — Adyen card-based identification with Terminal API acquisition (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-amount]] — Ask for amount input | Adyen Docs (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-amount]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API GetAmount guide identifies InputResult.Input.TextInput as the entered amount for merchant validation and says it is empty when the user selects Cancel.
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-rating-rating-single-press]] — Adyen one-key POS rating input (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-custom-cards]] — Adyen POS custom-card acquisition (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-create-session]] — Create a flow | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-rating]] — Ask for a rating | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-confirmation]] — Ask for confirmation | Adyen Docs (webpage, 2026-10-14)
-- [[source-adyen-docs-point-of-sale-aid-selection-rules]] — Adyen Docs: POS card application selection rules (webpage, 2026-10-14)
+- [[source-adyen-docs-point-of-sale-aid-selection-rules]] — 2026-12-27 · Adyen’s 2026-12-27 POS guide covers automatic card application selection and shopper brand choice on Terminal API payment terminals and standalone terminals.
 - [[source-adyen-docs-point-of-sale-shopper-engagement-display-data-display-qr-code]] — Show a QR code on the terminal | Adyen Docs (webpage, 2026-10-14)
 - [[source-adyen-docs-unified-commerce-collect-data]] — Adyen Unified Commerce customer identifier collection (webpage, 2026-10-14)
 - [[source-adyen-docs-point-of-sale-shopper-engagement-shopper-input-phone-number]] — Adyen POS phone-number input (webpage, 2026-10-14)
@@ -438,7 +440,7 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-unified-commerce-pay-by-link]] — Adyen Pay by Link overview (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations]] — Classic integrations for Ecommerce | Adyen Docs (webpage, 2026-10-15)
-- [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration]] — Adyen Classic API integration (webpage, 2026-10-15)
+- [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration]] — 2026-12-27 · The 2026-12-27 Adyen Classic Payment API guide covers existing website and mobile raw-card /authorise integrations and optional enhanced scheme data for eligible businesses processing US domestic transactions.
 - [[source-adyen-docs-online-payments-classic-integrations-modify-payments]] — Modify payments | Adyen Classic integrations (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-native-3ds2-authentication-only-integration]] — Adyen Classic API authentication-only 3D Secure 2 integration (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-native-3ds2-browser-based-integration]] — Adyen Classic API browser-based native 3D Secure 2 integration (webpage, 2026-10-15)
@@ -454,7 +456,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-unified-commerce-retail-use-cases-click-and-collect-c-and-c-try-then-buy]] — Adyen click and collect: reserve online, try in store (webpage, 2026-10-15)
 - [[source-adyen-docs-unified-commerce-retail-use-cases-click-and-collect-c-and-c-assistant-pickup]] — Adyen click and collect: assistant pickup (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations-modify-payments-refund]] — Classic API refund | Adyen Docs (webpage, 2026-10-15)
-- [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-customer-area]] — Adyen payment links through Customer Area (webpage, 2026-10-15)
+- [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-customer-area]] — 2026-12-27 · The 2026-12-27 Adyen Pay by Link guide covers creating payment links in Customer Area, sharing them with shoppers and checking payment results.
 - [[source-adyen-docs-online-payments-classic-integrations-modify-payments-capture]] — Adyen Classic API capture (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-classic-pix]] — Adyen Pix for existing Classic API integrations (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-tokenization-store-payment-details]] — Adyen Classic API store payment details (webpage, 2026-10-15)
@@ -502,11 +504,11 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-development-resources-migrating-payment-data-import-data-into-referral-lists]] — Adyen bulk import into referral lists (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-testing-result-codes]] — Testing result codes and refusal reasons | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-e2ee-p2pe-comparison]] — Adyen E2EE and P2PE comparison for payment terminals (webpage, 2026-10-15)
-- [[source-adyen-docs-development-resources-security-integration-security-allowlisting]] — Adyen network allowlisting guidance (webpage, 2026-10-15)
+- [[source-adyen-docs-development-resources-security-integration-security-allowlisting]] — 2026-12-27 · Adyen’s network allowlisting guide covers merchant connections to Adyen endpoints and inbound connections from Adyen, including webhooks.
 - [[source-adyen-docs-development-resources-test-cards-and-credentials-create-test-cards]] — Adyen Create Test Cards (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-documentation-tools]] — Adyen Documentation and Knowledge Tools (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-webhooks-webhook-types-account-settings-webhooks]] — Account settings webhooks | Adyen Docs (webpage, 2026-10-15)
-- [[source-adyen-docs-online-payments-instant-card-funding]] — Adyen instant card funding (webpage, 2026-10-15)
+- [[source-adyen-docs-online-payments-instant-card-funding]] — 2026-12-27 · Adyen’s December 27, 2026 instant card funding guide covers Checkout /payments and /sessions for Visa and Mastercard top-ups and person-to-person funding.
 - [[source-adyen-docs-online-payments-out-of-app-payments-on-ios]] — Out-of-app payments on iOS | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-submit-modifications]] — Adyen Customer Area batch modifications (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-security-sensitive-data-tls]] — Adyen TLS version, cipher, and certificate guidance (webpage, 2026-10-15)
@@ -517,7 +519,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-online-payments-upgrade-your-integration-migrate-to-checkout-api-upgrade-api-library]] — Adyen Docs: Upgrade your Java API library for Checkout API v72 (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-testing-risk-features]] — Adyen testing risk features (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-security-integration-security]] — Protecting your Adyen integration (webpage, 2026-10-15)
-- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]] — Adyen transaction batch files through SFTP (webpage, 2026-10-15)
+- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files]] — 2026-12-27 · Adyen’s 2026-12-27 SFTP transaction batch guide covers secure file submission and revised test and live host allowlisting.
 - [[source-adyen-docs-development-resources-mcp-server]] — Adyen API-interacting MCP server (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-pci-dss-compliance-guide-saq-a-eligibility]] — Adyen SAQ A Eligibility (webpage, 2026-10-15)
 - [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-ios-5-0-0]] — Adyen iOS v5.0.0 Upgrade Guide (webpage, 2026-10-15)
@@ -526,8 +528,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-development-resources-security-iam]] — Adyen identity and access management guidance (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-pci-dss-compliance-guide-pci-with-qsa]] — Adyen guide to engaging a PCI Qualified Security Assessor (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-migrating-payment-data]] — Import data from another payment provider | Adyen Docs (webpage, 2026-10-15)
-- [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-checkout-api-v72]] — Adyen Checkout API v72 request-value upgrade checks (webpage, 2026-10-15)
-- [[source-adyen-docs-development-resources-testing-result-codes-cvc-cvv-cid-result-codes]] — Adyen test CVC/CVV/CID result-code triggers (webpage, 2026-10-15)
+- [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-checkout-api-v72]] — 2026-12-27 · The December 27, 2026 Adyen Checkout API v72 upgrade guide covers request validation and enhanced scheme data migration for Sessions and Advanced online payments.
+- [[source-adyen-docs-development-resources-testing-result-codes-cvc-cvv-cid-result-codes]] — 2026-12-27 · Adyen Checkout guide to testing card CVC/CVV/CID results in the server-side Sessions and Advanced flows.
 - [[source-adyen-docs-development-resources-data-protection-api]] — Adyen Data Protection API (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-pci-dss-compliance-guide-vulnerability-scanning-regulation]] — Adyen ecommerce vulnerability scanning (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-logs-resources-webhook-event-logs]] — Webhook event logs | Adyen Docs (webpage, 2026-10-15)
@@ -543,11 +545,11 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 11
 
 - [[source-adyen-docs-account-account-structure]] — Adyen account structure (webpage, 2026-10-15)
-- [[source-adyen-docs-account-users]] — Manage Customer Area users | Adyen Docs (webpage, 2026-10-15)
+- [[source-adyen-docs-account-users]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area user-management guide covers permission grants and self-service or administrator-assisted password recovery.
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file]] — Batch request file | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-result-file]] — Adyen SFTP batch result file common records (webpage, 2026-10-15)
-- [[source-adyen-docs-account-user-roles]] — Adyen Customer Area User Roles (webpage, 2026-10-15)
-- [[source-adyen-docs-account-single-sign-on-migrate-users-to-sso]] — Adyen Customer Area User Migration to SSO (webpage, 2026-10-15)
+- [[source-adyen-docs-account-user-roles]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area user-role catalog covers human permissions and role-group assignment, including who can manage API credentials.
+- [[source-adyen-docs-account-single-sign-on-migrate-users-to-sso]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers migrating existing Customer Area users to SSO across linked and unlinked company accounts.
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-refundwithdata-request-file-refundwithdata-request]] — RefundWithData request | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-payout-request-file-payout-request]] — Adyen SFTP batch payout request sub-lines (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-storetoken-request-file-storetoken-request-for-payout]] — Adyen batch StoreToken request for payout (webpage, 2026-10-15)
@@ -556,16 +558,16 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-for-a-card-payment]] — Adyen SFTP batch authorisation for a card payment (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-with-airline-data]] — Authorisation with airline data | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-for-a-recurring-payment]] — Adyen SFTP recurring authorisation request sub-lines (webpage, 2026-10-15)
-- [[source-adyen-docs-account-manage-account-structure]] — Adyen manage account structure (webpage, 2026-10-15)
+- [[source-adyen-docs-account-manage-account-structure]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area guide covers merchant account lifecycle and access management for online payments integrations.
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-for-an-iban-payment]] — Adyen SFTP batch authorisation for an IBAN payment (webpage, 2026-10-15)
 - [[source-adyen-docs-account-email-log-in]] — Email login | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-capture-request-capture-with-airline-data]] — Adyen SFTP capture request with airline data (webpage, 2026-10-15)
-- [[source-adyen-docs-account-manage-account-structure-create-an-organization]] — Adyen Create an Organization (webpage, 2026-10-15)
+- [[source-adyen-docs-account-manage-account-structure-create-an-organization]] — 2026-12-27 · Adyen’s Create an organization guide covers shared Customer Area login for legally related company accounts and the scope of organization SSO.
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-for-ach-direct-debit]] — Adyen ACH Direct Debit batch authorisation sub-lines (webpage, 2026-10-15)
 - [[source-adyen-docs-account-define-account-structure]] — Adyen: Defining your account structure (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-accountupdater-request-file]] — AccountUpdater request file | Adyen Docs (webpage, 2026-10-15)
 - [[source-adyen-docs-account-multifactor-authentication]] — Adyen Customer Area Multifactor Authentication (webpage, 2026-10-15)
-- [[source-adyen-docs-account-invoice-settings]] — Configure your invoice settings | Adyen Docs (webpage, 2026-10-15)
+- [[source-adyen-docs-account-invoice-settings]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area guide covers invoice settings for one merchant account and batch editing from a company account.
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-file-naming-and-structure]] — Adyen batch file naming and structure (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-result-file-modification-result-file]] — Adyen SFTP modification result file (webpage, 2026-10-15)
 - [[source-adyen-docs-account-define-account-structure-example]] — Adyen example account structures (webpage, 2026-10-15)
@@ -576,7 +578,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-result-file-payout-result-file]] — Adyen SFTP payout result file (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file-authorisationreferral-request]] — Adyen SFTP AuthorisationReferral request (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-result-file-modification-result-file-validationerror]] — Batch result file with validation errors | Adyen Docs (webpage, 2026-10-15)
-- [[source-adyen-docs-account-single-sign-on-log-in-with-sso]] — Adyen Customer Area SSO login and email verification (webpage, 2026-10-15)
+- [[source-adyen-docs-account-single-sign-on-log-in-with-sso]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area single sign-on guide covers user email verification, IdP login and troubleshooting across test and live environments.
 - [[source-adyen-docs-account-notification-center]] — Adyen Notification center (webpage, 2026-10-15)
 - [[source-adyen-docs-account-define-account-structure-framework-onboarding]] — Adyen framework entity onboarding (webpage, 2026-10-15)
 - [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-modification-request-file]] — Modification request file | Adyen Docs (webpage, 2026-10-15)
@@ -596,44 +598,44 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 12
 
 - [[source-adyen-docs-account]] — Adyen Account overview (webpage, 2026-10-16)
-- [[source-adyen-docs-account-payments-lifecycle]] — Adyen payments lifecycle statuses (webpage, 2026-10-16)
+- [[source-adyen-docs-account-payments-lifecycle]] — 2026-12-27 · Adyen’s 2026-12-27 Customer Area payments lifecycle guide explains payment statuses and Sales day payout reconciliation exceptions.
 - [[source-adyen-docs-reporting]] — Reporting | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-reports-and-the-payments-lifecycle]] — Adyen reports and the payments lifecycle (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report]] — Adyen Settlement details report (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report]] — 2026-12-27 · Adyen’s 2026-12-27 Settlement details report guide covers merchant-account transaction reconciliation and optional Sales day payout adjustment webhooks.
 - [[source-adyen-docs-reporting-invoice-reconciliation-payment-accounting-report]] — Adyen Payment accounting report (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-closing-your-fiscal-period-monthly-and-daily-finance-report]] — Adyen Monthly and Daily finance reports (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-received-payment-details-report]] — Adyen Received payment details report (webpage, 2026-10-16)
-- [[source-adyen-docs-account-transaction-description]] — Transaction description | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-received-payment-details-report]] — 2026-12-27 · Adyen’s 2026-12-27 Received payment details report guide covers transaction details for authorised and refused payments and Customer Area column configuration.
+- [[source-adyen-docs-account-transaction-description]] — 2026-12-27 · Adyen’s December 27, 2026 transaction description guide covers live merchant account and store settings, payment method overrides and per-payment shopper statements.
 - [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-advancements-detail-report]] — Adyen Advancements Detail Report (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-closing-your-fiscal-period-account-receivable-position-dashboard]] — Adyen accounts receivable balance positions (webpage, 2026-10-16)
-- [[source-adyen-docs-account-view-your-balances]] — Adyen view your balances (webpage, 2026-10-16)
-- [[source-adyen-docs-account-supported-currencies]] — Supported payout currencies | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-closing-your-fiscal-period-account-receivable-position-dashboard]] — 2026-12-27 · The December 27, 2026 Adyen Accounts receivable dashboard guide covers Company and Merchant open positions and Customer Area transaction CSV downloads, including Adyen for Platforms revenue splits.
+- [[source-adyen-docs-account-view-your-balances]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers company and merchant account balance views in Customer Area and the Balance Control API.
+- [[source-adyen-docs-account-supported-currencies]] — 2026-12-27 · Adyen’s 2026-12-27 supported payout currencies guide maps settlement currencies and local or SWIFT payout options by acquiring connection.
 - [[source-adyen-docs-reporting-3d-secure-3ds-authentication-report]] — Adyen 3DS Authentication report (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-merchant-statements-ccc]] — Adyen Canada Code of Conduct merchant statements (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-disputed-transactions]] — Adyen Disputed transactions report (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-disputed-transactions]] — 2026-12-27 · The 2026-12-27 Adyen guide covers generating the daily Dispute transaction details report and its Monthly variant in the Customer Area.
 - [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-external-settlement-detail-report]] — Adyen External settlement detail report (webpage, 2026-10-16)
 - [[source-adyen-docs-account-balances-reserve]] — Adyen reserve balance (webpage, 2026-10-16)
-- [[source-adyen-docs-account-sales-day-payout-upgrade-to-sdp]] — Upgrade to Sales day payout | Adyen Docs (webpage, 2026-10-16)
-- [[source-adyen-docs-account-balances-deposit]] — Adyen merchant-account deposit (webpage, 2026-10-16)
-- [[source-adyen-docs-account-manage-payments]] — Adyen manage payments in Customer Area (webpage, 2026-10-16)
+- [[source-adyen-docs-account-sales-day-payout-upgrade-to-sdp]] — 2026-12-27 · Adyen’s 2026-12-27 guide explains how upgrading from Pass-through payout to Sales day payout changes merchant payable-batch reconciliation.
+- [[source-adyen-docs-account-balances-deposit]] — 2026-12-27 · Adyen’s 2026-12-27 merchant-account deposit guide explains how merchants view deposit details and how Adyen calculates the requirement and individually reviews possible substitutes.
+- [[source-adyen-docs-account-manage-payments]] — 2026-12-27 · Adyen’s Customer Area payment management guide covers role-based lookup, live refund tracing and eligibility for payment actions.
 - [[source-adyen-docs-reporting-donation-campaigns]] — Donation campaigns | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-account-manage-your-balances]] — Adyen merchant-account balance management (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-automatically-get-reports]] — Adyen automatic report generation and download (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-automatically-get-reports]] — 2026-12-27 · Adyen’s 2026-12-27 guide covers scheduling Customer Area reports and using REPORT_AVAILABLE to trigger authenticated HTTP GET downloads by the merchant’s integration.
 - [[source-adyen-docs-reporting-3d-secure-authentication-report]] — Adyen 3D Secure Authentication report (webpage, 2026-10-16)
-- [[source-adyen-docs-account-sales-day-payout]] — Adyen Sales day payout (webpage, 2026-10-16)
+- [[source-adyen-docs-account-sales-day-payout]] — 2026-12-27 · Adyen’s Sales day payout guide covers merchant settlement timing, payable batch adjustments and payout troubleshooting.
 - [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level]] — Adyen transaction-level settlement reconciliation (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level-aggregate-settlement-details-report]] — Aggregate settlement details report | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level-aggregate-settlement-details-report]] — 2026-12-27 · The 2026-12-27 Adyen Aggregate settlement details report guide covers batch-level settlement reconciliation for company and merchant accounts.
 - [[source-adyen-docs-reporting-balance-transfers-company-payout-report]] — Adyen Company Payout report (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-balance-transfers]] — Adyen balance transfers in settlement batches (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-dynamic-sales-day]] — Adyen Dynamic sales day closing time (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-settlement-reconciliation-transaction-level-reconcile-installment-payments]] — Adyen installments and advancements in Brazil (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-account-updater-results]] — Adyen Account Updater results report (webpage, 2026-10-16)
-- [[source-adyen-docs-account-getting-paid]] — Adyen Getting paid (webpage, 2026-10-16)
+- [[source-adyen-docs-account-getting-paid]] — 2026-12-27 · Adyen’s Getting paid guide covers sales day and pass-through settlement for live merchant accounts and how to investigate a missing payout.
 - [[source-adyen-docs-reporting-sales-and-payouts-dashboard]] — Sales to payouts dashboard | Adyen Docs (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level]] — Adyen batch-level settlement reconciliation (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-settlement-reconciliation-batch-level]] — 2026-12-27 · Adyen’s 2026-12-27 batch-level settlement reconciliation guide explains how merchants use the Aggregate Settlement Details Report to compare payout batches with bank statements and investigate differences from acquirer reports.
 - [[source-adyen-docs-account-manage-payout-account-details]] — Adyen Manage payout bank account details (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-invoice-reconciliation]] — Adyen invoice reconciliation guide (webpage, 2026-10-16)
-- [[source-adyen-docs-reporting-time-zone-setting]] — Adyen report time-zone setting (webpage, 2026-10-16)
+- [[source-adyen-docs-reporting-invoice-reconciliation]] — 2026-12-27 · Adyen’s 2026-12-27 guide explains how to reconcile a monthly Payment Processing invoice using the company-level or individual merchant account Interactive Payment Accounting Report.
+- [[source-adyen-docs-reporting-time-zone-setting]] — 2026-12-27 · The 2026-12-27 Adyen reporting guide distinguishes test Customer Area time zone changes from live Support requests and explains report coverage and generation timing.
 - [[source-adyen-docs-reporting-invoice-reconciliation-payment-processing-invoice]] — Adyen payment processing invoice (webpage, 2026-10-16)
 - [[source-adyen-docs-account-balances]] — Adyen account balance types (webpage, 2026-10-16)
 - [[source-adyen-docs-reporting-modifications-not-processed]] — Modifications not processed | Adyen Docs (webpage, 2026-10-16)
@@ -650,20 +652,20 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-plugins-adobe-commerce]] — Adyen Adobe Commerce plugin overview (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud]] — Adyen Salesforce Commerce Cloud B2C Commerce integrations (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-netsuite]] — NetSuite | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-netsuite]] — 2026-12-27 · The 2026-12-27 Adyen NetSuite landing guide directs readers to separate GitHub wikis for the payments SuiteApp and Reconciliation Bundle.
 - [[source-adyen-docs-plugins-shopify]] — Adyen payments apps for Shopify (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-install-and-set-up-the-package]] — Adyen Salesforce Composable Storefront package setup (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-install-and-set-up-the-package]] — 2026-12-27 · The 2026-12-27 Adyen guide covers installing, deploying and testing the Salesforce Commerce Cloud Composable Storefront PWA package and its companion cartridge.
 - [[source-adyen-docs-plugins-adobe-commerce-headless-integration-express-checkout]] — Adyen Adobe Commerce headless Express checkout (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-adobe-commerce-headless-integration]] — Adyen Adobe Commerce headless integration (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-set-up-payment-methods]] — Adyen Salesforce Composable Storefront payment-method setup (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-set-up-payment-methods]] — 2026-12-27 · Adyen’s 2026-12-27 Salesforce Composable Storefront guide covers payment-method activation and version-specific express checkout setup in the Retail React App.
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-set-up-the-cartridge]] — Set up the SFRA cartridge | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-netsuite-set-up-netsuite-customer-center]] — Set up Adyen NetSuite Customer Center (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-set-up-payment-methods]] — Adyen SFRA payment-method setup (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-go-live-checklist]] — Adyen SFRA go-live checklist (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-salesforce-commerce-cloud-supported-payment-methods]] — Adyen Salesforce Commerce Cloud supported payment methods (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]] — Adyen Adobe Commerce payment-method setup (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-salesforce-commerce-cloud-supported-payment-methods]] — 2026-12-27 · Adyen’s Salesforce Commerce Cloud guide compares payment method versions for SFRA and Composable Storefront. In Customer Area, merchants can request payment methods for their whole merchant account or, if the account has stores, for one or more selected stores.
+- [[source-adyen-docs-plugins-adobe-commerce-set-up-the-payment-methods-in-adobe-commerce]] — 2026-12-27 · The 2026-12-27 Adyen Adobe Commerce plugin guide covers checkout payment-method configuration and admin orders using Pay by Link or MOTO.
 - [[source-adyen-docs-plugins-netsuite-reconciliation-bundle]] — Adyen NetSuite reconciliation bundle (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]] — Supported payment methods for Adobe Commerce | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-adobe-commerce-supported-payment-methods]] — 2026-12-27 · The 2026-12-27 Adobe Commerce guide covers Standard and Headless support by market and explains how merchants can request payment methods for their whole merchant account or, if it has stores, for selected stores.
 - [[source-adyen-docs-plugins-netsuite-set-up-pay-by-link]] — Adyen NetSuite Pay by Link setup (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-adobe-commerce-set-up-the-plugin-in-adobe-commerce]] — Adyen Adobe Commerce plugin installation and configuration (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-adobe-commerce-troubleshooting]] — Adobe Commerce troubleshooting (webpage, 2026-10-16)
@@ -673,7 +675,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-plugins-adobe-commerce-set-up-adyen-customer-area]] — Set up Adyen Customer Area for Adobe Commerce | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-netsuite-supported-payment-methods]] — Adyen NetSuite bundle supported payment methods (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-go-live-checklist]] — Adyen Composable Storefront go-live checklist (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-customization-guide]] — Adyen SFRA customization guide (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-customization-guide]] — 2026-12-27 · Adyen’s 2026-12-27 Salesforce Commerce Cloud SFRA cartridge guide covers checkout customization, including BNPL disclaimers for supported methods in EU and UK markets from v26.5.0.
 - [[source-adyen-docs-plugins-adobe-commerce-manage-orders]] — Adyen Adobe Commerce order management (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-netsuite-set-up-tokenization]] — Set up tokenization in NetSuite (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-adobe-commerce-customize]] — Customize the Adobe Commerce plugin | Adyen Docs (webpage, 2026-10-16)
@@ -683,9 +685,9 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-plugins-netsuite-reconciliation-bundle-troubleshooting]] — Adyen NetSuite reconciliation bundle troubleshooting (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-oracle-xstore]] — Adyen Oracle Xstore integration (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-commerce-cloud-sfra-upgrade]] — Upgrade the Salesforce Commerce Cloud SFRA cartridge (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-oracle-opera]] — Oracle Opera | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-oracle-opera]] — 2026-12-27 · The 2026-12-27 Oracle Opera guide covers Adyen’s OPI 6.2 hospitality terminal integration and version-specific Checkout API routes for ecommerce OPI tokens.
 - [[source-adyen-docs-plugins-adobe-commerce-set-up-tokenization]] — Adyen Adobe Commerce tokenization setup (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-customization-guide]] — Adyen Composable Storefront customization guide (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-salesforce-commerce-cloud-composable-storefront-customization-guide]] — 2026-12-27 · The 2026-12-27 Adyen Salesforce Commerce Cloud Composable Storefront PWA package guide covers version-specific checkout configuration and server-side extensions.
 - [[source-adyen-docs-plugins-adobe-commerce-set-up-the-plugin-in-adobe-commerce-multiple-merchant-accounts]] — Manage multiple merchant accounts in Adobe Commerce (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-netsuite-set-up-adyen-customer-area]] — Set up Adyen Customer Area for NetSuite | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-shopify-supported-payment-methods]] — Adyen Shopify supported payment methods (webpage, 2026-10-16)
@@ -705,7 +707,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-plugins-salesforce-order-management-system]] — Adyen Salesforce Order Management System package (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-cegid-retail-y2]] — Cegid Retail Y2 | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-partners]] — Adyen partners documentation overview (webpage, 2026-10-16)
-- [[source-adyen-docs-plugins-cegid-retail-y2-set-up-the-plugin]] — Adyen Cegid Retail Y2 CPOS plugin setup (webpage, 2026-10-16)
+- [[source-adyen-docs-plugins-cegid-retail-y2-set-up-the-plugin]] — 2026-12-27 · The 2026-12-27 Adyen Cegid Retail Y2 CPOS setup guide links plugin v2.1.41 and limits prior uninstallation and reboot to existing integrations upgrading to a later version.
 - [[source-adyen-docs-plugins-salesforce-order-management-system-install-and-set-up-the-package-manual-setup]] — Adyen Salesforce OMS manual package setup (webpage, 2026-10-16)
 - [[source-adyen-docs-partners-uplift-enablement]] — Adyen partner Uplift enablement (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-microsoft-dynamics]] — Adyen Dynamics 365 Commerce payment connector (webpage, 2026-10-16)
@@ -715,10 +717,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-plugins-mirakl-set-up-the-connector]] — Set up the Adyen Mirakl connector (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-cegid-retail-y2-tap-to-pay]] — Tap to Pay with Cegid Retail Y2 | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-order-management-system-upgrade]] — Adyen Salesforce OMS package upgrade (webpage, 2026-10-16)
-- [[source-adyen-docs-industries-markets-japan-credit-card-security-guidelines-compliance-guide]] — Adyen Japan Credit Card Security Guidelines 5.0 guide (webpage, 2026-10-16)
+- [[source-adyen-docs-industries-markets-japan-credit-card-security-guidelines-compliance-guide]] — 2026-12-27 · Adyen’s December 27, 2026 guide to Japan’s Credit Card Security Guidelines 5.0 covers 3DS2 for online credit card payments over Japan acquiring connections and the applicable exclusions.
 - [[source-adyen-docs-plugins-cegid-retail-y2-troubleshooting]] — Cegid Retail Y2 CPOS troubleshooting (webpage, 2026-10-16)
 - [[source-adyen-docs-industries-peak-season-refunds]] — Peak-season refunds and payouts | Adyen Docs (webpage, 2026-10-16)
-- [[source-adyen-docs-industries-peak-season-in-person-payments]] — Adyen peak-season in-person payment preparation (webpage, 2026-10-16)
+- [[source-adyen-docs-industries-peak-season-in-person-payments]] — 2026-12-27 · Adyen’s 2026-12-27 peak-season in-person payments guide covers terminal fleet and Mobile readiness, including terminal software planning for the 2026 holiday season.
 - [[source-adyen-docs-industries-markets-japan-scta-and-psa]] — Adyen Japan SCTA and PSA overview (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-salesforce-order-management-system-install-and-set-up-the-package]] — Install and set up the Salesforce OMS package (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-mirakl-set-up-payment-flows]] — Adyen Mirakl connector payment-flow setup (webpage, 2026-10-16)
@@ -727,7 +729,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-partners-application-information]] — Adyen partner API application information (webpage, 2026-10-16)
 - [[source-adyen-docs-industries-markets-india]] — Adyen domestic payments in India overview (webpage, 2026-10-16)
 - [[source-adyen-docs-partners-oauth-scopes]] — Adyen partner OAuth scopes (webpage, 2026-10-16)
-- [[source-adyen-docs-industries-peak-season-risk-and-disputes]] — Peak-season risk and disputes | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-industries-peak-season-risk-and-disputes]] — 2026-12-27 · The 2026-12-27 Adyen guide covers peak-season Protect risk monitoring and dispute readiness within the Adyen Uplift context.
 - [[source-adyen-docs-plugins-salesforce-order-management-system-authorization-reversal]] — Adyen Salesforce OMS authorization reversal (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-cegid-retail-y2-giftcards]] — Adyen Cegid Retail Y2 gift card payment setup (webpage, 2026-10-16)
 - [[source-adyen-docs-industries-peak-season-status-and-help]] — Adyen peak-season status updates and help (webpage, 2026-10-16)
@@ -738,7 +740,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-industries-peak-season-afp]] — Adyen for Platforms peak-season readiness (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-mirakl-reconciliation-and-invoices]] — Reconciliation and invoices | Adyen Mirakl connector (webpage, 2026-10-16)
 - [[source-adyen-docs-plugins-cegid-retail-y2-pay-by-link]] — Adyen Pay by Link in Cegid Retail Y2 Mobile POS and Live Store (webpage, 2026-10-16)
-- [[source-adyen-docs-industries-peak-season-giving]] — Adyen Giving peak-season guide (webpage, 2026-10-16)
+- [[source-adyen-docs-industries-peak-season-giving]] — 2026-12-27 · Adyen Giving’s peak-season guide covers nonprofit campaign selection and donation prompts for in-person and online purchases.
 - [[source-adyen-docs-plugins-mirakl-payouts]] — Adyen Mirakl seller payouts (webpage, 2026-10-16)
 - [[source-adyen-docs-partners-oauth]] — Adyen partner OAuth overview (webpage, 2026-10-16)
 - [[source-adyen-docs-payments]] — Adyen payments documentation entry (webpage, 2026-10-16)
@@ -757,18 +759,18 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-platforms]] — Adyen for Platforms overview (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-get-started]] — Get started with Adyen for Platforms (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-integration-checklist]] — Adyen for Platforms integration and go-live checklist (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-verification-requirements-document-requirements]] — Adyen platform verification document-upload requirements (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-verification-requirements-document-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers verification document uploads for API-only and hosted onboarding, including product-specific requirements.
 - [[source-adyen-docs-platforms-verification-requirements-data-formats-per-country]] — Adyen platform legal-entity data formats by country and region (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-manage-account-holders]] — Adyen Platforms manage account holders (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-kyc-verification-codes-sub-errors]] — Adyen Platforms KYC suberror codes (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-onboard-users-onboarding-versions-onboarding-v4]] — Adyen Platforms onboarding v4 changes (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-verification-requirements]] — Determine platform verification requirements | Adyen Docs (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-manage-account-holders]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers managing platform account holders through the Configuration API and Customer Area.
+- [[source-adyen-docs-platforms-kyc-verification-codes-sub-errors]] — 2026-12-27 · Adyen for Platforms and Adyen Issuing KYC suberror reference for identifying verification causes and applicable remediating action codes.
+- [[source-adyen-docs-platforms-onboard-users-onboarding-versions-onboarding-v4]] — 2026-12-27 · The December 27, 2026 Adyen Platforms onboarding v4 guide covers hosted and API-only validation and the onboarding options for unincorporated partnerships.
+- [[source-adyen-docs-platforms-verification-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms and Issuing verification guide covers user information requirements by country, entity type and product, including US custom onboarding disclosures.
 - [[source-adyen-docs-platforms-manage-legal-entities]] — Adyen for Platforms: Manage legal entities (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-manage-transfer-instruments]] — Adyen Platforms manage transfer instruments (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines]] — Adyen for Platforms onboarding guidelines (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-manage-stores]] — Adyen Platforms manage stores (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-onboard-users-components]] — Adyen Platforms onboarding components (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-kyc-verification-codes-general-verification-errors]] — Adyen Platforms general KYC verification error codes (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-manage-transfer-instruments]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers transfer instrument management through the Legal Entity Management API and Customer Area viewing of users’ instruments and management of company payout accounts.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms onboarding guidelines cover general user verification and direct readers to selected country guides.
+- [[source-adyen-docs-platforms-manage-stores]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers store management through the Customer Area and Management API, including precautions for closing POS stores with terminals.
+- [[source-adyen-docs-platforms-onboard-users-components]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Onboarding components overview points to the Transfer Instrument component for adding and verifying bank accounts in the platform UI.
+- [[source-adyen-docs-platforms-kyc-verification-codes-general-verification-errors]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms and Adyen Issuing reference maps general KYC verification errors to possible suberrors or remediating action codes.
 - [[source-adyen-docs-platforms-onboard-users-terms-of-service]] — Adyen for Platforms Terms of Service acceptance | Adyen Docs (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-kyc-verification-codes-remediating-actions]] — Adyen Platforms remediating action codes (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-quickstart-guide-onboarding-and-kyc]] — Adyen Platforms onboarding and verification quickstart (webpage, 2026-10-16)
@@ -784,23 +786,23 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-platforms-onboard-users]] — Adyen Platforms onboard and verify users (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-manage-access-api-credentials-web-service]] — API credentials for an Adyen balance platform (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-manage-balance-accounts]] — Manage balance accounts | Adyen for Platforms (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-manage-account-holder-risk]] — Adyen platform account-holder risk management (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-manage-account-holder-risk]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms Score guide covers Customer Area account-holder risk reviews and the reasons required for suspension or closure.
 - [[source-adyen-docs-platforms-identify-account-holder-risk]] — Adyen Score for platform account-holder risk (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-verification-requirements-upload-bank-document]] — Adyen Hosted Onboarding bank-document upload (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-account-holder-status]] — Adyen Platforms account-holder status (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-kyc-verification-codes]] — Adyen Platforms verification codes (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-quickstart-guide]] — Adyen for Platforms quickstart guide (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-account-structure-resources]] — Adyen for Platforms account structure and resources (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-account-structure-resources-platform-structure]] — Adyen platform payment-facilitator account structure (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-account-structure-resources-platform-structure]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide illustrates payment-facilitator account structure and the path from an in-person payment to user payout.
 - [[source-adyen-docs-platforms-account-structure-resources-financial-products]] — Adyen Platforms account structure with financial products (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-verification-overview-verification-types]] — Adyen Platforms upfront and staggered verification (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-manage-access-webservice-roles]] — Adyen Platforms web service roles for API credentials (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-quickstart-guide-customer-area]] — Adyen Platforms Customer Area quickstart (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-manage-liable-accounts]] — Manage liable balance accounts in Adyen for Platforms (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-manage-reserve-account]] — Manage a reserve account | Adyen for Platforms (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-manage-reserve-account]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide explains how to monitor and fund the platform’s reserve account for transfers that leave users’ balances negative.
 - [[source-adyen-docs-platforms-manage-access]] — Adyen for Platforms Customer Area team access (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-financial-products]] — Adyen platform financial products overview (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-account-structure-resources-legal-entity-management]] — Adyen Platforms legal entity management resources (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-account-structure-resources-legal-entity-management]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Legal Entity Management guide covers user verification resources and how business lines affect store payment method eligibility.
 - [[source-adyen-docs-platforms-onboard-users-onboarding-steps]] — Adyen Platforms onboarding steps filter landing page (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-verification-requirements-reference-additional-products-industry-codes]] — Adyen Platforms industry codes list (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-verification-requirements-reference-additional-products-brand-specific-industry-codes]] — Brand-specific industry codes | Adyen for Platforms (webpage, 2026-10-16)
@@ -808,35 +810,35 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 16
 
 - [[source-adyen-docs-platforms-process-payments]] — Adyen Platforms process payments (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-online-payments]] — Process online payments for Adyen for Platforms (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-in-person-payments]] — Adyen for Platforms in-person payments (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — Adyen for Platforms automatic split-configuration creation (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-online-payments]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms online payments guide explains how Adyen selects split instructions for transactions processed on behalf of users.
+- [[source-adyen-docs-platforms-in-person-payments]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers in-person payment splits for Terminal API integrations and standalone payments.
+- [[source-adyen-docs-platforms-automatic-split-configuration-create-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers creating automatic split configuration profiles and linking them to users’ stores and balance accounts.
 - [[source-adyen-docs-platforms-online-payments-split-transactions-split-chargebacks]] — Adyen for Platforms split chargeback booking (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-online-payments-split-transactions-split-payments-at-authorization]] — Adyen Platforms split online payments at authorization (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-multi-pay-in-payments]] — Adyen Platforms multi pay-in allocation of third-party payments (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-online-payments-checkout-components]] — Adyen for Platforms: Checkout components (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-multi-pay-in-payments]] — 2026-12-27 · Adyen’s 2026-12-27 multi pay-in guide explains how platforms allocate and reconcile individual payments processed by third-party pay-in partners.
+- [[source-adyen-docs-platforms-online-payments-checkout-components]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers building a web checkout with Web Components and the Sessions flow.
 - [[source-adyen-docs-platforms-online-payments-split-transactions-split-payments-at-capture]] — Adyen Platforms split payments at capture (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-online-payments-split-transactions-split-refunds]] — Adyen for Platforms split refunds (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-payments-at-capture]] — Adyen Platforms in-person split at capture (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-multi-pay-in-refunds]] — Refund third-party multi pay-in payments through Adyen for Platforms (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-online-payments-surcharge]] — Online card surcharges | Adyen for Platforms (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-multi-pay-in-refunds]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers third-party multi pay-in refunds through Checkout API and the pilot rules for omitted splits.
+- [[source-adyen-docs-platforms-online-payments-surcharge]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers API-only online surcharges for new card details and stored-card one-click payments.
 - [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-payments-at-authorization]] — Adyen Platforms in-person split at authorization (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-online-payments-transaction-fees]] — Transaction fees | Adyen for Platforms (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-refunds-refund-split-instructions]] — Split an in-person refund with Terminal API instructions (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-donations-create-manage-campaigns]] — Create and manage Adyen Giving campaigns for platform account holders (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-donations-create-manage-campaigns]] — 2026-12-27 · The 2026-12-27 Adyen Giving guide covers online and in-person campaign setup and management for platform account holders through Customer Area or the Management API.
 - [[source-adyen-docs-platforms-online-payments-donations-online]] — Adyen Platforms online donations using Giving (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-online-payments-currency-conversion-refunds-your-user]] — Adyen Platforms FX refunds: book the remainder to the user (webpage, 2026-10-16)
-- [[source-adyen-docs-platforms-payment-methods-api]] — Adyen for Platforms: Manage payment methods with API (webpage, 2026-10-16)
+- [[source-adyen-docs-platforms-online-payments-currency-conversion-refunds-your-user]] — 2026-12-27 · The 2026-12-27 Adyen Platforms pilot guide covers online payment refunds that allocate the currency conversion remainder to the user's balance account.
+- [[source-adyen-docs-platforms-payment-methods-api]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Management API guide covers requesting and maintaining payment methods for users’ stores under a merchant account.
 - [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-refunds-refund-original-split]] — Adyen Platforms in-person refund original split (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-in-person-payments-transaction-fees]] — Adyen Platforms in-person transaction fees (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-online-payments-currency-conversion-payments-fix-settlement-currency]] — Adyen Platforms: fix the cost of goods in the settlement currency (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-multi-pay-in-top-up-multi-pay-in]] — Adyen Platforms top up a multi pay-in account (webpage, 2026-10-16)
 - [[source-adyen-docs-platforms-in-person-payments-dynamic-currency-conversion]] — Dynamic Currency Conversion for Adyen for Platforms in-person payments | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-automatic-split-configuration]] — Adyen for Platforms automatic split configuration (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — Dynamic in-person surcharge | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-automatic-split-configuration]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide explains automatic split configuration for transactions processed through users’ stores and how Adyen selects applicable split instructions.
+- [[source-adyen-docs-platforms-in-person-payments-surcharge-dynamic]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide explains how to submit a dynamic in-person surcharge through Terminal API and direct it to one of the platform user's balance accounts.
 - [[source-adyen-docs-platforms-online-payments-currency-conversion-payments-fix-processing-currency]] — Adyen Platforms FX payments: fix the processing-currency amount (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-in-person-payments-surcharge-configuration]] — Adyen for Platforms in-person configuration-based surcharge (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-in-person-payments-surcharge]] — In-person surcharge | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-in-person-payments-surcharge]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers in-person surcharge methods, regional restrictions and balance-account reconciliation.
 - [[source-adyen-docs-platforms-online-payments-payment-facilitators]] — Adyen Platforms online payment-facilitator transaction data (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-quickstart-guide-terminals]] — Adyen for Platforms terminals quickstart (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-customer-area]] — Manage split configuration profiles in Customer Area | Adyen Docs (webpage, 2026-10-18)
@@ -844,52 +846,52 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-platforms-in-person-payments-payment-facilitators]] — In-person payment-facilitator user data | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-online-payments-currency-conversion-refunds-your-platform]] — Adyen Platforms FX refunds: book the remainder to the platform (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-in-person-payments-donations-in-person]] — Adyen for Platforms in-person donations using Giving (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-donations]] — Adyen for Platforms Giving donation campaigns (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-online-payments-split-transactions]] — Split transactions between balance accounts | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-payment-methods-customer-area]] — Manage payment methods in Customer Area | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-in-person-payments-split-transactions]] — Split Adyen Platforms in-person transactions between balance accounts (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-donations]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Giving overview covers account-holder donation campaigns for online and in-person payments.
+- [[source-adyen-docs-platforms-online-payments-split-transactions]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers API split instructions for specific online transactions between balance accounts.
+- [[source-adyen-docs-platforms-payment-methods-customer-area]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms Customer Area guide covers store payment-method requests and management, including currency changes through the Management API.
+- [[source-adyen-docs-platforms-in-person-payments-split-transactions]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers request-level splits for in-person payment authorizations, captures and referenced refunds.
 - [[source-adyen-docs-platforms-multi-pay-in-receive-funds]] — Adyen Platforms multi pay-in: receive partner funds (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-payment-methods]] — Payment methods for Adyen for Platforms | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-multi-pay-in]] — Multi pay-in overview | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-payment-methods]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms catalog covers per-store ecommerce and POS payment method types, including separate MB WAY (mbway) and MB WAY POS (mbway_pos) entries.
+- [[source-adyen-docs-platforms-multi-pay-in]] — 2026-12-27 · The 2026-12-27 guide describes the Adyen for Platforms online multi pay-in pilot for consolidating third-party and Adyen-processed payments.
 - [[source-adyen-docs-platforms-quickstart-guide-payments]] — Adyen for Platforms payments quickstart (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-online-payments-currency-conversion-payments]] — Adyen Platforms: convert the currency of an online payment (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-online-payments-currency-conversion-refunds]] — Convert the currency of a refund | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-online-payments-currency-conversion-refunds]] — 2026-12-27 · Adyen for Platforms’ 2026-12-27 pilot guide covers currency conversion for online payment refunds and the choice of where to book the remainder.
 - [[source-adyen-docs-platforms-in-person-payments-split-transactions-split-refunds]] — Adyen Platforms in-person split-refund methods (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations]] — Adyen Platforms manage split configuration profiles (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-online-payments-currency-conversion]] — Currency conversion for Adyen for Platforms online payments | Adyen Docs (webpage, 2026-10-18)
 
 ### Website documentation — Campaign 17
 
-- [[source-adyen-docs-platforms-managed-payouts]] — Managed payouts | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-custom-payouts]] — Adyen Platforms custom payouts to user bank accounts (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-managed-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers managed payout schedules for local payouts from users' balance accounts.
+- [[source-adyen-docs-platforms-custom-payouts]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms custom payouts guide covers scheduled and on-demand transfers to users' verified bank accounts.
 - [[source-adyen-docs-platforms-internal-fund-transfers]] — Adyen Platforms internal fund transfers overview (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-reports-and-fees-balance-platform-accounting-report]] — Balance Platform Accounting Report | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts]] — Adyen for Platforms on-demand payouts (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]] — Use managed payout schedules | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-reports-and-fees-balance-platform-accounting-report]] — 2026-12-27 · Adyen’s 2026-12-27 Balance Platform Accounting Report guide covers daily and interactive reconciliation of liable and user balance accounts for platforms.
+- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts]] — 2026-12-27 · Adyen for Platforms’ December 27, 2026 guide covers initiating on-demand user bank payouts through POST /transfers or Customer Area and tracking them through Customer Area or webhooks.
+- [[source-adyen-docs-platforms-managed-payouts-use-managed-payouts]] — 2026-12-27 · Adyen for Platforms guide to applying and managing managed payout schedules on users’ balance accounts through the Customer Area, Configuration API and eligible automatic application.
 - [[source-adyen-docs-platforms-payout-webhooks]] — Adyen Platforms payout transfer webhooks (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]] — Adyen for Platforms custom scheduled payouts (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers configuring and tracking custom scheduled payouts from balance accounts to users' verified bank accounts.
 - [[source-adyen-docs-platforms-internal-fund-transfers-scheduled-fund-transfers]] — Adyen Platforms scheduled internal fund transfers (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — Adyen Platforms cashout webhooks (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-top-up-balance-account-on-demand-top-ups]] — Top up a balance account on demand | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-cash-out-instantly-cashout-webhooks]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms cashout webhook guide covers balance-account transfers and tracking an optional payout to the user's transfer instrument.
+- [[source-adyen-docs-platforms-top-up-balance-account-on-demand-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers user-funded, on-demand balance account top-ups through Checkout POST /payments using a verified bank account or another payment method.
 - [[source-adyen-docs-platforms-internal-fund-transfers-internal-transfer-webhooks]] — Webhooks for Adyen for Platforms internal fund transfers | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-internal-fund-transfers-on-demand-fund-transfers]] — Adyen Platforms on-demand internal fund transfers (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-payout-descriptions]] — Adyen for Platforms payout descriptions (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-internal-fund-transfers-on-demand-fund-transfers]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers initiating on-demand internal balance-account transfers through Customer Area or the Transfers API and tracking their status through webhooks or Customer Area.
+- [[source-adyen-docs-platforms-payout-descriptions]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers payout descriptions for managed and custom schedules, on-demand transfers and Cashout.
 - [[source-adyen-docs-platforms-top-up-balance-account-top-up-webhooks]] — Balance-account top-up webhooks | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-view-payout-transfers-details]] — Adyen Platforms: view payout transfer details (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-reports-and-fees-payout-report]] — Adyen Balance Platform Payout Report (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-internal-fund-transfers-approve-cancel-transfers]] — Adyen for Platforms transfer approval and cancellation (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts-approve-cancel-payouts]] — Approve or cancel Adyen Platforms on-demand payouts (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-reports-and-fees-payout-report]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Balance Platform Payout Report guide covers hourly and daily reporting for reconciling scheduled payouts to platform users.
+- [[source-adyen-docs-platforms-internal-fund-transfers-approve-cancel-transfers]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Transfers API guide covers optional team approval or cancellation of pending transfer requests and the associated review webhooks.
+- [[source-adyen-docs-platforms-custom-payouts-on-demand-payouts-approve-cancel-payouts]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers Transfers API approval and cancellation of on-demand payouts pending additional review.
 - [[source-adyen-docs-platforms-view-transfers-details]] — Adyen Platforms: view transfer details (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-custom-payouts-transfer-routes]] — Adyen Platforms custom payout transfer routes (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-payout-amount]] — Adyen Platforms payout amount calculation (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-payout-amount]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide explains available-balance and current-balance payout limits for managed and custom payouts.
 - [[source-adyen-docs-platforms-transfer-transactions-track-api]] — Adyen Transfers API transaction tracking (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-cash-out-instantly-cashout-request]] — Make a cashout request for Adyen for Platforms | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-top-up-balance-account-scheduled-top-ups]] — Scheduled balance-account top-ups | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-managed-payouts-view-payout-executions]] — View managed payout executions | Adyen for Platforms (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-top-up-balance-account-scheduled-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers scheduled direct-debit top-ups through Configuration API pull sweeps on users' balance accounts.
+- [[source-adyen-docs-platforms-managed-payouts-view-payout-executions]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers viewing managed payout schedule executions on a balance account and tracking resulting transfers.
 - [[source-adyen-docs-platforms-quickstart-guide-reporting]] — Adyen for Platforms reporting quickstart (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reports-and-fees]] — Adyen for Platforms reports and fee types (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-balance-updates-configure-balance-webhook]] — Adyen Platforms balance webhook configuration (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — View Adyen Platforms custom payout schedule executions (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — 2026-12-27 · Adyen for Platforms guide to viewing custom payout schedule executions in Customer Area and through the Configuration API and tracking resulting transfers.
 - [[source-adyen-docs-platforms-transfer-transactions-track-webhooks]] — Adyen balance-platform transaction webhooks (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reports-and-fees-fee-report]] — Adyen Balance Platform Fee Report (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-settle-funds-configure-closing-time]] — Configure sales day closing time for Adyen for Platforms | Adyen Docs (webpage, 2026-10-18)
@@ -898,9 +900,9 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-platforms-internal-fund-transfers-return-transfers]] — Return transferred funds | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-settle-funds-pass-through-settlement]] — Pass-through settlement | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-quickstart-guide-payouts]] — Adyen for Platforms payouts quickstart (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-settle-funds]] — Adyen Platforms sales-day fund settlement (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-settle-funds]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms sales-day settlement guide explains how capture determines batch assignment and how sales-day close, settlement delay and bank holidays affect balance-account availability.
 - [[source-adyen-docs-platforms-balance-updates-manage-balance-webhook]] — Adyen Platforms manage balance webhook settings (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-cash-out-instantly]] — Adyen Platforms CashOut overview (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-cash-out-instantly]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms CashOut guide covers early access to pending available funds with an optional instant payout to the user’s transfer instrument.
 - [[source-adyen-docs-platforms-reports-and-fees-balance-report]] — Adyen Balance Platform Balance Report (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-balance-types]] — Adyen Platforms balance types (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-balance-updates-use-cases]] — Adyen Platforms balance webhook use cases (webpage, 2026-10-18)
@@ -915,50 +917,50 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-platforms-components-overview]] — Adyen for Platforms UI component libraries overview (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases]] — Common reconciliation processes | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-capital]] — Adyen Capital overview (webpage, 2026-10-18)
+- [[source-adyen-docs-capital]] — 2026-12-27 · The 2026-12-27 Adyen Capital overview covers business loans and merchant cash advances for eligible platform and marketplace users.
 - [[source-adyen-docs-platforms-test-verification-errors]] — Test verification/KYC scenarios | Adyen Docs (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-after-payment-pay-by-link-component]] — Adyen Platform Experience Pay by Link components (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-after-payment-disputes-component]] — Dispute components | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-components-overview-after-payment-transactions-component]] — Adyen Platforms Transactions components (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-components-overview-after-payment-payouts-component]] — Adyen for Platforms payout components (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-components-overview-after-payment-transactions-component]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers integrating Transactions Overview and Transaction Details into a platform’s user portal.
+- [[source-adyen-docs-platforms-components-overview-after-payment-payouts-component]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers embedding Platform Experience Payouts Overview and Payout Details for balance-account payout reporting.
 - [[source-adyen-docs-platforms-reconciliation-use-cases-reconcile-fees]] — Reconcile fees | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-after-payment-reports-component]] — Adyen Platform Experience Reports component (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-before-payment-transfer-instrument-component]] — Adyen Platforms Transfer Instrument components (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-account-statements]] — Account statements for business accounts and Issuing | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-marketing-user-communication]] — Adyen financial-product marketing and user communication guidelines (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-compliance-financial-products-account-statements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms guide covers business account and Issuing statement requirements in the EU, US and UK, including revised UK branch names.
+- [[source-adyen-docs-platforms-compliance-financial-products-marketing-user-communication]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms collateral review guide covers financial-product communications, including distinct UK Capital guidance for business loans and merchant cash advances.
 - [[source-adyen-docs-platforms-components-overview-after-payment-capital-component]] — Adyen for Platforms Capital components (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-compliance-financial-products-vulnerable-users]] — Vulnerable users (UK and Ireland only) | Adyen Docs (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases-first-year-focus-platform-level-reporting]] — Adyen Platforms platform-level reporting use cases (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-us-tax-forms-edelivery-consent]] — Register consent for paperless delivery of tax forms (US only) | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases-reconcile-payments]] — Reconcile payments | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-user-interface]] — User application and interface | Adyen Docs (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-compliance-financial-products-user-interface]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms interface guide covers financial product disclosures and consent, including US non-hosted onboarding and UK Capital merchant cash advances.
 - [[source-adyen-docs-platforms-reconciliation-use-cases-verify-balances]] — Adyen Platforms balance verification with reports (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases-liable-account-summary]] — Adyen Platforms Liable account summary (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-reporting-and-reconciliation]] — Capital reporting and reconciliation | Adyen (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-reporting-and-reconciliation]] — 2026-12-27 · Adyen Capital’s 2026-12-27 guide covers webhook and report reconciliation for business loan repayments and merchant cash advance fulfillment.
 - [[source-adyen-docs-platforms-compliance-financial-products-customer-complaints]] — Customer complaints and escalation | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-how-capital-works]] — Adyen Capital eligibility and financing lifecycle (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-webhook-types]] — Webhook structures and types for platforms | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-manage-user-capabilities]] — Adyen Capital user capability management (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-how-capital-works]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers eligibility and the lifecycle of business loans and UK-only pilot merchant cash advances.
+- [[source-adyen-docs-platforms-webhook-types]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms webhook catalog maps event types to platform resources and transfer request stages.
+- [[source-adyen-docs-capital-manage-user-capabilities]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers account holder capability management and the Terms of Service requirement for each new grant.
 - [[source-adyen-docs-platforms-reconciliation-use-cases-first-year-focus-platform-user-level-reporting]] — Adyen Platforms user-level reporting use cases (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-integration-checklist]] — Capital integration checklist | Adyen (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-integration-checklist]] — 2026-12-27 · The 2026-12-27 Adyen Capital integration checklist covers UI component and API-only implementations for Adyen for Platforms, from prerequisites through testing and launch.
 - [[source-adyen-docs-platforms-compliance-financial-products-pricing-and-eligibility]] — Pricing and eligibility | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-user-interface-capital-requirements]] — Additional user interface requirements for Capital | Adyen for Platforms (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-reporting-to-adyen]] — Adyen financial-product notification and reporting to Adyen (webpage, 2026-10-18)
+- [[source-adyen-docs-platforms-compliance-financial-products-user-interface-capital-requirements]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms Capital UI guide distinguishes offer, acceptance and reporting requirements for business loans and merchant cash advances.
+- [[source-adyen-docs-platforms-compliance-financial-products-reporting-to-adyen]] — 2026-12-27 · The 2026-12-27 Adyen for Platforms financial products guide covers event notifications and periodic reporting to Adyen, including additional UK and Ireland requirements.
 - [[source-adyen-docs-platforms-compliance-financial-products-customer-service-support]] — Customer service and support | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-compliance-financial-products]] — Compliance guidelines for financial products | Adyen Docs (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-compliance-financial-products-french-intermediary]] — Registration as an intermediary in France | Adyen Docs (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases-reconcile-transfers]] — Adyen Platforms reconcile fund transfers (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-account-structure-resources]] — Adyen Capital account structure and resources (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-grant-lifecycle-and-status]] — Capital grant lifecycle and status | Adyen (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-account-structure-resources]] — 2026-12-27 · Adyen Capital’s account structure guide maps platform resources and grant accounting for business loans and merchant cash advances.
+- [[source-adyen-docs-capital-grant-lifecycle-and-status]] — 2026-12-27 · Adyen Capital's 2026-12-27 guide explains grant initiation and management statuses for business loans and merchant cash advances.
 - [[source-adyen-docs-platforms-compliance-financial-products-eu-depositor-info-sheet]] — EU depositor information sheet | Adyen Docs (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-reconciliation-use-cases-first-year-focus]] — First year operational tasks | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-compliance-guidelines]] — Adyen Capital compliance guidelines overview (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-us-tax-forms]] — Provide tax forms (US only) | Adyen for Platforms (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-manage-access]] — Manage access for your Capital team | Adyen (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-compliance-financial-products-foreign-exchange-fees]] — Foreign exchange fees | Adyen Docs (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-get-started]] — Adyen Capital getting-started roadmap (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-repayment]] — Capital repayment | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-platforms-compliance-financial-products-keeping-records]] — Keeping records | Adyen for Platforms financial products (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-get-started]] — 2026-12-27 · The 2026-12-27 Adyen Capital getting-started guide covers platform integration through UI components or an API-only interface, from design to live setup.
+- [[source-adyen-docs-capital-repayment]] — 2026-12-27 · Adyen Capital’s December 27 guide covers business loan repayment and merchant cash advance fulfillment, including UK advance buy-back requests.
+- [[source-adyen-docs-platforms-compliance-financial-products-keeping-records]] — 2026-12-27 · The December 27, 2026 Adyen for Platforms guide covers financial product service record retention and examples of customer notices about merchant cash advances.
 - [[source-adyen-docs-platforms-build-user-dashboards]] — Adyen Platform Experience user-dashboard components (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-after-payment]] — Adyen Platform Experience after-payment components (webpage, 2026-10-18)
 - [[source-adyen-docs-platforms-components-overview-before-payment]] — Adyen Platforms before-payment components (webpage, 2026-10-18)
@@ -970,50 +972,50 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-business-accounts-get-started]] — Get started with Business Accounts | Adyen (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-account-structure-resources]] — Account structure | Adyen Business accounts (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-verification-requirements-document-requirements]] — Requirements for document uploads | Adyen Business accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-collect-user-data]] — Adyen Capital higher-amount user-data collection (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-collect-user-data]] — 2026-12-27 · The 2026-12-27 Adyen Capital API guide covers higher-amount KYC through hosted onboarding or API-only collection and the merchant cash advance exception to AnaCredit requirements.
 - [[source-adyen-docs-business-accounts-kyc-verification-codes-sub-errors]] — Adyen verification suberror codes (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-manage-account-holders]] — Manage account holders for Business Accounts | Adyen (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-manage-legal-entities]] — Manage legal entities | Adyen Business accounts (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-integration-steps-components]] — Integration steps for UI components | Adyen Capital (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-kyc-verification-codes-general-verification-errors]] — Adyen general verification error codes (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-onboard-users-terms-of-service]] — Adyen Business Accounts Terms of Service acceptance (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-get-grant-offers-dynamic-offers]] — Dynamic financing offers | Adyen Capital (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-get-grant-offers-dynamic-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers dynamic offers for business loans and UK merchant cash advances, from amount selection to a formal static offer for review.
 - [[source-adyen-docs-business-accounts-kyc-verification-codes-remediating-actions]] — Remediating action codes | Adyen Business accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-terms-of-service]] — Adyen Capital Terms of Service acceptance (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-terms-of-service]] — 2026-12-27 · Adyen Capital’s 2026-12-27 guide covers per-grant Terms of Service acceptance for business loans and merchant cash advances.
 - [[source-adyen-docs-capital-capital-components]] — Integrate UI components | Adyen Capital (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-vulnerable-users]] — Vulnerable users (UK and Ireland only) | Adyen Capital (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-verify-account-holder]] — Bank account verification with open banking | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-renew-grant]] — Adyen Capital grant renewal (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-webhook-types-fund-transfers-webhooks]] — Capital fund transfer-related webhooks | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-user-interface]] — Adyen Capital user application and interface guidelines (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-renew-grant]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide explains how platforms renew eligible partially repaid business loans and partially fulfilled merchant cash advances.
+- [[source-adyen-docs-capital-webhook-types-fund-transfers-webhooks]] — 2026-12-27 · Adyen Capital’s 2026-12-27 fund transfer webhook guide covers grant payouts, automatic daily deductions and manual loan repayment or merchant cash advance buy-back transfers.
+- [[source-adyen-docs-capital-user-interface]] — 2026-12-27 · Adyen Capital’s December 27, 2026 interface guide covers business loan and merchant cash advance offers, acceptance and ongoing reporting.
 - [[source-adyen-docs-business-accounts-verification-overview-data-review-process]] — Periodic data reviews | Adyen Business accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-webhook-types-capital-webhooks]] — Grant lifecycle-related events | Adyen Capital (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-webhook-types-capital-webhooks]] — 2026-12-27 · Adyen Capital’s 2026-12-27 webhook guide covers dynamic and static offers and grant lifecycle events for business loans and merchant cash advances.
 - [[source-adyen-docs-business-accounts-verification-overview]] — Adyen Business Accounts verification process (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-create-business-accounts]] — Adyen Business Accounts: Create business accounts (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-customer-complaints]] — Adyen Capital customer complaints and escalation guidance (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-verification-requirements-reference-additional-products]] — Reference for additional capabilities | Adyen Business accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-make-grant-request]] — Adyen Capital grant request and disbursement updates (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-make-grant-request]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers POST /grants configuration, subsequent Terms of Service acceptance and payout updates for business loans and merchant cash advances.
 - [[source-adyen-docs-business-accounts-verification-requirements-data-formats-per-country]] — Adyen Business Accounts verification data formats by country (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-manage-balance-accounts]] — Adyen Business Accounts: Manage balance accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-get-grant-offers-static-offers]] — Static financing offers | Adyen Capital (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-marketing-user-communication]] — Material for marketing and communication with users | Adyen Capital (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-get-grant-offers-static-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers retrieving and displaying static offers for business loans and UK merchant cash advances.
+- [[source-adyen-docs-capital-marketing-user-communication]] — 2026-12-27 · The 2026-12-27 Adyen Capital marketing guide covers collateral approval and separate UK disclosure rules for business loans and merchant cash advances.
 - [[source-adyen-docs-business-accounts-onboard-users]] — Adyen Business accounts user onboarding and verification (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-manage-disbursements]] — Adyen Capital disbursement configuration management (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-get-grant-balances]] — Adyen Capital grant and grant-account details (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-manage-disbursements]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers post-payout grant disbursement management and manual transfer details for business loans and merchant cash advances.
+- [[source-adyen-docs-capital-get-grant-balances]] — 2026-12-27 · Adyen Capital’s 2026-12-27 GET guide covers account-holder grant lists, individual grant details before or after payout and platform grant-account balances.
 - [[source-adyen-docs-business-accounts-verification-overview-capabilities]] — Adyen Business Accounts: User capabilities (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-customer-service-support]] — Customer service and support | Adyen Capital (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-integration-checklist]] — Adyen Business Accounts: Integration and go-live checklist (webpage, 2026-10-18)
 - [[source-adyen-docs-capital-french-intermediary]] — Registration as an intermediary in France | Adyen Capital (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-reporting-to-adyen]] — Notification and reporting to Adyen | Capital (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-reporting-to-adyen]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers platform notifications to Adyen and periodic complaint reporting, including UK and Ireland vulnerability reporting.
 - [[source-adyen-docs-capital-pricing-and-eligibility]] — Adyen Capital pricing and eligibility guidelines (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-additional-financing]] — Adyen Capital additional financing and grant renewal (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-download-offers]] — Adyen Capital: Download financing offers for eligible users (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-additional-financing]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers additional business loans and merchant cash advances after completion or through early renewal using UI components or an API-only integration.
+- [[source-adyen-docs-capital-download-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide covers the Customer Area CSV download of offer ranges for eligible account holders on a selected balance platform.
 - [[source-adyen-docs-business-accounts-kyc-verification-codes]] — Verification codes | Adyen Business Accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-webhook-types]] — Adyen Capital webhook structures and event types (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-verification-requirements]] — Determine the verification requirements | Adyen Business accounts (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-webhook-types]] — 2026-12-27 · The 2026-12-27 Adyen Capital webhook structures and types guide distinguishes grant lifecycle notifications from fund movements and balance-account bookings.
+- [[source-adyen-docs-business-accounts-verification-requirements]] — 2026-12-27 · The 2026-12-27 Adyen Business accounts guide covers verification data and distinguishes US custom onboarding disclosures across financial products from Business account opening requirements.
 - [[source-adyen-docs-business-accounts-manage-access]] — Adyen Business accounts Customer Area and API access (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-account-structure-resources-platform-account-structure]] — Adyen Business Accounts: Platform account structure (webpage, 2026-10-18)
-- [[source-adyen-docs-capital-get-grant-offers]] — Adyen Capital financing-offer options (webpage, 2026-10-18)
+- [[source-adyen-docs-capital-get-grant-offers]] — 2026-12-27 · The 2026-12-27 Adyen Capital guide compares dynamic and static offers for business loans and merchant cash advances.
 - [[source-adyen-docs-capital-keeping-records]] — Keeping records | Adyen Capital (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-account-structure-resources-legal-entity-management]] — Legal entity management resources | Adyen Business Accounts (webpage, 2026-10-18)
 
@@ -1022,36 +1024,36 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-issuing]] — Adyen Issuing overview (webpage, 2026-10-18)
 - [[source-adyen-docs-issuing-get-started]] — Adyen Issuing: Get started (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-third-party-transfer-webhooks]] — Adyen Business Accounts third-party transfer webhooks (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-sca-for-funds-transfers]] — Adyen Business Accounts: SCA for funds transfers (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-send-funds-make-transfer-request]] — Adyen Business Accounts: Make a third-party bank transfer request (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts]] — Create and manage transfer limits for balance accounts | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-send-funds-ideal-integration]] — Adyen Business Accounts: iDEAL account-to-account payments (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-sca-for-funds-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers Authentication SDK SCA for EEA and UK funds transfers at initiation or reviewer approval.
+- [[source-adyen-docs-business-accounts-send-funds-make-transfer-request]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers third-party bank transfer requests, including EEA and UK authentication requirements.
+- [[source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts]] — 2026-12-27 · The December 27, 2026 Adyen Business Accounts guide covers Configuration API limits on outgoing external transfers from a user’s linked balance account.
+- [[source-adyen-docs-business-accounts-send-funds-ideal-integration]] — 2026-12-27 · The December 27, 2026 Adyen Business Accounts guide covers the iDEAL account-to-account issuer integration for online checkout in the Netherlands.
 - [[source-adyen-docs-business-accounts-business-account-statement]] — Account statements for business accounts | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-manage-sca-devices]] — Manage devices registered for SCA | Adyen Business accounts (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-manage-sca-devices]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers recommended scaDevices and scaAssociations operations alongside deprecated registeredDevices workflows for SCA device management.
 - [[source-adyen-docs-business-accounts-send-funds-verify-counterparty]] — Verify counterparty name | Adyen Business Accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-send-funds]] — Adyen Business Accounts: Send funds to third parties (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-transfer-funds-internally]] — Adyen Business Accounts: Transfer funds internally (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-send-funds]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers outbound business payments to third-party bank accounts and the requirements for each transfer route.
+- [[source-adyen-docs-business-accounts-transfer-funds-internally]] — 2026-12-27 · The December 27 Adyen Business Accounts guide explains how to initiate and track internal direct debits between balance accounts on the same platform.
 - [[source-adyen-docs-business-accounts-view-transfers-details]] — Adyen Business Accounts: View transfer details (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-send-funds-approve-cancel-transfers]] — Adyen Business Accounts: Approve or cancel transfer requests (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-sca-for-transaction-history]] — SCA for transaction history | Adyen (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-send-funds-approve-cancel-transfers]] — 2026-12-27 · Adyen Business Accounts guide to approving or canceling transfers submitted for additional team review, including EEA and UK authentication requirements.
+- [[source-adyen-docs-business-accounts-sca-for-transaction-history]] — 2026-12-27 · Adyen Business Accounts guide to Authentication SDK SCA for EEA and UK users retrieving balance-account transaction history through the Transfers API.
 - [[source-adyen-docs-business-accounts-compliance-guidelines-vulnerable-users]] — Adyen Business Accounts: vulnerable users (UK and Ireland) (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-register-sca-devices]] — Register a device for SCA | Adyen Business Accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-transaction-rules]] — Use transaction rules | Adyen Business Accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-send-funds-transfer-routes]] — Adyen Business Accounts transfer routes (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-register-sca-devices]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers SCA device registration with the Authentication SDK and distinguishes the recommended /scaDevices flow from deprecated /registeredDevices.
+- [[source-adyen-docs-business-accounts-transaction-rules]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts pilot guide covers transaction rules for outgoing third-party bank transfers.
+- [[source-adyen-docs-business-accounts-send-funds-transfer-routes]] — 2026-12-27 · Adyen Business Accounts guidance covers Configuration API transfer route calculation by country or region and by specific counterparty before sending funds to a third-party bank account.
 - [[source-adyen-docs-business-accounts-transactions]] — Adyen Business Accounts: Query third-party transfer transactions (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-compliance-guidelines-account-statements]] — Adyen account statements for Business Accounts and Issuing (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-compliance-guidelines-account-statements]] — 2026-12-27 · Adyen’s guide captured on 2026-12-27 covers statement templates for EU and US Bank Accounts, UK Business Accounts and Adyen Issuing card programs.
 - [[source-adyen-docs-business-accounts-transaction-rules-create-and-manage]] — Adyen Business Accounts: Create and manage transaction rules (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-oauth-flow]] — Adyen Business Accounts: Open banking account-holder consent OAuth flow (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-compliance-guidelines-customer-complaints]] — Adyen Business Accounts: Customer complaints and escalation guidelines (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-compliance-guidelines-user-interface]] — User application and interface compliance guidelines | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-compliance-guidelines-marketing-user-communication]] — Marketing and user communication | Adyen Business Accounts (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-view-available-limits]] — View available limits | Adyen Business Accounts (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-compliance-guidelines-user-interface]] — 2026-12-27 · Adyen’s 2026-12-27 Business Accounts interface compliance guide also covers US disclosure placement for non-hosted onboarding across all financial products.
+- [[source-adyen-docs-business-accounts-compliance-guidelines-marketing-user-communication]] — 2026-12-27 · Adyen’s December 27, 2026 Business Accounts marketing and user communication guide covers platform collateral review and EU, UK and US disclosures.
+- [[source-adyen-docs-business-accounts-view-available-limits]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide explains how platforms can check available outgoing transfer amount and count limits for a user’s balance account.
 - [[source-adyen-docs-business-accounts-use-transfer-limits-balance-platform]] — Adyen Business Accounts balance-platform transfer limits (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-how-sca-works]] — Adyen Business Accounts: How API SCA works (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-how-sca-works]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide outlines Authentication SDK challenges for API procedures requiring SCA in the EEA and UK.
 - [[source-adyen-docs-business-accounts-transactions-transaction-webhooks]] — Adyen Business Accounts: Transaction webhooks (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-aisp]] — Adyen Business Accounts AISP account information (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-receive-funds]] — Adyen Business Accounts: Receive funds from third parties (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-use-transfer-limits]] — Adyen Business Accounts: Use transfer limits (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-use-transfer-limits]] — 2026-12-27 · The 2026-12-27 Adyen Business Accounts guide covers outgoing external-bank transfer limits at balance-platform and individual balance-account levels.
 - [[source-adyen-docs-business-accounts-compliance-guidelines-pricing-and-eligibility]] — Pricing and eligibility compliance guidelines | Adyen (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-open-banking]] — Adyen Business Accounts: open banking for third-party providers (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-compliance-guidelines-customer-service-support]] — Customer service and support | Adyen Business Accounts (webpage, 2026-10-18)
@@ -1063,7 +1065,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-business-accounts-compliance-guidelines]] — Adyen Business Accounts compliance guidelines overview (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-compliance-guidelines-eu-depositor-info-sheet]] — EU depositor information sheet | Adyen Business Accounts (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-compliance-guidelines-foreign-exchange-fees]] — Foreign exchange fee disclosure guidelines | Adyen (webpage, 2026-10-18)
-- [[source-adyen-docs-business-accounts-install-auth-sdk]] — Adyen Business Accounts: install the Authentication SDK (webpage, 2026-10-18)
+- [[source-adyen-docs-business-accounts-install-auth-sdk]] — 2026-12-27 · Adyen Business Accounts installation guide for the client-side Authentication SDK on native Android, native iOS and JavaScript web applications.
 - [[source-adyen-docs-business-accounts-compliance-guidelines-keeping-records]] — Adyen Business Accounts: Keeping service records (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-implement-sca]] — Adyen Business Accounts: Implement SCA (webpage, 2026-10-18)
 - [[source-adyen-docs-business-accounts-piisp]] — Adyen Business Accounts PIISP funds confirmation (webpage, 2026-10-18)
@@ -1079,24 +1081,24 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-issuing-test-verification-errors]] — Adyen Issuing: Test verification/KYC scenarios (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-verification-requirements-data-formats-per-country]] — Adyen Issuing verification: data formats per country/region (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-verification-requirements-document-requirements]] — Adyen Issuing: requirements for document uploads (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]] — Adyen Issuing: Create and manage transaction rules (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-authorisation-transaction-rules-create-and-manage]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers creating and managing transaction rules through Customer Area and the Balance Platform Configuration API.
 - [[source-adyen-docs-issuing-kyc-verification-codes-sub-errors]] — Adyen Issuing KYC suberror codes (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-manage-legal-entities]] — Adyen Issuing: Manage legal entities (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-create-cards]] — Adyen Issuing: Create cards (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-onboard-users-components]] — Adyen Issuing onboarding Transfer Instrument components (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-onboard-users-components]] — 2026-12-27 · The 2026-12-27 Adyen Issuing onboarding components overview directs platforms to the Transfer Instrument component for adding and verifying bank accounts.
 - [[source-adyen-docs-issuing-kyc-verification-codes-general-verification-errors]] — Adyen Issuing general verification error codes (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-onboard-users-terms-of-service]] — Adyen Issuing: Terms of Service acceptance (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-manage-cards]] — Adyen Issuing: Manage cards (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-3d-secure-password-otp]] — Adyen Issuing: one-time password authentication (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-authorisation-transaction-rules]] — Adyen Issuing: Use transaction rules (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-authorisation-transaction-rules]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Use transaction rules guide covers authorization, authentication and tokenization decisions and usage limits based on authorized transactions.
 - [[source-adyen-docs-issuing-payment-stages-check-details-payment]] — Adyen Issuing: View payment and transfer details (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-kyc-verification-codes-remediating-actions]] — Adyen Issuing: Remediating action codes (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-verification-requirements]] — Adyen Issuing: Determine verification requirements (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-verification-requirements]] — 2026-12-27 · The 2026-12-27 Adyen Issuing verification guide covers user information requirements and US CIP disclosure timing for custom onboarding.
 - [[source-adyen-docs-issuing-onboard-users]] — Adyen Issuing: Onboard and verify users (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-onboard-users-customize-hosted-onboarding]] — Adyen hosted onboarding: customize and test (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-validation-checks]] — Adyen Issuing validation types and refusal reasons (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-kyc-insights]] — Adyen Issuing KYC verification analytics (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-authorisation-transaction-rules-view-available-limits]] — Adyen Issuing: View available card limits (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-authorisation-transaction-rules-view-available-limits]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide explains how to look up available amount and count limits for an individual issued card.
 - [[source-adyen-docs-issuing-verification-overview-capabilities]] — Adyen Issuing: user capabilities and verification status (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-manage-access-api-credentials-web-service]] — Adyen balance-platform API credentials (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-manage-balance-accounts]] — Adyen Issuing manage balance accounts (webpage, 2026-10-19)
@@ -1109,10 +1111,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-issuing-authorisation-scheme-advice]] — Adyen Issuing scheme advice after authorization (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-account-structure-resources-issuing-enterprise]] — Adyen Enterprise Issuing account structure (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-kyc-verification-codes]] — Adyen Issuing: Verification code structure and retrieval (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-payment-stages-authorisation-holds]] — Adyen Issuing authorisation holds (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-payment-stages-authorisation-holds]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers authorisation holds on Adyen-issued Visa and Mastercard cards, including Visa Japan matching rules.
 - [[source-adyen-docs-issuing-authorisation]] — Adyen Issuing payment authorisation (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-3d-secure]] — Adyen Issuing: Enroll cards in 3D Secure (webpage, 2026-10-19)
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-install-sdk-mobile]] — Adyen Issuing: Install mobile Authentication SDK for OOB (webpage, 2026-10-19)
+- [[source-adyen-docs-issuing-3d-secure]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers 3D Secure enrollment for Adyen-issued cards, including passkey authentication and EEA and UK transaction scope.
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-install-sdk-mobile]] — 2026-12-27 · Adyen Issuing’s mobile Authentication SDK installation guide covers native Android and iOS prerequisites for out-of-band cardholder authentication with Adyen for Platforms.
 - [[source-adyen-docs-issuing-3d-secure-troubleshooting]] — Adyen Issuing: troubleshoot 3D Secure failures (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-manage-access-webservice-roles]] — Adyen Issuing API credential web service roles (webpage, 2026-10-19)
 - [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk]] — Adyen Issuing: Out-of-band Authentication SDK (webpage, 2026-10-19)
@@ -1128,34 +1130,34 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-issuing-add-manage-funds]] — Adyen Issuing: Add and manage funds (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-balance-types]] — Adyen Issuing balance types (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-network-tokens]] — Adyen Issuing: Network tokens (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-components-overview-after-payment-transactions-component]] — Adyen Issuing-path transaction components (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-components-overview-after-payment-transactions-component]] — 2026-12-27 · The Issuing-path Platform Experience guide covers Transactions Overview and Transaction Details for Adyen for Platforms user portals.
 - [[source-adyen-docs-issuing-webhook-types-payment-events]] — Adyen Issuing: Webhooks for payment events (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-manage-network-tokens]] — Adyen Issuing: Manage network tokens (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]] — Adyen Issuing: manage SCA registered devices (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-manage-recurring-top-ups]] — Adyen Issuing: Manage recurring top-ups (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-manage-devices]] — 2026-12-27 · The 2026-12-27 Adyen Issuing OOB Authentication SDK guide covers recommended legal-entity SCA device management and the deprecated payment-instrument flow.
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-manage-recurring-top-ups]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 guide covers recurring balance-account top-up management through the API for Embedded issuing and through the API or Customer Area for Enterprise issuing.
 - [[source-adyen-docs-issuing-components-overview-before-payment-transfer-instrument-component]] — Adyen Issuing Transfer Instrument components (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-report-types-balance-platform-accounting-report]] — Adyen Balance Platform Accounting Report (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-create-recurring-top-ups]] — Adyen Issuing: Create recurring top-ups (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-create-recurring-top-ups]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers recurring direct debit top-ups for balance accounts, including API-only setup for Embedded issuing and the Enterprise issuing Customer Area flow.
 - [[source-adyen-docs-issuing-tokens-digital-wallet-apple-pay-provisioning]] — Adyen Issuing Apple Pay in-app and Wallet provisioning (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-reconcile-balances]] — Adyen Issuing: Reconcile balances (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-raise-disputes-not-delivered]] — Adyen Issuing: raise a non-delivery dispute (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]] — Adyen Issuing: Register a mobile SCA device (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-register-devices]] — 2026-12-27 · Adyen Issuing guide to iOS and Android OOB Authentication SDK device registration using recommended /scaDevices and deprecated /registeredDevices.
 - [[source-adyen-docs-issuing-tokens-digital-wallet-authentication-data]] — Adyen Issuing: Wallet token authentication data (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-webhook-types-fund-transfers-webhooks]] — Adyen Issuing fund transfer webhooks (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-top-up-webhooks]] — Adyen Issuing recurring top-up webhooks (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-top-up-webhooks]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 guide covers webhooks for recurring top-up configuration changes and the direct debits they trigger.
 - [[source-adyen-docs-issuing-raise-disputes-fraud]] — Adyen Issuing: Raise a fraud dispute (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-tokens-digital-wallet]] — Adyen Issuing network tokens for digital wallets (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-add-manage-funds-top-ups-sign-terms-of-service]] — Adyen Issuing: Accept top-up Terms of Service (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-add-manage-funds-top-ups-sign-terms-of-service]] — 2026-12-27 · Adyen Issuing guide to accepting directDebit contract terms for recurring top-ups configured through the API, including Embedded issuing.
 - [[source-adyen-docs-issuing-raise-disputes-duplicate]] — Adyen Issuing: raise a duplicate-charge dispute (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-transactions]] — Adyen Issuing: Track balance-platform transactions (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-add-manage-funds-funds-transfers]] — Adyen Issuing: Funds transfers (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-raise-disputes]] — Adyen Issuing: raise cardholder disputes (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-add-manage-funds-funds-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers verified external bank funding and internal push and pull transfers between balance accounts on the same balance platform.
+- [[source-adyen-docs-issuing-raise-disputes]] — 2026-12-27 · The 2026-12-27 Adyen Issuing guide covers raising and tracking cardholder disputes for captured Adyen-issued card payments through the API or Customer Area.
 - [[source-adyen-docs-issuing-3d-secure-oob-auth-sdk-authenticate-cardholders]] — Adyen Issuing: Authenticate cardholders with the OOB Authentication SDK (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-webhook-types-network-tokens-events]] — Adyen Issuing network token lifecycle webhooks (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-balance-updates-configure-balance-webhook]] — Adyen Issuing: Configure balance webhooks (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-add-manage-funds-external-bank-transfer]] — Adyen Issuing: External bank transfer funding (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-report-types-balance-platform-accounting-report-payment-lifecycle]] — Adyen Balance Platform Accounting Report payment lifecycle examples (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-raise-disputes-manage-disputes]] — Adyen Issuing: manage a raised dispute (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-raise-disputes-manage-disputes]] — 2026-12-27 · Adyen Issuing’s 2026-12-27 Raise disputes API guide covers editing, submitting and permanently closing draft raised disputes.
 - [[source-adyen-docs-issuing-report-types-received-payments-report]] — Adyen Issuing: Received Payments Report (deprecated) (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-balance-updates-manage-balance-webhook]] — Adyen Issuing: manage balance webhook settings (webpage, 2026-10-20)
 - [[source-adyen-docs-issuing-add-manage-funds-process-payments-make-a-payment]] — Adyen Issuing: Process customer payments to fund issued cards (webpage, 2026-10-20)
@@ -1180,7 +1182,7 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-classic-platforms]] — Adyen Classic Platforms integration overview (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-account-structure]] — Adyen Classic Platforms account structure (webpage, 2026-10-20)
-- [[source-adyen-docs-issuing-manage-card-data]] — Adyen Issuing: Manage card data (webpage, 2026-10-20)
+- [[source-adyen-docs-issuing-manage-card-data]] — 2026-12-27 · The 2026-12-27 Adyen Issuing Manage card data guide covers cardholder access to card details and PIN management, including optional SDK secured sessions.
 - [[source-adyen-docs-classic-platforms-error-codes]] — Adyen Classic Platforms error codes (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-verification-process-legal-arrangements]] — Classic Platforms legal arrangements verification (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-platforms-integration-checklist]] — Adyen Classic Platforms: Integration and go-live checklist (webpage, 2026-10-20)
@@ -1266,11 +1268,11 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-marketplaces-account-holder-status]] — Adyen Marketplaces account-holder status (webpage, 2026-10-20)
 - [[source-adyen-docs-marketplaces-verification-requirements-reference-additional-products]] — Adyen Marketplaces additional-capability verification reference (webpage, 2026-10-20)
 - [[source-adyen-docs-marketplaces-kyc-verification-codes]] — Adyen Marketplace-path verification codes (webpage, 2026-10-20)
-- [[source-adyen-docs-marketplaces-account-structure-resources]] — Adyen Marketplace: account structure and resources (webpage, 2026-10-20)
+- [[source-adyen-docs-marketplaces-account-structure-resources]] — 2026-12-27 · The December 27, 2026 Adyen Marketplace account structure and resources guide maps merchant processing accounts to the balance platform and distinguishes user resources from the marketplace's liable resources.
 - [[source-adyen-docs-marketplaces-account-structure-resources-financial-products]] — Adyen Marketplaces account structure with financial products (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-tax-forms]] — Adyen Classic Platforms 1099-K tax forms (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-reconciliation-use-cases-reconcile-accounts-receivable]] — Adyen Classic Platforms: reconcile accounts receivable (webpage, 2026-10-20)
-- [[source-adyen-docs-marketplaces-account-structure-resources-marketplace-structure]] — Adyen Marketplace account structure and example funds flow (webpage, 2026-10-20)
+- [[source-adyen-docs-marketplaces-account-structure-resources-marketplace-structure]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide illustrates regional account structure and the flow of a Netherlands online payment through EU settlement to payout.
 - [[source-adyen-docs-marketplaces-verification-overview-verification-types]] — Adyen Marketplaces upfront and staggered verification (webpage, 2026-10-20)
 - [[source-adyen-docs-marketplaces-manage-access-webservice-roles]] — Adyen Marketplace web service roles for API credentials (webpage, 2026-10-20)
 - [[source-adyen-docs-classic-platforms-reports-and-fees-marketpay-balance-report]] — Adyen Classic Platforms Marketpay Balance Report (webpage, 2026-10-20)
@@ -1288,24 +1290,24 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-marketplaces-split-transactions]] — Adyen Marketplace split transactions between balance accounts (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-managed-payouts]] — Adyen Marketplaces managed payouts (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-split-transactions-split-chargebacks]] — Adyen Marketplace split chargeback booking (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-multi-pay-in-payments]] — Adyen Marketplace-path multi pay-in allocation of third-party payments (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-multi-pay-in-payments]] — 2026-12-27 · Adyen’s 2026-12-27 Marketplaces multi pay-in guide covers allocating and reconciling individual payments processed by third-party pay-in partners.
 - [[source-adyen-docs-marketplaces-split-transactions-split-refunds]] — Adyen Marketplaces: Split refunds (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-split-transactions-split-payments-at-capture]] — Adyen Marketplace split payments at capture (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-split-transactions-split-payments-at-authorization]] — Adyen Marketplace: Split online payments at authorization (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-multi-pay-in-refunds]] — Refund third-party multi pay-in payments in Adyen Marketplaces (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-multi-pay-in-refunds]] — 2026-12-27 · The December 27 Adyen Marketplaces guide explains how to refund third-party multi pay-in payments settled into users' balance accounts.
 - [[source-adyen-docs-marketplaces-surcharge]] — Surcharge | Adyen Marketplaces (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-transaction-fees]] — Adyen Marketplaces: Transaction fees (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-managed-payouts-use-managed-payouts]] — Use managed payouts for marketplaces (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-custom-payouts-scheduled-payouts]] — Adyen Marketplaces custom scheduled payouts (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-custom-payouts-scheduled-payouts]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide covers configuring and tracking custom scheduled balance-account payouts to users' verified bank accounts.
 - [[source-adyen-docs-marketplaces-payout-webhooks]] — Adyen Marketplaces: Payout transfer webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-custom-payouts]] — Adyen Marketplace-path custom payouts to user bank accounts (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-internal-fund-transfers-scheduled-fund-transfers]] — Adyen Marketplace scheduled internal fund transfers (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts]] — Adyen Marketplace on-demand payouts (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-custom-payouts-on-demand-payouts]] — 2026-12-27 · Adyen Marketplaces documents on-demand payouts to a user's verified bank account through Customer Area or the Transfers API.
 - [[source-adyen-docs-marketplaces-cash-out-instantly-cashout-webhooks]] — Adyen Marketplace cashout webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-currency-conversion-refunds-your-user]] — Book an FX refund remainder to a marketplace user (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-internal-fund-transfers-internal-transfer-webhooks]] — Adyen Marketplaces internal transfer webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-internal-fund-transfers-on-demand-fund-transfers]] — Adyen Marketplaces: On-demand internal fund transfers (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-payout-descriptions]] — Adyen Marketplace payout descriptions (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-payout-descriptions]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide covers bank statement descriptors for managed and custom scheduled payouts, on-demand payouts and Cashout.
 - [[source-adyen-docs-marketplaces-currency-conversion-payments-fix-settlement-currency]] — Adyen Marketplaces: Fixed settlement-currency cost of goods (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-multi-pay-in-top-up-multi-pay-in]] — Top up a Marketplace multi pay-in account (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-currency-conversion-payments-fix-processing-currency]] — Adyen Marketplaces FX payments: fix the processing-currency amount (webpage, 2026-10-21)
@@ -1315,7 +1317,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-marketplaces-payout-amount]] — Adyen Marketplaces payout amount calculation (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-cash-out-instantly-cashout-request]] — Adyen Marketplace cashout request (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-managed-payouts-view-payout-executions]] — View Marketplace managed-payout executions (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-payment-methods-manage-payment-methods-api]] — Adyen Marketplaces: Manage payment methods through API (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-payment-methods-manage-payment-methods-api]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide covers managing merchant-account payment method settings through the Management API, including currency changes for store-level configurations.
 - [[source-adyen-docs-marketplaces-currency-conversion-refunds-your-platform]] — Book an FX refund remainder to a Marketplace platform (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-custom-payouts-scheduled-payouts-view-custom-payout-executions]] — View Adyen Marketplace custom payout schedule executions (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-multi-pay-in-receive-funds]] — Adyen Marketplace multi pay-in: receive partner funds (webpage, 2026-10-21)
@@ -1324,10 +1326,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-marketplaces-internal-fund-transfers-return-transfers]] — Adyen Marketplace internal push-transfer returns (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-settle-funds-pass-through-settlement]] — Adyen Marketplace pass-through settlement (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-settle-funds]] — Adyen Marketplace-path sales-day fund settlement (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-cash-out-instantly]] — Adyen Marketplace CashOut overview (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-cash-out-instantly]] — 2026-12-27 · Adyen Marketplace CashOut overview for accessing pending available funds before settlement, with optional instant payout to a user's transfer instrument.
 - [[source-adyen-docs-marketplaces-multi-pay-in]] — Adyen Marketplaces multi pay-in overview (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-payment-methods-add-payment-methods]] — Adyen Marketplace: Request payment methods (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-payment-methods-manage-payment-methods-customer-area]] — Adyen Marketplaces: Manage payment methods in Customer Area (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-payment-methods-add-payment-methods]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide covers Customer Area payment method requests for a whole merchant account or selected stores.
+- [[source-adyen-docs-marketplaces-payment-methods-manage-payment-methods-customer-area]] — 2026-12-27 · The 2026-12-27 Adyen Marketplaces guide covers merchant-account payment method management in Customer Area and currency configuration through the Management API.
 - [[source-adyen-docs-marketplaces-currency-conversion-payments]] — Convert a Marketplace payment between processing and settlement currencies (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-currency-conversion-refunds]] — Adyen Marketplace refund currency conversion (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-internal-fund-transfers]] — Adyen Marketplace internal fund transfers (webpage, 2026-10-21)
@@ -1345,14 +1347,14 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-pay-by-link-component]] — Adyen Marketplace Platform Experience Pay by Link components (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-disputes-component]] — Adyen Marketplace dispute components (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-transactions-component]] — Adyen Marketplace Transaction components (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]] — Adyen Marketplace payout reporting components (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-components-overview-after-payment-payouts-component]] — 2026-12-27 · The December 27, 2026 Adyen Marketplaces guide covers embedding Platform Experience Payouts Overview and Payout Details for automatic payout reporting.
 - [[source-adyen-docs-marketplaces-reconciliation-use-cases-reconcile-fees]] — Reconcile fees | Adyen Marketplaces (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-top-up-balance-account-on-demand-top-ups]] — Top up a Marketplace balance account on demand (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-reports-component]] — Marketplace Reports Overview component (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-components-overview-before-payment-transfer-instrument-component]] — Adyen Marketplace Transfer Instrument components (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-top-up-balance-account-top-up-webhooks]] — Adyen Marketplace top-up webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-view-payout-transfers-details]] — Adyen Marketplace payout transfer details (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-reports-and-fees-payout-report]] — Adyen Marketplace Balance Platform Payout Report (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-reports-and-fees-payout-report]] — 2026-12-27 · The 2026-12-27 Adyen Marketplace Balance Platform Payout Report guide covers hourly and daily reporting for reconciling scheduled payouts to users.
 - [[source-adyen-docs-marketplaces-components-overview-after-payment-capital-component]] — Adyen Marketplace Capital components (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-view-transfers-details]] — View Marketplace transfer details (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-reconciliation-use-cases-first-year-focus-platform-level-reporting]] — Adyen Marketplace-level reporting use cases (webpage, 2026-10-21)
@@ -1394,20 +1396,20 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payouts-payout-service]] — Adyen Payout Service with payments (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-get-started]] — Adyen Payout Service getting started (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-getting-paid-payout-webhooks]] — Adyen Payout Service bank-payout webhooks (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-getting-paid]] — Adyen Payout Service: Getting paid (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-getting-paid]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service Getting paid guide covers scheduled and on-demand payouts of merchant proceeds to the company’s own bank account.
 - [[source-adyen-docs-payouts-payout-service-enterprise-accounts-account-statements]] — Adyen Payout Service enterprise-account CAMT.053 statements (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-internal-fund-transfers-scheduled-fund-transfers]] — Adyen Payout Service scheduled internal transfers (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-internal-fund-transfers-internal-transfer-webhooks]] — Adyen Payout Service: Internal transfer webhooks (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-getting-paid-on-demand-payouts]] — Adyen Payout Service on-demand bank payouts (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-getting-paid-on-demand-payouts]] — 2026-12-27 · Adyen’s 2026-12-27 Payout Service guide explains how to initiate on-demand bank payouts through Customer Area or POST /transfers and track them through Customer Area or webhooks.
 - [[source-adyen-docs-marketplaces-onboard-users-onboarding-versions-onboarding-v4]] — Onboarding v4 | Adyen Marketplaces (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-compliance-financial-products-account-statements]] — Marketplace account-statement guidelines for Business accounts and Issuing (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-getting-paid-transfer-statement]] — Adyen Payout Service transfer statement descriptions (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-getting-paid-transfer-statement]] — 2026-12-27 · Adyen Payout Service’s 2026-12-27 transfer statement guide distinguishes request field limits from recipient-bank statement visibility by country, currency and payout priority.
 - [[source-adyen-docs-marketplaces-compliance-financial-products-marketing-user-communication]] — Adyen Marketplace financial-product marketing and user communication guidelines (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-compliance-financial-products-vulnerable-users]] — Adyen Marketplace vulnerable-user support guidance (UK and Ireland) (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-us-tax-forms-edelivery-consent]] — Marketplace US 1099-K paperless-delivery consent (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-getting-paid-transfer-routes]] — Adyen transfer route calculation (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface]] — Marketplace financial-products user application and interface (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-internal-fund-transfers-on-demand-fund-transfers]] — Adyen Payout Service on-demand internal funds transfers (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-internal-fund-transfers-on-demand-fund-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers initiating on-demand internal balance-account transfers through Customer Area or the Transfers API and tracking their status through webhooks or Customer Area.
 - [[source-adyen-docs-marketplaces-compliance-financial-products-customer-complaints]] — Marketplace financial-products customer complaints and escalation (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-payout-lifecycle]] — Adyen Payout Service payout lifecycle (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-integration-checklist]] — Adyen Payout Service integration and go-live checklist (webpage, 2026-10-21)
@@ -1417,10 +1419,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payouts-payout-service-manage-access-api-credentials-web-service]] — Payout Service balance-platform web service API credentials (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-balance-updates-configure-balance-webhook]] — Payout Service path: configure balance webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-compliance-financial-products-pricing-and-eligibility]] — Adyen Marketplace financial-products pricing and eligibility guidelines (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface-capital-requirements]] — Marketplace Capital-specific user interface requirements (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-compliance-financial-products-user-interface-capital-requirements]] — 2026-12-27 · The December 27, 2026 marketplace Capital interface guide covers business loan and merchant cash advance offers, acceptance and user reporting.
 - [[source-adyen-docs-payouts-payout-service-internal-fund-transfers-return-transfers]] — Adyen Payout Service: return an internal push transfer (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-balance-updates-manage-balance-webhook]] — Manage Adyen Payout Service balance webhook settings (webpage, 2026-10-21)
-- [[source-adyen-docs-marketplaces-compliance-financial-products-reporting-to-adyen]] — Adyen Marketplace financial-product notifications and reporting (webpage, 2026-10-21)
+- [[source-adyen-docs-marketplaces-compliance-financial-products-reporting-to-adyen]] — 2026-12-27 · Adyen’s Marketplace financial-products guide covers event notifications and recurring reports to Adyen, including additional UK and Ireland complaint reporting.
 - [[source-adyen-docs-marketplaces-compliance-financial-products-customer-service-support]] — Adyen Marketplace customer service and support guidelines (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-balance-types]] — Payout Service path: balance-account balance types (webpage, 2026-10-21)
 - [[source-adyen-docs-marketplaces-compliance-financial-products-french-intermediary]] — Adyen Marketplace France intermediary-registration guideline (webpage, 2026-10-21)
@@ -1443,13 +1445,13 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 28
 
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts]] — Pay out to bank accounts | Adyen Payout Service (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers route selection and transfer limits for Transfers API payouts from a balance account to third-party bank accounts.
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-cards]] — Adyen Payout Service third-party card payouts (webpage, 2026-10-21)
 - [[source-adyen-docs-standard]] — Adyen Standard online payments integration checklist (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request]] — Adyen Payout Service third-party bank payout request (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-funds-disbursement]] — Adyen Payout Service third-party card disbursement (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-bank-payout-request]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide explains how to request third-party bank payouts through the Transfers API or Customer Area.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-funds-disbursement]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide explains how to request and track one-off and recurring Transfers API payouts to third-party Mastercard or Visa cards.
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-manage-card-details]] — Adyen Payout Service third-party card-detail preparation (webpage, 2026-10-21)
-- [[source-adyen-docs-standard-integration-drop-in]] — Adyen Standard integration with Web Drop-in (webpage, 2026-10-21)
+- [[source-adyen-docs-standard-integration-drop-in]] — 2026-12-27 · The 2026-12-27 Standard Web Drop-in Sessions guide covers merchant integration using POST /sessions on Checkout API v72+ and Web Drop-in v6.30.0+, with v6.40.2+ specified for WCAG 2.2 conformance.
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-payout-webhooks]] — Webhooks for payouts to bank accounts | Adyen Docs (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-cards-payout-webhooks]] — Adyen Payout Service card-payout transfer webhooks (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-reports-and-fees-balance-platform-accounting-report]] — Balance Platform Accounting Report | Adyen Payout Service path (webpage, 2026-10-21)
@@ -1457,11 +1459,11 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-verify-counterparty]] — Adyen Payout Service counterparty name verification (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-manage-recurring-top-ups]] — Payout Service recurring balance-account top-up management (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-view-transfers-details]] — Adyen Payout Service transfer details and confirmation letters (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-create-recurring-top-ups]] — Adyen Payout Service recurring balance-account top-ups (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-approve-cancel-payouts]] — Adyen Payout Service approve or cancel bank payouts (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-create-recurring-top-ups]] — 2026-12-27 · Adyen Payout Service’s 2026-12-27 guide covers recurring bank direct-debit top-ups for enterprise balance accounts through the Configuration API or Customer Area.
+- [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-approve-cancel-payouts]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers optional review of pending bank payouts through the Transfers API or Customer Area.
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1]] — Classic API 3D Secure 1 and 2 redirect authentication (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-reconcile-balances]] — Adyen Payout Service merchant-to-balance-platform reconciliation (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-transaction-rules]] — Adyen Payout Service transaction rules (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-transaction-rules]] — 2026-12-27 · The 2026-12-27 Adyen Payout Service guide covers the limited business-account pilot for evaluating and declining third-party payout requests with transaction rules.
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-transfer-routes]] — Adyen Payout Service bank transfer routes (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-pay-out-to-bank-accounts-manage-bank-details]] — Manage bank account details | Adyen Payout Service (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-transfer-transactions]] — Adyen Payout Service transfer-transaction lookup (webpage, 2026-10-21)
@@ -1471,7 +1473,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-standard-integration-drop-in-optional-server-configuration]] — Optional server configuration | Adyen Standard Drop-in (webpage, 2026-10-21)
 - [[source-adyen-docs-standard-integration-drop-in-best-practices]] — Adyen Standard Web Drop-in best practices (webpage, 2026-10-21)
 - [[source-adyen-docs-standard-integration-payment-method-setup]] — Adyen Standard integration payment-method setup (webpage, 2026-10-21)
-- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-sign-terms-of-service]] — Payout Service recurring top-up Terms of Service acceptance (webpage, 2026-10-21)
+- [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts-sign-terms-of-service]] — 2026-12-27 · The 2026-12-27 Payout Service guide covers accepting and verifying direct-debit contract terms for recurring top-ups configured through the API.
 - [[source-adyen-docs-standard-integration-hosted-checkout-tokenization]] — Adyen Standard Hosted Checkout tokenization (webpage, 2026-10-21)
 - [[source-adyen-docs-standard-integration-drop-in-tokenization]] — Tokenization | Adyen Standard Drop-in (webpage, 2026-10-21)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1-3d-secure-1-authentication-only]] — Adyen Classic API 3D Secure 1 authentication-only integration (webpage, 2026-10-21)
@@ -1484,7 +1486,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payouts-payout-service-prepare-reports-generate-download-reports]] — Adyen Payout Service balance-platform report generation and download (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-top-up-balance-accounts]] — Adyen Payout Service balance-account top-ups (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-prepare-reports]] — Adyen Payout Service report preparation (webpage, 2026-10-21)
-- [[source-adyen-docs-standard-integration]] — Standard integration Hosted Checkout versus Drop-in (webpage, 2026-10-21)
+- [[source-adyen-docs-standard-integration]] — 2026-12-27 · Adyen’s 2026-12-27 Standard online payments guide compares Hosted Checkout redirects with embedded Web Drop-in and distinguishes their implementation requirements and available features.
 - [[source-adyen-docs-payouts-payout-service-reconciliation-use-cases-verify-balances]] — Adyen Payout Service balance-position spot checks (webpage, 2026-10-21)
 - [[source-adyen-docs-online-payments-classic-integrations-classic-api-integration-3d-secure-authentication-3d-secure-1-custom-3d-secure-implementation-custom-3d-secure-using-an-external-mpi]] — Adyen Docs: Classic 3D Secure 1 with an external MPI (webpage, 2026-10-21)
 - [[source-adyen-docs-payouts-payout-service-reconciliation-use-cases-reconcile-fees]] — Adyen Payout Service fee reconciliation routes (webpage, 2026-10-21)
@@ -1501,11 +1503,11 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-adyen-for-platforms-model]] — Adyen for Platforms model selection (webpage, 2026-10-22)
 - [[source-adyen-docs-set-up-adyen-payments-application-requirements]] — Adyen live account application requirements (webpage, 2026-10-22)
 - [[source-adyen-docs-adyen-glossary]] — Adyen Docs: Payments glossary (webpage, 2026-10-22)
-- [[source-adyen-docs-about-our-customer-area]] — Adyen unified Customer Area migration from Balance Platform Customer Area (webpage, 2026-10-22)
-- [[source-adyen-docs-uplift-uplift-requirements]] — Adyen Uplift integration and data requirements (webpage, 2026-10-22)
+- [[source-adyen-docs-about-our-customer-area]] — 2026-12-27 · Adyen’s 2026-12-27 migration guide covers user access when moving from Balance Platform Customer Area to the unified Customer Area in TEST and LIVE.
+- [[source-adyen-docs-uplift-uplift-requirements]] — 2026-12-27 · The 2026-12-27 Adyen Uplift guide covers Web Drop-in, Web Components and Web API-only integration requirements and module-specific payment-request data.
 - [[source-adyen-docs-new-customer-area-menu]] — Transition to the new Customer Area menu | Adyen Docs (webpage, 2026-10-22)
 - [[source-adyen-docs-uplift]] — Adyen Uplift overview and module guidance (webpage, 2026-10-22)
-- [[source-adyen-docs-uplift-uplift-experiments]] — Adyen Uplift experiments (webpage, 2026-10-22)
+- [[source-adyen-docs-uplift-uplift-experiments]] — 2026-12-27 · The 2026-12-27 Adyen Uplift guide covers running and ending live checkout and recommendation-based optimization experiments in the Customer Area and directs risk profile tests to Protect.
 - [[source-adyen-docs-index]] — Adyen Docs home (webpage, 2026-10-22)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-e355-user-manual-board-the-terminal-e355]] — Adyen e355 historical terminal boarding guide (webpage, 2026-10-22)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-mx925-user-manual-board-the-terminal-mx925]] — MX925 terminal boarding (historical guide) (webpage, 2026-10-22)
@@ -1557,7 +1559,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx820-duet-user-manual-board-the-terminal-vx820-duet]] — Board the terminal - VX820 Duet (webpage, 2026-10-23)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx675-user-manual-board-the-terminal-vx675]] — Adyen VX675 historical terminal boarding guide (webpage, 2026-10-23)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx680-user-manual-board-the-terminal-vx680]] — Board the terminal - VX680 (historical guide) (webpage, 2026-10-23)
-- [[source-adyen-docs-plugins]] — Adyen Plugins (webpage, 2026-10-23)
+- [[source-adyen-docs-plugins]] — 2026-12-27 · The 2026-12-27 Adyen Plugins directory covers pre-built commerce integrations for online and in-person payments and directs readers to individual plugin guides for feature support.
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx680-user-manual-connect-the-vx680-to-your-wi-fi-network]] — Adyen VX680 historical Wi-Fi setup (webpage, 2026-10-23)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx690-user-manual-connect-a-vx690-to-a-base-station-with-bluetooth]] — Adyen VX690 Bluetooth base-station pairing (historical) (webpage, 2026-10-23)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx690-user-manual-connect-the-vx690-to-your-wireless-network]] — VX690 historical Wi-Fi setup (webpage, 2026-10-23)
@@ -1602,46 +1604,46 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 31
 
-- [[source-adyen-docs-payment-methods]] — Adyen online payment-method catalog (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards]] — Adyen cards integration overview (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay]] — Adyen Apple Pay overview (web, app and in-person routes) (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods]] — 2026-12-27 · Adyen’s December 27, 2026 online payment-method catalog compares markets, currencies, features and integration options for Drop-in, Components and API-only.
+- [[source-adyen-docs-payment-methods-cards]] — 2026-12-27 · Adyen’s December 27, 2026 Cards overview covers credit and debit card integration choices, capture options and JCB merchant account setup.
+- [[source-adyen-docs-payment-methods-apple-pay]] — 2026-12-27 · Adyen’s 2026-12-27 Apple Pay overview covers integration choices and express checkout with the Web, React Native and Flutter Components.
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx820-user-manual]] — Adyen VX820 historical user manual (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-custom-card-integration]] — Adyen API-only encrypted card integration guide (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-web-component]] — Card Component (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-web-component]] — 2026-12-27 · The December 27, 2026 Adyen Card Component guide covers adding cards to existing Sessions or Advanced Web Components integrations.
 - [[source-adyen-docs-payment-methods-cards-web-drop-in]] — Adyen Cards Web Drop-in integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-android-component]] — Adyen Android Card Component integration (v5.0.0 guide) (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-android-component]] — 2026-12-27 · The December 27, 2026 Adyen Android Card Component v5.0.0+ guide covers Sessions and Advanced card acceptance and tokenization.
 - [[source-adyen-docs-payment-methods-cards-android-drop-in]] — Adyen Cards with Android Drop-in (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-ios-component]] — Adyen Card Component for iOS (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-ios-component]] — 2026-12-27 · The December 27, 2026 Adyen iOS Card Component guide covers adding cards and using stored card details in existing Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-cards-ios-drop-in]] — Adyen iOS Card Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-raw-card-data]] — Adyen API-only raw-card integration (historical guide) (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-flutter-component]] — Adyen Cards in Flutter Components (Sessions and Advanced) (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-flutter-component]] — 2026-12-27 · The December 27, 2026 Adyen Flutter Card Component guide covers card acceptance, installments and stored-card payments in existing Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-cards-flutter-drop-in]] — Adyen cards in Flutter Drop-in (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-credit-card-installments]] — Adyen credit card installments (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-react-native-component]] — Adyen React Native Card Component integration (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-credit-card-installments]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers online credit card installments through Web and mobile Drop-in or Components and custom card forms in Brazil, Mexico and Japan.
+- [[source-adyen-docs-payment-methods-cards-react-native-component]] — 2026-12-27 · Adyen’s React Native Card Component guide covers card setup, stored-card payments and credit card installments in Sessions and Advanced flows.
 - [[source-adyen-docs-payment-methods-cards-react-native-drop-in]] — Card Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-cards-recurring-india]] — Adyen India recurring-card mandate guide (historical) (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-android-component-earlier-versions]] — Adyen Android Card Component v4.x.x integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-name-validation]] — Adyen cardholder name validation (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-name-validation]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Visa and Mastercard zero-value cardholder name validation in the Advanced online payments flow with Checkout API v69 or later.
 - [[source-adyen-docs-payment-methods-cards-android-drop-in-earlier-versions]] — Adyen Android Cards Drop-in v4.x.x integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-api-only-apple-pay-token-decryption]] — Decrypt Apple Pay tokens (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay-api-only]] — Adyen Apple Pay API-only integration (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-apple-pay-api-only]] — 2026-12-27 · Adyen’s December 27, 2026 Apple Pay Advanced API-only guide covers merchant-built web and iOS checkout, including the limits on stored-token reuse.
 - [[source-adyen-docs-payment-methods-cards-click-to-pay]] — Adyen Click to Pay cards (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-l2-l3]] — Adyen Level 2/3 enhanced scheme data for card payments (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-l2-l3]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Level 2/3 enhanced scheme data for eligible US Mastercard and Visa transactions through Checkout API Sessions, Advanced and manual capture requests.
 - [[source-adyen-docs-payment-methods-cards-korean-cards-api-only]] — Adyen Korean Card Payments via redirect for API-only integrations (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-apple-pay-certificate-web]] — Adyen Apple Pay web with your own certificate (historical guide) (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-apple-pay-certificate-ios]] — Adyen own Apple Pay payment processing certificate for iOS (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay-handle-apple-pay-errors]] — Adyen Apple Pay error handling (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data]] — Adyen enhanced scheme data for online card payments (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-airline]] — Adyen airline enhanced scheme data (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-car-rental]] — Adyen car-rental enhanced scheme data (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-add-payment-methods]] — Manage payment methods in your account (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-payment-facilitators]] — Adyen card-scheme data for payment facilitators (historical guide) (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-lodging]] — Adyen lodging enhanced scheme data for US domestic cards (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-korean-cards-web-component]] — Adyen Korean Card Payments via redirect Web Component (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-apple-pay-handle-apple-pay-errors]] — 2026-12-27 · Adyen’s December 27, 2026 Apple Pay troubleshooting guide covers Customer Area domain setup and merchant session errors for Drop-in, Components and API-only integrations.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data]] — 2026-12-27 · Adyen’s 2026-12-27 online card ESD guide covers eligibility and request selection for Advanced integrations and Sessions integrations on Checkout API v72 or later.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-airline]] — 2026-12-27 · Adyen’s December 27, 2026 airline ESD guide covers eligible US domestic card transactions using Sessions, Advanced or manual partial capture.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-car-rental]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers US domestic car-rental ESD for Checkout Sessions, Advanced payments and manual partial captures.
+- [[source-adyen-docs-payment-methods-add-payment-methods]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Customer Area payment method requests for merchant accounts and selected stores and Management API currency configuration.
+- [[source-adyen-docs-payment-methods-cards-payment-facilitators]] — 2026-12-27 · Adyen’s 2026-12-27 Checkout POST /payments guide covers card-scheme data for payment facilitators processing sub-merchant transactions outside Adyen for Platforms.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-lodging]] — 2026-12-27 · Adyen’s US domestic Visa and Mastercard lodging ESD guide covers merchant eligibility and Checkout request selection by capture setting and integration flow.
+- [[source-adyen-docs-payment-methods-cards-korean-cards-web-component]] — 2026-12-27 · Adyen’s Korean Card Payments via redirect Web Component guide covers adding the method to existing Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-cards-korean-cards-web-drop-in]] — Adyen Korean Card Payments via redirect Web Drop-in (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-apple-pay-certificate]] — Apple Pay certificate (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-card-receipts]] — Adyen ecommerce card receipts (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-amex]] — Adyen American Express enhanced scheme data (historical guide) (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-amex]] — 2026-12-27 · Adyen’s 2026-12-27 field guide covers enhanced scheme data for US domestic American Express transactions.
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx820-user-manual-board-the-terminal-vx820]] — Adyen VX820 historical terminal boarding (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-cards-korean-cards]] — Adyen Korean Card Payments via redirect overview (webpage, 2026-10-24)
 - [[source-adyen-docs-point-of-sale-user-manuals-terminal-deprecation-vx820-user-manual-inspect-device-security-vx820]] — Adyen VX820 device security inspection (webpage, 2026-10-24)
@@ -1655,9 +1657,9 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 32
 
-- [[source-adyen-docs-payment-methods-express-checkout]] — Adyen express checkout overview (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-google-pay]] — Adyen Google Pay overview (historical snapshot) (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-paypal]] — Adyen PayPal payment-method overview (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-express-checkout]] — 2026-12-27 · Adyen’s 2026-12-27 express checkout overview covers Web Components and Apple Pay on iOS, React Native and Flutter by server-side flow.
+- [[source-adyen-docs-payment-methods-google-pay]] — 2026-12-27 · The December 27, 2026 Adyen Google Pay overview covers wallet setup, network restrictions and integration choices, including API-only payment forms.
+- [[source-adyen-docs-payment-methods-paypal]] — 2026-12-27 · The December 27, 2026 Adyen PayPal wallet overview covers Web and mobile checkout, SALE and AUTH capture flows, and Venmo within PayPal on Web.
 - [[source-adyen-docs-payment-methods-samsung-pay]] — Adyen Samsung Pay overview (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypal-web-component-express-checkout]] — Adyen PayPal Express Checkout Web Component (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypal-web-component]] — PayPal Component (webpage, 2026-10-24)
@@ -1667,26 +1669,26 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-paypal-android-drop-in]] — Adyen PayPal Android Drop-in guide (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypal-android-component]] — Adyen PayPal Android Redirect Component (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypal-api-only]] — Adyen PayPal API-only integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay-web-component]] — Adyen Apple Pay Web Component (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-apple-pay-web-component]] — 2026-12-27 · The December 27, 2026 Apple Pay Web Component guide covers Sessions and Advanced checkout setup, stored-token limits and live domain verification.
 - [[source-adyen-docs-payment-methods-apple-pay-web-drop-in]] — Adyen Apple Pay Web Drop-in (historical guide) (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-google-pay-android-component]] — Adyen Google Pay Android Component setup (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-google-pay-api-only]] — Adyen Google Pay API-only integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-google-pay-web-component]] — Adyen Google Pay Web Component (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-google-pay-api-only]] — 2026-12-27 · The 2026-12-27 Adyen Google Pay API-only guide covers Web and Android checkout, server payment submission and production setup.
+- [[source-adyen-docs-payment-methods-google-pay-web-component]] — 2026-12-27 · The December 27, 2026 Adyen Google Pay Web Component guide covers wallet checkout, recurring payment limits and live domain setup.
 - [[source-adyen-docs-payment-methods-google-pay-web-drop-in]] — Google Pay Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-google-pay-android-drop-in]] — Adyen Google Pay Android Drop-in guide (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-wallets-india-api-only]] — Adyen Wallets India API-only redirect (historical guide) (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay-web-component-express-checkout]] — Adyen Apple Pay Web Component express checkout (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-apple-pay-web-component-express-checkout]] — 2026-12-27 · Adyen’s Apple Pay Web Component express checkout guide covers shopper contact collection and amount updates for Advanced flow and, from Web v6.31.0, Sessions flow.
 - [[source-adyen-docs-payment-methods-samsung-pay-samsung-pay-api]] — Adyen Samsung Pay API-only integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-google-pay-web-component-express-checkout]] — Adyen Google Pay Web Component express checkout (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-apple-pay-ios-component]] — Adyen Apple Pay iOS Component guide (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-google-pay-web-component-express-checkout]] — 2026-12-27 · The 2026-12-27 Google Pay express checkout guide covers Adyen Web Components with Advanced flow and, from Web v6.31.0, Sessions flow.
+- [[source-adyen-docs-payment-methods-apple-pay-ios-component]] — 2026-12-27 · The December 27, 2026 Apple Pay iOS Component guide covers existing Sessions and Advanced checkouts and distinguishes shopper-confirmed payments from merchant-initiated recurring charges.
 - [[source-adyen-docs-payment-methods-apple-pay-ios-drop-in]] — Adyen Apple Pay iOS Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-google-pay-flutter-component]] — Adyen Google Pay Flutter Component (historical guide) (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-google-pay-react-native-component]] — Adyen Google Pay React Native Component integration (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-google-pay-react-native-component]] — 2026-12-27 · The 2026-12-27 Adyen Google Pay React Native Component guide covers Android wallet integration and the limits on stored-token reuse.
 - [[source-adyen-docs-payment-methods-google-pay-react-native-drop-in]] — Adyen Google Pay React Native Drop-in add-on (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-google-pay-flutter-drop-in]] — Adyen Google Pay Flutter Drop-in (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-react-native-drop-in]] — Adyen Apple Pay React Native Drop-in add-on (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-react-native-component]] — Adyen Apple Pay React Native Component (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-paypal-setup-paypal-marketplaces]] — Adyen setup PayPal for marketplaces (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-paypal-setup-paypal-marketplaces]] — 2026-12-27 · The 2026-12-27 guide covers online PayPal setup for marketplaces using Adyen for Platforms and excludes Classic Platforms.
 - [[source-adyen-docs-payment-methods-paypal-setup-paypal-direct-merchants]] — Set up PayPal for direct merchants (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-flutter-component]] — Adyen Apple Pay Flutter Component integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-apple-pay-flutter-drop-in]] — Adyen Apple Pay Flutter Drop-in guide (webpage, 2026-10-24)
@@ -1728,7 +1730,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-paypay-react-native-drop-in]] — Adyen PayPay React Native Drop-in (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypay-flutter-component]] — PayPay Flutter Component (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-paypay-flutter-drop-in]] — Adyen PayPay Flutter Drop-in guide (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-alipay-api-only]] — Adyen Alipay API-only integration (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-alipay-api-only]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers Alipay discovery, redirect handling and testing for Web Advanced API-only integrations.
 - [[source-adyen-docs-payment-methods-alipay-react-native-drop-in]] — Alipay React Native Drop-in (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-alipay-flutter-component]] — Adyen Alipay Flutter Component integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-alipay-flutter-drop-in]] — Adyen Alipay Flutter Drop-in (webpage, 2026-10-24)
@@ -1741,7 +1743,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-paypay-api-only]] — PayPay for API only (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-alipay-android-drop-in]] — Adyen Alipay Android Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-alipay-ios-drop-in]] — Adyen Alipay iOS Drop-in (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-alipayhk-api-only]] — Adyen Alipay HK API-only integration (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-alipayhk-api-only]] — 2026-12-27 · The December 27, 2026 guide covers adding and testing Alipay HK in an existing Web Advanced API-only integration.
 - [[source-adyen-docs-payment-methods-alipayhk-android-drop-in]] — Alipay HK Android Drop-in (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-alipayhk-ios-drop-in]] — Adyen Alipay HK iOS Drop-in integration (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-naverpay-web-drop-in]] — Adyen NaverPay Web Drop-in (webpage, 2026-10-24)
@@ -1765,8 +1767,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-upi]] — UPI (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-kakaopay]] — Adyen KakaoPay payment-method overview (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-upi-upi-autopay]] — Adyen UPI Autopay (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-upi-upi-autopay-api-only]] — Adyen UPI Autopay API-only recurring integration (webpage, 2026-10-24)
-- [[source-adyen-docs-payment-methods-upi-api-only]] — UPI API-only payments (webpage, 2026-10-24)
+- [[source-adyen-docs-payment-methods-upi-upi-autopay-api-only]] — 2026-12-27 · The 2026-12-27 Adyen UPI Autopay API-only guide covers shopper-approved mandates and recurring payments using stored payment details.
+- [[source-adyen-docs-payment-methods-upi-api-only]] — 2026-12-27 · The December 27, 2026 Adyen guide covers accepting UPI payments in India through an API-only Advanced Web checkout.
 - [[source-adyen-docs-payment-methods-kakaopay-android-component]] — Adyen KakaoPay Android Component guide (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-wechat-pay-wechat-pay-in-app-payments-api-only]] — WeChat Pay in-app for API only (webpage, 2026-10-24)
 - [[source-adyen-docs-payment-methods-kakaopay-ios-component]] — Adyen KakaoPay iOS Component (webpage, 2026-10-24)
@@ -1814,8 +1816,8 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 35
 
-- [[source-adyen-docs-payment-methods-dana]] — Adyen DANA overview (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-momo-wallet]] — MoMo wallet overview (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-dana]] — 2026-12-27 · Adyen’s December 27, 2026 DANA online payments overview covers the shopper redirect, payment method limits and integration options.
+- [[source-adyen-docs-payment-methods-momo-wallet]] — 2026-12-27 · Adyen’s 2026-12-27 MoMo online payments overview covers VN/VND redirect wallet journeys and integration options.
 - [[source-adyen-docs-payment-methods-gcash]] — Adyen GCash online payments overview (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-doku]] — Adyen DOKU Indonesia bank transfer and convenience-store payments (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-momo-wallet-android-component]] — Adyen MoMo Android Component guide (webpage, 2026-10-25)
@@ -1847,8 +1849,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-dana-ios-drop-in]] — Adyen DANA iOS Drop-in guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-doku-doku-api-only]] — Adyen DOKU Indonesia API-only integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-momo-wallet-api-only]] — Adyen MoMo API-only integration guide (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-dana-api-only]] — DANA for API only (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-gcash-api-only]] — Adyen GCash API-only guide (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-dana-api-only]] — 2026-12-27 · The December 27, 2026 DANA Web API-only Advanced guide covers redirect payments, recurring tokens and separate Adyen simulator and direct DANA tests.
+- [[source-adyen-docs-payment-methods-gcash-api-only]] — 2026-12-27 · The 2026-12-27 Adyen GCash API-only Advanced guide covers redirect payments, recurring tokens and the distinction between simulated and direct testing.
 - [[source-adyen-docs-payment-methods-momo-wallet-react-native-component]] — MoMo React Native Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-gcash-react-native-component]] — Adyen GCash React Native Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-dana-react-native-component]] — DANA React Native Component integration (webpage, 2026-10-25)
@@ -1871,35 +1873,35 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-touchngo]] — Touch'n Go eWallet overview (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-boost]] — Adyen Boost Wallet overview (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow]] — Adyen PayNow QR-code payment overview (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-grabpay-api-only]] — Adyen GrabPay API-only integration guide (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-grabpay-api-only]] — 2026-12-27 · The 2026-12-27 GrabPay Web API-only guide covers Wallet and PayLater requests, redirect outcomes and testing for merchant-built checkout forms.
 - [[source-adyen-docs-payment-methods-grabpay-android-component-earlier-versions]] — GrabPay Android Component v4.x.x integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-android-drop-in-earlier-versions]] — Adyen GrabPay Android Drop-in earlier versions (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-ios-component]] — GrabPay iOS Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-web-component]] — Adyen GrabPay Web Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-web-drop-in]] — GrabPay Web Drop-in integration | Adyen Docs (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-ios-drop-in]] — Adyen GrabPay iOS Drop-in integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-api-only]] — Boost Wallet for API only (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-boost-api-only]] — 2026-12-27 · The 2026-12-27 Boost Wallet Advanced Web API-only guide distinguishes Adyen simulation after test Customer Area setup from direct live penny testing with Boost Wallet.
 - [[source-adyen-docs-payment-methods-touchngo-api-only]] — Adyen Touch'n Go API-only redirect integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-touchngo-android-drop-in-earlier-versions]] — Adyen Touch'n Go Android Drop-in earlier-versions integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-touchngo-android-component-earlier-versions]] — Adyen Touch 'n Go Android Redirect Component earlier-version guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-android-component]] — Adyen PayNow Android Component guide (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-android-component]] — Adyen Boost Wallet Android Component guide (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-paynow-web-component]] — PayNow Web Component (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-boost-android-component]] — 2026-12-27 · The 2026-12-27 Boost Wallet Android Component guide covers Sessions and Advanced redirect payments with Adyen simulation enabled by default after test Customer Area setup and optional direct live penny tests.
+- [[source-adyen-docs-payment-methods-paynow-web-component]] — 2026-12-27 · The 2026-12-27 PayNow Web Component guide covers Sessions and Advanced integration and distinguishes QR payment simulation from direct PayNow testing.
 - [[source-adyen-docs-payment-methods-paynow-ios-component]] — PayNow iOS Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-web-drop-in]] — Adyen PayNow Web Drop-in integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-ios-component]] — Boost Wallet iOS Component (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-boost-ios-component]] — 2026-12-27 · The 2026-12-27 Boost Wallet iOS Component guide covers Sessions and Advanced flows and describes default Adyen Payment Simulator access after test Customer Area setup, without simulating the Boost Wallet shopper journey.
 - [[source-adyen-docs-payment-methods-paynow-flutter-drop-in]] — Adyen PayNow Flutter Drop-in guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-react-native-drop-in]] — Adyen PayNow React Native Drop-in guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-android-drop-in]] — Adyen PayNow Android Drop-in guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-ios-drop-in]] — PayNow iOS Drop-in (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-web-component]] — Boost Wallet Web Component (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-boost-web-component]] — 2026-12-27 · The 2026-12-27 Boost Wallet Web Component guide covers Sessions and Advanced redirect flows and offers Adyen simulator testing by default after test Customer Area setup, without reproducing the Boost Wallet shopper journey.
 - [[source-adyen-docs-payment-methods-touchngo-ios-component]] — Adyen Touch'n Go iOS Component integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-web-drop-in]] — Boost Wallet Web Drop-in (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-android-drop-in]] — Adyen Boost Wallet Android Drop-in guide (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-boost-ios-drop-in]] — Adyen Boost Wallet iOS Drop-in guide (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-boost-web-drop-in]] — 2026-12-27 · The 2026-12-27 Boost Wallet Web Drop-in guide covers Sessions and Advanced flows and distinguishes Adyen simulation after test Customer Area setup from direct live penny tests.
+- [[source-adyen-docs-payment-methods-boost-android-drop-in]] — 2026-12-27 · The 2026-12-27 Boost Wallet Android Drop-in guide covers Sessions and Advanced testing with Adyen’s simulator, which is available by default after test Customer Area setup and excludes the Boost Wallet shopper journey.
+- [[source-adyen-docs-payment-methods-boost-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Boost Wallet iOS Drop-in guide covers Sessions and Advanced testing with Adyen’s simulator, which checks the integration with Adyen without reproducing the Boost Wallet shopper journey.
 - [[source-adyen-docs-payment-methods-grabpay-android-component]] — Adyen GrabPay Android Component integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-grabpay-android-drop-in]] — GrabPay Android Drop-in integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-touchngo-web-component]] — Adyen Touch 'n Go Web Component guide (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-touchngo-web-component]] — 2026-12-27 · The December 27, 2026 Adyen guide covers adding and testing Touch'n Go in Sessions and Advanced Web Components integrations.
 - [[source-adyen-docs-payment-methods-touchngo-android-component]] — Adyen Touch'n Go Android Component integration (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-paynow-react-native-component]] — PayNow React Native Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-touchngo-android-drop-in]] — Adyen Touch 'n Go Android Drop-in v5 guide (webpage, 2026-10-25)
@@ -1924,7 +1926,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-payco]] — PayCo (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-bank-transfer-kcp]] — Adyen Bank Transfer via KCP overview (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-napas-card]] — Adyen Napas card Vietnam overview (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-bank-transfer-kcp-api-only]] — Bank Transfer via KCP for API only (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-bank-transfer-kcp-api-only]] — 2026-12-27 · The December 27, 2026 guide covers Bank Transfer via KCP setup, redirect handling and Adyen simulator testing for Web API-only Advanced flow integrations.
 - [[source-adyen-docs-payment-methods-payco-api-only]] — PayCo for API only (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-rakutenpay-android-component]] — Rakuten Pay Android Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-napas-card-api-only]] — Napas card for API only (webpage, 2026-10-25)
@@ -1975,32 +1977,32 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia]] — FPX Online Banking Malaysia (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand]] — Online banking Thailand (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus]] — Adyen Alipay+ overview (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus]] — 2026-12-27 · The 2026-12-27 Adyen online Alipay+ guide covers Management API onboarding and setup confirmation for the bundle and individual wallet variants.
 - [[source-adyen-docs-payment-methods-payme]] — Adyen PayMe payment method overview (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-api-only]] — Online banking Thailand for API only (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-api-only]] — FPX Online Banking Malaysia for API only (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-api-only]] — Alipay+ API-only integration (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-api-only]] — 2026-12-27 · The 2026-12-27 FPX Online Banking Malaysia Web API-only Advanced guide covers bank selection, redirect payments and two testing paths.
+- [[source-adyen-docs-payment-methods-alipay-plus-api-only]] — 2026-12-27 · The 2026-12-27 Alipay+ Advanced API-only guide distinguishes Adyen simulator testing after test Customer Area setup from live penny testing with an actual wallet.
 - [[source-adyen-docs-payment-methods-payme-api-only]] — PayMe for API only (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-android-component]] — Adyen Online banking Thailand Android Component (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-android-component]] — Alipay+ Android Component | Adyen Docs (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-android-component]] — 2026-12-27 · The 2026-12-27 Alipay+ Android Component guide covers Sessions and Advanced redirect flows and distinguishes Adyen simulation after test Customer Area setup from direct live wallet testing.
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-android-component]] — FPX Online Banking Malaysia Android Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-payme-web-component]] — PayMe Web Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-payme-web-drop-in]] — Adyen PayMe Web Drop-in integration guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-web-component]] — Adyen FPX Online Banking Malaysia Web Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-web-component]] — Online banking Thailand Web Component (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-web-component]] — Adyen Alipay+ Web Component (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-web-component]] — 2026-12-27 · The 2026-12-27 Adyen Alipay+ Web Component guide covers Sessions and Advanced redirect flows and distinguishes Adyen simulator testing from direct live wallet penny tests.
 - [[source-adyen-docs-payment-methods-payme-ios-component]] — PayMe iOS Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-web-drop-in]] — Adyen Online banking Thailand Web Drop-in (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-payme-android-drop-in]] — PayMe Android Drop-in integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-web-drop-in]] — Adyen Alipay+ Web Drop-in guide (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-web-drop-in]] — 2026-12-27 · The 2026-12-27 Alipay+ Web Drop-in guide covers Sessions and Advanced testing with the Adyen Payment Simulator after test Customer Area setup, while direct wallet tests use live payments.
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-ios-component]] — FPX Online Banking Malaysia iOS Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-payme-android-component]] — Adyen PayMe Android Redirect Component guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-ios-component]] — Adyen Online banking Thailand iOS Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-payme-ios-drop-in]] — PayMe iOS Drop-in integration (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-ios-component]] — Alipay+ iOS Component (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-ios-component]] — 2026-12-27 · The 2026-12-27 Alipay+ iOS Component guide covers Sessions and Advanced flows and documents default Adyen Payment Simulator access after test Customer Area setup, while direct wallet tests use live payments.
 - [[source-adyen-docs-payment-methods-online-banking-thailand-android-drop-in]] — Online banking Thailand Android Drop-in (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-web-drop-in]] — Adyen FPX Online Banking Malaysia Web Drop-in (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-android-drop-in]] — Alipay+ Android Drop-in (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-android-drop-in]] — 2026-12-27 · The 2026-12-27 Alipay+ Android Drop-in guide covers Sessions and Advanced testing with the Adyen Payment Simulator, which does not reproduce the shopper’s Alipay+ wallet journey.
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-flutter-drop-in]] — FPX Online Banking Malaysia Flutter Drop-in (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-react-native-drop-in]] — Adyen FPX Online Banking Malaysia React Native Drop-in guide (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-flutter-drop-in]] — Adyen Online banking Thailand Flutter Drop-in (webpage, 2026-10-25)
@@ -2008,7 +2010,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-android-drop-in]] — Adyen FPX Online Banking Malaysia Android Drop-in (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-ios-drop-in]] — FPX Online Banking Malaysia iOS Drop-in (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-ios-drop-in]] — Online banking Thailand iOS Drop-in (webpage, 2026-10-25)
-- [[source-adyen-docs-payment-methods-alipay-plus-ios-drop-in]] — Adyen Alipay+ iOS Drop-in (webpage, 2026-10-25)
+- [[source-adyen-docs-payment-methods-alipay-plus-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen Alipay+ iOS Drop-in guide covers Sessions and Advanced testing with the Adyen Payment Simulator after test Customer Area setup, while direct wallet testing uses a live penny payment.
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-react-native-component]] — FPX Online Banking Malaysia React Native Component | Adyen Docs (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-online-banking-thailand-react-native-component]] — Online banking Thailand React Native Component (webpage, 2026-10-25)
 - [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-ios]] — FPX Online Banking Malaysia for iOS (webpage, 2026-10-25)
@@ -2026,11 +2028,11 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 39
 
-- [[source-adyen-docs-payment-methods-mobilepay]] — Adyen Docs: MobilePay (webpage, 2026-10-26)
+- [[source-adyen-docs-payment-methods-mobilepay]] — 2026-12-27 · The 2026-12-27 MobilePay online payments overview covers the planned Vipps rebranding in Denmark and Finland and experimental payouts to linked cards.
 - [[source-adyen-docs-payment-methods-vipps]] — Adyen Vipps payment-method overview (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-swish]] — Swish payment method overview (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-bizum]] — Bizum | Adyen Docs (webpage, 2026-10-26)
-- [[source-adyen-docs-payment-methods-bizum-api-only]] — Bizum for API only (webpage, 2026-10-26)
+- [[source-adyen-docs-payment-methods-bizum-api-only]] — 2026-12-27 · The December 27, 2026 Bizum guide covers browser redirects and payment outcomes for Adyen’s Web API-only Advanced flow.
 - [[source-adyen-docs-payment-methods-bizum-web-component]] — Bizum Web Component (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-bizum-web-drop-in]] — Adyen Bizum Web Drop-in integration guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-mobilepay-android-component]] — MobilePay Android Component | Adyen Docs (webpage, 2026-10-26)
@@ -2083,7 +2085,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-gopay]] — GoPay payment method overview (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-duitnow]] — Adyen DuitNow payment-method overview (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-promptpay]] — PromptPay | Adyen Docs (webpage, 2026-10-26)
-- [[source-adyen-docs-payment-methods-ideal-api-only]] — Adyen iDEAL | Wero API-only integration (webpage, 2026-10-26)
+- [[source-adyen-docs-payment-methods-ideal-api-only]] — 2026-12-27 · Adyen’s December 27, 2026 iDEAL | Wero API-only guide covers redirect checkout and recurring payments through SEPA Direct Debit.
 - [[source-adyen-docs-payment-methods-gopay-android-component]] — Adyen GoPay Android Component (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-ideal-android-component]] — iDEAL | Wero Android Component (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-gopay-ios-component]] — GoPay iOS Component (webpage, 2026-10-26)
@@ -2102,7 +2104,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-ideal-flutter-component]] — iDEAL | Wero Flutter Component | Adyen Docs (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-ideal-android-drop-in]] — Adyen iDEAL | Wero Android Drop-in (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-ideal-ios-drop-in]] — Adyen iDEAL | Wero iOS Drop-in (webpage, 2026-10-26)
-- [[source-adyen-docs-payment-methods-gopay-api-only]] — GoPay for API only (webpage, 2026-10-26)
+- [[source-adyen-docs-payment-methods-gopay-api-only]] — 2026-12-27 · The 2026-12-27 GoPay API-only Advanced guide covers Indonesian redirect payments, recurring payments and integration testing.
 - [[source-adyen-docs-payment-methods-gopay-react-native-component]] — Adyen GoPay React Native Component guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-duitnow-ios-component]] — Adyen DuitNow iOS Component guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-promptpay-ios-component]] — PromptPay iOS Component | Adyen Docs (webpage, 2026-10-26)
@@ -2111,7 +2113,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-ideal-react-native-component]] — Adyen iDEAL | Wero React Native Component guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-duitnow-ios-drop-in]] — Adyen DuitNow iOS Drop-in guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-promptpay-ios-drop-in]] — PromptPay iOS Drop-in | Adyen Docs (webpage, 2026-10-26)
-- [[source-adyen-docs-payment-methods-duitnow-web-component]] — Adyen DuitNow Web Component (webpage, 2026-10-26)
+- [[source-adyen-docs-payment-methods-duitnow-web-component]] — 2026-12-27 · The December 27, 2026 DuitNow Web Component guide covers Sessions and Advanced setup, simulated QR payments and direct DuitNow testing.
 - [[source-adyen-docs-payment-methods-promptpay-web-component]] — Adyen PromptPay Web Component guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-duitnow-web-drop-in]] — Adyen DuitNow Web Drop-in guide (webpage, 2026-10-26)
 - [[source-adyen-docs-payment-methods-promptpay-web-drop-in]] — PromptPay Web Drop-in | Adyen Docs (webpage, 2026-10-26)
@@ -2134,14 +2136,14 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-payment-methods-trustly]] — Trustly (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-twint]] — Adyen TWINT payment method overview (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-blik]] — Adyen BLIK payment-method overview (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-blik]] — 2026-12-27 · Adyen’s December 27, 2026 BLIK overview covers Polish website payments with a code and certification and enablement for BLIK OneClick.
 - [[source-adyen-docs-payment-methods-pay-by-bank-us]] — Pay by Bank (US) | Adyen Docs (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-pay-by-bank-us-api-only]] — Adyen Pay by Bank (US) API-only integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-blik-ios-component]] — Adyen BLIK iOS Component guide (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-blik-web-component]] — BLIK Web Component (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-blik-web-component]] — 2026-12-27 · The December 27, 2026 BLIK Web Component guide covers code payments and One Click enrollment, saved-account checkout and token removal.
 - [[source-adyen-docs-payment-methods-blik-web-drop-in]] — Adyen BLIK Web Drop-in guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-blik-ios-drop-in]] — Adyen BLIK iOS Drop-in guide (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-blik-api-only]] — BLIK for API only | Adyen Docs (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-blik-api-only]] — 2026-12-27 · The December 27, 2026 BLIK API-only guide covers code payments and OneClick enrollment, saved issuer selection and token handling.
 - [[source-adyen-docs-payment-methods-twint-android-component]] — TWINT Android Component (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-trustly-api-only]] — Adyen Trustly API-only guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-trustly-android-component-earlier-versions]] — Adyen Trustly Android Redirect Component v4.x.x guide (webpage, 2026-10-27)
@@ -2150,15 +2152,15 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-blik-android-drop-in-earlier-versions]] — BLIK Android Drop-in earlier versions (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-pay-by-bank-us-ios-component]] — Adyen Pay by Bank (US) iOS Redirect Component guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-twint-android-drop-in]] — Adyen TWINT Android Drop-in guide (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — Pay by Bank (US) Web Component integration (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — 2026-12-27 · The 2026-12-27 Pay by Bank (US) Web Component guide covers Sessions and Advanced integration, including payment terms for new and stored bank accounts.
 - [[source-adyen-docs-payment-methods-twint-api-only]] — Adyen TWINT API-only guide (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — Adyen Pay by Bank (US) Web Drop-in guide (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — 2026-12-27 · The 2026-12-27 Pay by Bank (US) Web Drop-in guide covers Sessions and Advanced integration and the payment-terms disclaimer for new and stored bank accounts.
 - [[source-adyen-docs-payment-methods-pay-by-bank-us-android-drop-in]] — Adyen Pay by Bank (US) Android Drop-in (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-pay-by-bank-us-ios-drop-in]] — Pay by Bank (US) iOS Drop-in integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-twint-web-component]] — Adyen TWINT Web Component guide (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-twint-ios-component]] — Adyen TWINT iOS Component guide (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-twint-ios-component]] — 2026-12-27 · The 2026-12-27 Adyen guide covers adding TWINT to iOS Components with Sessions or Advanced flow, including callback configuration and recurring payments.
 - [[source-adyen-docs-payment-methods-twint-web-drop-in]] — TWINT Web Drop-in | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — TWINT iOS Drop-in integration (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — 2026-12-27 · The 2026-12-27 TWINT iOS Drop-in guide covers callback configuration and recurring payments for existing Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-twint-flutter-drop-in]] — Adyen TWINT Flutter Drop-in guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-twint-flutter-component]] — Adyen TWINT Flutter Component guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-blik-android-component-earlier-versions]] — BLIK Android Component v4.x.x integration | Adyen Docs (webpage, 2026-10-27)
@@ -2185,42 +2187,42 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 42
 
-- [[source-adyen-docs-payment-methods-ach-direct-debit]] — ACH Direct Debit overview (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-ach-direct-debit]] — 2026-12-27 · Adyen’s December 27, 2026 ACH Direct Debit overview covers online payment eligibility, bank authorization and recovery from failed debits.
 - [[source-adyen-docs-payment-methods-bacs]] — Adyen BACS Direct Debit overview (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit]] — Adyen SEPA Direct Debit overview and mandate guidance (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-sepa-direct-debit]] — 2026-12-27 · Adyen’s 2026-12-27 SEPA Direct Debit Core overview covers online mandate collection, debit notices and refund risks.
 - [[source-adyen-docs-payment-methods-pad]] — Pre-Authorized Debit Canada | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-bank-transfer]] — Adyen Bank Transfer (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-revolutpay]] — Adyen Revolut Pay overview (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-android-component]] — Adyen SEPA Direct Debit Android Component (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-ios-component]] — SEPA Direct Debit iOS Component integration (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-web-component]] — Adyen SEPA Direct Debit Web Component (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-android-drop-in]] — SEPA Direct Debit Android Drop-in | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-web-drop-in]] — Adyen SEPA Direct Debit Web Drop-in (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-flutter-drop-in]] — SEPA Direct Debit Flutter Drop-in integration (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-drop-in]] — Adyen SEPA Direct Debit React Native Drop-in (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-ios-drop-in]] — Adyen SEPA Direct Debit iOS Drop-in (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-pad-web-component]] — Pre-Authorized Debit Canada Web Component | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — Pre-Authorized Debit Canada Web Drop-in integration (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-api-only]] — Adyen SEPA Direct Debit API-only integration (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-bank-transfer]] — 2026-12-27 · Adyen Bank Transfer overview for shopper-initiated EUR payments through Web Drop-in, Web Components or an API-only integration.
+- [[source-adyen-docs-payment-methods-revolutpay]] — 2026-12-27 · The 2026-12-27 Adyen Revolut Pay wallet overview covers pilot access, redirect checkout and pre-built or API-only integration options.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-android-component]] — 2026-12-27 · Adyen’s 2026-12-27 SEPA Direct Debit Android Component guide covers Sessions and Advanced flows and instructs merchants in the Advanced flow to capture before the 60-day authorization expires.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-ios-component]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit iOS Component guide covers Sessions and Advanced flows and directs merchants to capture Advanced flow payments before authorization expires after 60 days.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-web-component]] — 2026-12-27 · The 2026-12-27 Adyen SEPA Direct Debit Web Component guide covers Sessions and Advanced flows and instructs merchants in the Advanced capture section to capture before authorization expires after 60 days.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-android-drop-in]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit Android Drop-in guide covers Sessions and Advanced flows and directs merchants in the Advanced capture section to capture before the 60-day authorization expires.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-web-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen SEPA Direct Debit Web Drop-in guide covers Sessions and Advanced flows and directs merchants in the Advanced capture section to capture before the 60-day authorization expires.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-flutter-drop-in]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit Flutter Drop-in guide covers Sessions and Advanced flows and instructs merchants in the Advanced capture section to capture before the authorization expires after 60 days.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen SEPA Direct Debit React Native Drop-in guide covers Sessions and Advanced flows and specifies a 60-day authorization expiry in the Advanced flow capture instructions.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen SEPA Direct Debit iOS Drop-in guide covers Sessions and Advanced flows and instructs merchants in the Advanced capture section to capture before the 60-day authorization expires.
+- [[source-adyen-docs-payment-methods-pad-web-component]] — 2026-12-27 · The 2026-12-27 Pre-Authorized Debit Canada Web Component guide covers agreement display and recurring debits for Sessions and Advanced integrations.
+- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — 2026-12-27 · The 2026-12-27 Pre-Authorized Debit Canada Web Drop-in guide covers agreement display and recurring payments in Sessions and Advanced flows.
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-api-only]] — 2026-12-27 · Adyen’s 2026-12-27 SEPA Direct Debit Web API-only Advanced flow guide requires capture before the payment authorization expires after 60 days.
 - [[source-adyen-docs-payment-methods-bacs-android-component]] — BACS Direct Debit Android Component | Adyen Docs (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-ios-component]] — Adyen BACS Direct Debit iOS Component (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-component]] — Adyen SEPA Direct Debit React Native Component (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-component]] — 2026-12-27 · Adyen’s 2026-12-27 SEPA Direct Debit React Native Component guide covers Advanced flow and directs merchants to capture before the 60-day authorization expires.
 - [[source-adyen-docs-payment-methods-bacs-web-component]] — BACS Direct Debit Web Component integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-android-drop-in]] — BACS Direct Debit Android Drop-in | Adyen Docs (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-web-drop-in]] — Adyen BACS Direct Debit Web Drop-in (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-flutter-drop-in]] — BACS Direct Debit Flutter Drop-in integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-react-native-drop-in]] — Adyen BACS Direct Debit React Native Drop-in (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-ios-drop-in]] — Adyen BACS Direct Debit iOS Drop-in (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-revolutpay-api-only]] — Revolut Pay API-only integration | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact]] — ACH Direct Debit account validation with giact gVERIFY (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-revolutpay-api-only]] — 2026-12-27 · The 2026-12-27 Revolut Pay API-only guide covers redirect checkout and recurring payments using shopper tokens.
+- [[source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact]] — 2026-12-27 · Adyen’s 2026-12-27 ACH Direct Debit giact gVERIFY guide describes configured zero amount validation regardless of shopperInteraction or SEC code without explicitly confirming Drop-in or Components eligibility.
 - [[source-adyen-docs-payment-methods-bacs-api-only]] — Adyen BACS Direct Debit API-only integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-pad-api-only]] — Adyen Pre-Authorized Debit Canada API-only guide (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-ach-direct-debit-api-only]] — ACH Direct Debit API-only integration | Adyen Docs (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bacs-react-native-component]] — Adyen BACS Direct Debit React Native Component (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-ach-direct-debit-android-component]] — ACH Direct Debit Android Component integration (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-ach-direct-debit-web-component]] — Adyen ACH Direct Debit Web Component (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-ach-direct-debit-web-drop-in]] — Adyen ACH Direct Debit Web Drop-in (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-bank-transfer-api-only]] — Bank Transfer API-only integration | Adyen Docs (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-ach-direct-debit-web-component]] — 2026-12-27 · The December 27, 2026 Adyen guide covers ACH Direct Debit authorization messaging and payment outcomes for Sessions and Advanced Web Components integrations.
+- [[source-adyen-docs-payment-methods-ach-direct-debit-web-drop-in]] — 2026-12-27 · The December 27, 2026 ACH Direct Debit Web Drop-in guide covers authorization terms and payment outcomes for Sessions and Advanced integrations.
+- [[source-adyen-docs-payment-methods-bank-transfer-api-only]] — 2026-12-27 · The 2026-12-27 Bank Transfer API-only guide covers presenting EUR virtual-account instructions and confirming shopper-initiated transfers.
 - [[source-adyen-docs-payment-methods-ach-direct-debit-android-drop-in]] — ACH Direct Debit Android Drop-in integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-ach-direct-debit-ios-component]] — Adyen ACH Direct Debit iOS Component (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-ach-direct-debit-ios-drop-in]] — Adyen ACH Direct Debit iOS Drop-in (webpage, 2026-10-27)
@@ -2240,7 +2242,7 @@ Operations history: [[adyen-log]]
 
 - [[source-adyen-docs-payment-methods-bancontact]] — Bancontact payment method overview (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-eps]] — Adyen EPS overview (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-affirm]] — Adyen Affirm payment-method overview (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-affirm]] — 2026-12-27 · Adyen’s December 27, 2026 Affirm payment-method overview covers redirect checkout, financing plans and promotional messaging in Canada, the UK and the US.
 - [[source-adyen-docs-payment-methods-bancontact-bancontact-mobile-api-only]] — Bancontact Mobile API-only integration | Adyen Docs (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-affirm-ios-component]] — Adyen Affirm iOS Component integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-affirm-web-component]] — Affirm Web Component integration (webpage, 2026-10-27)
@@ -2271,7 +2273,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-eps-flutter-drop-in]] — Adyen EPS Flutter Drop-in (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-eps-react-native-drop-in]] — Adyen EPS React Native Drop-in integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-eps-ios-drop-in]] — EPS iOS Drop-in | Adyen Docs (webpage, 2026-10-27)
-- [[source-adyen-docs-payment-methods-bancontact-bancontact-card-co-branded-cards]] — Adyen co-badged Bancontact card processing issues (webpage, 2026-10-27)
+- [[source-adyen-docs-payment-methods-bancontact-bancontact-card-co-branded-cards]] — 2026-12-27 · Adyen’s December 27 guide diagnoses co-badged Bancontact/Visa Debit card issues in the Bancontact card flow and explains Maestro routing during testing.
 - [[source-adyen-docs-payment-methods-eps-react-native-component]] — Adyen EPS React Native Component (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bancontact-bancontact-mobile-android-component]] — Adyen Bancontact mobile Android Component v5 integration (webpage, 2026-10-27)
 - [[source-adyen-docs-payment-methods-bancontact-bancontact-mobile]] — Adyen Bancontact Mobile overview (webpage, 2026-10-27)
@@ -2314,7 +2316,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-paybright-web-drop-in]] — Adyen PayBright Web Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-paybright-ios-drop-in]] — Adyen PayBright iOS Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-klarna-invoice-lines]] — Adyen Klarna invoice lines and discounts (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-paybright-api-only]] — PayBright API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-paybright-api-only]] — 2026-12-27 · The December 27, 2026 PayBright Web API-only guide covers merchant-built checkout and redirect handling for existing integrations in Canada using CAD.
 - [[source-adyen-docs-payment-methods-paybright-android-drop-in]] — PayBright Android Drop-in | Adyen Docs (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-paybright-android-component]] — Adyen PayBright Android Redirect Component integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-klarna-billie]] — Billie via Klarna | Adyen Docs (webpage, 2026-10-29)
@@ -2325,7 +2327,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-scalapay-android-drop-in]] — Adyen Scalapay Android Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-scalapay-web-drop-in]] — Adyen Scalapay Web Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-scalapay-ios-drop-in]] — Scalapay iOS Drop-in integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-klarna-airlines]] — Klarna for airlines | Adyen Docs (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-klarna-airlines]] — 2026-12-27 · The 2026-12-27 Klarna for airlines guide covers travel data and line items for /sessions and /payments requests and the supported capture options.
 - [[source-adyen-docs-payment-methods-klarna-raw-responses]] — Adyen Klarna raw acquirer responses (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-klarna-android-component]] — Klarna Android Component integration | Adyen Docs (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-klarna-android-drop-in]] — Adyen Klarna Android Drop-in v5 integration (webpage, 2026-10-29)
@@ -2344,9 +2346,9 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 45
 
-- [[source-adyen-docs-payment-methods-afterpaytouch]] — Afterpay | Adyen Docs (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-afterpaytouch]] — 2026-12-27 · Adyen’s Afterpay online redirect overview covers Australia, Canada and New Zealand, including setup through the Management API.
 - [[source-adyen-docs-payment-methods-clearpay]] — Adyen Clearpay payment method overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-alma]] — Adyen Alma payment-method overview (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-alma]] — 2026-12-27 · Adyen’s 2026-12-27 Alma online payment overview covers the EUR redirect flow, installment terms and integration options.
 - [[source-adyen-docs-payment-methods-oney]] — Adyen Oney overview (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-afterpaytouch-android-component]] — Afterpay Android Component | Adyen Docs (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-afterpaytouch-ios-component]] — Afterpay iOS Component | Adyen Docs (webpage, 2026-10-29)
@@ -2360,18 +2362,18 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-afterpaytouch-android-drop-in]] — Adyen Afterpay Android Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-afterpaytouch-ios-drop-in]] — Afterpay iOS Drop-in | Adyen Docs (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-oney-api-only]] — Oney for API only | Adyen Docs (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-afterpaytouch-api-only]] — Afterpay API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-afterpaytouch-api-only]] — 2026-12-27 · The December 27, 2026 Afterpay API-only guide covers redirect checkout and capture, with recurring and on-file tokenization limited to Australia and New Zealand.
 - [[source-adyen-docs-payment-methods-afterpaytouch-react-native-component]] — Adyen Afterpay React Native Component (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-android-component]] — Clearpay Android Component | Adyen Docs (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-ios-component]] — Adyen Clearpay iOS Component integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-web-component]] — Clearpay Web Component integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-web-drop-in]] — Clearpay Web Drop-in | Adyen Docs (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-flutter-drop-in]] — Adyen Clearpay Flutter Drop-in (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-react-native-drop-in]] — Clearpay React Native Drop-in | Adyen Docs (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-clearpay-android-component]] — 2026-12-27 · The 2026-12-27 Clearpay Android Component guide for Sessions and Advanced states that test authorizations expire in 13 days and that merchants using manual capture must capture test payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-ios-component]] — 2026-12-27 · The 2026-12-27 Adyen Clearpay iOS Component guide covers Sessions and Advanced flows and requires merchants using manual capture to capture test payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-web-component]] — 2026-12-27 · The 2026-12-27 Clearpay Web Component guide covers Sessions and Advanced flows and requires merchants using manual capture to capture test Clearpay payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-web-drop-in]] — 2026-12-27 · The 2026-12-27 Clearpay Web Drop-in guide specifies 13-day test authorization expiry for Sessions and Advanced and requires merchants using manual capture to capture test payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-flutter-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen Clearpay Flutter Drop-in guide says that for both Sessions and Advanced, test authorizations expire in 13 days and merchants using manual capture must capture test payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-react-native-drop-in]] — 2026-12-27 · The 2026-12-27 Clearpay React Native Drop-in guide says test authorizations expire in 13 days in both Sessions and Advanced flows, and merchants using manual capture must capture test payments within 13 days after authorization.
 - [[source-adyen-docs-payment-methods-clearpay-flutter-component]] — Adyen Clearpay Flutter Components integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-ios-drop-in]] — Clearpay iOS Drop-in | Adyen Docs (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-android-drop-in]] — Adyen Clearpay Android Drop-in (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-clearpay-api-only]] — Clearpay API-only integration | Adyen Docs (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-clearpay-ios-drop-in]] — 2026-12-27 · Adyen’s 2026-12-27 Clearpay iOS Drop-in guide says test authorizations expire in 13 days in both Sessions and Advanced flows, and merchants using manual capture must capture test payments within 13 days after authorization.
+- [[source-adyen-docs-payment-methods-clearpay-android-drop-in]] — 2026-12-27 · The 2026-12-27 Clearpay Android Drop-in guide covers Sessions and Advanced flows and specifies a 13-day test authorization window, with capture required within 13 days after authorization when merchants use manual capture.
+- [[source-adyen-docs-payment-methods-clearpay-api-only]] — 2026-12-27 · The 2026-12-27 Clearpay API-only guide specifies a 13-day test authorisation expiry and requires merchants using manual capture to capture test payments within 13 days after authorisation.
 - [[source-adyen-docs-payment-methods-alma-android-component]] — Alma Android Component integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-clearpay-react-native-component]] — Adyen Clearpay React Native Components integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-alma-ios-component]] — Adyen Alma iOS Component (webpage, 2026-10-29)
@@ -2382,7 +2384,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-alma-flutter-component]] — Alma Flutter Component | Adyen Docs (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-alma-android-drop-in]] — Alma Android Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-alma-ios-drop-in]] — Alma iOS Drop-in | Adyen Docs (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-alma-api-only]] — Adyen Alma API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-alma-api-only]] — 2026-12-27 · The 2026-12-27 Alma guide covers payment method discovery, installment selection and redirects for an existing Web API-only Advanced flow.
 - [[source-adyen-docs-payment-methods-alma-react-native-component]] — Adyen Alma React Native Component (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-afterpaytouch-ios]] — Afterpay iOS integration routes (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-alma-ios]] — Alma for iOS | Adyen Docs (webpage, 2026-10-29)
@@ -2397,7 +2399,7 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 46
 
-- [[source-adyen-docs-payment-methods-cash-app-afterpay]] — Cash App Afterpay | Adyen Docs (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-cash-app-afterpay]] — 2026-12-27 · The December 27, 2026 Cash App Afterpay overview covers the US/USD redirect method, Management API setup and chargeback handling.
 - [[source-adyen-docs-payment-methods-zip]] — Adyen Zip payment method overview (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-atome]] — Adyen Atome payment-method overview (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-riverty]] — Adyen Riverty overview (webpage, 2026-10-29)
@@ -2426,9 +2428,9 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-cash-app-afterpay-ios-drop-in]] — Adyen Cash App Afterpay iOS Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-riverty-api-only]] — Adyen Riverty API-only integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-riverty-web-component]] — Adyen Riverty Web Component integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-atome-api-only]] — Adyen Atome API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-atome-api-only]] — 2026-12-27 · The December 27, 2026 Atome guide covers adding and testing redirect payments in an existing Web API-only Advanced flow.
 - [[source-adyen-docs-payment-methods-cash-app-afterpay-android-component-earlier-versions]] — Adyen Cash App Afterpay Android Redirect Component v4.x.x (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-cash-app-afterpay-api-only]] — Cash App Afterpay API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-cash-app-afterpay-api-only]] — 2026-12-27 · The December 27, 2026 Cash App Afterpay Web API-only guide covers custom US checkout, redirect outcomes and payment capture.
 - [[source-adyen-docs-payment-methods-cash-app-afterpay-android-drop-in-earlier-versions]] — Adyen Cash App Afterpay Android Drop-in v4.x.x (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-atome-react-native-component]] — Adyen Atome React Native Component integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-cash-app-afterpay-android-component]] — Adyen Cash App Afterpay Android Component (webpage, 2026-10-29)
@@ -2451,9 +2453,9 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 47
 
 - [[source-adyen-docs-payment-methods-paypo]] — PayPo payment method overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-walley]] — Adyen Walley payment method overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-titres-restaurant]] — Adyen Titres-restaurant payment method overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-ancv]] — Adyen ANCV payment method overview (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-walley]] — 2026-12-27 · Adyen’s 2026-12-27 Walley overview covers Nordic B2C and B2B redirect payments and their supported capabilities.
+- [[source-adyen-docs-payment-methods-titres-restaurant]] — 2026-12-27 · The 2026-12-27 Adyen Titres-restaurant overview covers French meal-voucher activation and integration options for online and in-person payments.
+- [[source-adyen-docs-payment-methods-ancv]] — 2026-12-27 · Adyen’s ANCV online payment overview explains partial payments for Web Drop-in and Web Components in Sessions and for the Advanced flow.
 - [[source-adyen-docs-payment-methods-iris]] — IRIS payment method overview (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-india]] — Adyen Online Banking India payment-method overview (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-iris-api-only]] — Adyen IRIS API-only integration (webpage, 2026-10-29)
@@ -2471,11 +2473,11 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-paypo-ios-drop-in]] — Adyen PayPo iOS Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-walley-api-only]] — Walley API-only integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-ancv-api-only]] — Adyen ANCV API-only integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-ancv-web-component]] — ANCV Web Component integration add-on (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-ancv-web-drop-in]] — Adyen ANCV Web Drop-in (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-ancv-web-component]] — 2026-12-27 · The December 27, 2026 ANCV Web Component guide covers Sessions partial payments and Advanced payment status handling.
+- [[source-adyen-docs-payment-methods-ancv-web-drop-in]] — 2026-12-27 · Adyen’s December 27, 2026 ANCV Web Drop-in guide covers Sessions partial payments and Advanced payment outcomes.
 - [[source-adyen-docs-payment-methods-titres-restaurant-api-only]] — Adyen Titres-restaurant API-only integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-india-web-component]] — Online Banking India Web Component integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-titres-restaurant-web-component]] — Adyen Titres-Restaurant Web Component integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-titres-restaurant-web-component]] — 2026-12-27 · The December 27, 2026 Adyen Titres-Restaurant Web Component guide covers meal voucher checkout and partial payments in Sessions and Advanced flow.
 - [[source-adyen-docs-payment-methods-walley-android-drop-in-earlier-versions]] — Adyen Walley Android Drop-in earlier versions (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-india-api-only]] — Adyen Online Banking India API-only integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-india-web-drop-in]] — Adyen Online Banking India Web Drop-in (webpage, 2026-10-29)
@@ -2485,8 +2487,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-walley-ios-drop-in]] — Adyen Walley iOS Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-walley-web-drop-in]] — Adyen Walley Web Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-walley-android-component-earlier-versions]] — Adyen Walley Android Redirect Component v4.x.x guide (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-titres-restaurant-ios-drop-in]] — Adyen Titres-restaurant iOS Drop-in integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-titres-restaurant-web-drop-in]] — Adyen Titres-restaurant Web Drop-in integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-titres-restaurant-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen guide covers Titres-restaurant partial payments in iOS Drop-in for Sessions and Advanced integrations.
+- [[source-adyen-docs-payment-methods-titres-restaurant-web-drop-in]] — 2026-12-27 · The December 27, 2026 guide covers Titres-restaurant on Web Drop-in v5.4.0 or later and distinguishes Sessions from Advanced partial payment handling.
 - [[source-adyen-docs-payment-methods-walley-android-component]] — Adyen Walley Android Components v5.0.0 integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-walley-android-drop-in]] — Walley Android Drop-in v5 integration add-on (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-india-web]] — Adyen Online Banking India for Web (webpage, 2026-10-29)
@@ -2504,10 +2506,10 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 48
 
 - [[source-adyen-docs-payment-methods-paysafecard]] — PaySafeCard payment method overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-multibanco]] — Multibanco (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-mb-way]] — Adyen MB WAY payment method overview (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-multibanco]] — 2026-12-27 · Adyen’s December 27, 2026 Multibanco online payments overview covers the Portuguese EUR voucher flow, method capabilities and integration choices.
+- [[source-adyen-docs-payment-methods-mb-way]] — 2026-12-27 · Adyen’s 2026-12-27 MB WAY online payments overview for Portugal in EUR describes a user-adjustable daily cumulative limit of up to EUR 10,000 without specifying a default.
 - [[source-adyen-docs-payment-methods-pay-by-bank-europe]] — Adyen Pay by Bank (Europe) overview (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-pay-by-bank-europe-api-only]] — Pay by Bank Europe API-only integration (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-pay-by-bank-europe-api-only]] — 2026-12-27 · The 2026-12-27 Pay by Bank (Europe) API-only guide covers Tink checkout and subsequent SEPA Direct Debit payments.
 - [[source-adyen-docs-payment-methods-pay-by-bank-europe-web-component]] — Adyen Pay by Bank (Europe) Web Component integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-pay-by-bank-europe-web-drop-in]] — Adyen Pay by Bank (Europe) Web Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-paysafecard-android-component]] — Adyen PaySafeCard Android Component (webpage, 2026-10-29)
@@ -2569,10 +2571,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-cash-app-pay-android-drop-in-earlier-versions]] — Cash App Pay Android Drop-in v4.x.x guide (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-cash-app-pay-ios-component]] — Cash App Pay iOS Component (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-cash-app-pay-ios-drop-in]] — Adyen Cash App Pay iOS Drop-in (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-online-banking-slovakia-android-component]] — Adyen Online banking Slovakia Android Component (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-online-banking-slovakia-android-component]] — 2026-12-27 · The 2026-12-27 Adyen Online banking Slovakia Android Component guide covers Sessions and Advanced redirect integrations, and the wiki source flags conflicting platform prerequisites.
 - [[source-adyen-docs-payment-methods-boleto-bancario-web-component]] — Boleto Bancário Web Component (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-boleto-bancario-ios-component]] — Boleto Bancário iOS Component integration (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-component]] — Adyen Online banking Slovakia iOS Component (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-component]] — 2026-12-27 · The 2026-12-27 Online banking Slovakia iOS Component guide covers adding bank redirects to existing Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-boleto-bancario-android-drop-in]] — Boleto Bancário Android Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-boleto-bancario-web-drop-in]] — Adyen Boleto Bancário Web Drop-in (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-boleto-bancario-flutter-drop-in]] — Boleto Bancário Flutter Drop-in (webpage, 2026-10-29)
@@ -2584,8 +2586,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-online-banking-slovakia-flutter-drop-in]] — Online banking Slovakia Flutter Drop-in integration (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-slovakia-api-only]] — Online banking Slovakia API-only add-on (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-online-banking-slovakia-android-drop-in]] — Online banking Slovakia Android Drop-in (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-online-banking-slovakia-react-native-drop-in]] — Online banking Slovakia React Native Drop-in (webpage, 2026-10-29)
-- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-drop-in]] — Adyen Online banking Slovakia iOS Drop-in (webpage, 2026-10-29)
+- [[source-adyen-docs-payment-methods-online-banking-slovakia-react-native-drop-in]] — 2026-12-27 · The December 27, 2026 guide covers adding Online banking Slovakia to React Native Drop-in using Sessions or Advanced flow.
+- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-drop-in]] — 2026-12-27 · The wiki source covers the 2026-12-27 Online banking Slovakia iOS Drop-in guide for Sessions and Advanced and flags conflicting platform guidance for Sessions.
 - [[source-adyen-docs-payment-methods-online-banking-slovakia-react-native-component]] — Online banking Slovakia React Native Component (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-oxxo-web-component]] — OXXO Web Component (webpage, 2026-10-29)
 - [[source-adyen-docs-payment-methods-oxxo-web-drop-in]] — Adyen OXXO Web Drop-in (webpage, 2026-10-29)
@@ -2615,7 +2617,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-payto]] — Adyen PayTo payment method overview (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-payto-android-component]] — PayTo Android Component integration (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-payto-ios-component]] — PayTo iOS Component (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-payto-web-component]] — PayTo Web Component integration (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-payto-web-component]] — 2026-12-27 · The 2026-12-27 PayTo Web Component guide covers one-time payments and subscription setup with a first payment through Sessions or Advanced, with subsequent charges restricted to Advanced or API-only.
 - [[source-adyen-docs-payment-methods-payto-web-drop-in]] — PayTo Web Drop-in integration (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-payto-android-drop-in]] — Adyen PayTo Android Drop-in integration (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-finland-online-banking-api-only]] — Online banking Finland API-only integration (webpage, 2026-10-30)
@@ -2663,7 +2665,7 @@ Operations history: [[adyen-log]]
 ### Website documentation — Campaign 51
 
 - [[source-adyen-docs-payment-methods-pix]] — Pix payment method overview (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-gift-cards]] — Adyen gift cards (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-gift-cards]] — 2026-12-27 · Adyen’s December 27, 2026 gift card overview covers online and in-person acceptance and distinguishes Sessions from Advanced partial payments.
 - [[source-adyen-docs-payment-methods-pix-android-component]] — Adyen Pix Android Component (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-web-drop-in]] — Adyen Pix Web Drop-in (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-web-component]] — Pix Web Component integration (webpage, 2026-10-30)
@@ -2673,22 +2675,22 @@ Operations history: [[adyen-log]]
 - [[source-adyen-docs-payment-methods-pix-react-native-drop-in]] — Adyen Pix React Native Drop-in (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-flutter-component]] — Adyen Pix Flutter Component (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-ios-drop-in]] — Pix iOS Drop-in (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-pix-api-only]] — Pix API-only integration (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-pix-api-only]] — 2026-12-27 · The December 27, 2026 Adyen guide covers adding Pix QR payments to an existing Web API-only Advanced integration in Brazil.
 - [[source-adyen-docs-payment-methods-gift-cards-api-only]] — Gift cards API-only integration (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-recurring-payments]] — Recurring payments with Pix Automático (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-gift-cards-web-component]] — Gift card Web Component (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-gift-cards-web-component]] — 2026-12-27 · The December 27, 2026 Adyen gift card Web Component guide covers Sessions partial payments, including a merchant Pay button, and Advanced checkout.
 - [[source-adyen-docs-payment-methods-pix-react-native-component]] — Pix React Native Component (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-change-status]] — Adyen Stored Value API gift-card status change (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-load]] — Adyen Stored Value API load funds (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-merge-balance]] — Merge gift-card balance with Stored Value API (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api]] — Adyen Stored Value API for gift-card management (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-gift-cards-web-drop-in]] — Gift card Web Drop-in integration (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-gift-cards-ios-drop-in]] — Gift card iOS Drop-in integration (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-gift-cards-web-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen gift card Web Drop-in guide explains partial payments in Sessions and Advanced and how to interpret Sessions order closure.
+- [[source-adyen-docs-payment-methods-gift-cards-ios-drop-in]] — 2026-12-27 · The 2026-12-27 Adyen iOS Drop-in gift-card guide explains partial payments in the Sessions and Advanced flows.
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-check-balance]] — Adyen Stored Value API gift-card balance inquiry (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-android-drop-in-earlier-versions]] — Gift cards Android Drop-in v4.x.x integration (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-void]] — Adyen Stored Value API void transaction (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-gift-cards-stored-value-api-issue]] — Adyen Stored Value API issue virtual gift card (webpage, 2026-10-30)
-- [[source-adyen-docs-payment-methods-gift-cards-android-drop-in]] — Gift cards Android Drop-in integration (webpage, 2026-10-30)
+- [[source-adyen-docs-payment-methods-gift-cards-android-drop-in]] — 2026-12-27 · The 2026-12-27 Android Drop-in v5.0.0+ gift-card guide covers setup and partial-payment responsibilities for Sessions and Advanced integrations.
 - [[source-adyen-docs-payment-methods-payto-ios]] — PayTo for iOS (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-pix-ios]] — Pix for iOS (webpage, 2026-10-30)
 - [[source-adyen-docs-payment-methods-payto-android]] — PayTo for Android (webpage, 2026-10-30)
@@ -2699,56 +2701,56 @@ Operations history: [[adyen-log]]
 
 ### Website documentation — Campaign 52
 
-- [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-api]] — Pay by Link through the API (webpage, 2026-10-30)
-- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]] — Manage split configuration profiles through the Management API (webpage, 2026-10-30)
-- [[source-adyen-docs-online-payments-upgrade-your-integration-migrate-to-checkout-api]] — Adyen Docs: Migrate to Checkout API (webpage, 2026-10-30)
+- [[source-adyen-docs-unified-commerce-pay-by-link-create-payment-links-api]] — 2026-12-27 · The 2026-12-27 Adyen Pay by Link API guide explains how merchants create hosted payment links with POST /paymentLinks and track shopper payments through AUTHORISATION webhooks.
+- [[source-adyen-docs-platforms-automatic-split-configuration-manage-split-configurations-api]] — 2026-12-27 · Adyen for Platforms Management API guide to viewing, updating and deleting merchant-account automatic split configuration profiles.
+- [[source-adyen-docs-online-payments-upgrade-your-integration-migrate-to-checkout-api]] — 2026-12-27 · Adyen’s 2026-12-27 online payments guide covers migration from Classic API to Checkout API v72 or later.
 
 ### Website documentation — Campaign 53
 
 - [[source-adyen-docs-point-of-sale-nfc-tags]] — Adyen POS NFC tag reading and writing (webpage, 2026-10-30)
 - [[source-adyen-docs-issuing-verification-requirements-required-kyc-information]] — Adyen Issuing required KYC information by entity and country (webpage, 2026-10-30)
-- [[source-adyen-docs-development-resources-raw-acquirer-responses]] — Adyen Docs: Raw acquirer responses (webpage, 2026-10-30)
+- [[source-adyen-docs-development-resources-raw-acquirer-responses]] — 2026-12-27 · Adyen’s December 27, 2026 online payments reference explains raw acquirer responses and provider-specific retry guidance, including PayTo payment refusals and Wero authorization failures.
 
 ### Website documentation — Campaign 54
 
-- [[source-adyen-docs-plugins-release-notes]] — Adyen plugin release notes (2019–2026 snapshot) (webpage, 2026-10-30)
-- [[source-adyen-docs-online-payments-3d-secure-native-3ds2]] — Adyen native 3D Secure 2 authentication (webpage, 2026-10-30)
-- [[source-adyen-docs-risk-management-understanding-disputes-dispute-reason-codes]] — Adyen dispute reason codes and defense requirements (webpage, 2026-10-30)
+- [[source-adyen-docs-plugins-release-notes]] — 2026-12-27 · Adyen’s December 27, 2026 release notes cover Adobe Commerce and its Express and Hyvä modules, Salesforce SFRA and Composable Storefront migrations, NetSuite Payments and Reconciliation Bundles, and Cegid Retail Y2 CPOS fixes.
+- [[source-adyen-docs-online-payments-3d-secure-native-3ds2]] — 2026-12-27 · Adyen’s December 27, 2026 Checkout guide covers native 3DS2 card authentication with Web, iOS, Android and Flutter Drop-in or Components, plus React Native Drop-in.
+- [[source-adyen-docs-risk-management-understanding-disputes-dispute-reason-codes]] — 2026-12-27 · Adyen’s December 27, 2026 webpage guide explains dispute categories and scheme-specific reason codes for chargebacks, requests for information and nondefendable fraud notifications, with applicable response windows and evidence requirements.
 
 ### Website documentation — Campaign 55
 
-- [[source-adyen-docs-point-of-sale-firmware-release-notes]] — Adyen POS release notes: terminal software and mobile solutions (webpage, 2026-10-30)
-- [[source-adyen-docs-online-payments-build-your-integration-sessions-flow]] — Adyen Sessions flow integration guide (webpage, 2026-10-30)
-- [[source-adyen-docs-online-payments-release-notes]] — Adyen online payments release notes (2018–2026 snapshot) (webpage, 2026-10-30)
-- [[source-adyen-docs-online-payments-build-your-integration-advanced-flow]] — Adyen Advanced flow integration guide (webpage, 2026-10-30)
+- [[source-adyen-docs-point-of-sale-firmware-release-notes]] — 2026-12-27 · Adyen’s 2026-12-27 POS release notes cover physical terminal software and the separate mobile iOS SDK, Android SDK and Android Payments app release histories.
+- [[source-adyen-docs-online-payments-build-your-integration-sessions-flow]] — 2026-12-27 · Adyen’s December 27, 2026 Sessions integration guide covers Web v6 and mobile Drop-in and Components, with React Native coverage limited to Drop-in.
+- [[source-adyen-docs-online-payments-release-notes]] — 2026-12-27 · Adyen Online Payments release notes captured December 27, 2026 document Checkout API and Drop-in/Components compatibility, migrations and known issues by release.
+- [[source-adyen-docs-online-payments-build-your-integration-advanced-flow]] — 2026-12-27 · Adyen’s December 27, 2026 Advanced flow guide covers server requests, client actions and payment outcomes for Web and mobile Drop-in, Components and API-only integrations.
 
 ### API Explorer documentation — Campaign 56
 
-- [[source-adyen-api-explorer-checkout-latest-overview]] — Adyen Checkout API v72 overview (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods]] — Adyen Checkout API v72 POST /paymentMethods (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-sessions]] — Adyen Checkout API POST /sessions (captured v72) (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-payments]] — Adyen Checkout API v72 POST /payments (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-payments-details]] — Adyen Checkout API v72: POST /payments/details (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — Adyen Checkout API GET /storedPaymentMethods — stored-token listing (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — Adyen Checkout API POST /storedPaymentMethods (captured v72) (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-checkout-latest-overview]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 overview covers authentication, versioned test and live URLs, and endpoint navigation including POST /calculateTax and POST /verifyShopperTaxIdentification.
+- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods]] — 2026-12-27 · The December 27, 2026 Checkout API v72 test-server reference covers POST /paymentMethods for transaction-specific payment method discovery and stored-method response fields.
+- [[source-adyen-api-explorer-checkout-latest-post-sessions]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server POST /sessions reference covers payment session creation for Drop-in, Components and Hosted Checkout, submission controls and asynchronous payment outcomes.
+- [[source-adyen-api-explorer-checkout-latest-post-payments]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API Explorer TEST v72 POST /payments reference covers starting a transaction and interpreting direct results, additional actions and HTTP errors.
+- [[source-adyen-api-explorer-checkout-latest-post-payments-details]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference covers POST /payments/details for submitting follow-up details when a /payments request has no final state.
+- [[source-adyen-api-explorer-checkout-latest-get-storedpaymentmethods]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference documents GET /storedPaymentMethods for merchants retrieving a shopper’s available stored-payment tokens and summaries.
+- [[source-adyen-api-explorer-checkout-latest-post-storedpaymentmethods]] — 2026-12-27 · The December 27, 2026 Adyen Checkout API Explorer documents the v72 test-server POST /storedPaymentMethods request and 201 response for creating a shopper’s stored payment method token.
 - [[source-adyen-api-explorer-checkout-latest-post-orders]] — Adyen Checkout API v72 POST /orders — Create an order (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-checkout-latest-post-orders-cancel]] — Adyen Checkout API POST /orders/cancel (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] — Adyen Checkout API v72: POST /paymentMethods/balance (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-checkout-latest-post-paymentmethods-balance]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers POST /paymentMethods/balance for checking a shopper’s gift-card balance and interpreting the result.
 - [[source-adyen-api-explorer-checkout-latest-post-cancels]] — Adyen Checkout API v72 POST /cancels (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-paymentlinks]] — Adyen Checkout API POST /paymentLinks (captured v72) (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-carddetails]] — Adyen Checkout API v72 POST /cardDetails (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-applepay-sessions]] — Adyen Checkout API v72: POST /applePay/sessions (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-checkout-latest-post-paymentlinks]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer TEST v72 reference documents POST /paymentLinks for merchants creating a Pay by Link URL where a shopper can pay.
+- [[source-adyen-api-explorer-checkout-latest-post-carddetails]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference covers POST /cardDetails for merchant lookups of card and network-token details, including stored-card lookups.
+- [[source-adyen-api-explorer-checkout-latest-post-applepay-sessions]] — 2026-12-27 · The 2026-12-27 Checkout API v72 TEST reference covers POST /applePay/sessions for merchant validation in API-only Apple Pay integrations using Adyen’s Apple Pay certificate.
 - [[source-adyen-api-explorer-checkout-latest-post-paypal-updateorder]] — Adyen Checkout API POST /paypal/updateOrder — PayPal Express order update (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-forward]] — Adyen Checkout API POST /forward (captured v72) (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-checkout-latest-post-forward]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer documents POST /forward on the v72 test server for merchants asking Adyen to forward stored card details or network tokens to a specified third-party API and return its reply.
 - [[source-adyen-api-explorer-checkout-latest-post-donationcampaigns]] — Adyen Checkout API v72 POST /donationCampaigns — List campaigns (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-checkout-latest-post-donations]] — Adyen Checkout API POST /donations (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-checkout-latest-post-donations]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 test-server reference covers merchant donation requests through POST /donations and distinguishes donation status from the nested payment result.
 - [[source-adyen-api-explorer-checkout-latest-post-originkeys]] — Adyen Checkout API v72: POST /originKeys (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-checkout-latest-post-validateshopperid]] — Adyen Checkout API v72 POST /validateShopperId (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-payment-latest-overview]] — Adyen Payment API v68 overview (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-payment-latest-post-adjustauthorisation]] — Adyen Classic Payment API POST /adjustAuthorisation (captured v68) (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-payment-latest-post-authorise]] — Adyen Classic Payment API v68: POST /authorise (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-payment-latest-post-authorise3d]] — Adyen Classic Payment API POST /authorise3d — complete 3DS authorisation (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]] — Adyen Payment API POST /authorise3ds2 (captured v68) (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-payment-latest-post-authorise]] — 2026-12-27 · The December 27, 2026 API Explorer reference covers authorization attempts and conditional 3DS2 inputs for the inactive Classic Payment API v68 TEST POST /authorise endpoint.
+- [[source-adyen-api-explorer-payment-latest-post-authorise3d]] — 2026-12-27 · The December 27, 2026 Classic Payment API v68 test reference covers inactive POST /authorise3d for continuing a 3DS1 payment after authentication.
+- [[source-adyen-api-explorer-payment-latest-post-authorise3ds2]] — 2026-12-27 · Adyen’s December 27, 2026 Payment API v68 test reference covers inactive POST /authorise3ds2 for continuing browser-based 3DS2 payments after fingerprinting or a shopper challenge.
 - [[source-adyen-api-explorer-payment-latest-post-cancel]] — Adyen Classic Payment API v68 POST /cancel — Cancel an authorisation (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-payment-latest-post-cancelorrefund]] — Adyen Payment API POST /cancelOrRefund (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-payment-latest-post-capture]] — Adyen Classic Payment API v68: POST /capture (webpage, 2026-10-30)
@@ -2777,7 +2779,7 @@ Operations history: [[adyen-log]]
 
 ### API Explorer documentation — Campaign 57
 
-- [[source-adyen-api-explorer-balanceplatform-latest-overview]] — Adyen Configuration API v2 overview (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-balanceplatform-latest-overview]] — 2026-12-27 · The 2026-12-27 Configuration API v2 overview covers balance-platform authentication and resource routes, including GET /balanceAccounts/{balanceAccountId}/sweeps/{sweepId}/executions for viewing custom payout schedule executions.
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-scaassociations]] — DELETE /scaAssociations — Delete association to devices | Adyen Balance Platform API (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-cardorders]] — Adyen Balance Platform API v2: List card orders (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-grantoffers]] — Adyen Balance Platform API GET /grantOffers — available grant offers (webpage, 2026-10-30)
@@ -2795,38 +2797,38 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-balanceplatform-latest-post-pins-reveal]] — Adyen Balance Platform API v2: reveal an encrypted card PIN block (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-balanceplatform-latest-post-registereddevices]] — Adyen Balance Platform API v2: POST /registeredDevices (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-balanceplatform-latest-post-scadevices]] — Adyen Balance Platform API v2: begin SCA device registration (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — Adyen Balance Platform API v2: POST /transactionRules (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-balanceplatform-latest-post-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes how a platform creates scoped transaction rules through POST /transactionRules.
 - [[source-adyen-api-explorer-balanceplatform-latest-post-transferroutes-calculate]] — Adyen Configuration API v2: calculate transfer routes (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-balanceplatform-latest-post-validatebankaccountidentification]] — POST /validateBankAccountIdentification — Validate bank account details | Adyen Balance Platform API (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-transfers-latest-overview]] — Adyen Transfers API v4 overview (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-transfers-latest-overview]] — 2026-12-27 · The December 27, 2026 Transfers API v4 overview covers API access and routes for platform and marketplace payouts, business bank account transfers and Capital grants.
 - [[source-adyen-api-explorer-transfers-latest-get-grants]] — Adyen Transfers API GET /grants — grant list and balances (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-transfers-latest-get-transactions]] — Adyen Transfers API v4: list transactions (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-transfers-latest-get-transfers]] — Adyen Transfers API: list transfers (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-transfers-latest-get-transfers]] — 2026-12-27 · The December 27, 2026 Transfers API v4 test-server reference documents GET /transfers for listing transfers by balance account, account holder or balance platform within a creation-date range.
 - [[source-adyen-api-explorer-transfers-latest-post-cashouts]] — Adyen Transfers API v4: initiate a cashout (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-transfers-latest-post-grants]] — Adyen Transfers API v4: POST /grants (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-transfers-latest-post-transfers]] — Adyen Transfers API v4: initiate a funds transfer (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-transfers-latest-post-transfers]] — 2026-12-27 · The 2026-12-27 Adyen Transfers API v4 test reference covers initiating funds transfers through POST /transfers and interpreting responses alongside webhook outcomes.
 - [[source-adyen-api-explorer-transfers-latest-post-transfers-approve]] — POST /transfers/approve — Initiate approval of reviewed transfers | Adyen Transfers API (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-transfers-latest-post-transfers-cancel]] — Adyen Transfers API v4: Cancel transfers under review (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-legalentity-latest-overview]] — Adyen Legal Entity Management API v4 overview (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-legalentity-latest-get-themes]] — Adyen Legal Entity Management API v4: list hosted-onboarding themes (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-legalentity-latest-post-businesslines]] — Adyen Legal Entity Management API: create a business line (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-legalentity-latest-post-documents]] — Adyen Legal Entity Management API v4: upload a verification document (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-legalentity-latest-post-legalentities]] — Adyen Legal Entity Management API v4: POST /legalEntities (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-legalentity-latest-post-legalentities]] — 2026-12-27 · The December 27, 2026 Legal Entity Management API v4 TEST reference covers POST /legalEntities for creating a platform user's legal entity and interpreting capability verification results.
 - [[source-adyen-api-explorer-legalentity-latest-post-transferinstruments]] — Adyen Legal Entity Management API v4: create a transfer instrument (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-management-latest-overview]] — Adyen Management API v3 overview (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-management-latest-overview]] — 2026-12-27 · The 2026-12-27 Management API v3 overview documents API-key authentication, test and live endpoints and the route catalog for managing Adyen accounts, stores and terminals.
 - [[source-adyen-api-explorer-management-latest-get-companies]] — Adyen Management API: list company accounts (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-management-latest-get-me]] — GET /me — Get API credential details | Adyen Management API (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-management-latest-get-me-allowedorigins]] — Adyen Management API v3: Get allowed origins for the API credential (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-management-latest-get-merchants]] — Adyen Management API GET /merchants — accessible merchant accounts (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-management-latest-get-stores]] — Adyen Management API v3: list stores (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-management-latest-get-terminals]] — Adyen Management API: list terminals (webpage, 2026-10-30)
+- [[source-adyen-api-explorer-management-latest-get-stores]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /stores for callers retrieving paginated store records with a qualifying Stores role.
+- [[source-adyen-api-explorer-management-latest-get-terminals]] — 2026-12-27 · The 2026-12-27 Management API v3 test-server GET /terminals reference covers credential-scoped fleet listings, assignment states and NYC1 firmware reporting.
 - [[source-adyen-api-explorer-management-latest-post-me-allowedorigins]] — Adyen Management API v3: add an allowed origin to the current API credential (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-management-latest-post-me-generateclientkey]] — Adyen Management API v3: POST /me/generateClientKey (webpage, 2026-10-30)
 - [[source-adyen-api-explorer-management-latest-post-merchants]] — Adyen Management API v3: create a merchant account (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-management-latest-post-stores]] — Adyen Management API POST /stores — create store (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-management-latest-post-stores]] — 2026-12-27 · The 2026-12-27 Management API v3 TEST reference documents POST /stores for creating a store under a specified merchant account.
 - [[source-adyen-api-explorer-management-latest-post-terminals-scheduleactions]] — Adyen Management API v3: schedule terminal actions (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-foreignexchange-latest-overview]] — Adyen Foreign Exchange API v1 overview (webpage, 2026-10-30)
-- [[source-adyen-api-explorer-foreignexchange-latest-post-rates-calculate]] — Adyen Foreign Exchange API v1: calculate currency amounts and rates (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-foreignexchange-latest-overview]] — 2026-12-27 · The 2026-12-27 Adyen Foreign Exchange API v1 overview covers authentication and test and live server addresses for POST /rates/calculate, which calculates an amount in another currency.
+- [[source-adyen-api-explorer-foreignexchange-latest-post-rates-calculate]] — 2026-12-27 · The 2026-12-27 Adyen Foreign Exchange API v1 reference covers POST /rates/calculate for calculating currency amounts and rates for split payments and refunds.
 
 ### API Explorer documentation — Campaign 58
 
@@ -2883,7 +2885,7 @@ Operations history: [[adyen-log]]
 
 ### API Explorer documentation — Campaign 59
 
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — Adyen Configuration webhooks v2 overview (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Configuration webhooks v2 overview catalogs incoming HTTP POST events for platform changes and execution outcomes, including balancePlatform.balanceAccountSweepExecution.skipped.
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-accountholder-created]] — Adyen Balance Platform account holder created webhook (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-accountholder-updated]] — Adyen Balance Platform webhook: accountHolder.updated (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccount-created]] — Adyen Balance Platform webhook: balance account created (webpage, 2026-10-31)
@@ -2896,7 +2898,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutschedule-updated]] — Adyen Configuration webhooks v2: managed payout schedule updated on a balance account (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleautoapplication-failed]] — Adyen managed payout schedule automatic application failed webhook (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-failed]] — Adyen Balance Platform webhook: payout schedule execution failed (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — Adyen Balance Platform webhook: payout schedule execution skipped (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-skipped]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform Webhooks latest reference documents the POST notification balancePlatform.balanceAccountPayoutScheduleExecution.skipped for skipped managed payout schedule executions.
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountpayoutscheduleexecution-succeeded]] — Adyen Balance Platform webhook: payout schedule execution succeeded (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweep-created]] — Balance-account sweep created webhook | Adyen API Explorer (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweep-deleted]] — Adyen Balance Platform sweep deleted webhook (webpage, 2026-10-31)
@@ -2914,14 +2916,14 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-paymentinstrument-updated]] — Adyen Balance Platform webhook: payment instrument updated (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-score-triggered]] — Score signal triggered webhook | Adyen API Explorer (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-transfer-webhooks-latest-overview]] — Adyen Transfer webhooks v4 overview (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — Adyen Transfer webhooks v4: transfer created event (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — Adyen Transfer webhook: transfer updated (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-12-27 · The 2026-12-27 Adyen Transfer webhooks reference describes the POST balancePlatform.transfer.created notification for platform fund movements and how the receiver acknowledges delivery.
+- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-12-27 · The December 27, 2026 Adyen Transfer webhooks latest reference describes POST balancePlatform.transfer.updated notifications for transfer status changes, including internal transfer examples and delivery acknowledgement.
 - [[source-adyen-api-explorer-balance-webhooks-latest-overview]] — Adyen Balance webhook v1 overview (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balance-webhooks-latest-post-balanceplatform-balanceaccount-balance-block-released]] — Adyen Balance webhook: blocked funds released (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-balance-webhooks-latest-post-balanceplatform-balanceaccount-balance-updated]] — Adyen Balance webhook: balance-account balance updated (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-transaction-webhooks-latest-overview]] — Transaction webhooks v4 overview | Adyen API Explorer (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-transaction-webhooks-latest-post-balanceplatform-transaction-created]] — Adyen transaction created webhook (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-report-webhooks-latest-overview]] — Report webhooks v1 overview | Adyen (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-report-webhooks-latest-overview]] — 2026-12-27 · The Report webhooks v1 overview lists POST balancePlatform.report.created as Adyen’s notification that a generated report is ready for download.
 - [[source-adyen-api-explorer-report-webhooks-latest-post-balanceplatform-report-created]] — Adyen Report webhooks v1: report created event (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-dispute-webhooks-latest-overview]] — Adyen Dispute webhooks v4 overview (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-dispute-webhooks-latest-post-balanceplatform-dispute-created]] — Adyen Dispute webhook: balance-platform dispute created (webpage, 2026-10-31)
@@ -2936,8 +2938,8 @@ Operations history: [[adyen-log]]
 
 ### API Explorer documentation — Campaign 60
 
-- [[source-adyen-api-explorer-webhooks-latest-overview]] — Adyen Webhooks v1 API Explorer overview (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — Adyen Webhooks latest POST /AUTHORISATION (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Webhooks v1 API Explorer overview catalogs General POST webhook paths and their purposes, including /DISPUTE_OPENED_WITH_CHARGEBACK and /REVERSAL.
+- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — 2026-12-27 · The 2026-12-27 Adyen Webhooks latest POST /AUTHORISATION reference describes the notification reporting an authorisation request’s result and possible payment follow-ups.
 - [[source-adyen-api-explorer-webhooks-latest-post-authorisation-adjustment]] — Adyen Webhooks: AUTHORISATION_ADJUSTMENT result notification (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-webhooks-latest-post-autorescue]] — Adyen Webhooks latest AUTORESCUE notification (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-webhooks-latest-post-cancellation]] — Adyen Webhooks: CANCELLATION notification (webpage, 2026-10-31)
@@ -2974,9 +2976,9 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-managementnotification-latest-overview]] — Adyen Management Webhooks v3 overview (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managementnotification-latest-post-merchant-created]] — Adyen Management Notification: merchant.created (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managementnotification-latest-post-merchant-updated]] — Adyen ManagementNotification: merchant.updated (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — Adyen ManagementNotification latest: paymentMethod.created (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — Adyen ManagementNotification paymentMethodRequest.removed webhook (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — Adyen ManagementNotification latest paymentMethodRequest.scheduledForRemoval (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification latest POST paymentMethod.created reference describes the webhook reporting completion of a request to add a payment method.
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification `latest` reference describes the `POST paymentMethodRequest.removed` webhook for removal of a request to add a payment method.
+- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — 2026-12-27 · The 2026-12-27 ManagementNotification latest POST paymentMethodRequest.scheduledForRemoval reference covers the webhook warning that a request to add a payment method will be removed in 30 days.
 - [[source-adyen-api-explorer-managementnotification-latest-post-terminalassignment-completed]] — Adyen ManagementNotification: terminalAssignment.completed (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managementnotification-latest-post-terminalboarding-triggered]] — Adyen Management terminalBoarding.triggered webhook (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managementnotification-latest-post-terminalsettings-modified]] — Adyen Management Notification: terminalSettings.modified (webpage, 2026-10-31)
@@ -3004,7 +3006,7 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-tokenization-webhooks-latest-post-recurring-token-disabled]] — Adyen Tokenization webhook: recurring.token.disabled (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-tokenization-webhooks-latest-post-recurring-token-updated]] — Adyen Tokenization webhook: recurring.token.updated (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managed-risk-webhooks-latest-overview]] — Adyen Managed risk webhooks v1 overview (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]] — Adyen Managed Risk webhook — blocked balance released (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-balance-block-released]] — 2026-12-27 · The 2026-12-27 Managed Risk Webhooks latest reference marks Adyen’s blocked-funds release notification POST balancePlatform.managedRisk.balance.block.released as deprecated and directs subscribers to Balance Webhooks v1 balancePlatform.balanceAccount.balance.block.released.
 - [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-reservewaiver-applied]] — Adyen managed risk reserve waiver applied webhook (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-reservewaiver-removed]] — Adyen managed-risk reserve-waiver removed webhook (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-managed-risk-webhooks-latest-post-balanceplatform-managedrisk-rollingreserve-applied]] — Adyen managed-risk rolling reserve applied webhook (webpage, 2026-10-31)
@@ -3036,30 +3038,30 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-a2aissuer-api-latest-post-payments-details]] — Adyen A2A Issuer API v1: Retrieve payment details (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-transfers-api-latest-overview]] — Adyen Raise disputes API v4 overview (transfers-api URL) (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-transfers-api-latest-get-disputes]] — Adyen Raise disputes API v4: GET /disputes (transfers-api URL) (webpage, 2026-10-31)
-- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — Adyen Transfers API POST /disputes — raise an Issuing transaction dispute (webpage, 2026-10-31)
+- [[source-adyen-api-explorer-transfers-api-latest-post-disputes]] — 2026-12-27 · The 2026-12-27 Adyen Issuing API Explorer reference covers POST /disputes on the Test and Live /btl/api/v4 servers for raising a transaction dispute.
 - [[source-adyen-api-explorer-open-banking-latest-overview]] — Adyen Open Banking API v1 overview (webpage, 2026-10-31)
 - [[source-adyen-api-explorer-open-banking-latest-post-accountverification-routes]] — Adyen Open Banking Gateway v1: account-verification routes (webpage, 2026-10-31)
 
 ### API Explorer documentation — Campaign 62
 
-- [[source-adyen-api-explorer-terminal-api-latest-overview]] — Adyen Terminal API v1 overview (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-overview]] — 2026-12-27 · The December 27, 2026 API Explorer Terminal API v1 overview covers POS message delivery locally and through Cloud Device API v1 POST routes ending in /sync or /async.
 - [[source-adyen-api-explorer-terminal-api-latest-post-abort]] — Adyen Terminal API POST /abort — Abort Request body (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-terminal-api-latest-post-admin]] — Adyen Terminal API POST /admin Custom Admin Request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]] — Adyen Terminal API POST /balanceinquiry (API Explorer snapshot) (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] — Terminal API CardAcquisition request and response | Adyen API Explorer (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-post-balanceinquiry]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API POST /balanceinquiry reference documents account balance inquiry messages for cloud test Device API v1 sync and async routes and local hosting.
+- [[source-adyen-api-explorer-terminal-api-latest-post-cardacquisition]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer reference for POST /cardacquisition describes the request and response for reading payment or loyalty cards before a possible follow-up transaction.
 - [[source-adyen-api-explorer-terminal-api-latest-post-cardreaderapdu]] — Adyen Terminal API latest CardReaderAPDU request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]] — Adyen Terminal API: POST /diagnosis diagnosis request (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-post-diagnosis]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer reference covers POST /diagnosis requests for a target POI and the optional terminal and host status data in the response.
 - [[source-adyen-api-explorer-terminal-api-latest-post-display]] — Adyen Terminal API POST /display — Display Request (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-terminal-api-latest-post-enableservice]] — Adyen Terminal API POST /enableservice — EnableService Request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] — Adyen Terminal API POST /gettotals — GetTotals Request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-input]] — Adyen Terminal API v1 POST /input (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-post-gettotals]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer latest POST /gettotals reference covers the Sale System’s request for POI-computed reconciliation totals and the response schema for test cloud and local hosting routes.
+- [[source-adyen-api-explorer-terminal-api-latest-post-input]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API v1 POST /input reference describes terminal input commands, optional display content and input and output results.
 - [[source-adyen-api-explorer-terminal-api-latest-post-login]] — Adyen Terminal API POST /login — Login Request and Response (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-terminal-api-latest-post-logout]] — Adyen Terminal API POST /logout Logout Request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-payment]] — Adyen Terminal API POST /payment (API Explorer snapshot) (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-post-payment]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API latest POST /payment reference covers terminal payment initiation and the POI response, with cloud test Device API v1 routes and a local hosting placeholder.
 - [[source-adyen-api-explorer-terminal-api-latest-post-print]] — Terminal API Print request and response | Adyen API Explorer (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] — Adyen Terminal API latest Reconciliation request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] — Adyen Terminal API: POST /reversal reversal request (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] — Adyen Terminal API POST /storedvalue — StoredValue Request (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-terminal-api-latest-post-reconciliation]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API latest POST /reconciliation reference covers the Sale System’s reconciliation request and the POI System’s processing result and conditional transaction totals.
+- [[source-adyen-api-explorer-terminal-api-latest-post-reversal]] — 2026-12-27 · The 2026-12-27 Adyen Terminal API Explorer latest reference describes the POST /reversal request and response for reversing a previous payment or loyalty transaction.
+- [[source-adyen-api-explorer-terminal-api-latest-post-storedvalue]] — 2026-12-27 · The December 27, 2026 Adyen Terminal API Explorer latest reference describes POST /storedvalue request and response schemas for stored-value transactions processed by the POI system.
 - [[source-adyen-api-explorer-terminal-api-latest-post-transactionstatus]] — Adyen Terminal API POST /transactionstatus — TransactionStatus Request (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-hop-latest-overview]] — Adyen Hosted onboarding API v6 overview (Classic Platforms) (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-hop-latest-post-getonboardingurl]] — Adyen Classic HOP v6 getOnboardingUrl (webpage, 2026-11-02)
@@ -3070,66 +3072,66 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-balancecontrolv1-latest-post-balancetransfer]] — Adyen Balance Control v1: POST /balanceTransfer (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-document-collector-latest-overview]] — Adyen Document Collector API v1 overview (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-document-collector-latest-post-crossborderinvoices]] — Adyen Document Collector POST /crossBorderInvoices — upload document (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-cloud-device-api-latest-overview]] — Adyen Cloud device API v1 overview (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-cloud-device-api-latest-overview]] — 2026-12-27 · The 2026-12-27 Cloud device API v1 overview covers synchronous and asynchronous Terminal API requests through Adyen’s cloud, device connection checks and regional live endpoints.
 - [[source-adyen-api-explorer-payments-app-latest-overview]] — Adyen Payments App API v1 overview (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-possdk-latest-overview]] — Adyen POS Mobile API v68 overview — deprecated (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-possdk-latest-post-sessions]] — Adyen POS Mobile SDK POST /sessions communication session (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-sessionauthentication-latest-overview]] — Adyen Session authentication API v1 overview (API Explorer snapshot) (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-sessionauthentication-latest-post-sessions]] — Session Authentication API v1 component session token | Adyen API Explorer (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-sessionauthentication-latest-overview]] — 2026-12-27 · The 2026-12-27 Session authentication API v1 overview covers component JWTs and lists POST /sessions for session token creation.
+- [[source-adyen-api-explorer-sessionauthentication-latest-post-sessions]] — 2026-12-27 · The 2026-12-27 Session Authentication API v1 POST /sessions reference covers session tokens for Adyen for Platforms Onboarding and Platform Experience UI components.
 - [[source-adyen-api-explorer-softpos-configuration-api-latest-overview]] — Adyen SoftPOS configuration API v3 overview (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-softpos-configuration-api-latest-post-auth-certificate]] — Adyen SoftPOS configuration API v3: create a communication session (webpage, 2026-11-02)
 
 ### API Explorer documentation — Campaign 63
 
-- [[source-adyen-api-explorer-checkout-latest-get-paymentlinks-linkid]] — Adyen Checkout API v72: Get a payment link (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-checkout-latest-patch-paymentlinks-linkid]] — Checkout API PATCH /paymentLinks/{linkId}: expire a payment link (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-checkout-latest-get-paymentlinks-linkid]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API Explorer reference covers TEST v72 GET /paymentLinks/{linkId} for retrieving a payment link and its status by ID.
+- [[source-adyen-api-explorer-checkout-latest-patch-paymentlinks-linkid]] — 2026-12-27 · The 2026-12-27 Checkout API Explorer TEST v72 reference documents how an API caller requests forced expiry of a payment link through PATCH /paymentLinks/{linkId}.
 - [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-amountupdates]] — Adyen Checkout API: POST /payments/{paymentPspReference}/amountUpdates (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-cancels]] — Adyen Checkout API: Cancel an authorised payment by PSP reference (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]] — Adyen Checkout API POST /payments/{paymentPspReference}/captures (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]] — Adyen Checkout API v72 refund a captured payment (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-captures]] — 2026-12-27 · 2026-12-27 Adyen Checkout API v72 TEST reference for merchants requesting full or partial capture of an authorised payment through POST /payments/{paymentPspReference}/captures.
+- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers merchant requests to refund a captured payment through POST /payments/{paymentPspReference}/refunds and the asynchronous REFUND webhook outcome.
 - [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-reversals]] — Adyen Checkout API POST /payments/{paymentPspReference}/reversals (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-checkout-latest-get-sessions-sessionid]] — Adyen Checkout API: GET /sessions/{sessionId} (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]] — Adyen Checkout API PATCH /sessions/{sessionId} — Update a payment session (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-checkout-latest-patch-sessions-sessionid]] — 2026-12-27 · The December 27, 2026 Checkout API v72 TEST reference covers PATCH /sessions/{sessionId} for updating an existing non-payable payment session before shopper submission.
 - [[source-adyen-api-explorer-checkout-latest-delete-storedpaymentmethods-storedpaymentmethodid]] — Adyen Checkout API DELETE /storedPaymentMethods/{storedPaymentMethodId} (webpage, 2026-11-02)
 
 ### API Explorer documentation — Campaign 64
 
-- [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] — Adyen Checkout API v72 POST /verifyShopperTaxIdentification (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-checkout-latest-post-calculatetax]] — Adyen Checkout API v72 POST /calculateTax (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-checkout-latest-post-verifyshoppertaxidentification]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference for POST /verifyShopperTaxIdentification covers Indian PAN verification and the successful verification token for /payments.
+- [[source-adyen-api-explorer-checkout-latest-post-calculatetax]] — 2026-12-27 · The 2026-12-27 Adyen Checkout API v72 TEST reference for POST /calculateTax covers Indian LRS TCS calculation and use of the returned total and token in a subsequent /payments request.
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id]] — GET /balancePlatforms/{id} — Get a balance platform | Adyen Balance Platform API (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-accountholders]] — Adyen Balance Platform API v2: GET /balancePlatforms/{id}/accountHolders (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — Adyen Balance Platform API v2: GET /balancePlatforms/{id}/transactionRules (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balancePlatforms/{id}/transactionRules for listing a balance platform’s transaction rule configurations.
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-accountholders-id]] — Adyen Balance Platform API v2: Update an account holder (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id]] — Adyen Balance Platform API v2: GET /accountHolders/{id} (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-balanceaccounts]] — GET /accountHolders/{id}/balanceAccounts — List an account holder's balance accounts | Adyen Balance Platform API (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-taxforms]] — Balance Platform API: Get an account holder tax form (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-taxformsummary]] — Balance Platform API v2: Get account-holder tax form summary (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — Adyen Balance Platform API v2 GET account-holder transaction rules (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-accountholders-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference describes GET /accountHolders/{id}/transactionRules for retrieving an account holder’s associated transaction rules.
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-balanceaccounts-id]] — Adyen Balance Platform API v2 PATCH /balanceAccounts/{id} (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id]] — GET /balanceAccounts/{id} — Get a balance account | Adyen Balance Platform API (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-paymentinstruments]] — Adyen Balance Platform API v2: GET /balanceAccounts/{id}/paymentInstruments (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transactionrules]] — Adyen Balance Platform API v2: GET /balanceAccounts/{id}/transactionRules (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-id-transactionrules]] — 2026-12-27 · The December 27, 2026 Balance Platform API v2 TEST reference documents GET /balanceAccounts/{id}/transactionRules for retrieving rules associated with one balance account.
 - [[source-adyen-api-explorer-balanceplatform-latest-post-balanceplatforms-balanceplatformid-webhooks-webhookid-settings]] — Adyen Balance Platform API v2: Create a balance webhook setting (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-balanceplatforms-balanceplatformid-webhooks-webhookid-settings-settingid]] — Adyen Balance Platform API v2: PATCH balance webhook setting by ID (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-webhooks-webhookid-settings-settingid]] — GET balance webhook setting by ID | Adyen Balance Platform API (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-webhooks-webhookid-settings]] — Adyen Balance Platform API v2: Get all balance webhook settings (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-balanceplatforms-balanceplatformid-webhooks-webhookid-settings-settingid]] — DELETE /balancePlatforms/{balancePlatformId}/webhooks/{webhookId}/settings/{settingId} — Delete a balance webhook setting | Adyen (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules]] — Adyen Balance Platform API v2: GET /balancePlatforms/{balancePlatformId}/payoutSchedules (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules-id]] — Adyen Balance Platform API v2: GET a platform managed payout schedule (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference for GET /balancePlatforms/{balancePlatformId}/payoutSchedules lists managed payout schedules with required userSettlementTime and optional userSettlementTimeZone in each result.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceplatforms-balanceplatformid-payoutschedules-id]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference for GET of one platform-level managed payout schedule marks userSettlementTimeZone optional in the 200 response while userSettlementTime remains required.
 - [[source-adyen-api-explorer-balanceplatform-latest-post-balanceaccounts-balanceaccountid-payoutschedules]] — Adyen Balance Platform API v2: Apply a managed payout schedule (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules]] — Adyen Balance Platform API v2: GET managed payout schedules on a balance account (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id]] — Balance Platform API: Get a balance account managed payout schedule (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-balanceaccounts-balanceaccountid-payoutschedules-id]] — Adyen Balance Platform API v2 PATCH applied payout schedule (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-balanceaccounts-balanceaccountid-payoutschedules-id]] — Adyen Balance Platform API v2: DELETE an account managed payout schedule (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id-executions]] — GET managed payout schedule executions | Adyen Balance Platform API (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-payoutschedules-id-executions]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balanceAccounts/{balanceAccountId}/payoutSchedules/{id}/executions for retrieving attempts under one balance account’s managed payout schedule.
 - [[source-adyen-api-explorer-balanceplatform-latest-post-balanceaccounts-balanceaccountid-sweeps]] — Balance Platform API: Create a balance account sweep (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-balanceaccounts-balanceaccountid-sweeps-sweepid]] — PATCH /balanceAccounts/{balanceAccountId}/sweeps/{sweepId} — Update a sweep | Adyen Balance Platform API (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps]] — Adyen Balance Platform API v2: Get sweeps for a balance account (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid]] — Adyen Balance Platform API v2: Get a sweep (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-balanceaccounts-balanceaccountid-sweeps-sweepid]] — Adyen Balance Platform API v2 DELETE balance-account sweep (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] — Adyen Balance Platform API v2: GET custom payout sweep executions (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-balanceaccounts-balanceaccountid-sweeps-sweepid-executions]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /balanceAccounts/{balanceAccountId}/sweeps/{sweepId}/executions for listing a balance account’s custom payout schedule executions.
 - [[source-adyen-api-explorer-balanceplatform-latest-post-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — Adyen Balance Platform API v2: Assign authorised card users (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — GET /paymentInstruments/{paymentInstrumentId}/authorisedCardUsers — Get authorized card users | Adyen (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{paymentInstrumentId}/authorisedCardUsers for retrieving the legal entity IDs of a card’s authorized users.
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — Adyen Balance Platform API v2: PATCH /paymentInstruments/{paymentInstrumentId}/authorisedCardUsers (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-delete-paymentinstruments-paymentinstrumentid-authorisedcardusers]] — Adyen Balance Platform API v2: DELETE card authorized-user list (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-post-balanceaccounts-balanceaccountid-recurringtopups]] — Adyen Balance Platform API v2: POST recurring top-up configuration (webpage, 2026-11-02)
@@ -3140,17 +3142,17 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id]] — Adyen Balance Platform API v2: GET /paymentInstruments/{id} (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-reveal]] — Adyen Balance Platform API v2: Reveal card PAN by payment instrument ID (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-networktokens]] — Adyen Balance Platform API v2: GET payment-instrument network tokens (webpage, 2026-11-02)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — GET /paymentInstruments/{id}/transactionRules — List payment-instrument transaction rules | Adyen (webpage, 2026-11-02)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-transactionrules]] — 2026-12-27 · The December 27, 2026 Adyen Balance Platform API v2 TEST reference documents GET /paymentInstruments/{id}/transactionRules for retrieving rule configurations associated with a payment instrument.
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstruments-id-networktokenactivationdata]] — Adyen Balance Platform API v2: Get network token activation data (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-post-paymentinstruments-id-networktokenactivationdata]] — Adyen Balance Platform API v2: POST /paymentInstruments/{id}/networkTokenActivationData (webpage, 2026-11-02)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id]] — Balance Platform API: Get a payment instrument group (webpage, 2026-11-02)
 
 ### API Explorer documentation — Campaign 65
 
-- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — GET /paymentInstrumentGroups/{id}/transactionRules — List payment-instrument-group rules | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — GET /transactionRules/{transactionRuleId} — Get a transaction rule | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — Adyen Balance Platform API v2: PATCH /transactionRules/{transactionRuleId} (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — Adyen Balance Platform API v2: DELETE /transactionRules/{transactionRuleId} (webpage, 2026-11-03)
+- [[source-adyen-api-explorer-balanceplatform-latest-get-paymentinstrumentgroups-id-transactionrules]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference documents GET /paymentInstrumentGroups/{id}/transactionRules for retrieving group rules and omits the bypass-specific instructions documented on 2026-11-03.
+- [[source-adyen-api-explorer-balanceplatform-latest-get-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference documents GET /transactionRules/{transactionRuleId} for retrieving one transaction rule’s configuration.
+- [[source-adyen-api-explorer-balanceplatform-latest-patch-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform API v2 TEST reference covers updating an existing transaction rule by ID through PATCH /transactionRules/{transactionRuleId}.
+- [[source-adyen-api-explorer-balanceplatform-latest-delete-transactionrules-transactionruleid]] — 2026-12-27 · The 2026-12-27 Balance Platform API v2 TEST reference covers DELETE /transactionRules/{transactionRuleId} for deleting one transaction rule by ID.
 - [[source-adyen-api-explorer-balanceplatform-latest-get-networktokens-networktokenid]] — Adyen Balance Platform API v2: Get a network token (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-balanceplatform-latest-patch-networktokens-networktokenid]] — Adyen Balance Platform API v2: PATCH network-token status (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-balanceplatform-latest-get-grantaccounts-id]] — GET /grantAccounts/{id} — Get a grant account | Adyen Balance Platform API (webpage, 2026-11-03)
@@ -3212,25 +3214,25 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-merchants]] — Adyen Management API v3: List merchant accounts under a company (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-activate]] — Adyen Management API v3: Request merchant account activation (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid]] — Adyen Management API v3: get a merchant account (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores]] — Adyen Management API v3: List stores for a merchant account (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]] — POST /merchants/{merchantId}/stores — Create a store | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-storeid]] — Get a merchant store | Adyen Management API v3 (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]] — PATCH /merchants/{merchantId}/stores/{storeId} — update a store | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-get-stores-storeid]] — Adyen Management API v3: get a store (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-patch-stores-storeid]] — Adyen Management API v3: update a store (webpage, 2026-11-03)
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /merchants/{merchantId}/stores for callers with store read or read-and-write permissions to list a merchant account’s stores by page.
+- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-stores]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents POST /merchants/{merchantId}/stores for creating a store under a specified merchant account.
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-storeid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /merchants/{merchantId}/stores/{storeId} for retrieving one store’s details under a specified merchant account.
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-storeid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference describes how an authorized caller updates selected store details and status through PATCH /merchants/{merchantId}/stores/{storeId}.
+- [[source-adyen-api-explorer-management-latest-get-stores-storeid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /stores/{storeId} for retrieving one store’s details by ID.
+- [[source-adyen-api-explorer-management-latest-patch-stores-storeid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference covers PATCH /stores/{storeId} for updating selected store fields and changing store status, including irreversible store closure.
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-payoutsettings]] — Adyen Management API v3: Add a merchant payout setting (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-payoutsettings-payoutsettingsid]] — Adyen Management API v3: Update a merchant payout setting (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-payoutsettings]] — Adyen Management API v3: list merchant payout settings (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-payoutsettings-payoutsettingsid]] — Adyen Management API v3: Get a merchant payout setting (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-delete-merchants-merchantid-payoutsettings-payoutsettingsid]] — DELETE /merchants/{merchantId}/payoutSettings/{payoutSettingsId} — Delete a payout setting | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users]] — List company account users | Adyen Management API v3 (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]] — POST /companies/{companyId}/users — create a company user | Adyen (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users-userid]] — Adyen Management API v3: get company user details (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — Adyen Management API: update company user details (webpage, 2026-11-03)
+- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users]] — 2026-12-27 · Adyen Management API v3 TEST reference for GET /companies/{companyId}/users covers listing company users and reading their optional direct account assignments.
+- [[source-adyen-api-explorer-management-latest-post-companies-companyid-users]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference describes how an authorized caller creates a company user and specifies account access through POST /companies/{companyId}/users.
+- [[source-adyen-api-explorer-management-latest-get-companies-companyid-users-userid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference for GET /companies/{companyId}/users/{userId} describes how an authorized API caller retrieves one company user’s details and optional direct access assignments.
+- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-users-userid]] — 2026-12-27 · The 2026-12-27 Adyen Management API TEST v3 reference covers PATCH /companies/{companyId}/users/{userId} for updating a company user’s details and replacing account access.
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-users]] — Adyen Management API v3: List merchant-associated users (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-users]] — Adyen Management API v3: create a merchant user (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-users-userid]] — Adyen Management API v3: Get merchant user details (webpage, 2026-11-03)
-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-users-userid]] — PATCH /merchants/{merchantId}/users/{userId} — Update a user | Adyen (webpage, 2026-11-03)
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-users-userid]] — 2026-12-27 · The 2026-12-27 Management API v3 TEST reference covers PATCH /merchants/{merchantId}/users/{userId} for updating a merchant user and documents 409 conflicts.
 - [[source-adyen-api-explorer-management-latest-get-me-allowedorigins-originid]] — Get one API credential allowed origin | Adyen Management API v3 (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-delete-me-allowedorigins-originid]] — DELETE /me/allowedOrigins/{originId} — remove an allowed origin | Adyen (webpage, 2026-11-03)
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-apicredentials]] — Adyen Management API v3: list company API credentials (webpage, 2026-11-03)
@@ -3270,10 +3272,10 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-management-latest-delete-merchants-merchantid-webhooks-webhookid]] — Remove a merchant webhook | Adyen Management API v3 (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks-webhookid-generatehmac]] — Adyen Management API: Generate an HMAC key for a merchant webhook (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-webhooks-webhookid-test]] — Adyen Management API v3: test a merchant webhook (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-paymentmethodsettings]] — Adyen Management API v3: request a merchant payment method (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings]] — Adyen Management API: List merchant payment method settings (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — Management API: Get merchant payment method details (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — Update merchant payment-method settings | Adyen Management API v3 (webpage, 2026-11-06)
+- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-paymentmethodsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents how callers request a payment method for a merchant account through POST /merchants/{merchantId}/paymentMethodSettings.
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /merchants/{merchantId}/paymentMethodSettings for listing a merchant account’s payment method settings and statuses.
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — 2026-12-27 · The 2026-12-27 Management API v3 Test reference covers GET /merchants/{merchantId}/paymentMethodSettings/{paymentMethodId} for callers whose API credential has the Management API—Payment methods read role to retrieve one merchant account’s payment method configuration.
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-paymentmethodsettings-paymentmethodid]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents how an authorized caller updates merchant payment-method settings through PATCH /merchants/{merchantId}/paymentMethodSettings/{paymentMethodId}.
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-paymentmethodsettings-paymentmethodid-addapplepaydomains]] — Add Apple Pay domains | Adyen Management API v3 (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-paymentmethodsettings-paymentmethodid-getapplepaydomains]] — Get Apple Pay domains | Adyen Management API v3 (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-post-terminals-terminalid-reassign]] — Adyen Management API v3: reassign a terminal (webpage, 2026-11-06)
@@ -3299,28 +3301,28 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalorders-orderid]] — Adyen Management API: Get a merchant terminal order (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalorders-orderid]] — Adyen Management API v3: update a merchant terminal products order (webpage, 2026-11-06)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalorders-orderid-cancel]] — Cancel a merchant terminal products order | Adyen Management API v3 (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalsettings]] — Adyen Management API v3: get company terminal settings (webpage, 2026-11-06)
+- [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /companies/{companyId}/terminalSettings for reading company terminal settings subject to lower-level overrides.
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminallogos]] — Management API: Get company terminal logo (webpage, 2026-11-06)
-- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalsettings]] — Adyen Management API: Update company terminal settings (webpage, 2026-11-06)
+- [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents PATCH /companies/{companyId}/terminalSettings for updating company-level payment terminal settings subject to lower-level overrides.
 - [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminallogos]] — Update a company terminal logo | Adyen Management API v3 (webpage, 2026-11-06)
 
 ### API Explorer documentation — Campaign 68
 
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalsettings]] — Adyen Management API: get merchant terminal settings (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalsettings]] — 2026-12-27 · The December 27, 2026 Adyen Management API v3 TEST reference describes GET /merchants/{merchantId}/terminalSettings for reading merchant-level payment terminal settings subject to store or terminal overrides.
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminallogos]] — Adyen Management API: Get merchant terminal logo (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings]] — Adyen Management API: Update merchant terminal settings (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API latest v3 TEST reference documents PATCH /merchants/{merchantId}/terminalSettings for updating merchant-level payment terminal settings subject to store and individual terminal overrides.
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminallogos]] — Adyen Management API: update merchant terminal logo (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminalsettings]] — Adyen Management API: Get store terminal settings (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference documents GET /merchants/{merchantId}/stores/{reference}/terminalSettings for reading store terminal settings by merchant account ID and store reference.
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-stores-reference-terminallogos]] — Get a store-level terminal logo by model (Adyen Management API) (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-reference-terminalsettings]] — Adyen Management API: update store terminal settings (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-reference-terminalsettings]] — 2026-12-27 · The December 27, 2026 Adyen Management API v3 TEST reference documents PATCH /merchants/{merchantId}/stores/{reference}/terminalSettings for updating payment terminal settings by merchant account and store reference.
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-stores-reference-terminallogos]] — Adyen Management API: Update store terminal logo by merchant and reference (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminallogos]] — Get a store terminal logo by model (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminallogos]] — Adyen Management API: Update a store terminal logo (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminalsettings]] — Adyen Management API: get store terminal settings by store ID (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminalsettings]] — Adyen Management API: Update store terminal settings (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-get-terminals-terminalid-terminalsettings]] — Adyen Management API: get terminal settings (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-get-stores-storeid-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference for GET /stores/{storeId}/terminalSettings describes reading store-level terminal settings by store ID, subject to individual terminal overrides.
+- [[source-adyen-api-explorer-management-latest-patch-stores-storeid-terminalsettings]] — 2026-12-27 · The December 27, 2026 Adyen Management API v3 TEST reference for PATCH /stores/{storeId}/terminalSettings covers store-level terminal configuration and restoration of inherited values, subject to individual-terminal overrides.
+- [[source-adyen-api-explorer-management-latest-get-terminals-terminalid-terminalsettings]] — 2026-12-27 · The December 27, 2026 Adyen Management API v3 TEST reference for GET /terminals/{terminalId}/terminalSettings describes reading one terminal’s configured settings and the additional role needed for sensitive settings.
 - [[source-adyen-api-explorer-management-latest-get-terminals-terminalid-terminallogos]] — Adyen Management API: Get a terminal logo (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-patch-terminals-terminalid-terminalsettings]] — Update one payment terminal's settings (Adyen Management API) (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-patch-terminals-terminalid-terminalsettings]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 Test reference covers PATCH /terminals/{terminalId}/terminalSettings for updating one payment terminal’s settings.
 - [[source-adyen-api-explorer-management-latest-patch-terminals-terminalid-terminallogos]] — Adyen Management API: update a terminal logo (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-androidapps]] — Adyen Management API: list company Android apps (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-androidcertificates]] — Adyen Management API: List company Android certificates (webpage, 2026-11-07)
@@ -3348,8 +3350,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalthemes]] — Adyen Management API: list company terminal themes (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-get-companies-companyid-terminalthemes-id]] — Get a company terminal theme (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes]] — Adyen Management API: Create terminal theme metadata (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets]] — Adyen Management API: Add a terminal-theme asset (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets-replace]] — Replace a company terminal-theme asset (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets]] — 2026-12-27 · December 27, 2026 Management API v3 TEST reference for POST /companies/{companyId}/terminalThemes/{id}/assets to add an image or video to a company-owned terminal theme.
+- [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-assets-replace]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference covers POST /companies/{companyId}/terminalThemes/{id}/assets/replace for replacing an existing company terminal-theme asset by screen type and Android terminal model.
 - [[source-adyen-api-explorer-management-latest-delete-companies-companyid-terminalthemes-id-assets]] — Adyen Management API: Delete one terminal theme asset (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-patch-companies-companyid-terminalthemes-id]] — Adyen Management API: update terminal-theme metadata (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-post-companies-companyid-terminalthemes-id-apply]] — Adyen Management API: apply a company terminal theme (webpage, 2026-11-07)
@@ -3360,10 +3362,10 @@ Operations history: [[adyen-log]]
 ### API Explorer documentation — Campaign 69
 
 - [[source-adyen-api-explorer-webhooks-latest-post-reversal]] — Adyen Webhooks latest REVERSAL notification (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] — Adyen Cloud device API synchronous Terminal API request (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] — Adyen Cloud Device API v1: send an asynchronous Terminal API request to a device (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] — Adyen Cloud Device API: get a device's cloud connection status (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — Adyen Cloud Device API: list connected devices for a merchant (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-sync]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference covers POST /merchants/{merchantAccount}/devices/{deviceId}/sync for sending a Terminal API request to a payment device and receiving its response synchronously.
+- [[source-adyen-api-explorer-cloud-device-api-latest-post-merchants-merchantaccount-devices-deviceid-async]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference covers POST /merchants/{merchantAccount}/devices/{deviceId}/async for sending a Terminal API request to a payment device and receiving the result by webhook.
+- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-devices-deviceid-status]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference documents GET /merchants/{merchantAccount}/devices/{deviceId}/status for checking the cloud connection of a merchant’s payment terminal or IPP Mobile SDK installation.
+- [[source-adyen-api-explorer-cloud-device-api-latest-get-merchants-merchantaccount-connecteddevices]] — 2026-12-27 · The 2026-12-27 Cloud Device API v1 reference for GET /merchants/{merchantAccount}/connectedDevices covers listing a merchant’s actively cloud-connected payment terminal IDs or Mobile solution SDK installation IDs, optionally filtered by store.
 - [[source-adyen-api-explorer-payments-app-latest-post-merchants-merchantid-generatepaymentsappboardingtoken]] — Adyen Payments App v1 merchant boarding-token creation (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-payments-app-latest-get-merchants-merchantid-paymentsapps]] — Payments App API: list merchant Payments App instances (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-payments-app-latest-post-merchants-merchantid-paymentsapps-installationid-revoke]] — Adyen Payments App instance authentication revocation (webpage, 2026-11-07)
@@ -3371,8 +3373,8 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-payments-app-latest-get-merchants-merchantid-stores-storeid-paymentsapps]] — List store Payments App instances (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-get-merchants-merchantid-terminalthemes-id]] — Adyen Management API: get a merchant terminal theme (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes]] — Adyen Management API: create merchant terminal theme metadata (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets]] — Adyen Management API: add a merchant terminal-theme asset (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets-replace]] — Adyen Management API: replace a merchant terminal-theme asset (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets]] — 2026-12-27 · The December 27, 2026 Management API v3 TEST reference covers POST /merchants/{merchantId}/terminalThemes/{id}/assets for adding an image or video to a merchant account’s terminal theme.
+- [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-assets-replace]] — 2026-12-27 · The 2026-12-27 Adyen Management API v3 TEST reference covers POST /merchants/{merchantId}/terminalThemes/{id}/assets/replace for replacing an existing merchant terminal-theme asset identified by `type` and `model`.
 - [[source-adyen-api-explorer-management-latest-delete-merchants-merchantid-terminalthemes-id-assets]] — Adyen Management API: delete a merchant terminal-theme asset (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-patch-merchants-merchantid-terminalthemes-id]] — Adyen Management API merchant terminal-theme metadata update (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-management-latest-post-merchants-merchantid-terminalthemes-id-apply]] — Management API: apply a terminal theme at merchant level (webpage, 2026-11-07)
@@ -3403,9 +3405,66 @@ Operations history: [[adyen-log]]
 - [[source-adyen-api-explorer-capital-latest-patch-grants-grantid-disbursements-disbursementid]] — Adyen Capital API v1: update disbursement repayment configuration (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-capital-latest-get-grantaccounts-id]] — Adyen Capital API v1: get a grant account (webpage, 2026-11-07)
 - [[source-adyen-api-explorer-open-banking-latest-get-accountverification-reports-code]] — Adyen Open Banking account verification report retrieval (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] — Balance Platform webhook: sweep execution succeeded (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] — Adyen balance-account sweep execution failed webhook (webpage, 2026-11-07)
-- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — Balance Platform webhook: sweep execution skipped (webpage, 2026-11-07)
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-succeeded]] — 2026-12-27 · The 2026-12-27 Balance Platform webhooks latest reference documents POST balancePlatform.balanceAccountSweepExecution.succeeded, the notification Adyen sends to a webhook receiver when a sweep execution succeeds.
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-failed]] — 2026-12-27 · The 2026-12-27 Adyen Balance Platform Webhooks latest reference describes POST balancePlatform.balanceAccountSweepExecution.failed, which Adyen sends when a balance-account sweep execution fails.
+- [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]] — 2026-12-27 · The 2026-12-27 Balance Platform Webhooks latest reference describes Adyen’s POST balancePlatform.balanceAccountSweepExecution.skipped notification and the receiver’s acknowledgment, with current delivery unresolved.
+
+### Website documentation — Campaign 77
+
+- [[source-adyen-docs-account-users-troubleshoot-login-and-access]] — 2026-12-27 · Adyen’s troubleshooting guide covers user and administrator recovery for login and access issues in the live and test Customer Area.
+- [[source-adyen-docs-business-accounts-earn-returns]] — 2026-12-27 · This guide explains how Adyen calculates and settles AdyenPremium returns on business account balances in the EU, US and UK and how you can use transfer webhooks to reconcile settlements.
+- [[source-adyen-docs-capital-test-your-integration]] — 2026-12-27 · This December 27, 2026 guide covers creating Capital offers in the test Customer Area and testing dynamic or static offers through grant settlement.
+- [[source-adyen-docs-industries-markets-europe-meal-vouchers]] — 2026-12-27 · Adyen’s guide covers European meal voucher acceptance and issuer activation for online and in-person payments.
+- [[source-adyen-docs-industries-markets-europe-meal-vouchers-best-practices]] — 2026-12-27 · Adyen’s guide covers European meal voucher eligibility and split tenders online and in person, plus network-specific online refund rules.
+- [[source-adyen-docs-industries-markets-us-debit]] — 2026-12-27 · This guide covers US Debit with Adyen Intelligent Payment Routing for online and in-person payments in the United States.
+- [[source-adyen-docs-intelligent-money-movement-integration-overview]] — 2026-12-27 · The December 27, 2026 Intelligent Money Movement integration guide maps enterprise payment acceptance, fund management, payouts and card issuing to integration choices, webhooks and reports.
+- [[source-adyen-docs-issuing-3d-secure-passkeys]] — 2026-12-27 · This Adyen Issuing guide covers cardholder passkey registration and reuse for online 3D Secure payments on cards enrolled with OTP.
+- [[source-adyen-docs-issuing-manage-card-data-change-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can change an Adyen-issued card's PIN in your iOS app using secured sessions and the Issuing SDK.
+- [[source-adyen-docs-issuing-manage-card-data-reveal-card-details-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can reveal their card details in an iOS app using secured sessions and the Adyen Issuing SDK.
+- [[source-adyen-docs-issuing-manage-card-data-reveal-pin-sessions]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders reveal their card PIN in an iOS app using secured sessions and the Adyen Issuing SDK.
+- [[source-adyen-docs-issuing-raise-disputes-cancelled]] — 2026-12-27 · This Adyen Issuing guide covers raising and submitting API disputes on a cardholder’s behalf for goods or services cancelled by the cardholder or merchant.
+- [[source-adyen-docs-issuing-raise-disputes-customer-area]] — 2026-12-27 · This Adyen Issuing guide explains how to raise and track individual disputes on behalf of cardholders in the Customer Area.
+- [[source-adyen-docs-issuing-raise-disputes-not-as-described]] — 2026-12-27 · This Adyen Issuing API guide covers raising and submitting a `notAsDescribed` dispute on a cardholder’s behalf for goods or services.
+- [[source-adyen-docs-issuing-tokens-digital-wallet-in-app-push-provisioning]] — 2026-12-27 · This Adyen Issuing guide explains how cardholders can add an Adyen-issued card from your app to Apple Pay on iOS or Google Pay on Android using push provisioning.
+- [[source-adyen-docs-issuing-tokens-digital-wallet-wallet-provisioning]] — 2026-12-27 · This Adyen Issuing guide covers pull provisioning of Adyen-issued cards initiated by cardholders in Apple Wallet.
+- [[source-adyen-docs-online-payments-authentication]] — 2026-12-27 · Adyen’s guide explains risk-based challenge decisions and automatic authentication method selection for online card payments.
+- [[source-adyen-docs-online-payments-authentication-google-secure-payment-authentication]] — 2026-12-27 · Adyen’s guide covers Google SPA biometric authentication for eligible online card payments on Android in the UK and Poland.
+- [[source-adyen-docs-online-payments-authentication-scheme-passkeys]] — 2026-12-27 · Adyen’s guide covers its UK and EEA scheme passkey pilot for authenticating online Mastercard network-tokenized payments.
+- [[source-adyen-docs-online-payments-create-har-file]] — 2026-12-27 · Adyen’s guide explains how to record a browser HAR file and protect sensitive data when sharing it with Support to troubleshoot Web Drop-in or Components.
+- [[source-adyen-docs-online-payments-filter-by-store]] — 2026-12-27 · Adyen’s online payments guide covers store filtering modes and version-dependent defaults for Checkout API `/paymentMethods` requests.
+- [[source-adyen-docs-payment-methods-add-payment-methods-available-on-customer-area]] — 2026-12-27 · Adyen’s December 27, 2026 guide lists live Customer Area payment method requests, entity requirements, setup routes and required details.
+- [[source-adyen-docs-payment-methods-affirm-public-api-key]] — 2026-12-27 · Adyen’s guide explains how to retrieve a merchant account’s sandbox or live Affirm public API key for Affirm.js through the Management API.
+- [[source-adyen-docs-payment-methods-apple-pay-flutter-component-express-checkout]] — 2026-12-27 · Adyen’s Flutter Components guide covers Apple Pay express checkout on iOS using Advanced flow.
+- [[source-adyen-docs-payment-methods-apple-pay-react-native-component-express-checkout]] — 2026-12-27 · Adyen’s guide covers Apple Pay express checkout on iOS using React Native Components v2.11.0 or later with the Advanced integration flow.
+- [[source-adyen-docs-payment-methods-bank-transfer-web-component]] — 2026-12-27 · Adyen’s Bank Transfer Web Component guide covers adding Bank Transfer to Sessions and Advanced web checkout flows.
+- [[source-adyen-docs-payment-methods-bank-transfer-web-drop-in]] — 2026-12-27 · Adyen’s Bank Transfer Web Drop-in guide covers Sessions and Advanced setup, recurring EUR payments and transfer simulation.
+- [[source-adyen-docs-payment-methods-bnpl-eu-regulations]] — 2026-12-27 · Adyen’s EU CCD2 guide covers BNPL advertising, checkout disclaimers by integration and exemption limits for in-house deferred payments.
+- [[source-adyen-docs-payment-methods-boleto-bancario-android-component]] — 2026-12-27 · Adyen’s Boleto Bancário Android Component guide covers Sessions and Advanced integration, offline vouchers and reconciliation testing.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-fsa-hsa]] — 2026-12-27 · Adyen’s online Checkout guide covers IIAS auto-substantiation for Everyday Health Products purchased with US-issued Visa and Mastercard FSA/HSA cards.
+- [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data-fsa-hsa-sig-is-setup]] — 2026-12-27 · Adyen’s guide covers SIG-IS 90% Rule registration and IIAS certification for US online and in-person FSA/HSA card payments.
+- [[source-adyen-docs-payment-methods-cards-korean-cards-direct]] — 2026-12-27 · Adyen’s KCP Direct Card Capture guide covers collecting South Korean-issued card details on a website with the Adyen card component.
+- [[source-adyen-docs-payment-methods-cards-korean-cards-direct-web-component]] — 2026-12-27 · Adyen’s KCP Direct Card Capture guide covers Korean-issued card payments, subscriptions and installments with Advanced flow Web Components.
+- [[source-adyen-docs-payment-methods-revolutpay-android-component]] — 2026-12-27 · Adyen’s Revolut Pay Android Component guide covers Sessions and Advanced redirects, recurring payments with shopper tokens and browser-based testing.
+- [[source-adyen-docs-payment-methods-revolutpay-android-drop-in]] — 2026-12-27 · Adyen’s Revolut Pay Android Drop-in guide covers Sessions and Advanced checkout, recurring payments and browser-based testing.
+- [[source-adyen-docs-payment-methods-revolutpay-ios-component]] — 2026-12-27 · Adyen’s Revolut Pay iOS Component guide covers Sessions and Advanced checkout, recurring payments and redirect testing.
+- [[source-adyen-docs-payment-methods-revolutpay-ios-drop-in]] — 2026-12-27 · Adyen’s Revolut Pay iOS Drop-in guide covers Sessions and Advanced integration, recurring payments and browser-based testing.
+- [[source-adyen-docs-payment-methods-revolutpay-web-component]] — 2026-12-27 · Adyen’s Revolut Pay Web Component guide covers redirect checkout, recurring payments and testing for Sessions and Advanced flows.
+- [[source-adyen-docs-payment-methods-revolutpay-web-drop-in]] — 2026-12-27 · Adyen’s Revolut Pay Web Drop-in guide covers Sessions and Advanced integration, recurring payments and browser testing.
+- [[source-adyen-docs-platforms-how-adyen-applies-split-instructions]] — 2026-12-27 · This Adyen for Platforms pilot guide explains how Adyen prioritizes split instructions for authorizations, captures, refunds and chargebacks.
+- [[source-adyen-docs-platforms-managed-risk]] — 2026-12-27 · This Adyen for Platforms guide explains how Managed Risk handles users’ payment processing risks, negative balances and risk notifications.
+- [[source-adyen-docs-platforms-managed-risk-dynamic-settlement-delay]] — 2026-12-27 · Adyen’s guide explains how Managed Risk adjusts individual users’ settlement delays and how to track changes through webhooks and the Customer Area.
+- [[source-adyen-docs-platforms-managed-risk-refunds]] — 2026-12-27 · This guide explains how Adyen authorizes Managed Risk refunds for platform users and how to track refund validation and fund movements through webhooks.
+- [[source-adyen-docs-platforms-managed-risk-rolling-reserve]] — 2026-12-27 · This Adyen Managed Risk guide explains how Adyen reserves and releases platform users’ sales funds and how you can track those movements through webhooks and the Customer Area.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-australia]] — 2026-12-27 · Adyen for Platforms’ Australian onboarding guide covers organization, individual and payout bank account verification and how to resolve failed checks.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-canada]] — 2026-12-27 · Adyen for Platforms’ Canadian onboarding guide covers organization, individual and payout bank account verification and how to resolve failed checks.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-france]] — 2026-12-27 · This Adyen for Platforms guide covers organization, individual and payout bank account verification when onboarding users in France.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-germany]] — 2026-12-27 · Adyen for Platforms’ Germany onboarding guide covers business, individual and payout bank account verification and how to resolve failed checks.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-kingdom]] — 2026-12-27 · Adyen for Platforms’ UK onboarding guide covers verification of organizations, individuals and users’ payout bank accounts.
+- [[source-adyen-docs-platforms-verification-requirements-onboarding-guidelines-united-states]] — 2026-12-27 · This Adyen for Platforms guide covers US onboarding checks and remedies for failed organization, individual and payout bank account verification.
+- [[source-adyen-docs-point-of-sale-alternative-payment-methods-fsa-hsa-payments]] — 2026-12-27 · This guide covers US in-person FSA/HSA healthcare payments with IIAS through Adyen’s Terminal API.
+- [[source-adyen-docs-point-of-sale-standalone-standalone-fallback]] — 2026-12-27 · Adyen’s December 27, 2026 guide covers standalone fallback on integrated payment terminals when a connection failure prevents the POS app from starting payments.
+- [[source-adyen-docs-point-of-sale-user-manuals-s1f4pro-with-bt-base]] — 2026-12-27 · Adyen’s S1F4Pro Bluetooth base station manual covers docked countertop Ethernet setup and Bluetooth pairing for mobile Ethernet access.
+- [[source-adyen-docs-reporting-account-configuration-report]] — 2026-12-27 · Adyen’s Account Configuration Report guide covers company- and merchant-level CSV exports of payment method settings, acquirer details and MIDs you own.
 
 ### GitHub repository evidence
 
@@ -3445,6 +3504,11 @@ Operations history: [[adyen-log]]
 - [[changelog-github-adyen-node-api-library]] — package-qualified Adyen Node.js API Library release ledger, `32.0.0` -> `32.1.0` -> `32.2.0` -> `32.3.0` (github-repo, 2026-12-30)
 
 ## Concepts
+
+- [[adyen-meal-vouchers]] — Meal Vouchers in Europe
+- [[adyen-online-authentication]] — Online Payment Authentication
+- [[adyen-fsa-hsa]] — FSA and HSA Payments
+- [[adyen-managed-risk]] — Managed Risk
 
 - [[adyen-classic-platforms]] — Adyen Classic Platforms
 

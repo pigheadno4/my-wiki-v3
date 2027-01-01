@@ -11,14 +11,24 @@ Adyen online-payment refunds return funds to a shopper after the payment has bee
 
 ## Lifecycle boundary
 
-Refund processing is asynchronous. A `REFUND` webhook reports validation success or failure; `success: true` means Adyen sent the request onward but does not guarantee final completion. A later `REFUND_FAILED` event can report payment-method rejection, while the online refund guide describes `REFUNDED_REVERSED` as funds from a previously refunded payment returned to Adyen and back in “your account”.
+Refund validation is asynchronous. The September 15 guide described `REFUND`. December 27 distinguishes `REFUND` for referenced refunds from `REFUND_WITH_DATA` for unreferenced refunds. For either, `success: true` confirms validation and onward submission. Later rejection or reversal remains possible. For failed validation, review the reason and correct the problem if possible before resubmitting. [[source-adyen-docs-online-payments-refund]]
 
 > [!warning] Contradiction
-> The captured [[source-adyen-api-explorer-webhooks-latest-post-refunded-reversed|REFUNDED_REVERSED API Explorer reference]] says the refunded amount was returned to “your bank account” (its raw line 7). The captured [[source-adyen-docs-online-payments-refund|online refund guide]] instead says funds have been returned to Adyen and are back in “your account” (its raw line 659). The destination wording remains source-qualified and unresolved; the event or receiver acknowledgement alone is not independent bank-credit proof.
+> The September unreferenced refund tables left `reference` unmarked. All five December variants require the merchant’s refund reference. This is distinct from the original payment reference. On `REFUND_WITH_DATA`, `originalReference` identifies the unreferenced refund request and `pspReference` identifies its capture. [[source-adyen-docs-online-payments-refund]]
+
+> [!warning] Contradiction
+> The captured [[source-adyen-api-explorer-webhooks-latest-post-refunded-reversed|REFUNDED_REVERSED API Explorer reference]] says the refunded amount was returned to “your bank account” (its raw line 7). The captured [[source-adyen-docs-online-payments-refund|online refund guide]] instead says funds have been returned to Adyen and are back in “your account” (September 15 line 659 and December 27 line 799). The destination wording remains source-qualified and unresolved; the event or receiver acknowledgement alone is not independent bank-credit proof.
+
+## December 27, 2026 guide revisions
+
+> [!warning] Contradiction
+> The November 2 wiki summary treated two limits on referenced refunds as conflicting. Both Checkout v72 TEST captures cap the requested amount at the authorized amount and cumulative partial refunds at the captured amount. Both limits can apply. Some methods disallow partial refunds. The `lineItems` row is marked optional but describes a broader partial-refund requirement alongside nine named methods. Neither capture establishes an exemption for unlisted methods. The errors here concern refunds. Use the separate reversal operation when capture status is unknown. [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]]
+>
+> For `enhancedSchemeData.airline.passengerName` on this refund request, November 2 gave a 20-character maximum with general truncation above 20. December 27 gives a 49-character maximum with truncation to 20 specifically for Visa clearing. The name is required within the airline object. The change in documentation does not date enforcement. [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]]
 
 ## Sources
 
-- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]] — 2026-11-02-captured Checkout API v72 test-server reference for captured-payment refund requests, required and conditional fields, separate request PSP reference, and asynchronous `received` boundary.
+- [[source-adyen-api-explorer-checkout-latest-post-payments-paymentpspreference-refunds]] — 2026-12-27 · The 2026-12-27 Checkout API v72 test-server reference covers merchant requests to refund a captured payment through POST /payments/{paymentPspReference}/refunds and the asynchronous REFUND webhook outcome.
 
 
 - [[source-adyen-api-explorer-webhooks-latest-post-refund-failed]] — 2026-09-15-captured refund-failure event; API Explorer's scheme-rejection heading coexists with a BLIK example. See [[source-adyen-docs-online-payments-refund]] for original-payment versus refund-request PSP reference mapping.
@@ -48,4 +58,4 @@ Refund processing is asynchronous. A `REFUND` webhook reports validation success
 - [[source-adyen-docs-online-payments-reversal]] — 2026-09-15 Adyen webpage guide to cancel-or-refund choice when capture state is uncertain, exclusions for multiple partial captures and split data, and request receipt versus asynchronous webhook and later refund exceptions.
 
 
-- [[source-adyen-docs-online-payments-refund]] — captured-payment refund routes, request conditions, webhooks, failure/reversal distinctions, and authorization behavior
+- [[source-adyen-docs-online-payments-refund]] — 2026-12-27 · Adyen Online Payments guide to referenced and approved unreferenced refunds of captured payments and their Standard webhook outcomes.

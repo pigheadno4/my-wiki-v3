@@ -1,0 +1,52 @@
+{
+  "job_id": "61-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"PayPal developer portal · Save Venmo for purchase later with the Payment Method Tokens API\"\ntype: source\ndate_ingested: 2026-12-27\noriginal_format: webpage\ncanonical_url: \"https://developer.paypal.com/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo\"\nraw_files:\n  - \"paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md\"\ntags: [paypal, vault]\n---\n\n## Overview\n\nThe December 26, 2026 guide covers US-only Venmo vaulting without a purchase through the server-side Payment Method Tokens v3 API. JavaScript SDK v5 is a separate option. Saving creates no order or capture (lines 24–39, 56–62).\n\nIdentify each payer uniquely, have a Venmo-enabled PayPal Business account and REST credentials, enable saving PayPal and Venmo payment methods, and handle redirects. Confirm live vault approval before launch (lines 43–50, 390–396). Platforms saving for sellers and direct merchants should follow their respective integration tabs throughout. Platforms reuse the original attribution and authorization assertion headers for status checks and token exchange (lines 87–91, 211, 235).\n\nThe server creates a setup token. The application redirects the payer to Venmo for consent. After return, retrieve the setup token and verify approval before exchanging it for a permanent payment token. Store its `id` and `customer.id`. For later charges without the payer present, pass the token as `payment_source.venmo.vault_id` to Orders v2 Create Order (lines 157, 185, 211–235, 275, 339).\n\nPayPal requires Risk Data Acquisition using FraudNet and Magnes. For each customer-initiated saved-token charge, send the stored matching FraudNet session CMID in `PayPal-Client-Metadata-Id`. Missing risk data makes declines likely (line 52).\n\nDesktop uses web redirects only. Iframes and teen accounts are unsupported. Sandbox cannot test subsequent saved-token purchases. Test those charges live (lines 376–388).\n\n## Integration detail\n\nFor Venmo setup tokens, `user_action` replaces the deprecated `vault_instruction` field. The guide says integrations still sending `vault_instruction` continue to work (December line 75).\n\n## Related\n\n- Company [[paypal]]\n- Topic [[paypal-vault]]\n\n## Raw Sources\n\n- [[raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26|December 26, 2026 website snapshot]]\n",
+  "quotes": [
+    {
+      "text": "Use this server-to-server integration when you need full server-side control of the vaulting flow and don't render the JavaScript SDK.",
+      "location": "line 39"
+    },
+    {
+      "text": "Send the client metadata ID (CMID) that FraudNet used in the `PayPal-Client-Metadata-Id` header of the Create Order request for each customer-initiated transaction (CIT) on a saved Venmo payment token.",
+      "location": "line 52"
+    },
+    {
+      "text": "Before you create a payment token, call `GET /v3/vault/setup-tokens/{SETUP-TOKEN-ID}` to check the status of the setup token.",
+      "location": "line 211"
+    },
+    {
+      "text": "After the payer approves, call `POST /v3/vault/payment-tokens` to exchange the setup token for a permanent payment token.",
+      "location": "line 235"
+    },
+    {
+      "text": "The sandbox doesn't support subsequent purchases with saved Venmo tokens.",
+      "location": "line 388"
+    }
+  ],
+  "suggestions": {
+    "company": [],
+    "index": [],
+    "log": [],
+    "concepts": [
+      {
+        "update_id": "61-paypal-vault",
+        "target_path": "wiki/concepts/paypal-vault.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-paypal-portal-platforms-checkout-save-payment-methods-purchase-later-payment-tokens-api-venmo]] - 2026-12-26 · US-only Venmo saving without a purchase through Payment Method Tokens v3 and later charges through Orders v2, with live vault approval, required risk data and live-only testing of subsequent purchases",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": []
+      }
+    ]
+  },
+  "raw_path": "raw/paypal-new/platforms/checkout/save-payment-methods/purchase-later/payment-tokens-api/venmo-2026-12-26.md",
+  "raw_sha256": "a5fbfd1c95219d529aee4c8637135ba8bc6781df63c53e91cabd33c4b68fdbde",
+  "status": "candidate_ready"
+}

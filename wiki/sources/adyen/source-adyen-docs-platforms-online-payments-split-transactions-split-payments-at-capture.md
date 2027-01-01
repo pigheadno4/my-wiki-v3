@@ -2,6 +2,7 @@
 title: "Adyen Platforms split payments at capture"
 type: source
 date_ingested: 2026-10-16
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.adyen.com/platforms/online-payments/split-transactions/split-payments-at-capture"
 raw_files:
@@ -33,6 +34,8 @@ This 2023-modified guide, captured 2026-09-15, describes setting or changing **A
 This is a capture-time Platforms split guide, not a Classic capture API guide or a claim about in-person splitting. The example account IDs, USD amounts, fee allocation and webhook events do not establish any real platform's merchant of record, legal ownership, split execution, booked funds, payout or bank receipt. It does not establish current payment-method support or account eligibility.
 
 ## Related
+
+- [[source-adyen-docs-platforms-how-adyen-applies-split-instructions]] gives the pilot priority order. When the amount changes, the explicit split instructions in this channel guide take precedence over any assumption that authorization splits carry forward.
 
 - [[adyen-platforms]] — platform balance-account and user context.
 - [[adyen-payment-capture]] — general authorization/capture outcome boundary.

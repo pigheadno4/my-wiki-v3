@@ -128,6 +128,16 @@ Focused delta at `ab956d5`: publishing instructions only, no merchant migration.
 
 Full additive ingest with focused reading: [[source-github-stripe-js|Payment Request shipping status and Checkout Form access]]. Preserved stable `10.5.1` and earlier history. See [[changelog-github-stripe-js]] and [[stripe-log]].
 
+## [2026-12-29] lint | Adyen corrections and query retest
+
+The [audit recheck](../tracking/ingest/adyen/audits/2026-12-29-c71-c77-recheck/report.md) records the reviewed source changes, original evidence, regression cases and fresh answers.
+
+Reviewed 27 source changes, including four linked guides outside the selection. Restored 35 secondary links across 31 current chapters. Previous captures, chapters and campaign approvals remain intact. See [[adyen-log]].
+
+## [2026-12-29] lint | Adyen C71–C77 knowledge audit
+
+The [631-page audit](../tracking/ingest/adyen/audits/2026-12-29-c71-c77/report.md) verified all current owners, 577 prior captures and 3,152 quoted passages. Scoped validation passed. Eight independent readers answered 48 new questions in 7m 25s. Forty-five passed all three checks. Review the POS refund warning, the capture amount exception and the inconsistent CashOut minimum before the next round. The audit left knowledge pages, rules and ingestion state unchanged.
+
 ## [2026-12-29] ingest | Stripe.js `10.5.1`
 
 Recorded the typed Elements update result and migration for wrappers returning `Promise<void>`. See [[stripe-log]] and [[source-github-stripe-js]].
@@ -144,6 +154,14 @@ Delta on activity restoration, Google Pay and PaymentSheet result handling, and 
 
 Delta covering Link reset, cleared billing fields and recalculated Google Pay totals in preview Checkout Elements. See [[stripe-log]] and [[source-github-stripe-android]].
 
+## [2026-12-28] ingest | Adyen C77 website refresh
+
+Added 54 Adyen guides and updated 36 API Explorer summaries. The December 27 shortlist is complete. See [[adyen-log]] for the evidence and separate review items.
+
+## [2026-12-28] correct | Adyen Management API reader instructions
+
+Clarified who monitors the Afterpay contact address and whose tipping app qualifies. See [[adyen-log]].
+
 ## [2026-12-28] ingest | Stripe iOS `27.2.0`
 
 Delta covering opt-in Link billing defaults and the distinction between selecting a saved card and paying. Three exact-SHA supplements included. See [[stripe-log]] and [[source-github-stripe-ios]].
@@ -151,6 +169,14 @@ Delta covering opt-in Link billing defaults and the distinction between selectin
 ## [2026-12-28] ingest | Stripe iOS `27.1.0`
 
 Full additive ingest covering native Link verification, preview Checkout wallet totals and Apple Pay cleanup with seven exact-SHA supplemental files. See [[stripe-log]] and [[source-github-stripe-ios]].
+
+## [2026-12-28] ingest | Adyen C76 website refresh
+
+Reviewed and updated 29 Adyen guides and 71 existing API Explorer sources using the December 27 captures. Retained each earlier summary and both dated raw versions. The Adyen catalog still contains 3,206 sources. See [[adyen-log]] for scope and validation.
+
+## [2026-12-28] correct | Adyen Salesforce Commerce Cloud payment methods
+
+Merchants request payment methods for their whole merchant account or for selected stores when the account has stores. See [[adyen-log]].
 
 ## [2026-12-28] ingest | Stripe React Native `0.88.1`
 
@@ -168,6 +194,14 @@ Delta for Onramp card filters and demo session handling, with the Android mapper
 
 Full additive update for deferred Intents, native Checkout Elements and build requirements, including the Onramp supplement. See [[stripe-log]] and [[source-github-stripe-react-native]].
 
+## [2026-12-28] ingest | Adyen C75 website refresh
+
+Reviewed and updated 100 existing Adyen guides using the December 27 captures. Retained each earlier summary and both dated raw versions. The Adyen catalog still contains 3,206 sources. See [[adyen-log]] for scope and validation.
+
+## [2026-12-28] correct | Adyen C74 follow-ups
+
+Clarified the gift card cancellation trigger, Google Pay one-click cryptograms and the PAD disclaimer with a merchant button in both Web integrations. Flagged the conflicting Czech CZK payout tables and specified how on-demand payouts try the ordered priorities. See [[adyen-log]].
+
 ## [2026-12-28] ingest | Braintree Android Drop-in `279ec67`
 
 Corrected the v6 lifecycle dates, retaining the `drop-in@6.17.0` baseline and earlier certificate and tooling history. See [[source-github-braintree-android-drop-in]] and [[braintree-log]].
@@ -176,13 +210,50 @@ Corrected the v6 lifecycle dates, retaining the `drop-in@6.17.0` baseline and ea
 
 Reconciled the October lifecycle dates with the website guides. Preserved `BraintreeDropIn@9.14.0` and the earlier September notice. See [[source-github-braintree-ios-drop-in]] and [[braintree-log]].
 
+## [2026-12-28] ingest | Adyen C74 website refresh
+
+Reviewed and updated 100 existing Adyen guides using the December 27 captures. Retained each earlier summary and both dated raw versions. The Adyen catalog still contains 3,206 sources. See [[adyen-log]] for scope and validation.
+
+## [2026-12-28] correct | Adyen C73 follow-ups
+
+Clarified cancellation and refund conditions in the Cash App Afterpay guide and dated correction. Identified the API credential that needs the Alipay+ setup role. Updated the Afterpay answer to cite the manual capture prerequisite directly. See [[adyen-log]].
+
+## [2026-12-28] ingest | Adyen C73 website refresh
+
+Reviewed and updated 100 existing Adyen guides using the December 27 captures. Retained each earlier summary and both dated raw versions. The Adyen catalog still contains 3,206 sources. See [[adyen-log]] for scope and validation.
+
+## [2026-12-28] correct | Adyen C72 follow-ups
+
+The web SDK availability check throws `SCA_UNAVAILABLE` when the browser lacks SCA support. Corrected this attribution in three Business Accounts guides. Distinguished mandatory disclosure presentation from recommended point sizes in the Capital guide. See [[adyen-log]].
+
 ## [2026-12-28] ingest | GitHub braintree/graphql-api `default-branch@eb3aaef`
 
 Braintree added Mastercard external-vault inputs, risk score factors and a card Account Updater result. PayPal and Venmo operations did not change. See [[source-github-graphql-api]] and [[braintree-log]].
 
+## [2026-12-28] ingest | Adyen C72 website refresh
+
+Reviewed and updated 100 existing Adyen guides using the December 27 captures. Retained each earlier summary and both dated raw versions. The Adyen catalog still contains 3,206 sources. See [[adyen-log]] for scope and validation.
+
 ## [2026-12-28] ingest | GitHub paypal/paypal-rest-api-specifications `default-branch@1d6f9b9`
 
 PayPal's README now points to the Developer Portal for current REST specifications. All 13 schemas match `90e8041`. See [[source-github-paypal-rest-api-specifications]] and [[paypal-log]].
+
+## [2026-12-27] ingest | Adyen C71 website refresh
+
+Updated 41 existing Adyen sources after individual review, covering 39 guides and two API Explorer responses. Preserved all earlier snapshots and compared the changed claims with their prior wording. The Adyen source count remains 3,206. See [[adyen-log]] for scope and validation.
+
+## [2026-12-27] lint | Braintree and PayPal corrections and query retest
+
+The [377-page recheck](../tracking/ingest/paypal-new/audits/2026-12-27-b47-p04-recheck/report.md) found all selected routes intact. The 48 fresh answers earned 47 passes and one partial on SDK timing. The first submissions and separate follow-ups are preserved.
+
+- Corrected cancellation, sending restrictions and currency qualifications in [[source-paypal-payouts-overview]] and [[paypal-payouts]]. Distinguished the two 93-row country tables from the 96-country Standard product description.
+- Scoped the sales denominator in [[braintree-card-brand-monitoring]] and its older overview. Clarified partial capture in [[source-braintree-graphql-guides-transactions]] and [[braintree-server-sdk]].
+- Reconciled US Venmo saving in [[paypal-vault]] and [[paypal]], dated the [[paypal-fxaas]] figures and distinguished validation error names in [[source-paypal-orders-api-troubleshooting]].
+- Aligned the [[paypal-subscriptions]] caption and counted 413 PayPal summaries separately from changelogs. Updated historical claim review and catalog lookup.
+
+## [2026-12-27] lint | Braintree B47–B48 and PayPal P01–P04
+
+The [377-page audit](../tracking/ingest/paypal-new/audits/2026-12-27-b47-p04/report.md) verified 372 summaries, five direct routes and 419 scoped wiki files. All 48 fresh answers passed independent review. The highest-priority findings concern the legacy Payouts summary and the Mastercard monitoring denominator. Content fixes await review.
 
 ## [2026-12-27] ingest | Adyen React Native `2.15.2`
 
@@ -212,6 +283,10 @@ Documented Apple Pay order forwarding after a gift card and corrected the native
 
 Recorded the CocoaPods migration and UnionPay fix, and compared native payment method disclaimers, accessibility and 3DS2 with Android `5.23.0`. See [[adyen-log]] and [[adyen-ios-sdk]].
 
+## [2026-12-27] ingest | PayPal developer portal P04
+
+Added 63 reviewed sources for PayPal developer integrations including [[paypal-commerce-cart]]. See [[paypal-index]] and [[paypal-log]].
+
 ## [2026-12-27] ingest | Adyen Android `5.23.0`
 
 Added payment method disclaimer behavior, accessibility updates and the `Configuration` binary compatibility change. See [[adyen-log]] and [[changelog-github-adyen-android]].
@@ -224,6 +299,10 @@ Recorded the 3DS2 build guidance, its relevance to the React Native wrapper and 
 
 Recorded Adyen's native 3DS2 release-build warning without changing the SDK baseline. See [[adyen-log]] and [[changelog-github-adyen-android]].
 
+## [2026-12-27] ingest | PayPal developer portal P03
+
+Added 84 reviewed sources for 28 PayPal payment methods. See [[paypal-apm]], [[paypal-index]] and [[paypal-log]].
+
 ## [2026-12-27] ingest | Adyen Web `6.51.0`
 
 Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay button wrapping. See [[adyen-log]] and [[changelog-github-adyen-web]].
@@ -232,17 +311,33 @@ Recorded payment method disclaimers, Click to Pay, the BECS mandate link and Pay
 
 Added [[adyen-becs-direct-debit]] and recorded Secured Fields diagnostics, validation and button theme changes. See [[adyen-log]] and [[changelog-github-adyen-web]].
 
+## [2026-12-27] ingest | PayPal developer portal P02
+
+Added 48 reviewed sources and 0 direct reference routes for PayPal developer portal guides. Each route retains both dated captures. See [[paypal-log]] and [[paypal-index]].
+
 ## [2026-12-27] ingest | PayPal Messaging Components `95a481d` (unreleased)
 
 Recorded the German long-term offer label changes and Canadian calculator Backspace fix. See [[paypal-log]] and [[changelog-github-paypal-messaging-components]].
+
+## [2026-12-27] ingest | PayPal developer portal P01
+
+Added 52 reviewed PayPal developer portal sources and one direct directory. Each route retains both dated captures. See [[paypal-log]] and [[paypal-index]].
 
 ## [2026-12-27] ingest | PayPal SDK Client `4.0.206`
 
 Recorded v5/v6 load order and returning-buyer token handling in the independent [[source-github-paypal-sdk-client]] baseline. See [[paypal-log]].
 
+## [2026-12-27] ingest | Braintree website B48
+
+Added 80 reviewed Braintree website sources and four direct raw routes from the December 26 collection. See [[braintree-log]] and [[braintree-index]].
+
 ## [2026-12-27] ingest | PayPal SDK Release `811d1b3` (unreleased)
 
 The branch now pins SDK Client `4.0.206`; the tagged assembly remains `5.0.588`. See [[paypal-log]] and [[changelog-github-paypal-sdk-release]].
+
+## [2026-12-27] ingest | Braintree website B47
+
+Refreshed 45 Braintree website sources against the December 26 captures and kept the September evidence. See [[braintree-log]].
 
 ## [2026-12-27] ingest | Braintree iOS `braintree-ios@7.14.0`
 

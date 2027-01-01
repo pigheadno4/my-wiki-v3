@@ -1,0 +1,164 @@
+{
+  "batch": "B",
+  "started": "2026-12-29T11:07:29Z",
+  "ended": "2026-12-29T11:11:48Z",
+  "answers": [
+    {
+      "id": "B1",
+      "answer": "No. Configuration API POST /transferRoutes/calculate (Balance Platform BCL role) is recommended for new recipients. With balancePlatform, currency and category=bank, query a country or a counterparty (include source balanceAccountId for transferInstrumentId). A result identifies supported currency, priorities and conditions such as amount, address and bank details for that query. It does not authenticate the user, initiate or authorise a transfer, or guarantee bank receipt. Bank validation, source enablement and the user's allowed and enabled sendToThirdParty capability are separate [1][2].\nEEA and UK transfers require SCA. Check eligibility with the Authentication SDK on a registered device. With the required Transfers roles, either challenge the initiator on POST /transfers (realm Transfer), or create via POST /transfers with review.numberOfApprovalsRequired=1 and review.scaOnApproval=true, then authenticate the reviewer on POST /transfers/approve (realm ApproveTransfers) for 1–500 transferIds (received/pendingApproval) in one challenge [2][3][4]. Both use availability sdkOutput in WWW-Authenticate, the 401 auth-param1 as SDK input, amount and payee display and a matching-body retry with authenticated sdkOutput within 10 minutes. A final initiation 2xx confirms authentication and request receipt by Adyen. Approval calls for 200 with an authorised status header. Verify status=authorised on balancePlatform.transfer.updated in both cases. Authorisation permits processing and does not prove settlement [3][4].",
+      "sources": [
+        "source-adyen-docs-business-accounts-send-funds-transfer-routes",
+        "source-adyen-docs-business-accounts-send-funds-make-transfer-request",
+        "source-adyen-docs-business-accounts-sca-for-funds-transfers",
+        "source-adyen-docs-business-accounts-send-funds-approve-cancel-transfers"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/transfer-routes/2026-12-27.md",
+          "lines": "21-23,31-36,42-50,327-331,354-377,427-436,810-815"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/make-transfer-request/2026-12-27.md",
+          "lines": "27-45,49-51,98-100,165-177,3027,3035-3039"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/sca-for-funds-transfers/2026-12-27.md",
+          "lines": "21-33,39-46,134-157,625-641,676,682-694,1207-1218,1418-1421,1446-1459,1519-1521,1536-1549,1566-1572,2014-2015,2042-2048,2054-2061,2261-2263"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/send-funds/approve-cancel-transfers/2026-12-27.md",
+          "lines": "21-32,42-52,58-62,263-274,504-512,580-588"
+        }
+      ],
+      "gaps": "The SCA approval table says received/pendingApproval, while the review-created webhook uses received/pending with one approval required. These are distinct contexts. The SCA finalisation examples mix bank and internal despite the matching-body instruction."
+    },
+    {
+      "id": "B2",
+      "answer": "Pass-through waits for scheme or method settlement, so refund failures resolve before a Refunded booking and never appear in the Settlement Details Report (SDR). Sales day payout books in advance at initiation. A reversal before the value date leaves no SDR entry, although the Payment Accounting Report and Customer Area show RefundFailed. After the value date the SDR shows Refunded debit then RefundFailed credit to the current payable batch if previously debited. The other two records show AcquirerRefundFailed. Both failures map to REFUND_FAILED [1][2]. The flow descriptions call both reversals debits, contradicting the credit in the after-date cell and both journal definitions. A second debit cannot be inferred [1][2].\nSeparately, if the acquirer has not processed the refund within 30 days of initiation despite shopper receipt, automatic RefundNotCleared credits back the debit. Late clearing adds a Refunded debit. Definitive failure adds no SDR row despite the confusing ‘already debited’ wording. REFUND_NOT_CLEARED defaults off [1][2]. REFUND reports request validation. True means forwarded to the scheme and false means validation failed. Even true permits later failure or reversal. There is no specific successful-settlement webhook [1][3].",
+      "sources": [
+        "source-adyen-docs-account-sales-day-payout-upgrade-to-sdp",
+        "source-adyen-docs-reporting-settlement-reconciliation-transaction-level-settlement-details-report",
+        "source-adyen-docs-online-payments-refund"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/account/sales-day-payout/upgrade-to-sdp/2026-12-27.md",
+          "lines": "21-25,29-41,45-50,58-63,87-108"
+        },
+        {
+          "path": "raw/adyen/docs/reporting/settlement-reconciliation/transaction-level/settlement-details-report/2026-12-27.md",
+          "lines": "227-228,332,359-360,371-376"
+        },
+        {
+          "path": "raw/adyen/docs/online-payments/refund/2026-12-27.md",
+          "lines": "659-671,797-804,810-820"
+        }
+      ],
+      "gaps": "The upgrade guide's debit wording conflicts with its own SDR credit and the SDR reference. The standalone Pass-through summary still points to September. The December upgrade guide explicitly addresses refund failures under both models."
+    },
+    {
+      "id": "B3",
+      "answer": "Same combination, no. At most one limit can be pendingSCA or scheduled for each scope (perTransaction maximum or perDay total) and transferType (instant priority or all priorities) pair. Changing only the amount does not create a new pair. Delete the pending or scheduled limit first, or complete its SCA and wait for active. Active limits cannot be deleted. A replacement can then be queued and overrides its predecessor only upon becoming active [1][2].\nA different pair creates a separate limit. The overview permits multiple pairs, but the account guide's startsAt field says only one future limit without specifying scope. Concurrent future scheduling across pairs is therefore unresolved [1][2]. Limits cover outgoing external transfers from the linked balance account, excluding incoming and internal transfers. The detailed guide overrides platform defaults only for the matching pair, despite broader overview wording. Account limits require user SCA unless an exemption is specified. For pendingSCA, approve the IDs with user SCA. A future start remains scheduled until startsAt, which defaults to request time if omitted or null. An active limit applies until endsAt or override. Check effective limits via GET /balanceAccounts/{id}/transferLimits/current [1][2].",
+      "sources": [
+        "source-adyen-docs-business-accounts-use-transfer-limits",
+        "source-adyen-docs-business-accounts-use-transfer-limits-balance-accounts"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/business-accounts/use-transfer-limits/2026-12-27.md",
+          "lines": "30-40,44-56,60-69,73-89"
+        },
+        {
+          "path": "raw/adyen/docs/business-accounts/use-transfer-limits/balance-accounts/2026-12-27.md",
+          "lines": "21-38,48-56,83-92,134-143,293-300,327,354-362,431,618-629,725-729"
+        }
+      ],
+      "gaps": "Different-pair future scheduling remains ambiguous. The same-pair example compares TRLI_1 with itself. The account guide also says an unset platform limit applies, contrary to its list of configured limits."
+    },
+    {
+      "id": "B4",
+      "answer": "In the UK (including the Channel Islands and Isle of Man), an organization can qualify only for a business loan, an unincorporated partnership only for a merchant cash advance, and a trust for neither. Under the UK-only advance, Adyen purchases future sales receivables. The pilot requires enablement through an Adyen contact [1][2].\nBoth require at least three consecutive months (90 days) processing with Adyen and exclusion of high-risk industries. The minimum processing volume for at least three consecutive months is 1,000 EUR, GBP, USD or AUD for loans and GBP 1,000 for advances [1]. Meeting the minimums guarantees neither an offer nor funding. Adyen underwrites using payments data. After selection, the platform configures the grant, Adyen reviews it and the user must accept the product-specific terms for each grant. Payment requires getGrantOffers and receiveGrants to be allowed and enabled. Funds first go to the balance account, with an optional instructed transfer to a verified bank account after settlement [1][3].",
+      "sources": [
+        "source-adyen-docs-capital-how-capital-works",
+        "source-adyen-docs-capital",
+        "source-adyen-docs-capital-manage-user-capabilities"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/capital/how-capital-works/2026-12-27.md",
+          "lines": "23-32,38-51,55-57,64,73-76,84-86,103-119,126-129"
+        },
+        {
+          "path": "raw/adyen/docs/capital/2026-12-27.md",
+          "lines": "23-25,29-41"
+        },
+        {
+          "path": "raw/adyen/docs/capital/manage-user-capabilities/2026-12-27.md",
+          "lines": "38-45,404-407"
+        }
+      ],
+      "gaps": ""
+    },
+    {
+      "id": "B5",
+      "answer": "Do not use the December range files as webhook sources. From September 15 to December 27 the same 11 CIDRs remained in the merchant-to-Adyen section. December added ip-ranges.txt and ip-ranges.json to automate updates for these outbound destinations. Still resolve endpoints through DNS since addresses can move within the ranges. Adyen recommends hostname allowlisting for adyen.com and adyenpayments.com and warns against hardcoded IPs and custom DNS records [1][2].\nFor Adyen-to-merchant webhooks, both dates recommend dynamic DNS for restricted inbound firewalls. Allow out.adyen.com or regularly refresh its source addresses with dig +short out.adyen.com. The webhook guide recommends hourly checks and warns that fixed addresses may change between checks. Network filtering alone does not verify message integrity [1][2][3][4].",
+      "sources": [
+        "source-adyen-docs-development-resources-security-integration-security-allowlisting",
+        "source-adyen-docs-development-resources-webhooks-secure-webhooks"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/development-resources/security/integration-security/allowlisting/2026-09-15.md",
+          "lines": "33-42,46-55,71-78,84-116"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/security/integration-security/allowlisting/2026-12-27.md",
+          "lines": "33-42,46-55,71-78,84-118"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/webhooks/secure-webhooks/2026-09-15.md",
+          "lines": "65-67,75-84"
+        },
+        {
+          "path": "raw/adyen/docs/development-resources/webhooks/secure-webhooks/2026-12-27.md",
+          "lines": "65-67,75-84"
+        }
+      ],
+      "gaps": "The Secure webhooks summary links September only. Its firewall recommendation is unchanged in the verified December raw."
+    },
+    {
+      "id": "B6",
+      "answer": "No. A draft ID or balancePlatform.dispute.created establishes creation only. Both routes require Issuing and a captured payment. The limit is 35 disputes during possession of the card. The guide gives 120 days from authorisation for duplicate or fraud, and from expected delivery for cancelled, notAsDescribed or notDelivered [1].\nFor a cardholder UI, the platform uses the Bank disputes webservice role plus Dispute and Transfer webhooks. POST /disputes with the capture transactionId, type and matching details creates a draft. A partial PATCH /disputes/{id} edits the draft without filing it. Add any supporting evidence before submission, obtain cardholder review, then explicitly PATCH status to submitted. Check the response and balancePlatform.dispute.updated and notify the cardholder. A PATCH to closed permanently prevents editing, reopening or submission. Adyen sends submitted claims for scheme review. Submission does not guarantee a chargeback or win. Fraud reportOnly=true requests no chargeback [1][2][3].\nFor one Customer Area case the operator needs Manage issuing disputes plus Balance platform base role. Select Create dispute from Financial products > Issuing disputes or Balances > Transfers. Continue creates a draft. Save and exit retains it. Resume with Edit dispute draft, complete the questionnaire, review and select Initiate dispute to submit. Adyen marks it submitted and sends it to the scheme. Only drafts can be deleted, and the operator cannot close a submitted claim. The read-only timeline needs no API or webhooks. Subscribe to both webhook types for system updates. Only the separate pilot bulk ZIP route submits automatically after processing [1][4][5].",
+      "sources": [
+        "source-adyen-docs-issuing-raise-disputes",
+        "source-adyen-api-explorer-transfers-api-latest-post-disputes",
+        "source-adyen-docs-issuing-raise-disputes-manage-disputes",
+        "source-adyen-docs-issuing-raise-disputes-customer-area",
+        "source-adyen-docs-account-user-roles"
+      ],
+      "evidence": [
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/2026-12-27.md",
+          "lines": "19-34,42-47,51-73,77-81,91-101,111,124-145,153"
+        },
+        {
+          "path": "raw/adyen/api-explorer/transfers-api/latest/post/disputes/2026-12-27.md",
+          "lines": "5-9,24,49-58,79,91-97"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/manage-disputes/2026-12-27.md",
+          "lines": "21-33,100,171-187,211-219,233,257"
+        },
+        {
+          "path": "raw/adyen/docs/issuing/raise-disputes/customer-area/2026-12-27.md",
+          "lines": "19-24,32-50,60-90,100-110,112-134,136-150"
+        },
+        {
+          "path": "raw/adyen/docs/account/user-roles/2026-12-27.md",
+          "lines": "116,232"
+        }
+      ],
+      "gaps": "The overview lists webhooks, while the Customer Area guide explicitly allows timeline-only monitoring. Its note about adding supporting information after draft does not establish that API draft fields remain editable. The linked bulk-upload guide is absent from the local register. The pilot's automatic submission is documented by the overview."
+    }
+  ]
+}

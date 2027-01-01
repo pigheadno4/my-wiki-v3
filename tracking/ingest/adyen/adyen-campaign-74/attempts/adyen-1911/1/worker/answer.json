@@ -1,0 +1,32 @@
+{
+  "quotes": [
+    {
+      "line": 60,
+      "text": "The execution does not appear in the **Events** tab."
+    },
+    {
+      "line": 103,
+      "text": "In both cases, Adyen does not send a webhook."
+    },
+    {
+      "line": 111,
+      "text": "An object containing the `transferId` of the resulting funds transfer."
+    },
+    {
+      "line": 162,
+      "text": "When an execution fails, the failure may be flagged as final by our system."
+    },
+    {
+      "line": 189,
+      "text": "When a custom payout execution is successful, it triggers a funds transfer."
+    }
+  ],
+  "overview": "The 2026-12-27 Adyen for Platforms guide explains how to inspect custom payout schedule executions on a balance account. If the balance is zero or below targetAmount, or the schedule is disabled, Adyen does not execute the payout, show an Events entry or send an execution webhook (lines 19–21, 60, 103).",
+  "details": "Customer Area users need Balance platform base role and Configure scheduled payouts. Select the account holder’s balance account, then the custom schedule under Scheduled transfers. Events shows the next payout date and past execution dates and statuses. Sent means created and sent. Failed indicates an error that will persist until its cause is resolved (2026-12-27, lines 30–31, 39–49, 57–58).\n\nThe Configuration API credential needs Bank Scheduled Payouts Merchant Role. GET /balanceAccounts/{balanceAccountId}/sweeps/{id}/executions returns sweepExecutions (lines 29, 66–94).\n\nSubscribe to Configuration and Transfer webhooks. Successful executions supply resultDetails.transferId. Follow the transfer separately through authorization, capture or possible bank return. Execution success does not establish bank receipt (lines 32–33, 107–111, 187–191).\n\nFailed executions report reason and reasonCode. A final failure disables the schedule and sets sweepConfigurationDisabled to true. The API example instead shows sweepDisabled as a string. The API example and failure table use counterpartyAccountBlocked, while the test webhook shows counterpartyBlocked (lines 86–91, 136–162, 174–183).",
+  "change": "Conflict between the 2026-09-15 and 2026-12-27 guidance on untriggered custom payouts. On 2026-09-15, Events included Not sent for unmet conditions such as low balance, with no action required. The API example showed skipped executions for no balance and disabled schedules. The guide also described a skipped webhook and listed four skip reasons (lines 55–57, 80–97, 149–158, 174–202). On 2026-12-27, a zero balance, a balance below targetAmount or a disabled schedule means no execution, no Events entry and no execution webhook (lines 57–60, 99–103). The revised API example shows only succeeded and failed, and the reason table lists failures only (lines 74–94, 136–153). These omissions do not establish that the API can never return skipped or explain every former skip case. Both guides retain the viewing roles, execution endpoint, final-failure disabling and separate transfer tracking (2026-09-15, lines 27–31, 63–65, 206–213, 240–242, and 2026-12-27, lines 29–33, 66–68, 155–162, 189–191).",
+  "caption": "Adyen for Platforms guide to viewing custom payout schedule executions in Customer Area and through the Configuration API and tracking resulting transfers.",
+  "answers": [
+    "The 2026-12-27 guide lets a platform inspect a balance account’s custom payout schedule. A Customer Area user needs Balance platform base role and Configure scheduled payouts to open the schedule’s Events tab. A Configuration API credential needs Bank Scheduled Payouts Merchant Role to call GET /balanceAccounts/{balanceAccountId}/sweeps/{id}/executions and retrieve sweepExecutions (lines 21, 29–31, 39–49, 66–68). If the balance is zero or below targetAmount, or the schedule is disabled, there is no payout execution, Events entry or execution webhook (lines 60, 103). Sent means the payout was created and sent. Failed means the underlying error needs resolution (lines 57–58). Subscribe to Configuration and Transfer webhooks. Adyen’s succeeded execution webhook identifies the schedule, execution and resulting transfer. The failed webhook reports the reason and code. Adyen may classify a failure as final, disabling the schedule and setting sweepConfigurationDisabled to true (lines 32–33, 107–111, 155–162). The API and test webhook examples differ on the disabling field and blocked-counterparty code (lines 86–91, 144, 174–183). Track the transfer separately because the bank may return it. Execution success does not prove receipt (lines 189–191).",
+    "On 2026-09-15, the guide described Not sent in Events for unmet payout conditions, illustrated skipped API records for no balance and disabled schedules, and documented a skipped webhook. Its skip table also included a payout amount below the configured minimum and a manual block by Adyen (lines 55–57, 80–97, 155–158, 176–180). On 2026-12-27, the guide explicitly says that a zero balance, a balance below targetAmount or a disabled custom schedule produces no execution, Events entry or execution webhook (lines 57–60, 99–103). The revised API example and failure table omit skipped cases (lines 74–94, 136–153). That does not prove global removal of skipped results, equate the former minimum threshold with targetAmount or establish what happens for every former skip reason. Both versions retain the same access roles and Configuration API GET endpoint. A successful execution still identifies a transfer to track separately, and a final failure still disables the schedule (2026-09-15, lines 27–31, 63–65, 120–124, 211–213, 240–242, and 2026-12-27, lines 29–33, 66–68, 107–111, 160–162, 189–191). Neither capture establishes when live behavior changed."
+  ]
+}

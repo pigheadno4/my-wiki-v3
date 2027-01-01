@@ -1,0 +1,60 @@
+--- wiki/concepts/adyen-webhooks.md
++++ wiki/concepts/adyen-webhooks.md
+@@ -39,4 +39,11 @@
+ The earlier wiki treated the sweep result as a closed enum and inferred the effects of acknowledging delivery. Both skipped sweep captures describe an optional string and specify how to accept delivery. They do not define whether acceptance affects a sweep result or triggers a transfer. [[source-adyen-api-explorer-balanceplatform-webhooks-latest-post-balanceplatform-balanceaccountsweepexecution-skipped]]
+ 
++> [!warning] Contradiction
++> **Payment method requests.** The September 15 descriptions did not tie the screening fields to particular notifications. The October 31 wiki summary of request removal could be read as treating `data.enabled` as reliable wherever present. December 27 limits its reliability, and the return of `data.allowed` and `data.verificationStatus`, to notifications containing your merchant account screening results. `data.status` describes the add request. A `success` notification is the last webhook for that payment method. Scheduling removal of a request in 30 days and reporting its removal are distinct events. [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]]
++>
++> **Balance platform transfers.** In both September 15 and December 27 captures, the wiki finds `referenceForBeneficiary` examples inconsistent with the character and length rules of both creation and update webhooks. For updates, distinguish `data.status` from individual event statuses. The wiki finds disagreement across those levels in the cancelled and failed bank direct-debit examples. The booked bank example agrees across levels. All three bank direct-debit examples use `FRST` outside the listed sequence types. The separate internal direct-debit examples do not use it. The October 31, 2026 wiki described `booked` too broadly as a deduction. Check transfer direction. An incoming ordinary internal booking can credit the receiving account. The sequence number is optional. [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]]
++
++**General webhooks.** The December 27 Webhooks v1 directory adds `/DISPUTE_OPENED_WITH_CHARGEBACK` and `/REVERSAL`. For `AUTHORISATION`, September explicitly warned against coding against the experimental `operations` list. December omits the warning and describes possible follow-ups. Neither the change nor the optional list guarantees that a particular action is available. [[source-adyen-api-explorer-webhooks-latest-overview]] [[source-adyen-api-explorer-webhooks-latest-post-authorisation]]
++
+ ## Sources
+ 
+@@ -140,11 +147,11 @@
+ 
+ 
+-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — 2026-09-15-captured ManagementNotification for add-payment-method request scheduled for removal in 30 days; KYC, request-status and 2xx receipt boundaries.
+-
+-
+-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — 2026-09-15-captured ManagementNotification removal of an add-payment-method request; request status and webhook receipt are separate from payment-method enablement.
+-
+-
+-- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-09-15-captured ManagementNotification `paymentMethod.created` add-request completion contract; status distinguishes added, failed and capability pending, while `2xx` acknowledges webhook receipt.
++- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-scheduledforremoval]] — 2026-12-27 · The 2026-12-27 ManagementNotification latest POST paymentMethodRequest.scheduledForRemoval reference covers the webhook warning that a request to add a payment method will be removed in 30 days.
++
++
++- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethodrequest-removed]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification `latest` reference describes the `POST paymentMethodRequest.removed` webhook for removal of a request to add a payment method.
++
++
++- [[source-adyen-api-explorer-managementnotification-latest-post-paymentmethod-created]] — 2026-12-27 · The 2026-12-27 Adyen ManagementNotification latest POST paymentMethod.created reference describes the webhook reporting completion of a request to add a payment method.
+ 
+ 
+@@ -215,5 +222,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-webhooks-latest-overview]] — 2026-09-15-captured Webhooks v1 API Explorer General event catalog; this page lists event names and purposes but specifies no event payload, receiver response or delivery rule. Follow individual event references for event-specific contracts.
++- [[source-adyen-api-explorer-webhooks-latest-overview]] — 2026-12-27 · The December 27, 2026 Adyen Webhooks v1 API Explorer overview catalogs General POST webhook paths and their purposes, including /DISPUTE_OPENED_WITH_CHARGEBACK and /REVERSAL.
+ 
+ 
+@@ -239,5 +246,5 @@
+ 
+ 
+-- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — 2026-09-15-captured Webhooks `latest` AUTHORISATION notification reference for payment-request result, item identity/field requiredness, conditional reason and HTTP-status acceptance.
++- [[source-adyen-api-explorer-webhooks-latest-post-authorisation]] — 2026-12-27 · The 2026-12-27 Adyen Webhooks latest POST /AUTHORISATION reference describes the notification reporting an authorisation request’s result and possible payment follow-ups.
+ 
+ 
+@@ -260,8 +267,8 @@
+ 
+ 
+-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-09-15-captured Transfer status-change webhook contract; correlate by transfer ID, distinguish outer status from nested event history, and use sequence number for possible out-of-order arrival. Direct-debit TEST examples conflict.
+-
+-
+-- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-09-15-captured Transfer webhooks v4 `transfer.created` incoming-event contract across transfer categories, statuses and optional event history; `received`, `booked` and bank receipt are distinct.
++- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-updated]] — 2026-12-27 · The December 27, 2026 Adyen Transfer webhooks latest reference describes POST balancePlatform.transfer.updated notifications for transfer status changes, including internal transfer examples and delivery acknowledgement.
++
++
++- [[source-adyen-api-explorer-transfer-webhooks-latest-post-balanceplatform-transfer-created]] — 2026-12-27 · The 2026-12-27 Adyen Transfer webhooks reference describes the POST balancePlatform.transfer.created notification for platform fund movements and how the receiver acknowledges delivery.
+ 
+ 

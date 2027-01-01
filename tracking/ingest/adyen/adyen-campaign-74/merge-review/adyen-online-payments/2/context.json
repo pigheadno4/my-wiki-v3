@@ -1,0 +1,728 @@
+{
+  "prior": "---\ntitle: \"Adyen Online Payments\"\ntype: concept\ncategory: technology\ntags: [adyen, online-payments, checkout, webhooks]\n---\n\n## Overview\n\nAdyen Online Payments is Adyen's documentation area for accepting card, wallet, and local payment methods on websites and mobile apps.\n\n## Integration architecture\n\nAt overview level, the integration is divided among a payments server that calls Checkout API endpoints, a client website or app that collects shopper payment details and passes payment information to the server, and a webhook server that receives payment-status and other payments-related activity. The overview recommends API Libraries and Drop-in/Components; it does not state that those choices are mandatory. Library/API updates and the product lifecycle remain qualifications when applying the overview to a specific implementation.\n\n## iOS SDK 5.28.0 payment method messaging\n\nOn iOS, decode the full `PaymentMethods` response to obtain `PaymentMethod.disclaimer`. Drop-in hides it for stored methods. A custom list must render the text and handle its link. See [[adyen-ios-sdk#iOS 5.28.0 vs Android 5.23.0|iOS 5.28.0 vs Android 5.23.0]] for the two native implementations and [[source-github-adyen-ios]] for list-skipping behavior.\n\n## Android SDK 5.23.0 payment method messaging\n\nOn Android, Drop-in displays the disclaimer from `/paymentMethods` in the regular payment method list. For a custom chooser, read `disclaimerMessage`, `disclaimerLinkText` and `disclaimerLink` from `PaymentMethod.configuration`. A link tap opens a Custom Tab; it does not select or submit a payment. See [[adyen-android-sdk]] and [[source-github-adyen-android]] for fallback behavior and the `Configuration` signature change. The Web rules below are platform-specific.\n\n## Web SDK 6.51.0 payment method messaging\n\nA nonblank merchant disclaimer overrides the one returned in the payment method configuration. Blank text falls back to the backend message. See [[adyen-web-disclaimers]] for Click to Pay, custom buttons and URL restrictions, and [[adyen-becs-direct-debit]] for the separate agreement link added to the mandate. [[source-github-adyen-web]]\n\n## Web SDK 6.50.0 Australian Direct Debit and card diagnostics\n\n[[adyen-becs-direct-debit]] covers the new `BECS` Component. Forward the shopper email alongside the bank payment method; do not treat the result panel as settlement confirmation.\n\nFor Secured Fields, separate an iframe-reported configuration stall (`503`) from a load timeout (`504`, 30 seconds) and a configuration timeout after load (`505`, 15 seconds). A more specific field error can suppress the last analytics event without silencing the timeout error callback. These are client diagnostics, not HTTP statuses or payment declines. [[source-github-adyen-web]]\n\n## Web SDK 6.49.0 callback and Donation behavior\n\nIn `@adyen/adyen-web@6.49.0`, Sessions `beforeSubmit` rejection takes a cancellation path for Apple Pay, Google Pay, Amazon Pay, and ANCV rather than notifying the merchant through `onPaymentFailed`. Apple Pay and Google Pay still complete their wallet-facing failure responses. This does not suppress genuine payment failures. In the redirect-return path, `checkout.submitDetails()` already passed no Component to `onAdditionalDetails`; the callback type now explicitly permits `undefined`.\n\nDeclining a Sessions donation attempts token cancellation before reporting `onDonationSuccess({ didDonate: false })`. The flag describes the shopper's decision, not confirmation that cancellation succeeded. Successful cancellation can update Session continuation data. See [[source-github-adyen-web]] and [[changelog-github-adyen-web]] for exact release evidence.\n\n## Web SDK 6.48.1 version-selection and announcement boundary\n\n`@adyen/adyen-web@6.48.1` advances the selected hosted secured-fields version from 6.4.0 to 6.4.1 and the PayPal JS dependency from 11.2.0 to 11.2.1. The exact-SHA constants supplement and retained package metadata prove selection/pins, not the remote hosted validation implementation, its deployment or delegated PayPal behavior. The release notes announce checkoutshopper-beta URL-validation compatibility, mobile IRIS bank-list-only presentation and UPI regulatory-related changes; the complete IRIS/UPI implementation is outside this approved capsule, and no regulatory-compliance or eligibility guarantee is inferred. All 6.48.0 and earlier knowledge below remains version-qualified. [[source-github-adyen-web]] [[changelog-github-adyen-web]]\n\n## Web SDK 6.48.0 continuation and error-handling update\n\n`@adyen/adyen-web@6.48.0` adds optional `sessionData` to the `onOrderUpdated` payload alongside `order`. In ordinary Sessions partial payments, UIElement waits for Core.update/reinitialization before emitting the resolved Session blob; review-page `processPayment` forwards its current Session data without that extra Core.update branch. Use callback-provided data when present and retain the flow distinction. Session already persisted refreshed blobs before this addition; the new field does not establish first-time persistence, payment success or fulfillment. [[source-github-adyen-web]] and [[adyen-review-page-checkout]] preserve exact implementation and earlier versions.\n\nChallenge and fingerprint handlers suppress settled-promise callbacks when their root is no longer connected to the DOM; this is not immediate raw-DOM-removal cleanup or cancellation of backend work. Apple Pay catches completePayment exceptions and guards merchant-validation abort failures, without guaranteeing every wallet promise or merchant callback is error-free. Secured-field invalid-hosting/insecure-domain messages produce analytics diagnostics, not direct merchant error/validation callbacks or independent payment rejection. Hosted version selection advances 6.3.0 -> 6.4.0; the hosted validation implementation remains unverified. Address-query and Click to Pay/Modal improvements remain release-note-qualified. No browser/payment tests were executed. [[source-github-adyen-web]] [[changelog-github-adyen-web]]\n\n## Web SDK 6.47.0 implementation qualifications\n\nThe exact-version repository evidence adds a suppressible warning when more than one Core instance has been constructed. `suppressConfigWarnings: true` suppresses this warning, not every configuration warning. The static counter is cumulative for that loaded Core class; it is not a live mounted-instance count, does not prevent creation, and has no decrement in the retained implementation. Prefer reusing the checkout instance rather than interpreting suppression as lifecycle cleanup. [[source-github-adyen-web]]\n\nCard installments now accept plan configuration without numeric `values`: one-time, revolving and bonus choices can remain while the numeric selector is omitted; regular-only configuration without values renders no installment selector. Existing amount/funding-source gates and Sessions-owned configuration remain. Drop-in changes scroll anchoring, delayed overflow visibility and reduced-motion handling, suppresses mobile tap highlights, and changes stored-method confirmation button classes. These are code/CSS findings, not browser-tested behavior or merchant enablement. Earlier release evidence remains in [[changelog-github-adyen-web]].\n\n## December 2026 documentation changes\n\n> [!warning] Contradiction\n> - **SEPA Direct Debit.** The revised Advanced capture guidance gives authorizations a 60-day lifetime. Capture before expiry. September’s open-ended instruction is historical. Check the integration’s own guide for the applicable flow and prerequisites. [[source-adyen-docs-payment-methods-sepa-direct-debit-api-only]] · [[source-adyen-docs-payment-methods-sepa-direct-debit-android-component]]\n> - **Clearpay.** Test authorizations expire in 13 days. Merchants using manual capture must capture test payments within 13 days after authorization. The September test window was one day. This difference is specific to testing. Use the reviewed guide for the exact SDK. [[source-adyen-docs-payment-methods-clearpay-api-only]] · [[source-adyen-docs-payment-methods-clearpay-android-component]]\n> - **Alipay+ and Boost Wallet.** The revised guides distinguish Adyen’s Payment Simulator after setup in the test Customer Area from direct live penny tests. A simulation cannot establish live approval. [[source-adyen-docs-payment-methods-alipay-plus-api-only]] · [[source-adyen-docs-payment-methods-boost-api-only]]\n> - **MB WAY.** Users can adjust their daily cumulative limit in the app up to EUR 10,000. September’s overview gave a EUR 5,000 ceiling. December gives no default and does not establish a per-payment cap. [[source-adyen-docs-payment-methods-mb-way]]\n> - **ACH Direct Debit.** The December giact table omits the former API-only label for zero-amount validation. Its omission alone does not establish Drop-in or Components eligibility. [[source-adyen-docs-payment-methods-ach-direct-debit-verification-with-giact]]\n\n## December 27, 2026 guide revisions\n\n> [!warning] Contradiction\n> **PayTo retries.** September 15 described `payment-AG07` as a closed account and barred retry with the same details. December 27 describes a generic debit failure and permits retry with the same details. `payment-AC05` still identifies a closed account and rules out that retry. Use the provider’s complete code. [[source-adyen-docs-development-resources-raw-acquirer-responses]]\n>\n> **Sales day payout.** The revised lifecycle guide limits `SettledReversed` to this payout model. After 30 days without funds following capture, Adyen debits the payable batch automatically. The December guide requires no merchant action, superseding September’s wait-and-contact-Support instruction. Late receipt produces an additional `Settled` booking in the Settlement Details Report. [[source-adyen-docs-account-payments-lifecycle]]\n\nFor Customer Area lookup, the December guide requires **View payments** or **View key payments data**. The latter excludes risk data. [[source-adyen-docs-account-manage-payments]]\n\nFor Checkout API v72 and later, error 209 on `/payments` directs callers to move car rental data from `additionalData` to `enhancedSchemeData.carRental`. [[source-adyen-docs-development-resources-error-codes]]\n\n> [!warning] Contradiction\n> **Partial payments.** The September 15 server flow referred to final payment status. The December 27 guide for Advanced flow permits fulfillment on `ORDER_CLOSED` with `success: true` once authorizations cover the full order. A zero remaining amount alone is insufficient. That event does not prove capture or settlement. [[source-adyen-docs-online-payments-partial-payments]]\n>\n> **Mobile checkout.** September advised against WebViews. December explicitly says Adyen does not support them during checkout in native mobile apps. The Sessions Web guidance also records this restriction. [[source-adyen-docs-online-payments-web-best-practices]] [[source-adyen-docs-online-payments-build-your-integration-sessions-flow]]\n>\n> **ACH Direct Debit on Web.** For both Sessions and Advanced, December requires a disclaimer linking to the authorization terms, including for stored bank accounts. The `disclaimerMessage` setting is an object. Set its message to a string at `disclaimerMessage.message` for the Component or `paymentMethodsConfiguration.ach.disclaimerMessage.message` for Drop-in. Match the `linkText` and valid HTTPS `link` values to placeholders in order. A non-string message or invalid matched URL suppresses the entire message. Displaying the terms does not obtain the shopper’s separate Nacha authorization. [[source-adyen-docs-payment-methods-ach-direct-debit-web-component]] [[source-adyen-docs-payment-methods-ach-direct-debit-web-drop-in]]\n>\n> **Checkout v72.** For integrations continuing to send enhanced scheme data, replace the old `additionalData` fields before upgrading. Submitting those fields in a v72 payment request causes a validation error. For automatic or delayed automatic capture, send `enhancedSchemeData` in `/sessions` for Sessions or `/payments` for Advanced. With manual capture, both flows use the capture request. [[source-adyen-docs-online-payments-upgrade-your-integration-upgrade-to-checkout-api-v72]] [[source-adyen-docs-payment-methods-cards-enhanced-scheme-data]]\n\n## Sources\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gift-cards-android-drop-in]] — 2026-09-15-captured Android Drop-in v5+ gift-card add-on for Sessions/Advanced setup and provider-dependent simulator/live gates; source distinguishes base-flow and partial-payment detail.\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gift-cards-ios-drop-in]] — 2025-modified, 2026-09-15-captured iOS Drop-in gift-card guide: /sessions no extra method integration, /payments partial-payment delegate, async result and provider-dependent test/live setup.\n\n\n- [[source-adyen-docs-payment-methods-gift-cards-web-drop-in]] — 2023-modified, 2026-09-15-captured Web Drop-in gift-card guide contrasting /sessions automatic partial payments with /payments balance/order callbacks, result and provider-dependent test/live setup.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gift-cards-web-component]] — 2026-09-15-captured Web Component guide for versioned Sessions/own-button and /payments gift-card balance, order and partial-payment flows; source flags incomplete sample code and provider-dependent test/live setup.\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pix-api-only]] — 2026-09-15-captured Pix API-only BR/BRL guide for shopper data, versioned payment expiry, Pending QR action, asynchronous webhook example, refunds and test/live gates; source flags example amount and field-requiredness caveats.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gift-cards]] — 2023-modified, 2026-09-15-captured cross-channel gift-card overview for provider onboarding, partial payments, funding models, stored-value routes and dated brand/provider table.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-payto-web-component]] — 2026-09-15-captured PayTo Web Components Sessions/Advanced add-on for one-time and subscription agreement flows; source distinguishes later charges and webhook finality.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-online-banking-slovakia-react-native-drop-in]] — 2026-09-15-captured React Native Drop-in Sessions/Advanced redirect add-on for setup, required Advanced issuer and test/live guidance; source flags base-link and Go sample caveats.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-drop-in]] — 2026-09-15-captured Online banking Slovakia iOS Drop-in Sessions/Advanced add-on for no extra Sessions fields, Advanced issuer/redirect handling and test/live setup; source flags iOS return URL example.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-online-banking-slovakia-ios-component]] — 2026-09-15-captured iOS-titled Sessions/Advanced bank-redirect add-on with required Advanced issuer; source flags Android/Kotlin material and a blank Advanced API minimum.\n\n\n\n\n- [[source-adyen-docs-payment-methods-online-banking-slovakia-android-component]] — 2026-09-15-captured Android Component guide for Sessions/Advanced redirect flows, bank-selection UI and required Advanced issuer; source flags blank Advanced API minimum and Go sample version/import mismatch.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pay-by-bank-europe-api-only]] — 2023-modified, 2026-09-15-captured Pay by Bank Europe API-only guide for Tink issuer/redirect, async results, SEPA Direct Debit future payments and test/live setup; source preserves method-overview onboarding and settlement caveats.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-multibanco]] — 2026-09-15-captured Multibanco PT/EUR voucher overview, capability matrix and integration chooser; voucher redemption follows checkout.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-titres-restaurant-web-drop-in]] — 2026-09-15-captured Titres-restaurant Web Drop-in v5.4.0+ add-on for CONECS/SIRET setup, v6 import, Sessions versus Payments configuration, balance/order callbacks and test/live steps.\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-titres-restaurant-ios-drop-in]] — 2026-09-15-captured Titres-restaurant iOS Drop-in add-on for Sessions result and conditional /payments balance/order callbacks, with CONECS setup and live activation.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-titres-restaurant-web-component]] — 2022-modified, 2026-09-15-captured Titres-Restaurant Web Components guide with versioned Sessions and /payments balance/partial-order paths, issuer setup and live activation requirements.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-titres-restaurant]] — 2023-modified, 2026-09-15-captured French FR/EUR meal-voucher overview distinguishing online issuers from in-person Edenred, Conecs/issuer activation, feature matrix and channel routes.\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-walley]] — 2024-modified, 2026-09-15-captured Nordic Walley B2C/B2B redirect overview with distinct method types, DK/DKK B2C restriction, 90-day capture limit and platform routes.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-klarna-airlines]] — 2026-09-15 Klarna airline request supplement for required leg/passenger data, invoice lines, silent optional risk-data non-consumption and airline capture wording.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-paybright-api-only]] — 2026-09-15 CA/CAD PayBright API-only Web redirect guide for merchant-built form, server request/return and lifecycle; source flags no-new-integration and example/API-shape conflicts.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pad-web-drop-in]] — 2026-09-15 PAD Canada Web Drop-in Sessions and Advanced guide (Checkout API v69+) with mandate/setup, token, bank-field, five-business-day outcome and return-code retry boundaries.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-revolutpay-api-only]] — 2026-09-15 Revolut Pay API-only redirect/details guide with pilot access qualification, pending webhook outcome, seven-day conditional capture expiry and single partial capture.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pad-web-component]] — 2026-09-15 PAD Web Component Sessions/Advanced add-on for mandate-gated bank details, optional tokenization, delayed authorization and returns; sample requests require API cross-checking.\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-revolutpay]] — 2026-09-15 Revolut Pay pilot/closed-beta wallet overview for app/browser sign-in paths, historical feature marks and API-only route; current eligibility is unproven.\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-sepa-direct-debit]] — 2026-09-15 SEPA Direct Debit Core overview with mandate/pre-debit notice, nondefendable chargeback and post-settlement refund constraints; source preserves limit and consent-wording qualifications.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-twint-ios-drop-in]] — 2026-09-15 TWINT iOS Drop-in Sessions (Checkout API v68+) and Advanced redirect add-on; ordinary requests differ from recurring-token fields, with a live Customer Area request gate.\n\n\n\n\n- [[source-adyen-docs-payment-methods-twint-ios-component]] — 2026-09-15 TWINT iOS Components Sessions (Checkout API v68+) and Advanced redirect add-on with conditional token route; source records Advanced Components-label/Drop-in-link mismatch.\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-drop-in]] — 2026-09-15 Pay by Bank (US) Web Drop-in 5.70.0+ Sessions/Advanced add-on with ACH capture risk and Plaid live-registration gate; source records countryCode marker/default tension.\n\n\n\n\n- [[source-adyen-docs-payment-methods-pay-by-bank-us-web-component]] — 2026-09-15 capture of Pay by Bank (US) Web Components v5.70+ Sessions/Advanced guide with US country-code tension, ACH capture-funds risk, TEST simulations and Plaid live-registration gate.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gopay-api-only]] — 2026-09-15 GoPay ID/IDR API-only Advanced redirect guide with required request fields, post-settlement token creation and distinct Subscription/CardOnFile continuations; source qualifies sample conflicts.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-ideal-api-only]] — 2026-09-15 iDEAL | Wero API-only guide for dated co-branding, redirect completion, SEPA-based recurring and qualified TEST/live paths.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-mobilepay]] — 2026-09-15 MobilePay overview for DK/FI online wallet acceptance, shopper app handoff and an experimental, payout-only token route; channel-specific instructions remain in child guides.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-api-only]] — 2026-09-15 FPX Malaysia Web API-only MY/MYR issuer-list and redirect guide; issuer/no-extra-parameter and PHP type/example conflicts remain qualified in source.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-touchngo-web-component]] — 2019-modified, 2026-09-15-captured Touch 'n Go Web Components Sessions/Advanced add-on with v6 Redirect versus v5 create snippets, Support-gated live setup and no on-page webhook-outcome procedure.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-paynow-web-component]] — 2026-09-15 PayNow Web Components Sessions/Advanced QR guide with v68+ Sessions prerequisite, flow-specific configuration, live Support enablement and consequential test bank-transfer warning; no observed outcome.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-grabpay-api-only]] — 2019-modified, 2026-09-15-captured GrabPay Web API-only Wallet/PayLater guide for MY/SG/PH method mapping, PH PayLater exclusion, redirect/details flow and webhook-qualified outcomes; TEST/live gates and mixed API examples remain source-qualified.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-gcash-api-only]] — 2026-09-15 GCash API-only Advanced redirect guide for PH/PHP method discovery and settled-payment recurring token route; form-details wording and discovery-example channel omission are qualified.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-momo-wallet]] — 2026-09-15 MoMo VN/VND redirect-wallet overview with desktop QR, mobile web and app shopper journeys, qualified capability marks and channel-guide routes; no merchant setup or payment-outcome proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-upi-api-only]] — 2022-modified, 2026-09-15-captured India UPI API-only guide for INR Intent app redirects, QR display and legacy Collect VPA, with November 2025 new-merchant Collect cutoff, conditional validation and webhook-final outcomes; TEST checklist event spelling conflicts with webhook tables.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-google-pay-react-native-component]] — 2026-09-15 React Native Google Pay Component guide for Android activity handoff, wallet configuration, TEST/live setup and recurring-token navigation; environment value and code-fence discrepancies are source-qualified.\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-google-pay-web-component-express-checkout]] — 2025-modified, 2026-09-15-captured Google Pay Web Component express guide for Advanced-only Web flow, v6 express flag, merchant-owned total validation and callback handoff; Android exclusion and inconsistent snippets are qualified in the source.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-google-pay-web-component]] — 2019-modified, 2026-09-15-captured Google Pay Web Component guide for v5+ Sessions/default versus direct payments, v6/v5 mounting, optional wallet settings, recurring route and TEST/LIVE gates; callback naming and snippets need version review.\n\n\n\n\n- [[source-adyen-docs-payment-methods-google-pay-api-only]] — 2023-modified, 2026-09-15-captured Google Pay API-only gateway-token guide for Web/Android with Checkout v67+, server handoff, 3DS, TEST and LIVE prerequisites; examples and results have stated limits.\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-paypal]] — 2023-modified, 2026-09-15-captured Adyen PayPal wallet overview for Web direct/mobile redirect, versioned PayPal buttons, narrower Venmo US/USD Web support, conditional risk data and child-guide routes; capability marks are not merchant enablement or transaction proof.\n\n\n- [[source-adyen-docs-payment-methods-google-pay]] — 2023-modified, 2026-09-15-captured Google Pay wallet overview for conditional network/region support, DPAN/FPAN and 3DS/liability wording, express and channel routes; capability marks are not merchant or outcome proof.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n- [[source-adyen-docs-payment-methods-express-checkout]] — 2026-09-15 express-checkout overview for product/cart buttons, method/platform/flow Component-version matrix and separate faster-checkout alternatives; child guides own setup and outcomes.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n",
+  "related": {
+    "related": [
+      {
+        "path": "wiki/concepts/adyen-android-sdk.md",
+        "line": 88,
+        "passage": "Drop-in separates stored and regular methods, checks method availability, can remove supported stored methods, and represents gift-card and remaining-amount state during partial payments. Sessions can check balances, create or cancel orders, refresh payment methods, and continue from a partially paid order.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-sdk.md",
+        "line": 94,
+        "passage": "Google Pay delegates to Google Play Services Wallet, Cash App Pay to Pay Kit, Twint to its Android SDK, and WeChat Pay to Tencent's SDK. Their adapters and configuration are evidence for the Adyen integration boundary only; source presence does not prove merchant enablement, regional eligibility, device availability, or complete delegated behavior.",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-android-sdk.md",
+        "line": 150,
+        "passage": "- [[source-adyen-docs-payment-methods-google-pay-android-component-migrate]] — 2026-09-15 Google Pay Android Component guide for optional earlier-5.x.x to 5.9.x migration, View/Compose attachment, button submission and initialization-time availability errors; migration examples do not establish current SDK behavior or payment outcome.",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-authorization-adjustment.md",
+        "line": 10,
+        "passage": "Adyen authorization adjustment changes the reserved amount on an eligible pre-authorized payment before final capture. For the online card or Klarna paths, it applies only to supported payment methods and Merchant Category Codes, depends on issuer acceptance, and is limited to payments acquired by Adyen. Separately, an in-person Terminal API merchant starts pre-authorization at the terminal, then submits amount updates and capture directly to Adyen's backend. POS eligibility also depends on payment method, scheme, Merchant Category Code and issuer; neither documented path establishes a particular merchant's eligibility or transaction outcome.",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-authorization-adjustment.md",
+        "line": 30,
+        "passage": "These limits and scheme-specific extension statements are documented in the card-flow section; the snapshot does not state that they apply to Klarna.",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-authorization-adjustment.md",
+        "line": 34,
+        "passage": "Klarna is pre-authorized by default and supports only asynchronous authorization adjustment. An authorization can be adjusted while it has not been cancelled, expired or fully captured. After a partial capture, the adjusted amount cannot be below the already captured amount. Increasing the amount triggers another risk assessment or credit lookup; if that rejects the transaction, the customer must place a new order while the original authorization remains valid.",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-authorization-adjustment.md",
+        "line": 62,
+        "passage": "- [[source-adyen-docs-online-payments-adjust-authorisation]] — 2026-12-27 · Adyen’s online payments overview explains pre-authorization adjustment before manual capture for eligible card, card wallet and Klarna payments.",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-batch-processing.md",
+        "line": 102,
+        "passage": "- [[source-adyen-docs-development-resources-batch-processing-advanced-sftp-batch-files-batch-request-file-authorisation-request-file-authorisation-for-an-iban-payment]] — 2026-09-15 SFTP batch IBAN Authorisation request sub-line schema for bank transfer/SEPA Direct Debit, including required IBAN country/account fields, optional records, and a card-example mismatch.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-business-accounts.md",
+        "line": 104,
+        "passage": "- [[source-adyen-api-explorer-a2aissuer-api-latest-post-ideal-profile-register]] — 2026-09-15-captured A2A Issuer API v1 iDEAL profile-registration request for an account holder and payment instruments; 200 returns a possible short-lived redirect, while the user must continue registration and no payment outcome is established.",
+        "scope": [
+          "adyen-1219"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-business-accounts.md",
+        "line": 113,
+        "passage": "- [[source-adyen-api-explorer-a2aissuer-api-latest-overview]] — 2026-09-15-captured A2A payments API v1 issuer catalog for Business-account users, listing iDEAL profile and payment detail, SCA confirm and pending-cancel routes with API-key/issuer-role requirements; route listing is not payment completion proof.",
+        "scope": [
+          "adyen-1219"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-card-recognition.md",
+        "line": 10,
+        "passage": "Adyen's dated POS card-recognition overview describes using payment data to check which card a shopper presents for a specific journey. It lists parking entry/exit, a same-card check before unreferenced refund, gift-card detection and tax-free-shopping assessment as examples. The common preparation route is card acquisition, which can provide card and shopper identifiers before a next action without itself making a payment.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-giving.md",
+        "line": 19,
+        "passage": "The Web Components route presents the Giving Component after the original payment. The API-only route lets the merchant present a donation option before or after checkout, then sends the donation request after the original payment is authorized; a post-checkout request follows shopper confirmation. Both routes depend on supported payment methods, an active campaign, the documented Customer Area role and webhooks, and their stated minimum integration versions. The Adyen Giving merchant `DONATION` webhook provides the donation outcome; iDEAL delivery may take a day or more. The 2026-09-15 guide's Web Components sequence also points to Sessions-flow setup despite its Advanced-flow heading, so exact implementation steps require route-specific verification.",
+        "scope": [
+          "adyen-1219"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-ios-sdk.md",
+        "line": 91,
+        "passage": "Card fields and ACH bank details are encrypted with a fetched public key before submission. The resulting `PaymentComponentData` carries payment-method details, amount, optional order, storage choice, installments, browser information when needed, and SDK analytics data. It is still input for the merchant or Session payment call, not proof that a transaction has succeeded.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-ios-sdk.md",
+        "line": 93,
+        "passage": "Drop-in can display and remove stored methods when the corresponding delegate allows it. Partial-payment support checks a balance, creates an order, reloads payment methods against the remaining amount, and can cancel the order.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-ios-sdk.md",
+        "line": 99,
+        "passage": "Cash App Pay can request one-time and on-file grants and requires a redirect URL. Twint uses its own SDK and callback scheme. WeChat Pay requires a real device, configured URL-query schemes, and its independently versioned SDK. These native handoffs require app-return handling and must not be inferred from the generic presence of a payment-method model alone.",
+        "scope": [
+          "adyen-1711",
+          "adyen-1712"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-ios-sdk.md",
+        "line": 111,
+        "passage": "- **Apple Pay after a partial payment:** Drop-in's `PreApplePayComponent.order` now forwards reads and writes to its wrapped `ApplePayComponent`. The existing manager assigns the partial-payment order, and Apple Pay submission includes that order in `PaymentComponentData`. This fixes order propagation for the remaining-amount payment, not a new Apple Pay payment method or proof of successful authorization.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-magento2.md",
+        "line": 89,
+        "passage": "- [[source-adyen-docs-plugins-adobe-commerce-headless-integration-express-checkout]] — 2024-modified, 2026-09-15-captured headless Adobe Commerce express-module guide for Apple Pay, Google Pay and PayPal quote/shipping/order flows, GraphQL v8.2.0+ requirement and cart-state warnings; separate from the versioned `adyen/module-payment` repository baseline.",
+        "scope": [
+          "adyen-1113",
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-netsuite.md",
+        "line": 43,
+        "passage": "- [[source-adyen-docs-plugins-netsuite-supported-payment-methods]] — 2026-09-15 NetSuite bundle method/country availability matrix, merchant-account request route, product-page express exclusion and PayPal partial-capture limit; table status does not prove account enablement.",
+        "scope": [
+          "adyen-1492"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-capture.md",
+        "line": 42,
+        "passage": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-flutter-drop-in]] — 2026-12-27 · The 2026-12-27 SEPA Direct Debit Flutter Drop-in guide covers Sessions and Advanced flows and instructs merchants in the Advanced capture section to capture before the authorization expires after 60 days.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-capture.md",
+        "line": 45,
+        "passage": "- [[source-adyen-docs-payment-methods-pay-by-bank-us-ios-drop-in]] — iOS Drop-in method guide warns that Plaid authorization checks do not hold funds and even immediate ACH capture can fail for insufficient funds (2026-09-15 capture).",
+        "scope": [
+          "adyen-1444",
+          "adyen-1445"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payment-testing.md",
+        "line": 59,
+        "passage": "- [[source-adyen-docs-point-of-sale-testing-pos-payments]] — Adyen Docs website guide to POS test cards, gift-card and QR simulators, and live-only wallet test limits (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-payouts.md",
+        "line": 50,
+        "passage": "- [[source-adyen-docs-payment-methods-mobilepay-flutter-component]] — 2026-09-15 Flutter Components guide's experimental `/payments` payout-token creation, recurring lifecycle webhook and `/transfers` handoff; it does not document a completed payout.",
+        "scope": [
+          "adyen-1292"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-alternative-payment-methods.md",
+        "line": 14,
+        "passage": "The overview names routes and gives short descriptions. It does not establish current method, scheme, wallet, or provider availability; account or shopper eligibility; integration requirements; or payment success. Gift-card loading, cash-out, and disabling depend on provider. Follow method-specific guides for implementation details and current account checks.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 10,
+        "passage": "Adyen's dated POS gift-card payment guide uses Terminal API `Payment` messages for an activated gift card with a loaded balance. The merchant must have the method added to its Adyen account and complete provider onboarding. The guide describes two payment flows: request a partial authorization for the whole purchase when balance is unknown, or inquire about the balance first and request no more than the available amount. In either flow, another card payment or cash can cover a remainder. [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-payment]]",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 14,
+        "passage": "The request identifies a `StoredValue` instrument of `GiftCard` type, a gift-card provider, transaction currency and requested amount. For the partial flow, `AllowPartialAuthorisation` is passed in `SaleToAcquirerData`. A response's `Success` means full authorization in this guide; `Partial` means the gift card covered only `PaymentResult.AmountsResp.AuthorizedAmount`. Calculate any remainder from requested minus authorized amount before a subsequent tender, and check the follow-up response. `SaleReferenceID` links partial payments belonging to a merchant order; `ServiceID` is a terminal-scoped unique request identity for 48 hours, not a stated idempotency guarantee.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 25,
+        "passage": "- [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-query-the-balance]] — 2019-modified, 2026-09-15-captured Terminal API gift-card BalanceInquiry guide for activated-card setup, card-entry fields and response balance/currency before a separate payment.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-pos-gift-cards.md",
+        "line": 40,
+        "passage": "- [[source-adyen-docs-point-of-sale-alternative-payment-methods-gift-cards-terminal-api-deactivate]] — Terminal API gift-card cashback and Givex-only deactivation guide (2019 last-modified; 2026-09-15 capture), including response and zero-balance checks.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 62,
+        "passage": "**Apple Pay after a gift card.** The 2026-12-27 revision of the wrapper notes identifies a fix in the pinned iOS `5.26.0`: Drop-in forwards the partial-payment order when the shopper pays the rest with Apple Pay. Test that the remaining payment references the existing order. This is separate from exporting `ApplePayAuthorizationResult` and does not add order operations to the Netlify example. See [[source-github-adyen-react-native]] and [[source-github-adyen-ios]].",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 67,
+        "passage": "`@adyen/react-native@2.13.0` at `68acfa3ab6976482fd4f9e3a0c075eb649b75d70` advances the native dependencies to Android `5.20.0` and iOS `5.26.0`. It adds Android-only `googlepay.merchantInfo` with optional `merchantName` and Google-issued `merchantId`; neither replaces Adyen's `merchantAccount` or Google Pay registration. Android library defaults move compile/target SDK levels to 36, but the consuming application controls its own build settings.",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 137,
+        "passage": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-component]] — 2026-09-15 SEPA React Native Component guide: method-specific Advanced-only route, account fields, capture and shopper-absent recurring tokens; its Sessions limit is scoped to this page.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 140,
+        "passage": "- [[source-adyen-docs-payment-methods-mobilepay-react-native-component]] — 2026-09-15 method-specific React Native Components guide: MobilePay Sessions unsupported; Advanced redirect flow and payout-token exceptions are in the source. This does not change the wrapper's general Sessions capability.",
+        "scope": [
+          "adyen-1292"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 143,
+        "passage": "- [[source-adyen-docs-payment-methods-fpx-online-banking-malaysia-react-native-component]] — FPX Malaysia React Native Components Advanced-only method guide with redirect prerequisite and separate test/live gates (2026-09-15 snapshot); its base-guide label/URL conflict remains in the source.",
+        "scope": [
+          "adyen-1132"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-react-native-sdk.md",
+        "line": 146,
+        "passage": "- [[source-adyen-docs-payment-methods-google-pay-react-native-drop-in]] — 2026-09-15 Google Pay React Native Drop-in add-on for existing setup, optional wallet fields, tokenization routes and TEST/LIVE gates; no SDK version or payment outcome is established, and its environment row repeats the TEST constant for live.",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-review-page-checkout.md",
+        "line": 42,
+        "passage": "- Gift cards can execute partial-balance payment before final review; a sufficient-balance confirmation can enter review. Initial Redeem is not a review button.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-review-page-checkout.md",
+        "line": 62,
+        "passage": "> The September 15 web guide required Advanced flow. December 27 covers Sessions and Advanced for Web Drop-in and Components. Check the Web version and payment method first. For a supported review path, `onReview` supplies valid data before payment. On Pay in Sessions use the same browser and original session ID with `checkout.processPayment()`. In Advanced the merchant server submits `/payments`. Stored data for that flow expires after one hour and expired data requires a fresh checkout. Methods that bypass review can take payment earlier, including an insufficient-balance gift card paying part of an order. The dated SDK observations above remain version-specific. [[source-adyen-docs-online-payments-two-step-checkout]]",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-risk-management.md",
+        "line": 26,
+        "passage": "> The December 27 dispute timeframes guide gives 21 days to answer a Klarna request for information for consumer reason codes. September’s table gave 14 days. Check the reason code before using that window. `unauthorized_purchase` has a seven-day window and `high_risk_order` has a 96-hour window. [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]]",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-risk-management.md",
+        "line": 145,
+        "passage": "- [[source-adyen-docs-risk-management-understanding-disputes-dispute-timeframes]] — 2026-12-27 · Adyen’s 2026-12-27 dispute timeframes guide gives merchants 21 calendar days from the Klarna RFI date for consumer reason codes and allows responses only at the RFI stage.",
+        "scope": [
+          "adyen-1262"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 81,
+        "passage": "- [[source-adyen-docs-payment-methods-eps-react-native-component]] — EPS React Native Components guide's SEPA Direct Debit recurring-token path after initial settlement, with permission recommendation and later stored-ID/ContAuth fields (2026-09-15).",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 84,
+        "passage": "- [[source-adyen-docs-payment-methods-eps-flutter-drop-in]] — EPS Flutter Drop-in guide's SEPA Direct Debit recurring-token path after initial settlement, with permission recommendation and later stored-ID/ContAuth fields (2026-09-15).",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 87,
+        "passage": "- [[source-adyen-docs-payment-methods-eps-web-component]] — EPS Web Component guide's SEPA Direct Debit recurring-token path after initial settlement, with shopper-permission recommendation and later stored-ID/ContAuth fields (2026-09-15).",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 102,
+        "passage": "- [[source-adyen-docs-payment-methods-pad-api-only]] — 2026-09-15 PAD initial-payment token fields, conditional token response, mandatory shopper agreement and later recurring-token route; initial `Authorised` remains bank-pending.",
+        "scope": [
+          "adyen-1428",
+          "adyen-1429"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 129,
+        "passage": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-api-only]] — 2026-09-15 API-only SEPA token-creation webhook and shopper-absent Subscription/UnscheduledCardOnFile stored-method `/payments` reuse; permission recommendation and mandate duties are source-qualified.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 132,
+        "passage": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-web-component]] — 2026-09-15 Web Components guide for SEPA token creation webhook and shopper-absent Subscription/UnscheduledCardOnFile `/payments` reuse; source qualifies consent advice and mandate requirements.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 135,
+        "passage": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-drop-in]] — 2026-09-15 React Native Drop-in SEPA token-creation webhook and shopper-absent Subscription/UnscheduledCardOnFile `/payments` reuse; explicit permission is recommended here, while mandate requirements are in the method overview.",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 180,
+        "passage": "- [[source-adyen-docs-payment-methods-ideal-ios-drop-in]] — iDEAL | Wero iOS Drop-in guide routes recurring payments through SEPA Direct Debit `recurring.token.created` and shopper-absent Subscription or UnscheduledCardOnFile reuse; `Received` requires webhook outcome tracking.",
+        "scope": [
+          "adyen-1219",
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 192,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-android-drop-in]] — GoPay Android Drop-in token route: initial `/payments` fields, token webhook after settlement, then separate Subscription and shopper-PIN CardOnFile flows (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 207,
+        "passage": "- [[source-adyen-docs-payment-methods-gopay-web-component]] — GoPay Web Components token route: initial `/payments` fields, token webhook after settlement, and separate later Subscription and PIN-redirect CardOnFile flows (2026-09-15 snapshot).",
+        "scope": [
+          "adyen-1191"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-tokenization.md",
+        "line": 237,
+        "passage": "- [[source-adyen-docs-payment-methods-upi-upi-autopay-web]] — 2026-09-15 UPI Autopay Web signup and mandate-display guide for Web SDK v6.22.0, Sessions/Advanced mandate fields, Collect/QR/Intent and test/live gates; full recurring backend remains in the API-only guide and examples omit prose-listed fields.",
+        "scope": [
+          "adyen-1720"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 20,
+        "passage": "> **Partial payments.** September 15 described a successful `ORDER_CLOSED` as fully paid. The December 27 catalog says fully authorized. Do not infer settlement from that event. If the shopper does not pay in full within `sessionValidity`, the guide describes automatic cancellation or refund of earlier partial payments. [[source-adyen-docs-development-resources-webhooks-webhook-types]]",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/adyen-webhooks.md",
+        "line": 191,
+        "passage": "- [[source-adyen-api-explorer-webhooks-latest-post-order-opened]] — 2026-09-15-captured ORDER_OPENED incoming event after first partial payment and order creation; HTTP acceptance is separate from event outcome and order completion.",
+        "scope": [
+          "adyen-1157",
+          "adyen-1158",
+          "adyen-1161",
+          "adyen-1170",
+          "adyen-1171"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-orchestration.md",
+        "line": 12,
+        "passage": "A collected Braintree Adyen integration guide documents a PayPal Orchestration route in which merchants keep their existing Braintree integration while transactions are processed through an Adyen processor connection. For this connection, transaction operations remain on Braintree; performing operations directly with Adyen can cause synchronization issues and data inconsistencies. The guide assigns settlement, chargebacks, reporting and reconciliation to the merchant's Adyen portal. This is distinct from [[braintree-forward-api]], which is the documented outbound request-construction and forwarding route. [[source-braintree-orchestration-adyen]]",
+        "scope": [
+          "adyen-1492"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 27,
+        "passage": "- [[source-braintree-docs-guides-google-pay-client-side-javascript-v3]] - 2026-12-26 · Braintree JavaScript v3 custom Google Pay web integration covering the SDK 3.40.0 minimum for Google Pay v2, HTTPS and merchant ID requirements, browser readiness and nonce handoff to the server",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 76,
+        "passage": "- [[source-braintree-docs-guides-pinless-debit-optimized-debit-routing-eligibility]] - 2026-09-16 unversioned Braintree website eligibility checklist for US-domiciled, USD transactions using vaulted/keyed debit or prepaid cards or eligible Apple Pay/Google Pay card types, limited to eligible Visa/Mastercard BINs on STAR, NYCE, PULSE, ACCEL or MAESTRO and requiring account-manager or Business Development enablement contact; not pricing, exact SDK/client-server/GitHub behavior, current eligibility or enablement, or payment-execution proof",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 92,
+        "passage": "- [[source-braintree-docs-guides-google-pay-testing-go-live-ios-v7]] - 2026-09-16 Braintree website iOS v7 Testing and Go Live route whose body provides no iOS, Sandbox or Production procedure and instead states Google Pay availability only for JavaScript v3 and Android v4; preserves a historical mobile-certificate deadline and is not current support, exact SDK/GitHub history, runtime behavior or payment-execution proof",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 96,
+        "passage": "- [[source-braintree-docs-guides-sepa-direct-debit-configuration-ios-v7]] - 2026-09-16 iOS v7-routed Braintree website prerequisite checklist for linked PayPal business-account setup, server client-token generation, client/server integration, webhooks and a successful Sandbox-or-Production SEPA transaction; its body gives only cross-platform SDK introduction history and is not an iOS setup procedure, exact-package/current-support evidence, merchant enablement or payment-execution proof",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 114,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-configuration]] - 2026-09-16 unversioned Braintree website configuration page for legacy Amex Express Checkout Control Panel enablement, signup, checkout-tag client-credential purpose and separate sandbox-account setup; preserves replacement-by-SRC, current-configuration and unresolved SRC support-status tensions without asserting current availability, merchant enablement, exact SDK/runtime behavior or payment execution",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 120,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-testing-go-live]] - 2026-09-16 unversioned Braintree website guide for legacy Amex Express Checkout Sandbox fixtures and the JavaScript `amex:init` `qa`-to-`production` environment switch, preserving the replaced-versus-currently-available Amex tension and the unresolved SRC end-of-support conflict; not current product availability, exact SDK behavior, Production enablement or payment-execution proof",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 124,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-overview]] - 2026-09-16 unversioned Braintree website overview of legacy Amex Express Checkout merchant/cardmember eligibility, merchant-specific vaulted card-number handling, nonce handoff and client/server setup routing; preserves the page's replaced-versus-currently-available tension and SRC limited-release, API-change and access qualifications, without establishing current support, exact SDK/environment behavior or payment execution",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 134,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-amex-brand-requirements]] - 2026-09-16 unversioned Braintree website brand-requirements snapshot for legacy Amex Express Checkout button and acceptance-mark presentation, carrying explicit replacement-by-SRC plus limited-release, API-change and access-request qualifications; not current Amex or SRC support, migration, eligibility, enablement, exact SDK/runtime behavior or payment-execution proof",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 165,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-client-side-ios-v7]] - 2026-09-16 iOS v7-routed website snapshot for legacy Amex Express Checkout nonce-conditioned profile lookup, missing-profile payload behavior and qualified cardmember fields, with explicit replacement-by-SRC plus limited-release, API-change and access-request qualifications; the captured body gives no iOS procedure and labels its only code example JavaScript, so it is not current support, exact SDK behavior, certificate guidance, profile availability or payment-execution proof",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 167,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-client-side-android-v5]] - 2026-09-16 Android v5-routed website page for legacy Amex Express Checkout profile-result behavior for a specified nonce, carrying replacement-by-SRC, limited-release, merchant-approval and field-availability qualifications; the retained body does not document Android setup, brand presentation, nonce creation/tokenization or a server transaction, and is not current support, account/SDK capability, profile-data availability or payment-execution proof",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 169,
+        "passage": "- [[source-braintree-docs-guides-sepa-direct-debit-client-side-android-v5]] - 2026-09-16 Android v5-routed Braintree website client guide for SEPA payment-authorization launch and app-return handling, one-off mandate request example, and nonce tokenization for a separate server transaction; preserves eligible-merchant, Android v4.13+, custom-integration, Drop-in exclusion, account-enablement and execution-evidence boundaries",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 171,
+        "passage": "- [[source-braintree-docs-guides-sepa-direct-debit-client-side-ios-v7]] - 2026-12-26 · Braintree SEPA Direct Debit iOS v7 client guide for eligible merchants using custom integrations (iOS v5.11+), mandate display, tokenization and CocoaPods migration",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 179,
+        "passage": "- [[source-braintree-docs-guides-amex-express-checkout-client-side-javascript-v3]] - 2026-09-16 JavaScript v3 website guide for legacy Amex Express Checkout button/script setup, global nonce callback and optional cardmember-profile lookup, carrying an explicit replacement-by-SRC notice plus limited-release, merchant-approval and field-availability qualifications; not current support, enablement, exact SDK behavior, profile-data availability or payment-execution proof",
+        "scope": [
+          "adyen-1113"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 183,
+        "passage": "- [[source-braintree-docs-guides-sepa-direct-debit-server-side-node]] - 2026-09-16 unversioned Braintree Node.js-routed website guide for creating SEPA Direct Debit transactions from a nonce or vaulted payment method with client-collected device data, EUR-only support and status-webhook navigation; the displayed sale examples label immediate settlement submission required, without establishing exact SDK package behavior, current enablement or payment outcome",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 197,
+        "passage": "- [[source-braintree-docs-guides-sepa-direct-debit-overview]] - 2026-09-16 unversioned Braintree website overview for pilot-only SEPA Direct Debit eligibility, hosted mandate acceptance and management, account-configured settlement modes, country scope, regulatory notifications/cancellation and non-guaranteed return/dispute lifecycle; complementary to the narrower payment-method guide, and not current support, exact API/SDK behavior, merchant enablement or successful debit, settlement or funding proof",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 219,
+        "passage": "- [[source-braintree-articles-au-transactions-accepted-payment-methods]] - 2026-09-16 Braintree-hosted AU-path account article for default Visa and Mastercard acceptance, direct Amex setup with currency and pricing prerequisites, and qualified PayPal, Apple Pay and Google Pay availability; not current support, universal merchant eligibility, fixed pricing or payment-execution proof, with the narrower mobile-only wallet wording versus dedicated web-capable guides preserved as an unresolved channel-scope difference",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 236,
+        "passage": "- [[source-braintree-local-payment-methods-grabpay]] - collected unversioned GrabPay method notice for limited-release and applicability retrieval, preserving its unresolved seller-country conflict",
+        "scope": [
+          "adyen-1208"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 243,
+        "passage": "- [[source-braintree-local-payment-methods-multibanco]] - collected Multibanco route for limited-release merchant and Portugal-buyer applicability, voucher-based ATM or online-banking payment, linked-PayPal setup, seven-day non-instant no-capture lifecycle, server-side GraphQL routing and required outcome webhooks",
+        "scope": [
+          "adyen-1322"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 250,
+        "passage": "- [[source-braintree-local-payment-methods-pay-upon-invoice-javascript-v3]] - JavaScript v3 Pay Upon Invoice route for pilot-only Germany/EUR B2C scope, linked PayPal onboarding, `startPayment` and payment-ID correlation, no-capture transaction association, required outcome webhooks, and shipment/dispute safeguards",
+        "scope": [
+          "adyen-1492"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 265,
+        "passage": "- [[source-braintree-payment-methods-sepa-direct-debit]] - pilot-only SEPA Direct Debit availability, mandate and linked-PayPal setup prerequisites, customer-confirmation funding statement, post-disbursement return exposure, and supported vaulting and recurring transactions",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/braintree-payment-methods.md",
+        "line": 279,
+        "passage": "- [[source-braintree-payment-methods-local-payment-methods]] - regional bank, wallet and other local-method scope; eligible-merchant and PayPal-account prerequisites; locality-based display; euro presentment and primary-currency PayPal settlement; redirect-qualified Payment Context visibility; and unsupported dispute, vaulting and recurring-transaction boundaries",
+        "scope": [
+          "adyen-1492"
+        ]
+      },
+      {
+        "path": "wiki/concepts/recurring-payments.md",
+        "line": 25,
+        "passage": "> September’s overview did not name wallet exceptions. December excludes one-click payments with Apple Pay, Google Pay and Samsung Pay using tokens stored with Adyen. In a Sessions integration, merchants must also call `/payments` to make token payments when the shopper is absent. [[source-adyen-docs-online-payments-tokenization]]",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      },
+      {
+        "path": "wiki/concepts/recurring-payments.md",
+        "line": 103,
+        "passage": "- [[source-braintree-payment-methods-sepa-direct-debit]] - Braintree guide stating that vaulting payment methods and creating recurring transactions are supported for SEPA Direct Debit, with pilot-only availability and linked-PayPal setup qualifications",
+        "scope": [
+          "adyen-1641"
+        ]
+      },
+      {
+        "path": "wiki/concepts/stripe-orchestration.md",
+        "line": 128,
+        "passage": "The November [[source-stripe-orchestration-feature-support|feature matrix]] lists Apple Pay and Google Pay on Adyen, Braintree and Worldpay WPG, subject to wallet-token and processor limits. 3DS is unsupported for Apple Pay or Google Pay DPANs, and Adyen does not support Google Pay FPAN. To attempt a charge with a saved mobile-wallet method, pass `off_session=true` during PaymentIntent confirmation. When the customer is present at checkout, re-prompt through the applicable wallet integration. See [[source-stripe-orchestration-wallet-payments]] for processor setup and sandbox test routing.",
+        "scope": [
+          "adyen-1172",
+          "adyen-1177",
+          "adyen-1181",
+          "adyen-1184",
+          "adyen-1185"
+        ]
+      }
+    ],
+    "complete": {
+      "source-adyen-docs-payment-methods-google-pay-api-only": "50839ed2615f8fe06269c3c14602c6ed3d6c68367340be782d335d6c638fb452",
+      "source-adyen-docs-payment-methods-google-pay-react-native-component": "b30f98188a262f242ec2950ba1e6f11e45594632d7589add021782652b94e3f6",
+      "source-adyen-docs-payment-methods-google-pay-web-component": "9943e48fb362b741f195c2c06656267107b752e8e58352e87b5f8d2fbb3cb92b",
+      "source-adyen-docs-payment-methods-online-banking-slovakia-android-component": "f48a6de3f2f9a07d3e12a17cadb62a38101aa962616ee5cd37ba1be5666fa8da",
+      "source-adyen-docs-payment-methods-online-banking-slovakia-ios-drop-in": "a75319ee29d2b89183769bc69d867e1fd8032ac9851a4df09eee4617af6f8a6d"
+    },
+    "supplement_sha256": "fe46906528b3bd7ec2deef6995235015af69226a6c1d53c00ad104a99e215e38"
+  }
+}

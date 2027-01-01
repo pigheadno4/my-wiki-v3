@@ -7,17 +7,22 @@ tags: [recurring-payments, subscriptions, stored-credentials, billing-cycles, du
 
 ## Definition
 
-Recurring payments are **merchant-initiated charges** made on a schedule or based on usage, without requiring buyer interaction at the time of each charge. Common models: subscriptions, automatic bill payments, usage-based billing, and installments.
+This page focuses on **merchant-initiated recurring charges**. The merchant bills on a schedule or based on usage without requiring buyer interaction for each charge. Examples include subscriptions, automatic bill payments, usage-based billing and installments. Providers can use a broader definition.
 
 ## Core Mechanics
 
-All recurring payment systems share the same 3-step pattern:
+A common token-based flow for merchant-initiated payments has three steps.
 
-1. **Buyer consent** — buyer agrees to future charges during an initial checkout (explicit authorization)
-2. **Credential storage** — merchant stores a token representing the buyer's payment method (never the raw card)
-3. **Merchant-initiated charge** — merchant triggers future charges using the stored token, without buyer present
+1. **Buyer consent** — The buyer authorizes future charges during initial checkout.
+2. **Credential storage** — The merchant stores a token that represents the buyer’s payment method.
+3. **Merchant-initiated charge** — The merchant uses that token for a later charge without the buyer present.
 
 The stored credential must be declared to card networks using standardized fields (see Stored Credentials below) so that authentication and liability rules apply correctly.
+
+> [!info] Adyen terminology and storage · December 27, 2026
+> Both the September 15 and December 27 Adyen guides count returning shoppers’ one-click payments as recurring alongside merchant-initiated subscriptions and irregular charges. The shopper initiates one-click checkout. Adyen recommends its tokens for merchants without full PCI DSS compliance. The guides also describe a merchant vault or raw card storage for faster checkout by fully PCI DSS compliant merchants.
+>
+> September’s overview did not name wallet exceptions. December excludes one-click payments with Apple Pay, Google Pay and Samsung Pay using tokens stored with Adyen. In a Sessions integration, merchants must also call `/payments` to make token payments when the shopper is absent. [[source-adyen-docs-online-payments-tokenization]]
 
 ## Recurring Payment Models
 
@@ -93,7 +98,7 @@ See platform-specific concept pages for integration details:
 
 ## Sources
 
-- [[source-adyen-docs-online-payments-tokenization]] - Adyen tokenization overview covering consent-based Vault storage, Sessions and Advanced implementation routes, one-click/subscription/non-fixed-schedule models, shopper-reference scope, and the separate `/payments` requirement for shopper-not-present Sessions token payments
+- [[source-adyen-docs-online-payments-tokenization]] — 2026-12-27 · Adyen’s 2026-12-27 online payments tokenization guide covers recurring payments through Sessions and Advanced, including wallet restrictions on one-click checkout.
 - [[source-braintree-payment-methods-paypal-best-practices]] - Braintree PayPal recurring-experience route for the review page's plan information and recurring indicator, distinct from token storage, scheduled charge execution and subscription lifecycle evidence
 - [[source-braintree-payment-methods-sepa-direct-debit]] - Braintree guide stating that vaulting payment methods and creating recurring transactions are supported for SEPA Direct Debit, with pilot-only availability and linked-PayPal setup qualifications
 

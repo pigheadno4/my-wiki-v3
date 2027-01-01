@@ -2,6 +2,7 @@
 title: "Adyen Platforms in-person split at capture"
 type: source
 date_ingested: 2026-10-16
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.adyen.com/platforms/in-person-payments/split-transactions/split-payments-at-capture"
 raw_files:
@@ -30,6 +31,8 @@ This Adyen for Platforms in-person guide (last modified 2023-03-27; captured 202
 - Illustrative per-split payment/fee/commission transfer and transaction statuses: pinned raw lines 663-1635; additional-type navigation/conflict: lines 1636-1655.
 
 ## Related
+
+- [[source-adyen-docs-platforms-how-adyen-applies-split-instructions]] gives the pilot priority order. When the amount changes, the explicit split instructions in this channel guide take precedence over any assumption that authorization splits carry forward.
 
 - [[adyen-platforms]] — platform split-processing concept and reciprocal source route.
 - [[source-adyen-docs-platforms-process-payments]] — broad platform channel/split overview.

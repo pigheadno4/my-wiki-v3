@@ -1,0 +1,54 @@
+{
+  "job_id": "adyen-1650",
+  "attempt": 1,
+  "source_page": "---\ntitle: \"Adyen SEPA Direct Debit React Native Component\"\ntype: source\ndate_ingested: 2026-10-27\noriginal_format: webpage\ncanonical_url: \"https://docs.adyen.com/payment-methods/sepa-direct-debit/react-native-component\"\ndate_updated: 2026-12-27\nraw_files:\n  - \"adyen/docs/payment-methods/sepa-direct-debit/react-native-component/2026-12-27.md\"\n  - \"adyen/docs/payment-methods/sepa-direct-debit/react-native-component/2026-09-15.md\"\ntags: [adyen, sepa-direct-debit, react-native, components, recurring]\n---\n\n## Overview\n\nThe 2026-12-27 Adyen SEPA Direct Debit React Native Component guide covers Advanced flow and marks Sessions flow unavailable. It requires an existing Components integration, direct action handling and Customer Area setup. The integration link points to Drop-in despite the Components label. No additional SEPA configuration is needed (lines 17–49).\n\n## Key takeaways\n\nThe /payments request requires paymentMethod.sepa.ownerName and an unencrypted paymentMethod.sepa.ibanNumber. IBANs from the listed non-EEA SEPA countries and territories require a billing address. Several SDK examples omit required account fields, and the TEST v72 curl example lacks a continuation after -X POST. The example Received response does not establish settlement (lines 53–423).\n\nCapture before the 60-day authorization expiry. Multiple partial captures require Support enablement (lines 425–434).\n\nAdyen strongly recommends explicit shopper permission for recurring charges. Token creation examples omit storePaymentMethod. When a token is created, recurring.token.created supplies storedPaymentMethodId. Use tokenized payments only for shopper-absent Subscription or UnscheduledCardOnFile transactions (lines 438–947, 949–976, 1322–1349).\n\nTest fixtures and status checks are separate from the required live Customer Area request (lines 1695–1707).\n\n> [!warning] Contradiction\n> The 2026-09-15 React Native Component Advanced flow guide said SEPA Direct Debit authorizations never expired and merchants could capture at any time after authorization (lines 97–106, especially 104). The 2026-12-27 guide for the same flow says authorizations expire after 60 days and merchants must capture before expiry (lines 425–434, especially 432). The earlier unlimited capture window is historical. Neither snapshot establishes when the change took effect or how it applies to previously authorized payments.\n\n## Related\n\n- [[adyen]] · [[adyen-online-payments]]\n\n## Historical snapshot · 2026-09-15\n\nThe following summary and its line numbers refer to the 2026-09-15 capture. Use the December 27, 2026 guidance above for the revised points.\n\n### Overview · 2026-09-15\n\nAdyen's 2026-09-15 SEPA Direct Debit React Native Component guide adds method-specific steps to an existing integration. This page explicitly says React Native Components do not support Sessions flow and documents only Advanced flow for this method. That page-specific statement does not erase the wrapper concept's general Sessions capability. See [[adyen]] and [[adyen-react-native-sdk]].\n\n### Key takeaways · 2026-09-15\n\n- The Advanced route requires an existing React Native Components integration, `action.type: direct` handling, and SEPA Direct Debit added in Customer Area. No SEPA-specific Component configuration is needed. The integration-type row says Components but its base-guide URL contains `integration=Drop-in`; the action and payment links point to Components, so the Drop-in URL should not be treated as evidence of a Drop-in prerequisite (raw lines 25-53).\n- For `/payments`, the page marks `paymentMethod.sepa.ownerName` and `paymentMethod.sepa.ibanNumber` required and instructs merchants not to encrypt the IBAN. It requires billing street, house number/name, postal code, city and country for IBANs from its listed non-EEA SEPA countries or territories. The primary curl example uses Checkout TEST v72 but has no shell continuation after `-X POST`, leaving `-d` outside the command; it illustrates request fields and is not copy-ready shell (raw lines 65-85). Several initial-token language snippets omit the account fields despite the prose requirement, so they are incomplete field templates rather than evidence that those fields are optional; the Ruby example also uses dotted symbol keys (raw lines 53-85, 122-465).\n- The response example is labeled successful and shows `resultCode: Received`; that example alone does not prove final debit or settlement (raw lines 87-95). If automatic capture is not used, the page requires delayed automatic capture or a manual `/payments/{paymentPspReference}/captures` request. It says authorizations do not expire and multiple partial captures require Support enablement (raw lines 97-106).\n- The method-level [[source-adyen-docs-payment-methods-sepa-direct-debit]] requires a shopper-accepted mandate, including an active authorization action, before debiting, and notice at least one day before each debit (method overview raw lines 29, 37-61, 83-85). Those obligations are distinct from this Component page's strong recommendation to ask explicit permission for future recurring charges (component raw line 114).\n- The page documents tokenization for `Subscription` and `UnscheduledCardOnFile` and directs initial token creation to standard tokenization parameters. Its examples headed “Create a SEPA token” omit `storePaymentMethod` (raw lines 118-145, 147-465); the related token-creation guide says to set it to `true` for first `/payments` token creation (token guide raw lines 441-451). These examples are incomplete tokenization templates; no runtime token outcome can be inferred. When a token is created, `recurring.token.created` supplies `storedPaymentMethodId`. Subsequent `/payments` examples pair the ID with `shopperReference`, `ContAuth`, and the applicable recurring model. Tokenized payments are scoped to shopper-absent scenarios (component raw lines 467-498, 778-805).\n- The guide supplies test account/IBAN fixtures and points to test Customer Area for test status. Live SEPA acceptance requires a separate request in live Customer Area; the examples and fixtures do not establish live enablement (raw lines 1085-1097).\n\n### Detail locators · 2026-09-15\n\n- Component flow availability, Advanced prerequisites and no extra configuration: raw lines 25-53.\n- Account and billing fields, request/response example, capture: raw lines 53-106.\n- Method-level mandate and pre-debit notice: SEPA overview raw lines 29, 37-61, 83-85.\n- Initial token creation and language examples, including missing `storePaymentMethod`: component raw lines 108-465; token guide raw lines 441-451.\n- Token webhook, absent-shopper restriction and subscription examples: raw lines 467-776.\n- Unscheduled card-on-file examples: raw lines 778-1083.\n- Test fixtures and live request: raw lines 1085-1097.\n\n### Related raw API references · 2026-09-15\n\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/2026-09-15|SEPA Direct Debit method overview (relevant mandate and notice passage read)]]\n- [[raw/adyen/docs/online-payments/tokenization/create-tokens/2026-09-15|Create tokens guide (relevant `/payments` field table read)]]\n\n## Raw Sources\n\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/react-native-component/2026-12-27|December 27, 2026 snapshot]]\n- [[raw/adyen/docs/payment-methods/sepa-direct-debit/react-native-component/2026-09-15|SEPA Direct Debit React Native Component (2026-09-15 snapshot)]]\n",
+  "quotes": [
+    {
+      "text": "React Native Components do not support Sessions flow.",
+      "location": "line 31"
+    },
+    {
+      "text": "If you do not use automatic capture, you must capture the payment in one of the following ways:",
+      "location": "line 427"
+    },
+    {
+      "text": "SEPA Direct Debit authorizations expire after 60 days, so make sure you capture the payment before the authorization expires.",
+      "location": "line 432"
+    },
+    {
+      "text": "to enable multiple partial captures for SEPA Direct Debit.",
+      "location": "line 434"
+    },
+    {
+      "text": "Only use tokenised payments in scenarios where the shopper is not present, that is, `UnscheduledCardOnFile` and `Subscription` payments.",
+      "location": "line 947"
+    }
+  ],
+  "suggestions": {
+    "concepts": [
+      {
+        "update_id": "adyen-1650-route",
+        "target_path": "wiki/concepts/adyen-online-payments.md",
+        "update_kind": "reciprocal_source_link",
+        "anchor": "## Sources",
+        "proposed_markdown": "- [[source-adyen-docs-payment-methods-sepa-direct-debit-react-native-component]] — 2026-12-27 · Adyen’s 2026-12-27 SEPA Direct Debit React Native Component guide covers Advanced flow and directs merchants to capture before the 60-day authorization expires.",
+        "quote_indexes": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "warnings": [
+          "The 2026-09-15 React Native Component Advanced flow guide said SEPA Direct Debit authorizations never expired and merchants could capture at any time after authorization (lines 97–106, especially 104). The 2026-12-27 guide for the same flow says authorizations expire after 60 days and merchants must capture before expiry (lines 425–434, especially 432). The earlier unlimited capture window is historical. Neither snapshot establishes when the change took effect or how it applies to previously authorized payments."
+        ]
+      }
+    ],
+    "company": [],
+    "index": [],
+    "log": []
+  },
+  "raw_path": "raw/adyen/docs/payment-methods/sepa-direct-debit/react-native-component/2026-12-27.md",
+  "raw_sha256": "1c918bb91d968bfef8533dec1a2b4e556325df509e2718341106822f2a7363c9",
+  "status": "candidate_ready"
+}
