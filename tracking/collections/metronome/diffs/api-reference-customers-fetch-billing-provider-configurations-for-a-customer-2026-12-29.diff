@@ -1,0 +1,75 @@
+--- raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-08-28.md
++++ raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -22,6 +30,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -206,13 +220,17 @@
+             $ref: '#/components/schemas/UnbillableInvoiceRule'
+           description: >-
+             Rules that stop matching invoices from being sent to the billing
+-            provider. Only supported for Stripe billing provider configurations.
+-            When omitted, every invoice is sent to the billing provider.
++            provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,
++            and GCP billing provider configurations. When omitted, every invoice
++            is sent to the billing provider. Stripe invoices can be force-sent
++            after a rule suppresses them.
+           example:
+-            - invoice_type: usage
++            - invoice_type: USAGE
++            - invoice_type: USAGE
+               fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+               max_amount: 1000
+-            - invoice_type: usage
++            - invoice_type: SCHEDULED
++              fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+     Error:
+       required:
+         - message
+@@ -246,7 +264,6 @@
+       enum:
+         - direct_to_billing_provider
+         - aws_sqs
+-        - tackle
+         - aws_sns
+     UnbillableInvoiceRule:
+       type: object
+@@ -264,6 +281,8 @@
+         invoice_type:
+           type: string
+           enum:
++            - USAGE
++            - SCHEDULED
+             - usage
+             - scheduled
+           description: The type of invoice this rule applies to.
+@@ -282,7 +301,7 @@
+             higher total is still sent to the billing provider. When omitted,
+             every matching invoice is suppressed regardless of amount.
+       example:
+-        invoice_type: usage
++        invoice_type: USAGE
+         fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+         max_amount: 1000
+   securitySchemes:

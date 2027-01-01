@@ -50,6 +50,8 @@ If `is_enabled` is `true` at contract creation, Metronome immediately evaluates 
 
 ### Optional discounts
 
+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].
+
 `discount_config` has a `fraction` and an optional `cap`. The cap is tracked through a spend tracker; after accumulated spend reaches the cap, later recharges are not discounted for the remainder of that tracker's period. With CPUs, the invoice schedule amount is first calculated using the overage rate. The guide's example converts 100 AI credits to $50 at a 2:1 conversion and says a 10% discount makes the charge $45.
 
 ## Timing and lifecycle

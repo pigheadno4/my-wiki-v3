@@ -2,12 +2,30 @@
 title: "Metronome Enforce Spend Thresholds"
 type: source
 date_ingested: 2026-07-31
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/set-customer-spend-control"
 raw_files:
+  - "metronome/guides/customers-billing/optimize-customer-experience/set-customer-spend-control-2026-12-29.md"
   - "metronome/guides/customers-billing/optimize-customer-experience/set-customer-spend-control-2026-07-13.md"
 tags: [metronome, spend-thresholds, payment-gating, contracts, fraud-risk, webhooks]
 ---
+
+## December 29, 2026 · Enforce spend thresholds
+
+Metronome triggers a payment attempt when a customer's contract spend reaches the configured threshold. With `payment_gate_type` set to `NONE`, Metronome releases the commit without waiting for payment and still invoices it.
+
+- Set `spend_threshold_configuration.threshold_amount` on the contract and use `product_id` to choose the product that represents the commit on the incremental invoice. The guide gives no currency or denomination for the threshold and describes no block on further usage.
+- For Stripe, configure valid Stripe billing on the contract, select an existing tax provider and choose a Stripe Billing invoice or a direct PaymentIntent. Set `spend_threshold_configuration.is_enabled` to `true` for immediate evaluation after creation. Adding or changing a threshold takes effect immediately.
+- For an unsupported gateway, select `EXTERNAL`. On `payment_gate.external_initiate`, save the `workflow_id`, charge the customer through your gateway and call `commits/threshold-billing/release` to release the commit on success or cancel it on failure.
+
+On 2026-07-13, the guide described optional payment gating and showed `NONE` in the creation example (lines 19–24 and 49–53). On 2026-12-29, it explicitly says `NONE` releases the commit without waiting for payment and Metronome still invoices it (lines 27–34 and 59–63). Both captures retain the contract-spend trigger and immediate effect of edits (2026-07-13 lines 19 and 60–62, 2026-12-29 lines 27 and 70–72).
+
+Evidence — [[raw/metronome/guides/customers-billing/optimize-customer-experience/set-customer-spend-control-2026-12-29|Enforce spend thresholds, December 29]] · 2026-12-29 lines 23–40 cover the trigger, gate choices and Stripe prerequisites. Lines 68–72 cover edits, lines 117–119 point to failure handling and lines 121–133 cover external collection.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -60,5 +78,7 @@ The guide tells readers to watch webhook notifications for payment success or fa
 - Related sources: [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-guides-platform-configuration-setup-webhooks]], [[source-metronome-integrations-tax-integrations-stripe-tax]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/optimize-customer-experience/set-customer-spend-control-2026-12-29|December 29, 2026 · Enforce spend thresholds]]
 
 - [[raw/metronome/guides/customers-billing/optimize-customer-experience/set-customer-spend-control-2026-07-13|2026-07-13 snapshot — spend-threshold configuration, updates, payment gates, and external collection]]

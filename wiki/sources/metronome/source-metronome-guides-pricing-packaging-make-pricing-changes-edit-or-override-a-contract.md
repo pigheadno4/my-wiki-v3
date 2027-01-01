@@ -2,12 +2,33 @@
 title: "Metronome Contract Edits and Overrides"
 type: source
 date_ingested: 2026-08-19
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: "https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract.md"
+canonical_url: "https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract"
 raw_files:
+  - "metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-12-29.md"
   - "metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-07-13.md"
 tags: [metronome, contracts, rate-overrides, entitlements, dimensional-pricing]
 ---
+
+## December 29, 2026 · Contract edits and overrides
+
+Metronome contract overrides customize rate-card prices or entitlements for individual customers or cohorts. On an existing contract, `POST /v2/contracts/edit` can add and remove overrides in one request.
+
+- Use `add_overrides` with the same override fields as at creation. For `remove_overrides`, get the override ID from the `overrides` array returned by Get a contract or from the edit response that added it. Draft invoices update immediately. To apply the edit to finalized invoices, void and regenerate them.
+- Multipliers follow list-rate changes. Overwrites set independent flat or tiered rates and cannot target product tags. Tiered multipliers by quantity require explicit prioritization. For time-based discounts, set `starting_at` and `ending_before`. Enabling an entitlement makes product usage appear on the customer's invoices.
+- Only one override applies per usage invoice line item. The last-added applicable overwrite wins over all multipliers and tiered overrides. At contract creation, choose the lowest applicable multiplier or assign explicit priorities, where the lowest number wins.
+
+> [!warning] Contradiction
+> The dimensional pricing note calls for the product ID and all pricing group values for a specific rate. The multiplier example selects regions by product ID and `resource.region` alone across all hardware types. The guide leaves the scope of the all-values rule unclear.
+
+On 2026-07-13, the guide showed overrides during contract creation and went straight from the quantity example to prioritization (lines 199–230). On 2026-12-29, it added instructions for editing existing contracts, finding override IDs and handling draft and finalized invoices (lines 236–267). Both captures retain the same override types and precedence rules (2026-07-13 lines 15–29 and 228–237, 2026-12-29 lines 23–37 and 269–278).
+
+Evidence — [[raw/metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-12-29|Contract edits and overrides, December 29]] · 2026-12-29 lines 236–267 cover existing-contract edits and invoice effects. See lines 23–47 for override types and selectors, 93–163 for dimensional targeting, 165–204 for presentation groups and quantity discounts, and 269–278 for precedence.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -53,5 +74,7 @@ The guide defines precedence for applicable overrides but not the timing semanti
 - Related sources: [[source-metronome-guides-implement-metronome-core-concepts-create-manage-rate-cards]], [[source-metronome-guides-implement-metronome-core-concepts-create-products-contracts]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-api-reference-contracts-amend-a-contract]], [[source-metronome-api-reference-contracts-get-contract-edit-history]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-12-29|December 29, 2026 · Contract edits and overrides]]
 
 - [[raw/metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-07-13|2026-07-13 snapshot - override types, targeting, examples, and priority rules]]

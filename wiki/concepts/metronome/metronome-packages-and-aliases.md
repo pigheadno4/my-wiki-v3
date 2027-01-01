@@ -50,3 +50,7 @@ This describes future provisioning, not mutation of already-provisioned contract
 
 - [[metronome-products-and-rate-cards]]
 - [[metronome-customers-and-contracts]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-implement-metronome-core-concepts-packages-overview#December 29, 2026 · Create packages|Create packages]] — Metronome’s December 2026 guide to creating packages, customizing customer contracts and scheduling pricing changes with aliases.

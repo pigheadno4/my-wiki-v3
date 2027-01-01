@@ -2,12 +2,35 @@
 title: "Metronome Revenue Recognition Examples"
 type: source
 date_ingested: 2026-08-20
-canonical_url: "https://docs.metronome.com/guides/reporting-insights/financial-reporting/revenue-recognition-examples.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/guides/reporting-insights/financial-reporting/revenue-recognition-examples"
 original_format: webpage
 raw_files:
+  - "metronome/guides/reporting-insights/financial-reporting/revenue-recognition-examples-2026-12-29.md"
   - "metronome/guides/reporting-insights/financial-reporting/revenue-recognition-examples-2026-07-13.md"
 tags: [metronome, revenue-recognition, financial-reporting, data-export, invoices, credits, commits]
 ---
+
+## December 29, 2026 · Revenue recognition examples
+
+Metronome’s revised prepaid example applies the last $100 of the commitment to month 11, leaving $900 in overage that month and $1,000 the next. The examples show how to trace free credits, prepaid drawdown and expiration, overage and a postpaid true-up through billing exports.
+
+Match customer and contract metadata to downstream records, then reconcile invoice lines by product and service period against the balance ledger. Verify joins before combining examples. Contract `20002` lists customer `10001`, while Customer B and balance `50002` use `10002`. The introduction names `product_id` and `commit_id`. The overage table shows `product_name` and `commit id`. Both month-11 product charges carry `50002`, so that identifier alone cannot distinguish the $100 prepaid portion from the $900 overage (lines 28–36, 107–137, 236–237, 255–266, 282–296).
+
+> [!warning] Contradiction
+> Scenario 1 shows 150 GB of uncovered CloudStorage at $0.50 per GB for $75. The conclusion gives $150 (lines 64, 74–75, 92–93).
+>
+> Scenario 2b shows $700 drawn down each month in months 2–12 and $1,400 expiring. The conclusion allocates $700 to compute plus $100 to storage each month, exceeding the monthly drawdown by $100 (lines 152–169, 193–206, 213–217).
+>
+> Scenario 3 labels the twelve $800 invoices `CONTRACT_SCHEDULED` and the $400 true-up `CONTRACT_TRUEUP`. The conclusion calls the monthly invoices usage invoices and the true-up scheduled. Invoice ID `30011` also spans three periods (lines 325–337, 360–364).
+
+On 2026-07-13, Scenario 2c showed an $800 month-11 summary total against a $900 detailed invoice. The ledger deducted $1,000 in each of the last two months and the conclusion classified both months entirely as prepaid (lines 228–230, 247–256, 273–274, 284–289). On 2026-12-29, the summary agrees with the $900 invoice. The ledger deducts the last $100 in month 11, and the guide assigns $900 to overage that month and all $1,000 to overage in month 12 (lines 236–238, 255–266, 282–299). Both captures describe the same five export tables and delivery to object storage or a data warehouse (2026-07-13 lines 18–28, 2026-12-29 lines 26–36).
+
+Evidence — [[raw/metronome/guides/reporting-insights/financial-reporting/revenue-recognition-examples-2026-12-29|Revenue recognition examples, December 29]] · 2026-12-29 lines 26–36 cover export tables and destinations. Scenario 2c lines 225–238, 255–266 and 270–299 show monthly totals, overage invoices, ledger deductions and revenue by product.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -93,5 +116,7 @@ This boundary is crucial because each CloudNet scenario presents invoice line it
 - Related sources: [[source-metronome-guides-reporting-insights-financial-reporting-revenue-recognition]], [[source-metronome-guides-reporting-insights-financial-reporting-reconcile-data]], [[source-metronome-guides-reporting-insights-data-export-database-reference]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/reporting-insights/financial-reporting/revenue-recognition-examples-2026-12-29|December 29, 2026 · Revenue recognition examples]]
 
 - [[raw/metronome/guides/reporting-insights/financial-reporting/revenue-recognition-examples-2026-07-13|2026-07-13 snapshot — complete CloudNet export examples for on-demand, prepaid, expiration, overage, and postpaid true-up reporting]]

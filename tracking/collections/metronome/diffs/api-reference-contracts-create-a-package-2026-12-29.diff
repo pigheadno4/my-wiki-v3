@@ -1,0 +1,692 @@
+--- raw/metronome/api-reference/contracts/create-a-package-2026-08-28.md
++++ raw/metronome/api-reference/contracts/create-a-package-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -40,6 +48,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -204,6 +218,8 @@
+                 $ref: '#/components/schemas/Error'
+         '404':
+           $ref: '#/components/responses/NotFound'
++        '409':
++          $ref: '#/components/responses/Conflict'
+ components:
+   schemas:
+     CreatePackagePayload:
+@@ -294,6 +310,17 @@
+           x-mint:
+             groups:
+               - ff:tb-spend-trackers
++        credit_type_conversion_overrides:
++          x-mint:
++            groups:
++              - ff:enable-cpu-conversion-overrides
++          x-stainless-skip: true
++          type: array
++          items:
++            $ref: '#/components/schemas/CreditTypeConversionOverrideTemplateInput'
++          description: >-
++            Overrides the conversion rate for the custom pricing unit over the
++            specified interval of each contract created from the package.
+         subscriptions:
+           type: array
+           items:
+@@ -381,8 +408,9 @@
+           $ref: '#/components/schemas/RelativeScheduleDurationInput'
+           description: >-
+             Required: Schedule for distributing the commit to the customer. For
+-            "POSTPAID" commits only one schedule item is allowed and amount must
+-            match invoice_schedule total.
++            "POSTPAID" commits only one schedule item is allowed. Spend access
++            must match the invoice total; quantity access specifies the native
++            unit obligation.
+         invoice_schedule:
+           allOf:
+             - $ref: '#/components/schemas/RelativeSchedulePointInTimeInput'
+@@ -393,11 +421,11 @@
+                   description: If true, this schedule will not generate an invoice.
+                   default: false
+           description: >-
+-            Required for "POSTPAID" commits: the true up invoice will be
+-            generated at this time and only one schedule item is allowed; the
+-            total must match access_schedule amount. Optional for "PREPAID"
+-            commits: if not provided, this will be a "complimentary" commit with
+-            no invoice.
++            Required for "POSTPAID" commits: one true-up invoice date at or
++            after access ends. Spend totals must match access; quantity commits
++            require quantity_to_fiat_conversion_rate and invoice items
++            containing only date_offset. Optional for "PREPAID" commits: if not
++            provided, this will be a "complimentary" commit with no invoice.
+         description:
+           type: string
+           description: Used only in UI/API. It is not exposed to end customers.
+@@ -539,6 +567,12 @@
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
+                 invoice:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: package_recurring_commit
+     RecurringCreditTemplateInput:
+       allOf:
+         - $ref: '#/components/schemas/RecurringCommitOrCreditTemplateInputBase'
+@@ -552,6 +586,12 @@
+               properties:
+                 access:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: package_recurring_credit
+     OverrideTemplateInput:
+       type: object
+       required:
+@@ -649,6 +689,17 @@
+         invoice's `ending_before` date for consolidation to occur. This field
+         cannot be modified after a Contract has been created. If this field is
+         omitted, charges will appear on a separate invoice from usage charges.
++
++
++        For recurring fixed fees, such as a monthly platform fee, use a
++        [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
++        with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE`
++        instead of recurring scheduled charges with this field set to `ALL`.
++        Metronome recalculates a subscription's usage invoice line items from
++        the current contract each time it invoices, so the charges stay on the
++        correct usage invoice after contract edits such as end date changes or
++        transitions. Use this field for one-time scheduled charges and commit
++        purchases, which subscriptions can't represent.
+       enum:
+         - ALL
+     UsageStatementScheduleTemplateInput:
+@@ -663,6 +714,8 @@
+             - monthly
+             - QUARTERLY
+             - quarterly
++            - SEMI_ANNUAL
++            - semi_annual
+             - ANNUAL
+             - annual
+             - WEEKLY
+@@ -675,6 +728,8 @@
+             - first_of_month
+             - CONTRACT_START
+             - contract_start
++            - CUSTOM_DATE
++            - custom_date
+         invoice_generation_starting_at_offset:
+           $ref: '#/components/schemas/RelativeDate'
+           description: >-
+@@ -696,7 +751,6 @@
+       enum:
+         - direct_to_billing_provider
+         - aws_sqs
+-        - tackle
+         - aws_sns
+     SpendThresholdConfiguration:
+       type: object
+@@ -796,6 +850,42 @@
+           type: array
+           items:
+             $ref: '#/components/schemas/SpendTrackerApplicableSpendSpecifierInput'
++    CreditTypeConversionOverrideTemplateInput:
++      type: object
++      description: >-
++        Overrides the rate card's conversion rate for a custom pricing unit over
++        an interval relative to the start of each contract created from the
++        package. Later overrides take precedence over earlier ones where
++        intervals overlap.
++      required:
++        - custom_credit_type_id
++        - fiat_per_custom_credit
++        - starting_at_offset
++      properties:
++        custom_credit_type_id:
++          type: string
++          format: uuid
++          description: >-
++            The custom pricing unit to override. It must have a conversion on
++            the package's rate card.
++        fiat_per_custom_credit:
++          type: number
++          nullable: true
++          minimum: 0
++          description: >-
++            The amount of fiat currency per one custom pricing unit over the
++            interval. Must not be negative. Pass null to clear the override for
++            the interval and default to the rate card's conversion rate.
++        starting_at_offset:
++          $ref: '#/components/schemas/RelativeDate'
++          description: >-
++            Offset relative to the contract start date indicating when the
++            override starts applying (inclusive).
++        duration:
++          $ref: '#/components/schemas/RelativeDate'
++          description: >-
++            Offset relative to the override start indicating when the override
++            stops applying (exclusive). If omitted, the override has no end.
+     SubscriptionTemplateInput:
+       type: object
+       required:
+@@ -809,6 +899,12 @@
+           type: string
+         description:
+           type: string
++        subscription_alias:
++          type: string
++          description: >-
++            Optional human-readable, per-package-unique alias for this
++            subscription template. Lets a contract customization reference the
++            subscription by alias instead of its template id.
+         collection_schedule:
+           type: string
+           enum:
+@@ -864,16 +960,25 @@
+           x-cf-entity: package_subscription
+         billing_cycle_config:
+           $ref: '#/components/schemas/SubscriptionBillingCycleConfigTemplateInput'
++        payment_gate_config:
++          $ref: '#/components/schemas/SubscriptionPaymentGateConfigInput'
++          x-mint:
++            metadata:
++              tag: Beta
++    ConflictError:
++      required:
++        - message
++      type: object
++      properties:
++        message:
++          type: string
++          description: A description of the conflict.
+     RelativeScheduleDurationInput:
+       type: object
+       required:
+         - schedule_items
+       properties:
+         access_type:
+-          x-mint:
+-            groups:
+-              - ff:create-quantity-based-commits
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - SPEND
+@@ -915,18 +1020,26 @@
+       required:
+         - schedule_items
+       properties:
++        quantity_to_fiat_conversion_rate:
++          type: number
++          not:
++            maximum: 0
++          description: >-
++            Fiat minor units (for example, USD cents) per unused native unit of
++            a quantity-based postpaid commit. When provided, invoice items
++            contain only date_offset.
+         credit_type_id:
+           type: string
+           format: uuid
+           description: Defaults to USD (cents) if not passed.
+         schedule_items:
+           type: array
+-          description: Either provide amount or provide both unit_price and quantity.
++          description: >-
++            Provide both unit_price and quantity, except for quantity postpaid
++            commits, which require only date_offset.
+           items:
+             type: object
+             required:
+-              - unit_price
+-              - quantity
+               - date_offset
+             properties:
+               unit_price:
+@@ -1010,8 +1123,18 @@
+           type: object
+           required:
+             - unit_price
+-            - credit_type_id
+           properties:
++            access_type:
++              type: string
++              enum:
++                - SPEND
++                - QUANTITY
++                - spend
++                - quantity
++              description: >-
++                Indicates how the balance of child commits is drawn down.
++                `SPEND` deducts the dollar cost of usage. `QUANTITY` deducts the
++                number of units used.
+             unit_price:
+               type: number
+             quantity:
+@@ -1022,6 +1145,7 @@
+             credit_type_id:
+               type: string
+               format: uuid
++              description: Defaults to USD (cents) if not passed
+           description: The amount of commit to grant.
+         description:
+           type: string
+@@ -1103,6 +1227,8 @@
+             - monthly
+             - QUARTERLY
+             - quarterly
++            - SEMI_ANNUAL
++            - semi_annual
+             - ANNUAL
+             - annual
+             - WEEKLY
+@@ -1132,6 +1258,25 @@
+             Determines whether the first and last commit will be prorated.  If
+             not provided, the default is FIRST_AND_LAST (i.e. prorate both the
+             first and last commits).
++        anchor_date:
++          type: string
++          enum:
++            - SUBSCRIPTION_START
++            - FIRST_OF_MONTH
++            - USAGE_STATEMENT_ANCHOR
++            - CUSTOM_DATE
++            - subscription_start
++            - first_of_month
++            - usage_statement_anchor
++            - custom_date
++          description: >-
++            Which date each recurring commit or credit created from this
++            template anchors its periods to. `USAGE_STATEMENT_ANCHOR` tracks the
++            contract's usage statement anchor. `SUBSCRIPTION_START` requires a
++            `subscription_config`. `CUSTOM_DATE` requires an `anchor_date`
++            supplied per contract through
++            `package_customizations.modify_recurring_commits` or
++            `modify_recurring_credits`.
+         subscription_config:
+           $ref: '#/components/schemas/RecurringCommitSubscriptionConfigInput'
+           description: Attach a subscription to the recurring commit/credit.
+@@ -1319,9 +1464,11 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - monthly
+             - quarterly
++            - semi_annual
+             - annual
+             - WEEKLY
+             - weekly
+@@ -1365,7 +1512,8 @@
+             payment. Select STRIPE for Metronome to facilitate payment via
+             Stripe. Select EXTERNAL to facilitate payment using your own payment
+             integration. Select NONE if you do not wish to payment gate the
+-            commit balance.
++            commit balance. With NONE, Metronome still finalizes the commit's
++            invoice and sends it to the contract's billing provider.
+         tax_type:
+           type: string
+           enum:
+@@ -1539,10 +1687,12 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+             - monthly
+             - quarterly
++            - semi_annual
+             - annual
+             - weekly
+           description: >-
+@@ -1595,6 +1745,26 @@
+         initial_unassigned_seats:
+           type: number
+           description: The initial amount of unassigned seats on this subscription.
++        add_seat_policy:
++          x-stainless-skip: true
++          x-mint:
++            groups:
++              - ff:payment-gated-seat-based-subscriptions
++          type: string
++          enum:
++            - REUSE_PAYMENT
++            - ALWAYS_INVOICE
++            - reuse_payment
++            - always_invoice
++          description: >-
++            How a SEAT_BASED subscription bills a seat added after another seat
++            was removed earlier in the same billing period. Defaults to
++            REUSE_PAYMENT. **REUSE_PAYMENT**: The added seat reuses the removed
++            seat's payment and is only invoiced when the seat count rises above
++            the period's highest count so far. **ALWAYS_INVOICE**: Every seat ID
++            not already paid for earlier in the billing period is invoiced; a
++            seat removed and re-added in the same period is not invoiced again.
++            Intended for payment-gated subscriptions.
+     SubscriptionBillingCycleConfigTemplateInput:
+       type: object
+       properties:
+@@ -1608,6 +1778,51 @@
+           description: >-
+             Controls whether subscriptions consolidate onto usage invoices.
+             Defaults to ON_USAGE_INVOICE if omitted.
++        billing_cycle_anchor:
++          type: string
++          enum:
++            - SUBSCRIPTION_START
++            - FIRST_OF_MONTH
++            - CUSTOM_DATE
++            - USAGE_STATEMENT_ANCHOR
++            - subscription_start
++            - first_of_month
++            - custom_date
++            - usage_statement_anchor
++          description: >-
++            Controls which date each subscription materialized from this
++            template anchors its billing cycle to. CUSTOM_DATE requires a
++            subscription_anchor_date supplied per contract via package
++            customizations. Defaults to USAGE_STATEMENT_ANCHOR (the contract's
++            usage statement anchor) if omitted.
++    SubscriptionPaymentGateConfigInput:
++      type: object
++      x-mint:
++        metadata:
++          tag: Beta
++      required:
++        - payment_gate_type
++      properties:
++        payment_gate_type:
++          type: string
++          enum:
++            - STRIPE
++            - stripe
++          description: >-
++            Gate access to the subscription based on successful collection of
++            payment. Select STRIPE for Metronome to facilitate payment via
++            Stripe.
++        tax_type:
++          type: string
++          enum:
++            - NONE
++            - STRIPE
++            - none
++            - stripe
++          description: >-
++            Stripe tax is only supported for Stripe payment gateway. Select NONE
++            if you do not wish Metronome to calculate tax on your behalf.
++            Leaving this field blank will default to NONE.
+     ExcludeSpecifier:
+       type: object
+       properties:
+@@ -1619,100 +1834,127 @@
+             If provided, the specifier will not apply to products with all the
+             specified tags.
+     RecurringCommitSubscriptionConfigInput:
++      allOf:
++        - $ref: '#/components/schemas/RecurringCommitSubscriptionConfigSharedFields'
++        - type: object
++          required:
++            - subscription_id
++          properties:
++            subscription_id:
++              type: string
++              description: >-
++                ID of the subscription to configure on the recurring
++                commit/credit.
++    Tier:
++      type: object
++      required:
++        - price
++      properties:
++        size:
++          type: number
++        price:
++          type: number
++    MinimumConfig:
++      type: object
++      description: >-
++        Only set for TIERED_PERCENTAGE or PERCENTAGE rate_type. Any
++        commit-specific overrides will not apply if there is a minimum set on
++        the rate/applied override.
++      required:
++        - minimum
++      properties:
++        minimum:
++          type: number
++    BaseThresholdCommit:
++      type: object
++      required:
++        - product_id
++      properties:
++        product_id:
++          type: string
++          description: >-
++            The commit product that will be used to generate the line item for
++            commit payment.
++        name:
++          type: string
++          description: >-
++            Specify the name of the line item for the threshold charge. If left
++            blank, it will default to the commit product name.
++        description:
++          type: string
++        priority:
++          type: number
++          description: >-
++            The priority of the commit, used to determine drawdown order. Lower
++            priority commits are consumed first. Defaults to 100 if not
++            specified.
++    PrepaidBalanceDiscountCap:
++      type: object
++      required:
++        - spend_tracker_alias
++        - amount
++      properties:
++        spend_tracker_alias:
++          type: string
++          description: Alias of the spend tracker this cap is measured against.
++        amount:
++          type: number
++          description: Accumulated spend ceiling above which the discount stops applying.
++    ExcludeThresholdBalanceSpecifier:
++      type: object
++      required:
++        - custom_field_filters
++      properties:
++        custom_field_filters:
++          type: array
++          description: >-
++            If provided, balances with all the custom fields will not be
++            considered when evaluating threshold billing
++          items:
++            $ref: '#/components/schemas/BalanceCustomFieldFilterType'
++    RecurringCommitSubscriptionConfigSharedFields:
+       type: object
+       required:
+         - apply_seat_increase_config
+-        - subscription_id
+       properties:
+         allocation:
+           $ref: '#/components/schemas/SubscriptionConfigAllocationInput'
+         apply_seat_increase_config:
+           $ref: '#/components/schemas/ApplySeatIncreaseConfigForRecurringCommit'
+-        subscription_id:
+-          type: string
+-          description: ID of the subscription to configure on the recurring commit/credit.
+         access_policy:
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - BILLING_PERIOD_PAID
+             - INITIAL_BILLING_PERIOD_PAID_ONLY
+           x-mint:
+-            groups:
+-              - ff:payment-gated-subscriptions-enabled
++            metadata:
++              tag: Beta
+           description: >-
+             Controls when a customer can access recurring commit or credit child
+-            balances when the subscription is payment-gated.
++            balances when the attached subscription is payment-gated.
+             `BILLING_PERIOD_PAID` releases each balance after payment for its
+             billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all
+             balances after the first payment.
+-    Tier:
+-      type: object
+-      required:
+-        - price
+-      properties:
+-        size:
+-          type: number
+-        price:
+-          type: number
+-    MinimumConfig:
+-      type: object
+-      description: >-
+-        Only set for TIERED_PERCENTAGE or PERCENTAGE rate_type. Any
+-        commit-specific overrides will not apply if there is a minimum set on
+-        the rate/applied override.
+-      required:
+-        - minimum
+-      properties:
+-        minimum:
+-          type: number
+-    BaseThresholdCommit:
+-      type: object
+-      required:
+-        - product_id
+-      properties:
+-        product_id:
+-          type: string
+-          description: >-
+-            The commit product that will be used to generate the line item for
+-            commit payment.
+-        name:
+-          type: string
+-          description: >-
+-            Specify the name of the line item for the threshold charge. If left
+-            blank, it will default to the commit product name.
+-        description:
+-          type: string
+-        priority:
+-          type: number
+-          description: >-
+-            The priority of the commit, used to determine drawdown order. Lower
+-            priority commits are consumed first. Defaults to 100 if not
+-            specified.
+-    PrepaidBalanceDiscountCap:
+-      type: object
+-      required:
+-        - spend_tracker_alias
+-        - amount
+-      properties:
+-        spend_tracker_alias:
+-          type: string
+-          description: Alias of the spend tracker this cap is measured against.
+-        amount:
+-          type: number
+-          description: Accumulated spend ceiling above which the discount stops applying.
+-    ExcludeThresholdBalanceSpecifier:
+-      type: object
+-      required:
+-        - custom_field_filters
+-      properties:
+-        custom_field_filters:
+-          type: array
+-          description: >-
+-            If provided, balances with all the custom fields will not be
+-            considered when evaluating threshold billing
+-          items:
+-            $ref: '#/components/schemas/BalanceCustomFieldFilterType'
++    BalanceCustomFieldFilterType:
++      type: object
++      required:
++        - entity
++        - key
++        - value
++      properties:
++        entity:
++          type: string
++          enum:
++            - Commit
++            - ContractCredit
++            - ContractCreditOrCommit
++          x-mint-enum:
++            ContractCreditOrCommit:
++              - ff:alert-specifiers-enabled
++        key:
++          type: string
++        value:
++          type: string
+     SubscriptionConfigAllocationInput:
+       type: string
+       enum:
+@@ -1730,26 +1972,6 @@
+         is_prorated:
+           type: boolean
+           description: Indicates whether a mid-period seat increase should be prorated.
+-    BalanceCustomFieldFilterType:
+-      type: object
+-      required:
+-        - entity
+-        - key
+-        - value
+-      properties:
+-        entity:
+-          type: string
+-          enum:
+-            - Commit
+-            - ContractCredit
+-            - ContractCreditOrCommit
+-          x-mint-enum:
+-            ContractCreditOrCommit:
+-              - ff:alert-specifiers-enabled
+-        key:
+-          type: string
+-        value:
+-          type: string
+   responses:
+     NotFound:
+       description: The specified resource was not found
+@@ -1757,6 +1979,15 @@
+         application/json:
+           schema:
+             $ref: '#/components/schemas/Error'
++    Conflict:
++      description: |
++        Conflict. Returned when the `uniqueness_key` has already been used.
++      content:
++        application/json:
++          schema:
++            $ref: '#/components/schemas/ConflictError'
++          example:
++            message: This uniqueness key has already been used
+   securitySchemes:
+     bearerAuth:
+       type: http

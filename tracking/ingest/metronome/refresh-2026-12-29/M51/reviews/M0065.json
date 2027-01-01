@@ -1,0 +1,424 @@
+{
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "The reciprocal link resolves to the exact December 29 chapter for the customer configuration lookup. The chapter links to the correct dated raw, and all five quotes match their stated lines. Both answers preserve the documented scope and distinguish the capture dates from rollout timing.",
+    "checks": [
+      "Q1. The 2026-12-29 reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` for one customer’s previously configured billing providers. A supplied JSON object requires UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for optional `include_archived`. On `200`, inspect `data[].archived_at` and select the intended configuration’s `data[].id` for `billing_provider_configuration_id` when creating a contract. See lines 34–35, 101–143, 171–188 and 214–217.",
+      "Q2. The lookup inputs and required `data` array stayed the same between 2026-08-28 lines 99–129 and 2026-12-29 lines 113–143. The August reference limited Beta invoice suppression to Stripe, listed lowercase `usage` and `scheduled`, and included `tackle` as a delivery method. See lines 204–214, 248–254 and 268–273. The December reference adds suppression support for NetSuite, AWS Marketplace, Azure and GCP, documents force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum. See lines 218–230, 266–271 and 285–292. Callers should handle both cases in responses, check provider support and review dependencies on `tackle`. Rollout timing and the handling of existing `tackle` configurations remain unspecified."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-29T13:35:15+00:00",
+    "job": "M0065",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "437b85732809fc432b9ec9b6b63f597c307c4f2606ebcd841967465e7c562787",
+    "deadline": 165,
+    "bytes": 43290,
+    "thread_sha256": "cb8a084d840b6a159cfd2f55753540f9295edea4328a1284abb65a4b3486c846",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23667,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 451,
+      "reasoning_output_tokens": 61
+    },
+    "end": "2026-12-29T13:35:38+00:00",
+    "elapsed": 23.34939454193227,
+    "answer": "0338d5907a24138785049ec8ab17cfa6f14ac01ea24d25ea2432c9147b5c8197"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T13:35:15+00:00",
+    "job": "M0065",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "437b85732809fc432b9ec9b6b63f597c307c4f2606ebcd841967465e7c562787",
+    "deadline": 165,
+    "bytes": 43290,
+    "thread_sha256": "cb8a084d840b6a159cfd2f55753540f9295edea4328a1284abb65a4b3486c846",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23667,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 451,
+      "reasoning_output_tokens": 61
+    },
+    "end": "2026-12-29T13:35:38+00:00",
+    "elapsed": 23.34939454193227,
+    "answer": "0338d5907a24138785049ec8ab17cfa6f14ac01ea24d25ea2432c9147b5c8197"
+  },
+  "route-audit/1/route.json": {
+    "approval": "11e9b18add4a5af4939cc53705bf253117fa7568952dc8ef65799683ad159529",
+    "context": {
+      "catalog": "wiki/metronome-index.md",
+      "concept": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+      "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer#December 29, 2026 · Fetch billing provider configurations for a customer|Fetch billing provider configurations for a customer]] — Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression",
+      "destination": "wiki/sources/metronome/source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer.md",
+      "chapter": "## December 29, 2026 · Fetch billing provider configurations for a customer\n\nUse bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` to retrieve billing configurations previously set for one Metronome customer. Check `archived_at` before choosing the configuration `id` to supply as `billing_provider_configuration_id` when creating a contract.\n\nThe JSON object requires a UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for the optional boolean `include_archived`. A `200` response returns the configurations in `data`.\n\nBeta `unbillable_invoices_configuration` rules suppress delivery of matching invoices. Omitting the field sends every invoice to the provider. More specific rules take precedence, and the schema warns that equal specificity causes a `400`. A positive decimal `max_amount` requires `fiat_credit_type_id` and suppresses matching totals at or below that amount in the specified currency’s units. Without a threshold, suppression applies regardless of amount.\n\n> [!warning] Contradiction\n> `UnbillableInvoiceRule` describes an omitted `invoice_type` as matching all invoice types, but its schema requires the field. Supply `invoice_type` when constructing a rule. The lookup accepts no rules as input.\n\nOn 2026-08-28, the reference limited suppression to Stripe, listed only `usage` and `scheduled`, and included `tackle` as a delivery method (lines 204–215, 248–254, 268–273). On 2026-12-29, it also lists NetSuite, AWS Marketplace, Azure and GCP for suppression, describes force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). These captures establish documentation changes only. Rollout timing and the treatment of existing `tackle` configurations are unspecified.\n\nEvidence — [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29|Fetch billing provider configurations for a customer, December 29]] · 2026-12-29 OpenAPI lines 34–35 and 101–143 cover authentication, the request and the success envelope. Lines 171–230 cover configuration identity, archive state and suppression support. Lines 266–306 cover delivery methods, rule precedence, required fields and amount limits.\n",
+      "questions": [
+        "What exact operation does Fetch billing provider configurations for a customer document and what scope or prerequisite matters to a caller?",
+        "Which documented inputs, behavior or results changed versus the earlier capture and what should the caller do? Give both dates and locators without inferring rollout."
+      ],
+      "answers": [
+        "The 2026-12-29 reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` for configurations previously set for one customer. Send that customer’s UUID as `customer_id` in the JSON object. The schema requires the property, leaves `requestBody` unmarked as required and specifies no default for optional `include_archived` (lines 34–35, 101–128). On `200`, inspect `data[].archived_at` and choose the intended `data[].id` for `billing_provider_configuration_id` when creating a contract (lines 129–143, 171–188, 214–217).",
+        "The lookup inputs and `200` envelope stayed the same (2026-08-28 lines 99–129 and 2026-12-29 lines 113–143). On 2026-08-28, Beta invoice suppression was documented for Stripe only, `invoice_type` listed `usage` and `scheduled`, and the delivery enum included `tackle` (lines 204–214, 248–254, 268–273). On 2026-12-29, suppression also covers NetSuite, AWS Marketplace, Azure and GCP. The reference says suppressed Stripe invoices can be force-sent. It adds `USAGE` and `SCHEDULED` alongside the lowercase values and removes `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). Update response parsing for both cases, check provider support before interpreting rules and review any reliance on `tackle`. Neither capture establishes rollout timing or how existing `tackle` configurations are handled."
+      ],
+      "quotes": [
+        {
+          "text": "/v1/getCustomerBillingProviderConfigurations:",
+          "location": "L102"
+        },
+        {
+          "text": "billing_provider_configuration_id when creating a contract.",
+          "location": "L188"
+        },
+        {
+          "text": "provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,",
+          "location": "L227"
+        },
+        {
+          "text": "after a rule suppresses them.",
+          "location": "L230"
+        },
+        {
+          "text": "- SCHEDULED",
+          "location": "L289"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/approved.json": {
+    "approval": "11e9b18add4a5af4939cc53705bf253117fa7568952dc8ef65799683ad159529",
+    "route": "ce26d31e056cb9f4f61cf5c29b240b860a1683a1dfa1f57228170677b7c5cef9",
+    "result": {
+      "verdict": "pass",
+      "reason": "The reciprocal link resolves to the exact December 29 chapter for the customer configuration lookup. The chapter links to the correct dated raw, and all five quotes match their stated lines. Both answers preserve the documented scope and distinguish the capture dates from rollout timing.",
+      "checks": [
+        "Q1. The 2026-12-29 reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` for one customer’s previously configured billing providers. A supplied JSON object requires UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for optional `include_archived`. On `200`, inspect `data[].archived_at` and select the intended configuration’s `data[].id` for `billing_provider_configuration_id` when creating a contract. See lines 34–35, 101–143, 171–188 and 214–217.",
+        "Q2. The lookup inputs and required `data` array stayed the same between 2026-08-28 lines 99–129 and 2026-12-29 lines 113–143. The August reference limited Beta invoice suppression to Stripe, listed lowercase `usage` and `scheduled`, and included `tackle` as a delivery method. See lines 204–214, 248–254 and 268–273. The December reference adds suppression support for NetSuite, AWS Marketplace, Azure and GCP, documents force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum. See lines 218–230, 266–271 and 285–292. Callers should handle both cases in responses, check provider support and review dependencies on `tackle`. Rollout timing and the handling of existing `tackle` configurations remain unspecified."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/checks.json": [],
+  "source/1/input.json": {
+    "job_id": "M0065",
+    "attempt": 1,
+    "source_target": "wiki/sources/metronome/source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer.md",
+    "canonical_url": "https://docs.metronome.com/api-reference/customers/fetch-billing-provider-configurations-for-a-customer",
+    "raw_path": "raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md",
+    "raw_sha256": "dba4c6713d058344594d2d04f2d921355acac8af6d0bfd5c6457ca9fbd74bf20",
+    "concept": "metronome-customers-and-contracts",
+    "source_baseline": "4519927aa4c5accd739a1d8c74aad3c71ec4e44f74dd951954c06c986a005fdf",
+    "concept_baseline": "af56e86d7bc4e81b46b2c0d4c5800558bcbcb4379cbe6eb3bb04bea9b062ddcc"
+  },
+  "source/1/receipt.json": {
+    "job_id": "M0065",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Metronome API: Fetch Billing Provider Configurations for a Customer\"\ntype: source\ndate_ingested: 2026-09-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/api-reference/customers/fetch-billing-provider-configurations-for-a-customer\"\nraw_files:\n  - \"metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md\"\n  - \"metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-08-28.md\"\ntags: [metronome, api-reference, customers, billing-providers, contract-provisioning]\n---\n\n## December 29, 2026 · Fetch billing provider configurations for a customer\n\nUse bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` to retrieve billing configurations previously set for one Metronome customer. Check `archived_at` before choosing the configuration `id` to supply as `billing_provider_configuration_id` when creating a contract.\n\nThe JSON object requires a UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for the optional boolean `include_archived`. A `200` response returns the configurations in `data`.\n\nBeta `unbillable_invoices_configuration` rules suppress delivery of matching invoices. Omitting the field sends every invoice to the provider. More specific rules take precedence, and the schema warns that equal specificity causes a `400`. A positive decimal `max_amount` requires `fiat_credit_type_id` and suppresses matching totals at or below that amount in the specified currency’s units. Without a threshold, suppression applies regardless of amount.\n\n> [!warning] Contradiction\n> `UnbillableInvoiceRule` describes an omitted `invoice_type` as matching all invoice types, but its schema requires the field. Supply `invoice_type` when constructing a rule. The lookup accepts no rules as input.\n\nOn 2026-08-28, the reference limited suppression to Stripe, listed only `usage` and `scheduled`, and included `tackle` as a delivery method (lines 204–215, 248–254, 268–273). On 2026-12-29, it also lists NetSuite, AWS Marketplace, Azure and GCP for suppression, describes force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). These captures establish documentation changes only. Rollout timing and the treatment of existing `tackle` configurations are unspecified.\n\nEvidence — [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29|Fetch billing provider configurations for a customer, December 29]] · 2026-12-29 OpenAPI lines 34–35 and 101–143 cover authentication, the request and the success envelope. Lines 171–230 cover configuration identity, archive state and suppression support. Lines 266–306 cover delivery methods, rule precedence, required fields and amount limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis API reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations`, which retrieves billing-provider configurations previously set for one Metronome customer. Its central provisioning use is to obtain the configuration `id` that can be supplied as `billing_provider_configuration_id` when creating a contract.\n\n## Retrieval boundary\n\nA supplied JSON object requires UUID `customer_id` and may set `include_archived`; the OpenAPI `requestBody` itself is not marked required, and no default is documented for `include_archived`. A successful `200` response places an array of `CustomerBillingProviderConfiguration` objects directly under required top-level `data`. Each returned object requires its configuration ID, provider, customer ID, provider-specific configuration, delivery method and delivery configuration, nullable `archived_at`, and delivery-method ID.\n\n> [!warning] Do not treat every returned configuration as a currently usable route\n> Inspect `archived_at` and choose the intended configuration before contract provisioning; this page does not define the default archived-record scope or prove that any contract currently selects the configuration. A returned configuration can also carry Beta, Stripe-only `unbillable_invoices_configuration` rules that stop matching invoices from being sent; when that field is omitted, the page says every invoice is sent to the billing provider.\n\n## Raw detail locators\n\n- Method, path, operation ID, bearer authentication, request media type, required `customer_id`, optional `include_archived`, and the request example: OpenAPI `security` and `paths./v1/getCustomerBillingProviderConfigurations.post`.\n- Success envelope, complete example, and generic `400` error: `paths./v1/getCustomerBillingProviderConfigurations.post.responses`.\n- Returned configuration identity, provider-specific open configuration, delivery routing, archive timestamp, and all required response fields: `components.schemas.CustomerBillingProviderConfiguration`.\n- Provider and delivery-method values: `components.schemas.BillingProviderType` and `components.schemas.BillingProviderDeliveryMethodType`.\n- Beta Stripe-only invoice-suppression behavior, precedence, specificity failure, invoice types, currency selector, and amount threshold: `components.schemas.CustomerBillingProviderConfiguration.properties.unbillable_invoices_configuration` and `components.schemas.UnbillableInvoiceRule`.\n\n## Related\n\n- Company: [[metronome]]\n- Main concept: [[metronome-customers-and-contracts]]\n\n## Raw Sources\n\n- [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29|December 29, 2026 · Fetch billing provider configurations for a customer]]\n\n- [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-08-28|2026-08-28 snapshot - customer billing-provider configuration lookup, contract selector identity, response schema, and Stripe suppression-rule details]]\n",
+    "quotes": [
+      {
+        "text": "/v1/getCustomerBillingProviderConfigurations:",
+        "location": "L102"
+      },
+      {
+        "text": "billing_provider_configuration_id when creating a contract.",
+        "location": "L188"
+      },
+      {
+        "text": "provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,",
+        "location": "L227"
+      },
+      {
+        "text": "after a rule suppresses them.",
+        "location": "L230"
+      },
+      {
+        "text": "- SCHEDULED",
+        "location": "L289"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0065-route",
+          "target_path": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer#December 29, 2026 · Fetch billing provider configurations for a customer|Fetch billing provider configurations for a customer]] — Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md",
+    "raw_sha256": "dba4c6713d058344594d2d04f2d921355acac8af6d0bfd5c6457ca9fbd74bf20",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "M0065",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the customer-scoped lookup and contract selector. The chapter and standalone answers distinguish the required customer_id property from request body requiredness and preserve uncertainty about archived records. The dated comparison accurately covers expanded Beta suppression support, Stripe force-sending, added uppercase invoice types and removal of tackle from the delivery enum. The chapter preserves the invoice_type conflict, rule precedence and inclusive amount threshold. The quotes match the December lines, and the reciprocal link resolves to the dated chapter under the relevant concept.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "M0065-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:34:58+00:00",
+    "job": "M0065",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9ef19566587f67b3d6b4528161392eb60b19ef92ad9c832e98a38d5e2b77a85",
+    "deadline": 165,
+    "bytes": 47137,
+    "thread_sha256": "2a0036f7ad8c2a5ec5acdbd50dcb2361bac3f59e7794d541f802b3b4b20b9ad0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24480,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 194,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T13:35:15+00:00",
+    "elapsed": 16.868446375010535,
+    "answer": "fa5a08dd663dcbd688efb4f533c8a797ec125e6f1c2d521b19a38218f28ec350"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:34:58+00:00",
+    "job": "M0065",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "b9ef19566587f67b3d6b4528161392eb60b19ef92ad9c832e98a38d5e2b77a85",
+    "deadline": 165,
+    "bytes": 47137,
+    "thread_sha256": "2a0036f7ad8c2a5ec5acdbd50dcb2361bac3f59e7794d541f802b3b4b20b9ad0",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 24480,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 194,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T13:35:15+00:00",
+    "elapsed": 16.868446375010535,
+    "answer": "fa5a08dd663dcbd688efb4f533c8a797ec125e6f1c2d521b19a38218f28ec350"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 102,
+        "text": "/v1/getCustomerBillingProviderConfigurations:"
+      },
+      {
+        "line": 188,
+        "text": "billing_provider_configuration_id when creating a contract."
+      },
+      {
+        "line": 227,
+        "text": "provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,"
+      },
+      {
+        "line": 230,
+        "text": "after a rule suppresses them."
+      },
+      {
+        "line": 289,
+        "text": "- SCHEDULED"
+      }
+    ],
+    "summary": "Use bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` to retrieve billing configurations previously set for one Metronome customer. Check `archived_at` before choosing the configuration `id` to supply as `billing_provider_configuration_id` when creating a contract.",
+    "details": "The JSON object requires a UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for the optional boolean `include_archived`. A `200` response returns the configurations in `data`.\n\nBeta `unbillable_invoices_configuration` rules suppress delivery of matching invoices. Omitting the field sends every invoice to the provider. More specific rules take precedence, and the schema warns that equal specificity causes a `400`. A positive decimal `max_amount` requires `fiat_credit_type_id` and suppresses matching totals at or below that amount in the specified currency’s units. Without a threshold, suppression applies regardless of amount.\n\n> [!warning] Contradiction\n> `UnbillableInvoiceRule` describes an omitted `invoice_type` as matching all invoice types, but its schema requires the field. Supply `invoice_type` when constructing a rule. The lookup accepts no rules as input.",
+    "change": "On 2026-08-28, the reference limited suppression to Stripe, listed only `usage` and `scheduled`, and included `tackle` as a delivery method (lines 204–215, 248–254, 268–273). On 2026-12-29, it also lists NetSuite, AWS Marketplace, Azure and GCP for suppression, describes force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). These captures establish documentation changes only. Rollout timing and the treatment of existing `tackle` configurations are unspecified.",
+    "locator": "2026-12-29 OpenAPI lines 34–35 and 101–143 cover authentication, the request and the success envelope. Lines 171–230 cover configuration identity, archive state and suppression support. Lines 266–306 cover delivery methods, rule precedence, required fields and amount limits.",
+    "caption": "Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression",
+    "definition": "",
+    "answers": [
+      "The 2026-12-29 reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` for configurations previously set for one customer. Send that customer’s UUID as `customer_id` in the JSON object. The schema requires the property, leaves `requestBody` unmarked as required and specifies no default for optional `include_archived` (lines 34–35, 101–128). On `200`, inspect `data[].archived_at` and choose the intended `data[].id` for `billing_provider_configuration_id` when creating a contract (lines 129–143, 171–188, 214–217).",
+      "The lookup inputs and `200` envelope stayed the same (2026-08-28 lines 99–129 and 2026-12-29 lines 113–143). On 2026-08-28, Beta invoice suppression was documented for Stripe only, `invoice_type` listed `usage` and `scheduled`, and the delivery enum included `tackle` (lines 204–214, 248–254, 268–273). On 2026-12-29, suppression also covers NetSuite, AWS Marketplace, Azure and GCP. The reference says suppressed Stripe invoices can be force-sent. It adds `USAGE` and `SCHEDULED` alongside the lowercase values and removes `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). Update response parsing for both cases, check provider support before interpreting rules and review any reliance on `tackle`. Neither capture establishes rollout timing or how existing `tackle` configurations are handled."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:34:28+00:00",
+    "job": "M0065",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "55655867ef460573a8095cfc194f11b170f6da8f2310bee7024035adff2b7550",
+    "deadline": 165,
+    "bytes": 40807,
+    "thread_sha256": "fbbbaf54460c46ac4ea289b03595f3a623866de00833998e7910338ba696643d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22951,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 928,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:34:58+00:00",
+    "elapsed": 29.891062583075836,
+    "answer": "2bef025e61c9129388692fb8bcfdd24d9c3a268083e47754e271328464c7ce97"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:34:28+00:00",
+    "job": "M0065",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "55655867ef460573a8095cfc194f11b170f6da8f2310bee7024035adff2b7550",
+    "deadline": 165,
+    "bytes": 40807,
+    "thread_sha256": "fbbbaf54460c46ac4ea289b03595f3a623866de00833998e7910338ba696643d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 22951,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 928,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:34:58+00:00",
+    "elapsed": 29.891062583075836,
+    "answer": "2bef025e61c9129388692fb8bcfdd24d9c3a268083e47754e271328464c7ce97"
+  },
+  "source/approved.json": {
+    "job": "M0065",
+    "attempt": 1,
+    "receipt": {
+      "job_id": "M0065",
+      "attempt": 1,
+      "source_page": "---\ntitle: \"Metronome API: Fetch Billing Provider Configurations for a Customer\"\ntype: source\ndate_ingested: 2026-09-08\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/api-reference/customers/fetch-billing-provider-configurations-for-a-customer\"\nraw_files:\n  - \"metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md\"\n  - \"metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-08-28.md\"\ntags: [metronome, api-reference, customers, billing-providers, contract-provisioning]\n---\n\n## December 29, 2026 · Fetch billing provider configurations for a customer\n\nUse bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` to retrieve billing configurations previously set for one Metronome customer. Check `archived_at` before choosing the configuration `id` to supply as `billing_provider_configuration_id` when creating a contract.\n\nThe JSON object requires a UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for the optional boolean `include_archived`. A `200` response returns the configurations in `data`.\n\nBeta `unbillable_invoices_configuration` rules suppress delivery of matching invoices. Omitting the field sends every invoice to the provider. More specific rules take precedence, and the schema warns that equal specificity causes a `400`. A positive decimal `max_amount` requires `fiat_credit_type_id` and suppresses matching totals at or below that amount in the specified currency’s units. Without a threshold, suppression applies regardless of amount.\n\n> [!warning] Contradiction\n> `UnbillableInvoiceRule` describes an omitted `invoice_type` as matching all invoice types, but its schema requires the field. Supply `invoice_type` when constructing a rule. The lookup accepts no rules as input.\n\nOn 2026-08-28, the reference limited suppression to Stripe, listed only `usage` and `scheduled`, and included `tackle` as a delivery method (lines 204–215, 248–254, 268–273). On 2026-12-29, it also lists NetSuite, AWS Marketplace, Azure and GCP for suppression, describes force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). These captures establish documentation changes only. Rollout timing and the treatment of existing `tackle` configurations are unspecified.\n\nEvidence — [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29|Fetch billing provider configurations for a customer, December 29]] · 2026-12-29 OpenAPI lines 34–35 and 101–143 cover authentication, the request and the success envelope. Lines 171–230 cover configuration identity, archive state and suppression support. Lines 266–306 cover delivery methods, rule precedence, required fields and amount limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis API reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations`, which retrieves billing-provider configurations previously set for one Metronome customer. Its central provisioning use is to obtain the configuration `id` that can be supplied as `billing_provider_configuration_id` when creating a contract.\n\n## Retrieval boundary\n\nA supplied JSON object requires UUID `customer_id` and may set `include_archived`; the OpenAPI `requestBody` itself is not marked required, and no default is documented for `include_archived`. A successful `200` response places an array of `CustomerBillingProviderConfiguration` objects directly under required top-level `data`. Each returned object requires its configuration ID, provider, customer ID, provider-specific configuration, delivery method and delivery configuration, nullable `archived_at`, and delivery-method ID.\n\n> [!warning] Do not treat every returned configuration as a currently usable route\n> Inspect `archived_at` and choose the intended configuration before contract provisioning; this page does not define the default archived-record scope or prove that any contract currently selects the configuration. A returned configuration can also carry Beta, Stripe-only `unbillable_invoices_configuration` rules that stop matching invoices from being sent; when that field is omitted, the page says every invoice is sent to the billing provider.\n\n## Raw detail locators\n\n- Method, path, operation ID, bearer authentication, request media type, required `customer_id`, optional `include_archived`, and the request example: OpenAPI `security` and `paths./v1/getCustomerBillingProviderConfigurations.post`.\n- Success envelope, complete example, and generic `400` error: `paths./v1/getCustomerBillingProviderConfigurations.post.responses`.\n- Returned configuration identity, provider-specific open configuration, delivery routing, archive timestamp, and all required response fields: `components.schemas.CustomerBillingProviderConfiguration`.\n- Provider and delivery-method values: `components.schemas.BillingProviderType` and `components.schemas.BillingProviderDeliveryMethodType`.\n- Beta Stripe-only invoice-suppression behavior, precedence, specificity failure, invoice types, currency selector, and amount threshold: `components.schemas.CustomerBillingProviderConfiguration.properties.unbillable_invoices_configuration` and `components.schemas.UnbillableInvoiceRule`.\n\n## Related\n\n- Company: [[metronome]]\n- Main concept: [[metronome-customers-and-contracts]]\n\n## Raw Sources\n\n- [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29|December 29, 2026 · Fetch billing provider configurations for a customer]]\n\n- [[raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-08-28|2026-08-28 snapshot - customer billing-provider configuration lookup, contract selector identity, response schema, and Stripe suppression-rule details]]\n",
+      "quotes": [
+        {
+          "text": "/v1/getCustomerBillingProviderConfigurations:",
+          "location": "L102"
+        },
+        {
+          "text": "billing_provider_configuration_id when creating a contract.",
+          "location": "L188"
+        },
+        {
+          "text": "provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,",
+          "location": "L227"
+        },
+        {
+          "text": "after a rule suppresses them.",
+          "location": "L230"
+        },
+        {
+          "text": "- SCHEDULED",
+          "location": "L289"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "M0065-route",
+            "target_path": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer#December 29, 2026 · Fetch billing provider configurations for a customer|Fetch billing provider configurations for a customer]] — Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/metronome/api-reference/customers/fetch-billing-provider-configurations-for-a-customer-2026-12-29.md",
+      "raw_sha256": "dba4c6713d058344594d2d04f2d921355acac8af6d0bfd5c6457ca9fbd74bf20",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 102,
+          "text": "/v1/getCustomerBillingProviderConfigurations:"
+        },
+        {
+          "line": 188,
+          "text": "billing_provider_configuration_id when creating a contract."
+        },
+        {
+          "line": 227,
+          "text": "provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,"
+        },
+        {
+          "line": 230,
+          "text": "after a rule suppresses them."
+        },
+        {
+          "line": 289,
+          "text": "- SCHEDULED"
+        }
+      ],
+      "summary": "Use bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` to retrieve billing configurations previously set for one Metronome customer. Check `archived_at` before choosing the configuration `id` to supply as `billing_provider_configuration_id` when creating a contract.",
+      "details": "The JSON object requires a UUID `customer_id`. OpenAPI leaves `requestBody` unmarked as required and gives no default for the optional boolean `include_archived`. A `200` response returns the configurations in `data`.\n\nBeta `unbillable_invoices_configuration` rules suppress delivery of matching invoices. Omitting the field sends every invoice to the provider. More specific rules take precedence, and the schema warns that equal specificity causes a `400`. A positive decimal `max_amount` requires `fiat_credit_type_id` and suppresses matching totals at or below that amount in the specified currency’s units. Without a threshold, suppression applies regardless of amount.\n\n> [!warning] Contradiction\n> `UnbillableInvoiceRule` describes an omitted `invoice_type` as matching all invoice types, but its schema requires the field. Supply `invoice_type` when constructing a rule. The lookup accepts no rules as input.",
+      "change": "On 2026-08-28, the reference limited suppression to Stripe, listed only `usage` and `scheduled`, and included `tackle` as a delivery method (lines 204–215, 248–254, 268–273). On 2026-12-29, it also lists NetSuite, AWS Marketplace, Azure and GCP for suppression, describes force-sending suppressed Stripe invoices, adds `USAGE` and `SCHEDULED` alongside the lowercase values, and drops `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). These captures establish documentation changes only. Rollout timing and the treatment of existing `tackle` configurations are unspecified.",
+      "locator": "2026-12-29 OpenAPI lines 34–35 and 101–143 cover authentication, the request and the success envelope. Lines 171–230 cover configuration identity, archive state and suppression support. Lines 266–306 cover delivery methods, rule precedence, required fields and amount limits.",
+      "caption": "Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression",
+      "definition": "",
+      "answers": [
+        "The 2026-12-29 reference documents bearer-authenticated `POST /v1/getCustomerBillingProviderConfigurations` for configurations previously set for one customer. Send that customer’s UUID as `customer_id` in the JSON object. The schema requires the property, leaves `requestBody` unmarked as required and specifies no default for optional `include_archived` (lines 34–35, 101–128). On `200`, inspect `data[].archived_at` and choose the intended `data[].id` for `billing_provider_configuration_id` when creating a contract (lines 129–143, 171–188, 214–217).",
+        "The lookup inputs and `200` envelope stayed the same (2026-08-28 lines 99–129 and 2026-12-29 lines 113–143). On 2026-08-28, Beta invoice suppression was documented for Stripe only, `invoice_type` listed `usage` and `scheduled`, and the delivery enum included `tackle` (lines 204–214, 248–254, 268–273). On 2026-12-29, suppression also covers NetSuite, AWS Marketplace, Azure and GCP. The reference says suppressed Stripe invoices can be force-sent. It adds `USAGE` and `SCHEDULED` alongside the lowercase values and removes `tackle` from the delivery enum (lines 218–230, 266–271, 285–292). Update response parsing for both cases, check provider support before interpreting rules and review any reliance on `tackle`. Neither capture establishes rollout timing or how existing `tackle` configurations are handled."
+      ]
+    },
+    "review": {
+      "job_id": "M0065",
+      "attempt": 1,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the customer-scoped lookup and contract selector. The chapter and standalone answers distinguish the required customer_id property from request body requiredness and preserve uncertainty about archived records. The dated comparison accurately covers expanded Beta suppression support, Stripe force-sending, added uppercase invoice types and removal of tackle from the delivery enum. The chapter preserves the invoice_type conflict, rule precedence and inclusive amount threshold. The quotes match the December lines, and the reciprocal link resolves to the dated chapter under the relevant concept.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "M0065-route"
+      ]
+    },
+    "review_sha256": "fa5a08dd663dcbd688efb4f533c8a797ec125e6f1c2d521b19a38218f28ec350",
+    "worker_sha256": "2bef025e61c9129388692fb8bcfdd24d9c3a268083e47754e271328464c7ce97",
+    "baseline": "4519927aa4c5accd739a1d8c74aad3c71ec4e44f74dd951954c06c986a005fdf"
+  }
+}

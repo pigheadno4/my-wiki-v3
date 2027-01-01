@@ -1,0 +1,281 @@
+--- raw/metronome/guides/get-started/api-quickstart-2026-08-28.md
++++ raw/metronome/guides/get-started/api-quickstart-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -8,13 +16,19 @@
+ 
+ This guide walks you through Metronome's API to set up billing programmatically — from creating your first billable metric to seeing a working invoice.
+ 
+-**Looking for the UI guide?** If you prefer configuring billing through the Metronome dashboard, see the [UI Quickstart](/guides/get-started/metronome-dashboard-quickstart).
++**Looking for the UI guide?** If you prefer configuring billing through the Metronome dashboard, see the [UI Quickstart](https://docs.metronome.com/guides/get-started/metronome-dashboard-quickstart.md).
+ 
+ ## Prerequisites
+ 
+ * A Metronome sandbox account ([sign up here](https://signup.metronome.com/))
+ * Your Metronome sandbox API token (**Developer → API tokens** in the dashboard)
+ 
++> [!TIP]
++>
++> **USING STRIPE?**
++>
++> You can skip both prerequisites and use a Stripe sandbox secret key (`sk_test_...`) instead. Your first request creates a Metronome sandbox account connected to your Stripe account. To run the examples in this guide, set `METRONOME_BEARER_TOKEN` to your Stripe secret key. To follow the dashboard steps, sign in to Metronome with your Stripe account. See [Authenticate with a Stripe secret key](https://docs.metronome.com/api-reference/authentication.md#authenticate-with-a-stripe-secret-key).
++
+ ### Environments & authentication
+ 
+ The environment is determined entirely by your API token. A sandbox token only works with sandbox data; a production token only works with production data. All requests require a Bearer token.
+@@ -23,7 +37,7 @@
+ 
+ Before building anything, here's how Metronome's core objects connect:
+ 
+-<img src="https://mintcdn.com/metronome-b35a6a36/5Bk8n4-cg6am9tRU/images/docs/guides/implement-metronome/metronome_core_objects_diagram.png?fit=max&auto=format&n=5Bk8n4-cg6am9tRU&q=85&s=8e89fd156d1dfd579204f97014c1a516" alt="Metronome core objects" width="2202" height="1102" data-path="images/docs/guides/implement-metronome/metronome_core_objects_diagram.png" />
++![Metronome core objects](https://mintcdn.com/metronome-b35a6a36/5Bk8n4-cg6am9tRU/images/docs/guides/implement-metronome/metronome_core_objects_diagram.png?fit=max\&auto=format\&n=5Bk8n4-cg6am9tRU\&q=85\&s=8e89fd156d1dfd579204f97014c1a516)
+ 
+ Metronome separates *metering* (what you measure) from *rating* (what you charge). You can change pricing without changing your event instrumentation, and vice versa.
+ 
+@@ -90,25 +104,25 @@
+ 
+ ### Common event patterns
+ 
+-| Use Case       | `event_type`       | Key Properties                                                          |
+-| -------------- | ------------------ | ----------------------------------------------------------------------- |
+-| AI/LLM API     | `llm_request`      | `model`, `input_tokens`, `output_tokens`, `provider`, `user_id`, `cost` |
+-| Generic API    | `api_call`         | `endpoint`, `method`, `response_code`, `user_id`                        |
+-| Compute        | `compute_usage`    | `instance_type`, `duration_seconds`, `region`, `user_id`                |
+-| Storage        | `storage_snapshot` | `storage_gb`, `tier`, `user_id`                                         |
+-| Seats/Licenses | `active_seat`      | `user_id`, `role`, `plan`                                               |
+-
+-For more patterns, see [Event Design Patterns](/guides/events/design-usage-events).
++| Use Case | `event_type` | Key Properties |
++| - | - | - |
++| AI/LLM API | `llm_request` | `model`, `input_tokens`, `output_tokens`, `provider`, `user_id`, `cost` |
++| Generic API | `api_call` | `endpoint`, `method`, `response_code`, `user_id` |
++| Compute | `compute_usage` | `instance_type`, `duration_seconds`, `region`, `user_id` |
++| Storage | `storage_snapshot` | `storage_gb`, `tier`, `user_id` |
++| Seats/Licenses | `active_seat` | `user_id`, `role`, `plan` |
++
++For more patterns, see [Event Design Patterns](https://docs.metronome.com/guides/events/design-usage-events.md).
+ 
+ ## Step 3: Create a billable metric
+ 
+-API Reference: [Create a Billable Metric](/api-reference/billable-metrics/create-a-billable-metric)
++API Reference: [Create a Billable Metric](https://docs.metronome.com/api-reference/billable-metrics/create-a-billable-metric.md)
+ 
+ ### Example — Count API calls (simple):
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/billable-metrics/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "name": "API Calls",
+@@ -123,7 +137,7 @@
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/billable-metrics/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "name": "Input Tokens",
+@@ -155,23 +169,23 @@
+ 
+ For streaming BMs, properties used as group keys must appear in `property_filters` with `"exists": true`.
+ 
+-| Group key       | Downstream use         | Example                        |
+-| --------------- | ---------------------- | ------------------------------ |
+-| `model`         | Pricing group key      | Different price per AI model   |
+-| `region`        | Pricing group key      | Different price per region     |
+-| `instance_type` | Pricing group key      | Different price per GPU        |
+-| `user_id`       | Presentation group key | Per-user invoice breakdowns    |
+-| `project_id`    | Presentation group key | Per-project invoice breakdowns |
++| Group key | Downstream use | Example |
++| - | - | - |
++| `model` | Pricing group key | Different price per AI model |
++| `region` | Pricing group key | Different price per region |
++| `instance_type` | Pricing group key | Different price per GPU |
++| `user_id` | Presentation group key | Per-user invoice breakdowns |
++| `project_id` | Presentation group key | Per-project invoice breakdowns |
+ 
+ ### SQL billable metrics
+ 
+-For complex calculations (daily averages, percentile-based billing, weighted formulas), use SQL billable metrics. Any column returned by your SQL query besides `value` can be used as a group key. [Learn more →](/guides/get-started/core-concepts/billable-metrics-sql-editor)
+-
+-<Warning>
+-  **Billable metrics are immutable after creation**
+-
+-  You cannot add or change group keys, property filters, or aggregation settings. Include group keys for any dimension you might price by or display in the future.
+-</Warning>
++For complex calculations (daily averages, percentile-based billing, weighted formulas), use SQL billable metrics. Any column returned by your SQL query besides `value` can be used as a group key. [Learn more →](https://docs.metronome.com/guides/get-started/core-concepts/billable-metrics-sql-editor.md)
++
++> [!WARNING]
++>
++> **Billable metrics are immutable after creation**
++>
++> You cannot add or change group keys, property filters, or aggregation settings. Include group keys for any dimension you might price by or display in the future.
+ 
+ Example — unique users per region:
+ 
+@@ -187,13 +201,13 @@
+ 
+ ## Step 4: Create a product
+ 
+-API Reference: [Create a Product](/api-reference/products/create-a-product)
++API Reference: [Create a Product](https://docs.metronome.com/api-reference/products/create-a-product.md)
+ 
+ ### Example — Usage product with group keys:
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/contract-pricing/products/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "name": "Input Tokens",
+@@ -213,11 +227,11 @@
+ 
+ ### Group key assignment
+ 
+-| I want to...                             | Field                    | Notes                                               |
+-| ---------------------------------------- | ------------------------ | --------------------------------------------------- |
+-| Different prices per dimension value     | `pricing_group_key`      | Each value gets its own rate entry on the rate card |
+-| Invoice line-item breakdowns (same rate) | `presentation_group_key` | Groups line items by this dimension                 |
+-| One flat price                           | Don't set either         | Simple billing                                      |
++| I want to... | Field | Notes |
++| - | - | - |
++| Different prices per dimension value | `pricing_group_key` | Each value gets its own rate entry on the rate card |
++| Invoice line-item breakdowns (same rate) | `presentation_group_key` | Groups line items by this dimension |
++| One flat price | Don't set either | Simple billing |
+ 
+ Group keys on the product must be a subset of group keys on the underlying billable metric.
+ 
+@@ -225,7 +239,7 @@
+ 
+ ## Step 5: Create a rate card
+ 
+-API Reference: [Create a Rate Card](/api-reference/rate-cards/create-a-rate-card)
++API Reference: [Create a Rate Card](https://docs.metronome.com/api-reference/rate-cards/create-a-rate-card.md)
+ 
+ **Best practice:** Use a centralized rate card shared across customers. Rate updates propagate to all referencing contracts.
+ 
+@@ -233,7 +247,7 @@
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/contract-pricing/rate-cards/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{"name": "Standard Pricing"}'
+ ```
+@@ -243,7 +257,7 @@
+ ```bash theme={null}
+ curl --request POST \
+   --url https://api.metronome.com/v1/contract-pricing/rate-cards/addRates \
+-  --header 'Authorization: Bearer $METRONOME_API_TOKEN' \
++  --header 'Authorization: Bearer $METRONOME_BEARER_TOKEN' \
+   --header 'Content-Type: application/json' \
+   --data '
+ {
+@@ -280,7 +294,7 @@
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/contract-pricing/rate-cards/rates/add \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "rate_card_id": "<your-rate-card-id>",
+@@ -300,18 +314,18 @@
+ ### Additional capabilities
+ 
+ * **Tiered pricing** — Volume-based tiers via the `tiers` field on a rate entry
+-* **Custom Pricing Units** — Create under **Offering → Pricing Units** in the UI, then reference the `credit_type_id` on the rate card for credit-based billing. [Learn more →](/guides/pricing-packaging/make-pricing-changes/use-currency-custompricingunits)
++* **Custom Pricing Units** — Create under **Offering → Pricing Units** in the UI, then reference the `credit_type_id` on the rate card for credit-based billing. [Learn more →](https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/use-currency-custompricingunits.md)
+ * **Commit rates** — Rates that apply specifically to prepaid commit drawdown
+ 
+ ## Step 6: Create a customer and contract
+ 
+ ### Create a customer:
+ 
+-API Reference: [Create a Customer](/api-reference/customers/create-a-customer)
++API Reference: [Create a Customer](https://docs.metronome.com/api-reference/customers/create-a-customer.md)
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/customers/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "name": "Test Customer",
+@@ -323,11 +337,11 @@
+ 
+ ### Create a contract:
+ 
+-API Reference: [Create a Contract](/api-reference/contracts/create-a-contract)
++API Reference: [Create a Contract](https://docs.metronome.com/api-reference/contracts/create-a-contract.md)
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/contracts/create \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '{
+     "customer_id": "<your-customer-id>",
+@@ -348,17 +362,17 @@
+ }
+ ```
+ 
+-For full Stripe setup (account-level connection, customer billing config, etc.), see the [Stripe Integration Guide](/integrations/invoice-integrations/stripe).
++For full Stripe setup (account-level connection, customer billing config, etc.), see the [Stripe Integration Guide](https://docs.metronome.com/integrations/invoice-integrations/stripe.md).
+ 
+ ## Step 7: Send your first events
+ 
+-API Reference: [Ingest Events](/api-reference/usage/ingest-events)
++API Reference: [Ingest Events](https://docs.metronome.com/api-reference/usage/ingest-events.md)
+ 
+ Batch up to **100 events** per request. Metronome supports approximately **6.6 million events per minute** with batching.
+ 
+ ```bash theme={null}
+ curl -X POST https://api.metronome.com/v1/ingest \
+-  -H "Authorization: Bearer $METRONOME_API_TOKEN" \
++  -H "Authorization: Bearer $METRONOME_BEARER_TOKEN" \
+   -H "Content-Type: application/json" \
+   -d '[{
+     "transaction_id": "test-001",
+@@ -416,16 +430,16 @@
+ 3. **Sent to billing provider** — If Stripe is connected, pushed within \~1 hour of finalization. Payment status managed in Stripe's dashboard.
+ 4. **Paid / Failed** — Collection handled by your billing provider
+ 
+-<Check>
+-  Verify the draft invoice shows correct usage quantities and charges based on your event ingestion and rate card pricing. If you see usage (under Events) but no charges on the invoice, check that your events are matching the pricing group key values on your rate card.
+-</Check>
++> [!TIP]
++>
++> Verify the draft invoice shows correct usage quantities and charges based on your event ingestion and rate card pricing. If you see usage (under Events) but no charges on the invoice, check that your events are matching the pricing group key values on your rate card.
+ 
+ ## Ready for more?
+ 
+-* [**Embeddable Customer Dashboards**](/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting) — Self-serve usage visibility for your customers
+-* [**Webhooks**](/guides/platform-configuration/setup-webhooks) — Invoice lifecycle, balance alerts, payment events
+-* [**Alerts & Notifications**](/guides/customers-billing/set-up-notifications/create-and-manage-notifications) — Spend thresholds, balance notifications
+-* [**Credits & Commits**](/guides/pricing-packaging/apply-credits-and-commits) — Prepaid balances, enterprise commitments
+-* [**Stripe Integration**](/integrations/invoice-integrations/stripe) — Automated payment collection
+-* [**Revenue Recognition**](/guides/reporting-insights/financial-reporting/revenue-recognition) — ASC 606 / IFRS 15
+-* [**Production Checklist**](/guides/implement-metronome/production-checklist) — When you're ready to go live (new API token, same base URL, live Stripe keys)
++* [**Embeddable Customer Dashboards**](https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting.md) — Self-serve usage visibility for your customers
++* [**Webhooks**](https://docs.metronome.com/guides/platform-configuration/webhooks/best-practices.md) — Invoice lifecycle, balance alerts, payment events
++* [**Alerts & Notifications**](https://docs.metronome.com/guides/customers-billing/set-up-notifications/create-and-manage-notifications.md) — Spend thresholds, balance notifications
++* [**Credits & Commits**](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits.md) — Prepaid balances, enterprise commitments
++* [**Stripe Integration**](https://docs.metronome.com/integrations/invoice-integrations/stripe.md) — Automated payment collection
++* [**Revenue Recognition**](https://docs.metronome.com/guides/reporting-insights/financial-reporting/revenue-recognition.md) — ASC 606 / IFRS 15
++* [**Production Checklist**](https://docs.metronome.com/guides/implement-metronome/production-checklist.md) — When you're ready to go live (new API token, same base URL, live Stripe keys)

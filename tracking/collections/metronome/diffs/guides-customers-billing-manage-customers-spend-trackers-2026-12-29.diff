@@ -1,0 +1,65 @@
+--- raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md
++++ raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md
+@@ -1,14 +1,22 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # Spend trackers
+ 
+-<Note>
+-  **Public Beta**
+-
+-  Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://support.metronome.com/) to request access.
+-</Note>
++> [!NOTE]
++>
++> **Public Beta**
++>
++> Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.
+ 
+ For certain billing models, it might be useful to track the spend of a customer over-time. These trackers might be used to inform discounting schemes or provide visibility to the end-customer. Create a `spend_tracker` on the contract to track the total spend for specific charges over time.
+ 
+@@ -20,7 +28,7 @@
+ 
+ * *`spend_type`:* Today, only commit purchases can count towards a spend tracker.
+ * *`sources`:* Specify whether commits created manually and / or threshold billing commits count towards the spend tracker.
+-* *`discounted`:* Optionally specify whether commits marked as "discounted" count towards the spend tracker. For manual commits, this is defined via `spend_tracker_attributes.count_as_discounted`. For threshold billing commits, it is defined via the `discount_config`.
++* *`discounted`:* Optionally specify whether commits marked as "discounted" count towards the spend tracker. For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.
+ 
+ See the example contract below:
+ 
+@@ -53,8 +61,8 @@
+                 "name": "prepaid-balance",
+                 "description": "threshold billing recharges"
+               },
+-              "discount_config": {
+-                "fraction": 0.90,
++              "discount_configuration": {
++                "payment_fraction": 0.90,
+                 "cap": {
+                   "spend_tracker_alias": "promo-cap",
+                   "amount": 20000
+@@ -73,7 +81,7 @@
+           }'
+ ```
+ 
+-For this contract, we have a spend tracker that is scoped to include discounted manual and threshold billing commits. The `discount_config` on the `prepaid_balance_threshold_configuration` points at this spend tracker to enforce a cap. When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.
++For this contract, we have a spend tracker that is scoped to include discounted manual and threshold billing commits. The `discount_configuration` on the `prepaid_balance_threshold_configuration` points at this spend tracker to enforce a cap. When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.
+ 
+ ## Get spend tracker total
+ 
+@@ -111,4 +119,4 @@
+         }'
+ ```
+ 
+-While spend trackers can be used to dynamically trigger certain configurations, like the threshold billing discount config shown above, users can leverage this spend tracker to enforce internal pricing schemes. For example, if you wanted to enforce a spend cap for [payment gated commits](/guides/pricing-packaging/apply-credits-and-commits/manual-payment-gated-commits), you could check the spend tracker before issuing the commit to enforce a cap.
++While spend trackers can be used to dynamically trigger certain configurations, like the threshold billing discount config shown above, users can leverage this spend tracker to enforce internal pricing schemes. For example, if you wanted to enforce a spend cap for [payment gated commits](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/manual-payment-gated-commits.md), you could check the spend tracker before issuing the commit to enforce a cap.

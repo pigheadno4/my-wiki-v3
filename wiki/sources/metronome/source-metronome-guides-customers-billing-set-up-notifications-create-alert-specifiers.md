@@ -2,12 +2,33 @@
 title: "Metronome Guide: Create Alert Specifiers"
 type: source
 date_ingested: 2026-08-31
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/customers-billing/set-up-notifications/create-alert-specifiers"
 raw_files:
+  - "metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-12-29.md"
   - "metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-08-28.md"
 tags: [metronome, alerts, notifications, credits, commits, custom-fields]
 ---
+
+## December 29, 2026 · Create alert specifiers
+
+Use `alert_specifiers` to select which active commits and credits count toward a customer’s combined remaining balance or percentage, or to evaluate each value of one custom-field key separately. By default, Metronome evaluates all active commits and credits together and sends one notification when the result drops below the threshold.
+
+- Inclusion conditions within one specifier use AND. Separate specifiers use OR. Omitting `custom_field_filters` includes all commits and credits. Any matching exclusion removes an entity within that specifier’s inclusion scope. Setting or updating a custom field on a credit or commit triggers reevaluation of applicable alerts using specifiers.
+- Grouping requires one specifier with one `key` and no `value`. The guide gives limits of three per-key **balance** alerts per customer and 1,000 unique values per group key. Contact Metronome support above 1,000 values. In the grouped balance example, the alert covers all customers and all current and future promotions tagged by `promo_code`. The first group to cross also triggers an overall webhook that omits `value`.
+- To receive balance or percentage recovery webhooks when an alert goes from `IN_ALARM` to `OK`, enable **Threshold resolved** under **Developer → Notifications**.
+
+> [!warning] Contradiction
+> The comparison note uses `alert_specifiers[].custom_field_filter` in the singular. The definition and worked requests use `custom_field_filters` in the plural. Check the create operation schema before copying a request. The first promotion example describes a customer subset but omits `customer_id`. All three create examples omit `uniqueness_key` and `credit_type_id`.
+
+On 2026-08-28 the guide covered combined balance alerts and directed readers to support for recovery webhooks (lines 11–15, 25–30, 254). On 2026-12-29 it also covers combined remaining percentage alerts, including reevaluation after custom-field changes, and directs readers to enable **Threshold resolved** in the UI for both types (lines 19–23, 33–40, 264). The grouped create example now uses `ContractCreditOrCommit`, resolving the August spelling mismatch with its webhook examples (August lines 92, 120, 148 and December lines 102, 130, 158). The single-key rule and balance limits remain unchanged, with a new support link for higher cardinality (August lines 77, 161 and December lines 88, 172).
+
+Evidence — [[raw/metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-12-29|Create alert specifiers, December 29]] · 2026-12-29 lines 19–40 cover alert types and reevaluation, 42–54 matching and field spelling, 78–172 grouping and webhook examples, 174–209 exclusions, 211–260 per-customer key-value status lookup and 262–264 recovery notifications.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -57,5 +78,7 @@ The page does not define case sensitivity, missing-key treatment, duplicate cond
 - Related sources: [[source-metronome-api-reference-alerts-create-a-threshold-notification]], [[source-metronome-api-reference-alerts-get-a-threshold-notification]], [[source-metronome-api-reference-idempotency]], [[source-metronome-guides-pricing-packaging-make-pricing-changes-use-currency-custompricingunits]], [[source-metronome-api-reference-custom-fields]], [[source-metronome-guides-customers-billing-set-up-notifications-create-and-manage-notifications]], [[source-metronome-guides-platform-configuration-setup-webhooks]], [[source-metronome-guides-customers-billing-optimize-customer-experience-customer-controls]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-alerts]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-12-29|December 29, 2026 · Create alert specifiers]]
 
 - [[raw/metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-08-28|2026-08-28 snapshot - complete alert-specifier matching, grouping, scope, webhook, status, limit, and worked-example guide]]

@@ -1,6 +1,6 @@
 # Metronome Index
 
-> Canonical router for the Metronome provider capsule. Collection is complete; canonical ingest proceeds one source at a time.
+> Canonical router for the Metronome provider capsule. See the coverage table for the December 29 collection and reviewed source counts.
 
 ## Company
 
@@ -10,10 +10,10 @@
 
 | State | Count |
 | --- | ---: |
-| English canonical documentation pages collected | 226 |
+| English canonical documentation pages collected | 267 |
 | OpenAPI artifacts collected | 2 |
-| Source summaries ingested | 232 |
-| Raw snapshots without source summaries | 60 |
+| Source summaries ingested | 250 |
+| Raw snapshots without source summaries | 267 |
 | Collection failures | 0 |
 
 Operational evidence:
@@ -22,13 +22,33 @@ Operational evidence:
 - [2026-07-13 collection manifest](../tracking/collections/metronome/runs/2026-07-13T100930-manifest.md)
 
 ## Sources
+
+- [[source-metronome-guides-reporting-insights-data-export-destinations-athena]] — Metronome guide to setting up an Athena export destination with S3 and AWS IAM
+- [[source-metronome-guides-reporting-insights-data-export-destinations-bigquery]] — Metronome Big Query guide for configuring a BigQuery export destination and Cloud Storage staging bucket
+- [[source-metronome-guides-reporting-insights-data-export-destinations-clickhouse]] — Metronome setup guide for exporting data to ClickHouse with S3, GCS or implicit staging
+- [[source-metronome-guides-reporting-insights-data-export-destinations-databricks]] — Metronome guide to configuring Databricks SQL warehouse access for data export
+- [[source-metronome-guides-reporting-insights-data-export-destinations-gcs]] — Metronome setup guide for a Google Cloud Storage (GCS) export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-mysql-aurora]] — Metronome data export guide for configuring an Aurora MySQL destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-mysql-generic]] — Metronome guide to setting up MySQL as a data export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-postgres-aws]] — Postgres AWS guide for configuring an RDS or Aurora PostgreSQL export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-postgres-generic]] — Metronome guide to setting up Postgres as a data export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-redshift]] — Metronome setup guide for Redshift data exports with S3 staging
+- [[source-metronome-guides-reporting-insights-data-export-destinations-s3]] — Metronome setup guide for an Amazon S3 data export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-s3-compatible]] — Metronome guide to connecting an S3-compatible bucket as a data export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-sheets]] — Setup guide for exporting Metronome data to Google Sheets
+- [[source-metronome-guides-reporting-insights-data-export-destinations-snowflake]] — Configure Snowflake as a Metronome data export destination
+- [[source-metronome-guides-reporting-insights-data-export-destinations-staging-abs]] — Metronome Staging ABS guide for preparing an Azure Blob Storage staging bucket and SAS token for data export
+- [[source-metronome-guides-reporting-insights-data-export-destinations-staging-gcs]] — Metronome Staging GCS setup guide for bucket permissions and HMAC credentials
+- [[source-metronome-guides-reporting-insights-data-export-destinations-staging-s3]] — Metronome Staging S3 guide for configuring a staging bucket and IAM access for data loads
+- [[source-metronome-guides-reporting-insights-data-export-rated-events]] — Metronome guide to reconciling finalized rated events and unrated usage snapshots
+
 - [[source-metronome-api-reference-contracts-get-a-contract-v1]] — legacy v1 single-contract retrieval, optional balance/ledger expansion and exact contract schema routes
 - [[source-metronome-api-reference-contracts-create-a-package]] — reusable time-relative package creation, alias reassignment, immutable definitions and provisioning restrictions
 - [[source-metronome-api-reference-list-all-packages]] — package-definition catalog, default archive scope, pagination and returned package schemas
 - [[source-metronome-api-reference-packages-get-a-package]] — single-package retrieval by UUID, alias schedule, duration and reusable-term schema routes
 - [[source-metronome-api-reference-rate-cards-update-the-rate-card-products-order]] — selected-product relative moves to zero-based invoice-presentation positions
-- [[source-metronome-api-reference-contracts-list-customer-contracts-v1]] — legacy v1 customer-contract history, optional ledger/balance controls and contract schema routes
-- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — chronological v2 contract listing, active-history selectors and embedded-collection completeness
+- [[source-metronome-api-reference-contracts-list-customer-contracts-v1]] — Legacy v1 API reference for listing one customer’s contracts with cursor pagination
+- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — Metronome v2 API reference for filtering and paging through one customer’s contracts in chronological order
 - [[source-metronome-api-reference-credits-and-commits-list-commits]] — customer prepaid/postpaid commit listing, archive scope and balance/ledger interpretation
 - [[source-metronome-api-reference-plans-end-a-customer-plan]] — deprecated Plan end-date changes, omission behavior and conditional invoice/Stripe actions
 - [[source-metronome-api-reference-rate-cards-set-the-rate-card-products-order]] — invoice presentation ordering, target schema and omitted-product uncertainty
@@ -56,14 +76,14 @@ Operational evidence:
 
 - [[source-metronome-api-reference-rate-cards-get-rates]] — rate-card schedule retrieval, timestamp and selector navigation, and customer-contract override boundary
 - [[source-metronome-api-reference-credits-and-commits-archive-a-commit]] — commit archival, finalized usage and commit-payment invoice prerequisites, historical preservation, and full deactivation
-- [[source-metronome-guides-customers-billing-set-up-notifications-threshold-notifications]] — balance, spend/usage and invoice threshold comparison, seat-credit exclusion, setup and webhook-action boundary
+- [[source-metronome-guides-customers-billing-set-up-notifications-threshold-notifications]] — Metronome guide to balance, spend, usage and invoice-total thresholds, single-customer alerts and balance recovery
 - [[source-metronome-api-reference-plans-list-customers-on-a-plan]] — deprecated Plan customer listing, active-status default, status description/schema conflict, and response navigation
 - [[source-metronome-api-reference-settings-upsert-avalara-credentials]] — PLG Invoicing Avalara credential mapping, billing entities and delivery-method identifiers
 
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-discounting-on-commits]] — Offer discounts on commits
-- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer]] — Metronome API: Fetch Billing Provider Configurations for a Customer
+- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer]] — Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression
 - [[source-metronome-api-reference-plans-list-plan-charges]] — Metronome API: List Plan Charges
-- [[source-metronome-api-reference-contracts-update-the-contract-end-date]] — Metronome API Reference: Update the Contract End Date
+- [[source-metronome-api-reference-contracts-update-the-contract-end-date]] — Metronome v1 API reference for updating a contract’s end date and opting into subhour alignment.
 - [[source-metronome-api-reference-settings-upsert-anrok-api-token]] — Upsert Anrok API token
 
 - [[source-metronome-guides-customers-billing-manage-customers-manage-customer-lifecycle]] - worked enterprise-contract lifecycle route covering existing-contract edits, linked successor renewals, early contract conclusion, and merchant-owned webhook-driven product-access enforcement
@@ -74,24 +94,24 @@ Operational evidence:
 
 - [[source-metronome-api-reference-credits-and-commits-list-credits]] - customer-credit list route, optional schedule, ledger and balance expansion, response pagination, detailed schema locators, and credit-versus-commit wording cautions
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-hybrid-business-models]] — hybrid seat subscription with pooled recurring credits, configuration-driven seat proration, merchant-controlled cutoff signals, and payment-gated top-ups
-- [[source-metronome-guides-customers-billing-manage-customers-provision-a-customer]] — end-to-end customer and contract provisioning, ingest-alias routing, billing-destination selection, invoice consolidation, and usage-filter limits
+- [[source-metronome-guides-customers-billing-manage-customers-provision-a-customer]] — Metronome customer and contract provisioning guide covering billing destinations, public-preview millisecond alignment and invoice consolidation
 - [[source-metronome-api-reference-credits-and-commits-archive-a-credit]] — credit deactivation with historical preservation, finalized-invoice correction sequence, archived-list retrieval, zero balance and null ledger, and full access-schedule deactivation
 - [[source-metronome-api-reference-rate-cards-get-a-rate-card]] - single-card metadata retrieval, explicit no-rates boundary, and exact request, response, alias, conversion, and custom-field schema routes
 
 - [[source-metronome-api-reference-credit-grants-create-a-credit-grant]] — deprecated Plans credit-grant creation, current Contracts routing, amount and product scope, ordering, uniqueness, invoicing, and retry boundaries
 - [[source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer]] — immediate provider-configuration archival, contract and downstream metering effects, invoice and threshold suppression, response conflict, and recovery limits
-- [[source-metronome-api-reference-custom-fields-list-custom-field-keys]] — active custom-field key-definition discovery, entity filtering, uniqueness settings, caller-visible scope, and pagination-authority conflict
+- [[source-metronome-api-reference-custom-fields-list-custom-field-keys]] — Metronome v1 List custom field keys API reference for active key discovery and entity filtering, including four flag-annotated recurring types.
 - [[source-metronome-api-reference-contracts-list-contracts-associated-with-a-package]] — package-scoped customer and contract associations, time filters, pagination, cohort reporting, and migration-authority limits
 - [[source-metronome-api-reference-notifications-list-offset-lifecycle-event-notification-configurations]] — offset-notification configuration inventory, lifecycle-relative policies, archive filtering, endpoint-specific cursor semantics, and delivery boundaries
 
-- [[source-metronome-guides-customers-billing-optimize-customer-experience-customer-dashboards-and-reporting]] — merchant-built and embedded customer dashboards, current API authority conflicts, hierarchy, freshness, denomination, and security boundaries
-- [[source-metronome-api-reference-usage-get-usage-data-with-paginated-groupings]] — dimensional usage grouping, windows, filters, pagination, LATEST reconciliation, and replay boundaries
-- [[source-metronome-api-reference-alerts-get-all-threshold-notifications]] — customer alert configuration and current evaluation listing, type conflicts, pagination, and webhook/history boundaries
+- [[source-metronome-guides-customers-billing-optimize-customer-experience-customer-dashboards-and-reporting]] — Metronome customer dashboard guide covering backend API calls, UTC-midnight usage bounds and embedded dashboard limits.
+- [[source-metronome-api-reference-usage-get-usage-data-with-paginated-groupings]] — `POST /v1/usage/groups` API reference for grouped customer usage, the combined filter limit and cursor pagination.
+- [[source-metronome-api-reference-alerts-get-all-threshold-notifications]] — Metronome OpenAPI v1 customer threshold notification list and current evaluation states, including combined credit and commit percentage alerts.
 - [[source-metronome-api-reference-customers-update-a-customer-configuration]] — customer configuration mutation, Salesforce linkage, open request schema, sparse response, and retry boundaries
 - [[source-metronome-api-reference-products-archive-a-product]] — irreversible product archival, existing-rate continuity, new-rate exclusion, retrieval, and propagation boundaries
 
 - [[source-metronome-api-reference-contracts-create-historical-invoices]] — historical invoice backfill and preview, request and response schema, migration-guide tensions, and financial recovery boundaries
-- [[source-metronome-guides-customers-billing-set-up-notifications-create-alert-specifiers]] — alert balance inclusion, exclusion and grouping, customer scope, unit and uniqueness tensions, and response-schema contradiction
+- [[source-metronome-guides-customers-billing-set-up-notifications-create-alert-specifiers]] — Metronome’s December 2026 guide to filtering and grouping combined credit and commit balance or percentage alerts and enabling recovery webhooks.
 - [[source-metronome-api-reference-contracts-get-subscription-seats-history]] — effective-dated seat periods, point and range filters, body pagination, assigned identities, and temporal completeness limits
 - [[source-metronome-api-reference-billable-metrics-update-a-billable-metric]] — display-name-only metric update, immutable configuration, scheduled replacement path, and PUT retry and propagation unknowns
 - [[source-metronome-api-reference-invoices-get-customer-costs]] — legacy pending-cost intervals, credit and line-item groups, unsupported metric boundary, and absent Contracts replacement mapping
@@ -103,10 +123,10 @@ Operational evidence:
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-guarantee-zero-overages]] — configured zero-overage billing pattern, commit drawdown, currency conflict, and merchant access boundary
 
 - [[source-metronome-guides-reporting-insights-financial-reporting-asc-606-revenue-recognition]] — ASC 606 product mapping, reporting and reconciliation inputs, timing tensions, examples, and accounting-authority limits
-- [[source-metronome-api-reference-alerts-create-a-threshold-notification]] — customer threshold configuration, schema boundaries, evaluation and response conflicts, and distinct Plan alert surface
-- [[source-metronome-api-reference-customers-set-billing-provider-configurations-for-a-customer]] — customer provider-configuration creation, routing layers, Stripe suppression rules, and lifecycle unknowns
-- [[source-metronome-api-reference-custom-fields-create-a-custom-field-key]] — key allowlisting, entity-applicability tension, uniqueness, downstream invoice use, and response limits
-- [[source-metronome-api-reference-custom-fields-delete-a-custom-field-key]] — key removal, managed-entity scope, existing-value inaccessibility, and propagation limits
+- [[source-metronome-api-reference-alerts-create-a-threshold-notification]] — Metronome `POST /v1/alerts/create` reference for customer or all-customer thresholds, combined credit and commit percentage alerts, and duplicate-key `409` responses.
+- [[source-metronome-api-reference-customers-set-billing-provider-configurations-for-a-customer]] — Metronome Customers API v1 reference for creating customer billing configurations, choosing delivery methods and suppressing invoices
+- [[source-metronome-api-reference-custom-fields-create-a-custom-field-key]] — Metronome API v1 reference for creating custom field keys and checking entity types and uniqueness settings.
+- [[source-metronome-api-reference-custom-fields-delete-a-custom-field-key]] — Metronome API v1 reference for removing a custom field key across one managed entity type
 
 - [[source-metronome-api-reference-products-get-a-product]] — single-product state and update history, composite configuration, group keys, custom fields, and integration boundaries
 - [[source-metronome-api-reference-products-list-products]] — paginated catalog retrieval, archive filtering, complete-version-history claim, product schemas, and contradictions
@@ -115,7 +135,7 @@ Operational evidence:
 - [[source-metronome-integrations-platform-integrations-sfdc-integration]] — outbound Salesforce synchronization, setup layers, daily cadence, object mappings, and completeness limits
 
 - [[source-metronome-api-reference-invoices-get-an-invoice]] — single-invoice retrieval, state, line items, applied balances, hierarchy, and integration-status boundaries
-- [[source-metronome-api-reference-customers-list-customers]] — account customer filters, pagination, identity, aliases, custom fields, and archive visibility
+- [[source-metronome-api-reference-customers-list-customers]] — Metronome API reference for `GET /v1/customers` covering account-wide customer search, Stripe customer ID matching and pagination.
 - [[source-metronome-api-reference-customers-update-a-customer-name]] — customer display-name mutation, truncation, propagation claim, retry, and lifecycle boundaries
 - [[source-metronome-guides-implement-metronome-core-concepts-how-invoicing-works]] — native invoice generation, types, lifecycle, calculation, and presentation model
 - [[source-metronome-integrations-marketplace-integrations-aws]] — AWS Marketplace listing, IAM delegation, customer mapping, metering, and external-provider boundaries
@@ -128,7 +148,7 @@ Operational evidence:
 
 - [[source-metronome-api-reference-settings-list-account-level-billing-providers]] — account-level billing-provider delivery methods, pagination, configuration exposure, and identifier boundaries
 - [[source-metronome-api-reference-credits-and-commits-disable-trueup-for-commit]] — postpaid true-up invoice suppression, API-wide idempotency, and lifecycle unknowns
-- [[source-metronome-api-reference-contracts-get-subscription-quantity-history]] — historical subscription quantities and prices with the future-change boundary
+- [[source-metronome-api-reference-contracts-get-subscription-quantity-history]] — Metronome v1 API reference for historical subscription quantities and prices and how to identify the pricing unit.
 - [[source-metronome-api-reference-contracts-archive-a-contract]] — permanent archival, invoice disposition, balance expiration entries, and historical visibility
 - [[source-metronome-api-reference-usage-search-events]] — sampled 34-day event search, matched-customer and metric diagnostics, keyed replay, and completeness limits
 
@@ -138,17 +158,17 @@ Operational evidence:
 - [[source-metronome-api-reference-credits-and-commits-release-external-payment-gate-threshold-commit]] — external payment outcome correlation and pending-commit release or cancellation
 - [[source-metronome-api-reference-invoices-get-an-invoice-pdf]] — PDF retrieval, required identifiers, response-media, and generic not-found boundaries
 
-- [[source-metronome-guides-pricing-packaging-make-pricing-changes-make-a-pricing-change]] — package-based cohort pricing changes, alias transitions, and worked-example contradictions
-- [[source-metronome-guides-pricing-packaging-make-pricing-changes-edit-or-override-a-contract]] — contract override models, dimensional targeting, precedence, and create-only boundary
+- [[source-metronome-guides-pricing-packaging-make-pricing-changes-make-a-pricing-change]] — Metronome Launch new pricing guide covering scheduled rate card prices, contract override checks and cohort rollouts
+- [[source-metronome-guides-pricing-packaging-make-pricing-changes-edit-or-override-a-contract]] — Metronome guide to contract rate and entitlement overrides, targeting, precedence and invoice effects of `POST /v2/contracts/edit`
 - [[source-metronome-guides-reporting-insights-data-export-cookbook]] — example export queries and their environment, grain, deduplication, effective-time, and currency boundaries
 - [[source-metronome-guides-pricing-packaging-make-pricing-changes-edit-contract]] — contract edit lifecycle, effective history, audit surfaces, and invoice-state guards
-- [[source-metronome-guides-reporting-insights-financial-reporting-revenue-recognition-examples]] — illustrative revenue scenarios with amount, key, classification, and accounting-authority boundaries
+- [[source-metronome-guides-reporting-insights-financial-reporting-revenue-recognition-examples]] — Metronome’s December 2026 revenue recognition examples trace free credits, prepaid expiration and overage, and a postpaid true-up through billing exports.
 
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules]] - rollover and ordinary credit/commit ordering, tie-breakers, and invoice-line priority
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-prepaid-credits]] - prepaid-credit packaging, merchant-owned entitlement, Stripe payment gate, and example contradictions
 - [[source-metronome-guides-pricing-packaging-subscription-provision-your-customer]] - subscription contract fields, invoice placement, and pooled or individual seat credits
 - [[source-metronome-guides-reporting-insights-gtm-reporting-get-commit-and-usage-analytics]] - commit pacing and burn analysis with export-grain and deduplication cautions
-- [[source-metronome-guides-pricing-packaging-billing-model-guides-model-hierarchical-customer-relationships]] - parent-child contracts, shared commits, consolidated invoicing, reporting, and hierarchy limits
+- [[source-metronome-guides-pricing-packaging-billing-model-guides-model-hierarchical-customer-relationships]] — Metronome guide to choosing ingest aliases or separate parent-child contracts, sharing commits and consolidating usage invoices
 
 - [[source-github-ai]] - nine Metronome AI skills at 0519b4b: group-key design, token billing, contract/collection safeguards; August baseline preserved with PLG testing guide and scorecard at `59193aa` (supplement 2026-12-30)
 - [[changelog-github-ai]] - 59193aa to 0519b4b full-additive history, corrections and unresolved conflicts; August baseline retained; December 30 supplement documents August evaluation criteria
@@ -160,7 +180,7 @@ Operational evidence:
 - [[source-metronome-guides-get-started-developer-sdks]] — SDK installation and an introductory event-to-invoice implementation path
 - [[source-metronome-guides-events-design-usage-events]] — event-design principles, cadence tradeoffs, contextual properties, and future-only metric changes
 - [[source-metronome-guides-events-high-volume-ingestion]] — throughput limits, batching, pipeline observability, and recovery
-- [[source-metronome-api-reference-usage-ingest-events]] — authenticated endpoint schema, idempotency window, response gaps, and advertised capacity
+- [[source-metronome-api-reference-usage-ingest-events]] — [[source-metronome-api-reference-usage-ingest-events]] — `POST /v1/ingest` API reference for event field lengths, batch size, backdating and deduplication
 - [[source-metronome-guides-get-started-stripe-marketplace-app]] — Stripe Dashboard app, customer management, and contract creation
 - [[source-metronome-guides-get-started-metronome-dashboard-quickstart]] — dashboard first-invoice workflow, immutable metric choices, and Sandbox testing
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-enterprise-commit]] — enterprise commitment schedules, tag-scoped discounts, lifecycle, and example cautions
@@ -173,33 +193,33 @@ Operational evidence:
 - [[source-metronome-api-reference-credits-and-commits-edit-a-commit]] — targeted commit mutation, schedule operations, invoice-state limits, and schema cautions
 - [[source-metronome-guides-invoices-overview]] — Stripe, marketplace, and ERP invoicing options
 - [[source-metronome-guides-reporting-insights-data-export-database-reference]] — warehouse schema navigation, snapshot grains, and query cautions
-- [[source-metronome-guides-reporting-insights-data-export-overview]] — destination scope, transfer cadence, freshness, and append-only object-storage delivery
+- [[source-metronome-guides-reporting-insights-data-export-overview]] — Metronome Data Export Overview, December 29, 2026 — shared destination setup, object storage delivery and table freshness for Sandbox and Production
 - [[source-metronome-api-reference-contracts-create-a-contract]] — create endpoint, nested request families, conditional requirements, and response boundary
-- [[source-metronome-api-reference-invoices-preview-events]] — request modes, event constraints, deduplication, and draft-invoice response
+- [[source-metronome-api-reference-invoices-preview-events]] — Metronome v1 Preview Events API reference for generating draft invoices from up to 500 proposed usage events per customer preview
 - [[source-metronome-api-reference-contracts-get-contract-edit-history]] — audit scope, edit-operation groups, and response constraints
 - [[source-metronome-api-reference-pagination]] — cursor parameters, completion signal, limit guidance, and undocumented ordering
 - [[source-metronome-api-reference-status-codes]] — HTTP response categories, JSON error envelope, rate-limit scopes, and retry boundaries
 - [[source-metronome-api-reference-idempotency]] — event, customer, resource, and POST idempotency mechanisms and lifetimes
-- [[source-metronome-guides-implement-metronome-core-concepts-create-billable-metrics]] — metric roles, aggregations, group-key constraints, reflow, and testing
-- [[source-metronome-api-reference-customers-create-a-customer]] — provisioning, aliases, downstream configuration, and response boundaries
+- [[source-metronome-guides-implement-metronome-core-concepts-create-billable-metrics]] — Metronome implementation guide for choosing and testing billable metrics and configuring required streaming group-key properties
+- [[source-metronome-api-reference-customers-create-a-customer]] — Metronome `POST /v1/customers` API reference for customer provisioning and Beta invoice suppression rules for Stripe and NetSuite
 - [[source-metronome-api-reference-contracts-amend-a-contract]] — legacy amendment lifecycle, nested schedules, overrides, and schema gaps
 - [[source-metronome-guides-platform-configuration-setup-webhooks]] — event families, retry and duplicate handling, signature verification, and Slack delivery
 - [[source-metronome-guides-platform-configuration-security-principles]] — least privilege, zero-trust communication, and short-lived credentials
-- [[source-metronome-api-reference-authentication]] — bearer-token creation, SDK configuration, permission scopes, and archival
+- [[source-metronome-api-reference-authentication]] — Metronome API Authentication guide for bearer tokens, Stripe secret keys, first-request account creation and production access
 - [[source-metronome-api-reference-introduction]] — API directory, stated platform capabilities, SDK routes, and endpoint-domain map
 - [[source-metronome-api-reference-postman]] — live OpenAPI import, collection bearer-token setup, and illustrative customer request
 - [[source-metronome-api-reference-api-quickstart]] — token creation, four SDK installs, environment configuration, and connectivity test
 - [[source-metronome-guides-implement-metronome-core-concepts-send-usage-events]] — producer event representation, queue/retry policy, heartbeat idempotence, and asynchronous customer matching
 - [[source-metronome-guides-implement-metronome-core-concepts-create-products-contracts]] — product types, price ownership, creation, effective-dated edits, tags, and group keys
 - [[source-metronome-guides-get-started-how-metronome-works]] — ordered event-to-invoice architecture, object responsibilities, and timing boundaries
-- [[source-metronome-guides-implement-metronome-core-concepts-provision-contract]] — contract provisioning, charge consolidation, provider attachment, discounts, and usage filters
+- [[source-metronome-guides-implement-metronome-core-concepts-provision-contract]] — Metronome customer contract provisioning guide covering recurring fee placement, scheduled invoice consolidation, beta provider attachment and usage filters
 - [[source-metronome-guides-implement-metronome-core-concepts-create-manage-rate-cards]] — aliases, effective changes, dimensional pricing, and tiers
 - [[source-metronome-api-reference-billable-metrics-create-a-billable-metric]] — create schema, filters, SQL exclusivity, contradictions, and UUID response
 - [[source-metronome-guides-implement-metronome-core-concepts-provision-customer]] — alias hierarchy, retroactive association, rating prerequisite, and provider routing
-- [[source-metronome-guides-pricing-packaging-subscription-subscription-overview]] — subscription products, quantity-one prices, contracts, and credit scope
-- [[source-metronome-guides-pricing-packaging-subscription-define-subscription-pricing]] — per-offering products, seat key, list pricing, and multi-rate setup
-- [[source-metronome-guides-pricing-packaging-subscription-manage-subscription-lifecycle]] — price propagation, trials, transitions, proration, and cancellation
-- [[source-metronome-guides-platform-configuration-role-based-access-rbac]] — built-in roles, SSO claims, default denial, and token role assignment
+- [[source-metronome-guides-pricing-packaging-subscription-subscription-overview]] — Metronome subscription overview covering rate-card pricing, custom-unit invoice conversion and customer contract settings
+- [[source-metronome-guides-pricing-packaging-subscription-define-subscription-pricing]] — Metronome subscription pricing guide covering rate-card list prices, seat-based credits and custom pricing unit conversion
+- [[source-metronome-guides-pricing-packaging-subscription-manage-subscription-lifecycle]] — Metronome subscription lifecycle guide covering pricing, trials, plan changes, cancellation and webhook timing
+- [[source-metronome-guides-platform-configuration-role-based-access-rbac]] — Metronome RBAC guide for built-in role permissions, Writer access to integration credentials, SSO defaults and API token role assignment
 - [[source-metronome-guides-pricing-packaging-billing-model-guides-pay-as-you-go]] — illustrative PayGo packaging, provisioning, plan tags, and Stripe delivery
 - [[source-metronome-guides-implement-metronome-planning-your-billing-architecture]] — five-lens architecture planning for data, terms, distribution, and operations
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]] — existing-contract Stripe gate, payment outcomes, and manual retry
@@ -210,9 +230,9 @@ Operational evidence:
 - [[source-metronome-guides-customers-billing-manage-customers-manage-product-access]] — product-access navigation overview spanning customer provisioning, contract lifecycle, temporary trials, and entitlement-state notifications
 - [[source-metronome-guides-customers-billing-set-up-notifications-create-and-manage-notifications]] — notification families, webhook delivery, evaluation timing, and threshold states
 - [[source-metronome-guides-customers-billing-optimize-customer-experience-india-e-mandates]] — Indian-card Stripe mandate setup, threshold and recurring configuration, invoice mapping, and responsibility boundaries
-- [[source-metronome-guides-customers-billing-set-up-notifications-offset-notifications]] — relative-time offsets, payload semantics, prospective behavior, setup paths, and recurring-commit caveat
-- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta commit-purchase accumulation, threshold-discount caps, contract retrieval, and enforcement boundaries
-- [[source-metronome-guides-customers-billing-optimize-customer-experience-set-customer-spend-control]] — contract spend thresholds, incremental billing, configuration updates, and Stripe/external payment gates
+- [[source-metronome-guides-customers-billing-set-up-notifications-offset-notifications]] — Metronome offset notification guide covering supported system events, webhook payloads and scheduling limits
+- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals
+- [[source-metronome-guides-customers-billing-optimize-customer-experience-set-customer-spend-control]] — Metronome guide to contract spend thresholds, commit invoicing with `NONE` and external payment collection
 - [[source-metronome-guides-customers-billing-optimize-customer-experience-preview-event-cost]] — contract-aware event-cost simulation, preview modes, multi-contract draft output, deduplication conflict, and limits
 - [[source-metronome-guides-customers-billing-optimize-customer-experience-customer-controls]] — customer-defined spend, grouped-dimension, commit-balance, and invoice-total alerts with merchant enforcement
 - [[source-metronome-guides-customers-billing-optimize-customer-experience-get-remaining-balance]] — aggregate and ledger balance retrieval, signed calculation, precision, timestamps, and manual adjustments
@@ -228,7 +248,7 @@ Operational evidence:
 - [[source-metronome-api-reference-alerts-reset-a-threshold-notification]] — customer-alert reset, asynchronous reassessment, empty `200`, and idempotency unknowns
 - [[source-metronome-integrations-platform-integrations-workato-connector]] — Workato connector installation, API-token connection, example workflows, and environment isolation
 - [[source-metronome-guides-platform-configuration-audit-logs]] — action attribution, outcome visibility, request correlation, and audit-evidence boundaries
-- [[source-metronome-guides-platform-configuration-single-sign-on-sso]] — SAML team login, identity-provider access removal, retained metadata, and password-login cutover
+- [[source-metronome-guides-platform-configuration-single-sign-on-sso]] — Metronome SAML 2.0 team login guide covering initiation choices, domain enforcement and external user access
 - [[source-metronome-guides-platform-configuration-allowlist]] — registry polling, network-rule automation, stale-allowlist risk, and notice wording
 - [[source-metronome-integrations-platform-integrations-segment]] — Segment source/token setup, explicit event mappings, default message ID, and conditional actions
 - [[source-metronome-integrations-tax-integrations-avalara]] — Avalara tax-app workflow, metadata mapping, draft requirement, and native Stripe Tax distinction
@@ -251,15 +271,15 @@ Operational evidence:
 - [[source-metronome-api-reference-contracts-get-a-contract-v2]] — contract-state read, historical configuration, optional balance and ledger detail, and incomplete embedded collections
 - [[source-metronome-api-reference-invoices-list-invoices]] — customer invoice collection, filters, pagination, mutable drafts, and ordering contradiction
 - [[source-metronome-api-reference-credit-grants-void-a-credit-grant]] — legacy Plans grant void mutation, invoice option, uniqueness release, and recovery limits
-- [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]] — reusable package terms, contract provisioning, aliases, immutable versions, and propagation boundaries
+- [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]] — Metronome’s December 2026 guide to creating packages, customizing customer contracts and scheduling pricing changes with aliases.
 - [[source-metronome-integrations-marketplace-integrations-azure]] — Azure offer and identity layers, metering, corrections, late-event window, currency, and lifecycle ownership
-- [[source-metronome-api-reference-contracts-get-the-rate-schedule-for-a-contract]] — contract rate-schedule retrieval, effective-time and selector scope, returned pricing surfaces, and unknown precedence
+- [[source-metronome-api-reference-contracts-get-the-rate-schedule-for-a-contract]] — Metronome v1 API reference for retrieving a customer contract’s entitled rates and filtering by subscription billing frequency.
 - [[source-metronome-api-reference-credit-grants-list-credit-ledger-entries]] — deprecated Plans credit-ledger listing, ordering boundaries, amount-sign contradiction, pagination, and incomplete history
 - [[source-metronome-api-reference-contracts-update-invoice-issue-date]] — draft invoice issue-date mutation, schedule separation, lifecycle boundaries, and idempotent retry context
 - [[source-metronome-api-reference-security-get-audit-logs]] — account audit retrieval, time and resource filters, continuous cursor polling, attribution gaps, and response-shape contradiction
 - [[source-metronome-integrations-marketplace-integrations-gcp]] — GCP Marketplace setup, identity mapping, USD-cent metering, correction limits, and merchant-owned outcomes
 - [[source-metronome-guides-get-started-api-quickstart]] — programmatic sandbox onboarding, event-to-invoice flow, stale timestamps, diagnostics, and integration limits
-- [[source-metronome-guides-customers-billing-set-up-notifications-system-notifications]] — lifecycle policy catalog, payload-family distinction, account-wide webhook scope, and prospective enablement
+- [[source-metronome-guides-customers-billing-set-up-notifications-system-notifications]] — Metronome System notifications guide for selecting webhook triggers, checking payload examples and enabling publication through the UI or v2 API
 - [[source-metronome-guides-pricing-packaging-subscription-manage-seats]] — aggregate and identity-bearing seat lifecycle, configuration-dependent billing, seat alerts, history, and retry risk
 
 - [[source-metronome-api-reference-contracts-edit-a-contract]] — contract mutation scope, invoice and grant lifecycle, threshold charges, idempotency conflict, and provider-boundary contradiction
@@ -274,7 +294,7 @@ Operational evidence:
 - [[source-metronome-api-reference-usage-get-batched-usage-data]] — multi-customer and multi-metric aggregate usage, windows, grouping, pagination, LATEST, and guide-shape boundaries
 - [[source-metronome-api-reference-products-create-a-product]] — product creation schema, type and composite contradictions, SQL granularity, custom fields, and retry boundaries
 - [[source-metronome-api-reference-plans-list-customer-plans]] — deprecated customer Plan history, pagination, and exact Contracts migration routes
-- [[source-metronome-api-reference-alerts-archive-a-threshold-notification]] — irreversible threshold-alert archival, uniqueness release, export history, webhook, and recovery boundaries
+- [[source-metronome-api-reference-alerts-archive-a-threshold-notification]] — Metronome `POST /v1/alerts/archive` API reference for permanent threshold notification archival and repeat success
 
 ## Concepts
 

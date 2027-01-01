@@ -2,12 +2,33 @@
 title: "Metronome Launch New Pricing"
 type: source
 date_ingested: 2026-08-19
-canonical_url: "https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change"
 original_format: webpage
 raw_files:
+  - "metronome/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change-2026-12-29.md"
   - "metronome/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change-2026-07-13.md"
 tags: [metronome, pricing, rate-cards, packages, package-aliases, contracts, grandfathering]
 ---
+
+## December 29, 2026 · Launch new pricing​
+
+Metronome lets you schedule a new list price for every contract on a rate card by adding a future rate for the same product. Use packages to target new customer cohorts or edit a contract to negotiate individual pricing.
+
+- Call `POST /v1/contract-pricing/rate-cards/addRates` with a future `starting_at`. For dimensional pricing, match the existing rate’s `pricing_group_values`. Adding the rate requires no contract edits or new rate card version and creates no invoice.
+- Contracts without overrides pay the new list price from `starting_at`. An overwrite keeps its fixed price and a multiplier applies to the new list price. Check `POST /v1/contracts/getContractRateSchedule` with `at` on or after `starting_at`. The example compares `list_rate` and `override_rate` in USD cents.
+- To grandfather existing customers, set `entitled` to `false` on the shared rate card and enable the product through a package override for new contracts. Reuse the alias with a later `starting_at` to switch future provisioning. Package customers inherit most rate card changes, subject to overwrite overrides. For an individual migration, edit the contract or end it and provision a replacement.
+
+> [!warning] Contradiction
+> The first `addRates` example promises an increase after one year, but both rates start at `2024-01-01T00:00:00.000Z` and cover different AWS regions. The payload shows simultaneous regional prices. Use the later list price section for the future effective date and matching dimensions.
+
+On 2026-07-13, the guide already described scheduling a rate change with `addRates`, but its example used one start time for two regions (lines 19–57). On 2026-12-29, a new section explains how to replace a list price, preserve contract overrides and check the effective customer rate (lines 69–174). The original example still has the scheduling discrepancy (lines 29–67). Both captures cover cohort grandfathering, alias transitions and individual contract changes (2026-07-13 lines 59–200 and 2026-12-29 lines 176–317).
+
+Evidence — [[raw/metronome/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change-2026-12-29|Launch new pricing​, December 29]] · 2026-12-29 lines 29–67 for the regional example, 69–174 for list price changes and contract verification, 176–261 for grandfathering and package inheritance, 263–313 for alias transitions and 315–317 for individual changes.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -53,5 +74,7 @@ For a grandfathered customer that opts into new pricing, the guide gives two rou
 - Related sources: [[source-metronome-guides-implement-metronome-core-concepts-create-manage-rate-cards]], [[source-metronome-api-reference-contracts-create-a-contract]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change-2026-12-29|December 29, 2026 · Launch new pricing​]]
 
 - [[raw/metronome/guides/pricing-packaging/make-pricing-changes/make-a-pricing-change-2026-07-13|2026-07-13 snapshot — all-customer, cohort, alias, and individual pricing-change workflows]]

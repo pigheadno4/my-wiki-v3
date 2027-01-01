@@ -1,0 +1,3 @@
+# M47 · December 29 priority refresh
+
+The [approved selection](../authorization.json) covers the [pinned jobs](manifest.json). Use CLAUDE.md, rules/ingest.md and rules/ingest-roles.md. Adopt rules/psp/metronome.md and rules/psp/metronome-ingest.md with Sol medium workers and separate Sol high reviewers, at most three Metronome calls. Both providers share ten slots with fallback to eight. Use separate full reads, quotes and independent first reviews for each job. Keep three attempts, fixed samples and expansion on any material audit miss. Preserve old snapshots and earlier guidance, with the current rule first. Keep provider catalogs separate. The coordinator alone installs approved local updates in concept-first order. No collection, commit or publication.

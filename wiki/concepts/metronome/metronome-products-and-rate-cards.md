@@ -236,3 +236,8 @@ The customer-credit create payload requires a UUID `product_id` even when eligib
 - [[metronome-usage-based-billing]]
 - [[metronome-credits-and-commits]]
 - [[metronome-subscriptions]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-pricing-packaging-make-pricing-changes-edit-or-override-a-contract#December 29, 2026 · Contract edits and overrides|Contract edits and overrides]] — Metronome guide to contract rate and entitlement overrides, targeting, precedence and invoice effects of `POST /v2/contracts/edit`
+- [[source-metronome-guides-pricing-packaging-make-pricing-changes-make-a-pricing-change#December 29, 2026 · Launch new pricing​|Launch new pricing​]] — Metronome Launch new pricing guide covering scheduled rate card prices, contract override checks and cohort rollouts

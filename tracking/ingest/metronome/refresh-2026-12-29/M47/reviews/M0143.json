@@ -1,0 +1,1422 @@
+{
+  "merge/1/packet.json": {
+    "packet_sha256": "c8ba2fe869c3ef5059a18d2ecee03abde03364b3b7c1ba11a98e41565d05bc9d",
+    "contributors": {
+      "M0143": "5e656a7363e7f42d420f77a2a1c6a54cc318757f50c66c9e49df1b8ef421ecb8"
+    },
+    "outputs": {
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md": "cd3c566f5208ec33d924336fdea971faacf93a426578f69c4b50e52189d1ac8c",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c",
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": "1f0ca2f18904cf73936db9a3039e92f7994d463f5daf4a0bb070c4a0eff41adc",
+      "wiki/concepts/metronome/metronome-spend-trackers.md": "8ae6f7a8e8eeec20b9a85660d649dc1bfaeff80a83c8d9daaa6964b9ae61640b"
+    },
+    "changes": {
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": {
+        "before": "dfdc842e58da4b4e6f8e6a3871961cd8bf4c3d351a4c0337db9108a3a6637372",
+        "after": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c",
+        "patch": "--- \n+++ \n@@ -169,10 +169,12 @@\n Thresholds support fiat and custom pricing units. Custom-unit amounts are converted to fiat for payment through the customer's rate-card conversion. Payment gating can delay release of an automatic or manually purchased commit until Stripe or an external gateway confirms payment.\n \n A failed gated payment disables the threshold configuration and is not retried automatically. Re-enabling it forces a fresh balance evaluation and payment attempt. An external gateway must retain the `payment_gate.external_initiate` workflow ID and call the threshold-release endpoint to release or cancel the commit.\n \n Active threshold billing must be removed before a contract can transition to an AWS, Azure, or GCP Marketplace billing provider.\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n > [!warning] Documentation ambiguity\n > The threshold guide alternates between recharge at the threshold and recharge only below it. It also describes `discount_config.fraction` as the discount while showing `0.9` for a 10% discount, and its minimums note uses field labels that differ from the request examples. Confirm these boundaries against the current API schema.\n \n A threshold `discount_config.cap` can reference a public-beta spend tracker. The documented tracker currently sums selected commit purchases by manual or threshold-recharge source and optional discounted status. When qualifying spend reaches the cap, new threshold commits remain undiscounted until the tracker resets at the next billing period. A similar cap on manually issued payment-gated commits is not automatic: the merchant must query the tracker and enforce the check before issuing the commit."
+      },
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": {
+        "before": "96a14e8dbd3c2a02e7af62bb02cad55367b98b4297b5b94eeb1e08ef59a075e7",
+        "after": "1f0ca2f18904cf73936db9a3039e92f7994d463f5daf4a0bb070c4a0eff41adc",
+        "patch": "--- \n+++ \n@@ -47,10 +47,12 @@\n `payment_gate_config` controls whether balance release waits for payment and which gateway is used. Choose `EXTERNAL` for a gateway Metronome does not support. For Stripe, `PAYMENT_TYPE` selects a Stripe Billing invoice or a direct `paymentIntent`, and the configuration can select an existing tax provider. The contract must have a valid Stripe billing configuration.\n \n If `is_enabled` is `true` at contract creation, Metronome immediately evaluates the contract. When payment gating is enabled and payment fails, Metronome changes `is_enabled` to `false`.\n \n ### Optional discounts\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n `discount_config` has a `fraction` and an optional `cap`. The cap is tracked through a spend tracker; after accumulated spend reaches the cap, later recharges are not discounted for the remainder of that tracker's period. With CPUs, the invoice schedule amount is first calculated using the overage rate. The guide's example converts 100 AI credits to $50 at a 2:1 conversion and says a 10% discount makes the charge $45.\n \n ## Timing and lifecycle\n "
+      },
+      "wiki/concepts/metronome/metronome-spend-trackers.md": {
+        "before": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823",
+        "after": "8ae6f7a8e8eeec20b9a85660d649dc1bfaeff80a83c8d9daaa6964b9ae61640b",
+        "patch": "--- \n+++ \n@@ -8,10 +8,12 @@\n ## Definition\n \n A Metronome spend tracker is a public-beta contract configuration that sums selected spend over a reset period. Other contract configurations can reference its alias for spend-based behavior, while merchant applications can query the accumulated total for pricing decisions that Metronome does not enforce directly.\n \n ## Eligible spend and configuration\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n Trackers can be configured during package creation, contract creation, or contract edit. Each has an alias, credit type, reset frequency, and applicable-spend specifiers. The documented eligibility is currently limited to commit purchases: a tracker can select manual commits, threshold-recharge commits, or both, and can optionally filter on whether a purchase is marked discounted. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold commits derive that classification from `discount_config`.\n \n This is not a generic customer-usage accumulator. The page does not say that usage events, rated usage, invoice totals, payment volume, or balance consumption count toward the tracker.\n \n@@ -39,6 +41,6 @@\n - [[metronome-customers-and-contracts]]\n - [[metronome-alerts-and-notifications]]\n \n ## Sources\n \n-- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta scope, eligible commit purchases, reset-period accumulation, threshold-discount integration, and merchant enforcement boundary\n+- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals"
+      }
+    },
+    "evidence": {
+      "M0143": "870215bee5590fdd278dbe481881ff0782b8f15827c81e52169890344350d0e7"
+    }
+  },
+  "merge/1/reviewer/answer.json": {
+    "verdict": "changes_requested",
+    "reason": "All three dated updates correctly scope the field names and payment fraction to contract creation, distinguish historical spellings and preserve uncertainty about alias acceptance. The reciprocal caption matches the December chapter’s eligibility, cap and retrieval scope. The spend-trackers concept still says beta access requires a Metronome representative. That instruction comes from July 13. The December 29 guide directs readers to the support portal (line 23).",
+    "required_changes": [
+      "In wiki/concepts/metronome/metronome-spend-trackers.md under Status, replace the representative requirement with an instruction to request access through the [Metronome support portal](https://app.metronome.com/support). Retain the Public Beta label and warning about possible breaking changes before general availability."
+    ]
+  },
+  "merge/1/reviewer/call.json": {
+    "start": "2026-12-29T12:22:11+00:00",
+    "job": "M0143",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cea231ffe5f672949d90ee0191e72bda830f5250d0a180da9a9ac2ead72a7823",
+    "deadline": 165,
+    "bytes": 73257,
+    "thread_sha256": "8d4b07dc9b777eafa9e474e8e7c3be311812c6809dc761d75cc7bf9f75748ce4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30904,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 33
+    },
+    "end": "2026-12-29T12:22:30+00:00",
+    "elapsed": 19.595233167055994,
+    "answer": "f96530c0844c2776e1ff4e03a8da8eb807c4528931002da6ce867d859094399b"
+  },
+  "merge/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:22:11+00:00",
+    "job": "M0143",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "cea231ffe5f672949d90ee0191e72bda830f5250d0a180da9a9ac2ead72a7823",
+    "deadline": 165,
+    "bytes": 73257,
+    "thread_sha256": "8d4b07dc9b777eafa9e474e8e7c3be311812c6809dc761d75cc7bf9f75748ce4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 30904,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 210,
+      "reasoning_output_tokens": 33
+    },
+    "end": "2026-12-29T12:22:30+00:00",
+    "elapsed": 19.595233167055994,
+    "answer": "f96530c0844c2776e1ff4e03a8da8eb807c4528931002da6ce867d859094399b"
+  },
+  "merge/2/packet.json": {
+    "packet_sha256": "9641ad82fa0e97858152dc283385f801a0c1b009c84567f3d6b1585912c1667f",
+    "contributors": {
+      "M0143": "5e656a7363e7f42d420f77a2a1c6a54cc318757f50c66c9e49df1b8ef421ecb8"
+    },
+    "outputs": {
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md": "cd3c566f5208ec33d924336fdea971faacf93a426578f69c4b50e52189d1ac8c",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c",
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": "1f0ca2f18904cf73936db9a3039e92f7994d463f5daf4a0bb070c4a0eff41adc",
+      "wiki/concepts/metronome/metronome-spend-trackers.md": "55ec4948ec5ecf511a28a5f9ea63f51a5b50e50c8491fd9ae0427dd8ce327a2a"
+    },
+    "changes": {
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": {
+        "before": "dfdc842e58da4b4e6f8e6a3871961cd8bf4c3d351a4c0337db9108a3a6637372",
+        "after": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c",
+        "patch": "--- \n+++ \n@@ -169,10 +169,12 @@\n Thresholds support fiat and custom pricing units. Custom-unit amounts are converted to fiat for payment through the customer's rate-card conversion. Payment gating can delay release of an automatic or manually purchased commit until Stripe or an external gateway confirms payment.\n \n A failed gated payment disables the threshold configuration and is not retried automatically. Re-enabling it forces a fresh balance evaluation and payment attempt. An external gateway must retain the `payment_gate.external_initiate` workflow ID and call the threshold-release endpoint to release or cancel the commit.\n \n Active threshold billing must be removed before a contract can transition to an AWS, Azure, or GCP Marketplace billing provider.\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n > [!warning] Documentation ambiguity\n > The threshold guide alternates between recharge at the threshold and recharge only below it. It also describes `discount_config.fraction` as the discount while showing `0.9` for a 10% discount, and its minimums note uses field labels that differ from the request examples. Confirm these boundaries against the current API schema.\n \n A threshold `discount_config.cap` can reference a public-beta spend tracker. The documented tracker currently sums selected commit purchases by manual or threshold-recharge source and optional discounted status. When qualifying spend reaches the cap, new threshold commits remain undiscounted until the tracker resets at the next billing period. A similar cap on manually issued payment-gated commits is not automatic: the merchant must query the tracker and enforce the check before issuing the commit."
+      },
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": {
+        "before": "96a14e8dbd3c2a02e7af62bb02cad55367b98b4297b5b94eeb1e08ef59a075e7",
+        "after": "1f0ca2f18904cf73936db9a3039e92f7994d463f5daf4a0bb070c4a0eff41adc",
+        "patch": "--- \n+++ \n@@ -47,10 +47,12 @@\n `payment_gate_config` controls whether balance release waits for payment and which gateway is used. Choose `EXTERNAL` for a gateway Metronome does not support. For Stripe, `PAYMENT_TYPE` selects a Stripe Billing invoice or a direct `paymentIntent`, and the configuration can select an existing tax provider. The contract must have a valid Stripe billing configuration.\n \n If `is_enabled` is `true` at contract creation, Metronome immediately evaluates the contract. When payment gating is enabled and payment fails, Metronome changes `is_enabled` to `false`.\n \n ### Optional discounts\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n `discount_config` has a `fraction` and an optional `cap`. The cap is tracked through a spend tracker; after accumulated spend reaches the cap, later recharges are not discounted for the remainder of that tracker's period. With CPUs, the invoice schedule amount is first calculated using the overage rate. The guide's example converts 100 AI credits to $50 at a 2:1 conversion and says a 10% discount makes the charge $45.\n \n ## Timing and lifecycle\n "
+      },
+      "wiki/concepts/metronome/metronome-spend-trackers.md": {
+        "before": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823",
+        "after": "55ec4948ec5ecf511a28a5f9ea63f51a5b50e50c8491fd9ae0427dd8ce327a2a",
+        "patch": "--- \n+++ \n@@ -8,10 +8,12 @@\n ## Definition\n \n A Metronome spend tracker is a public-beta contract configuration that sums selected spend over a reset period. Other contract configurations can reference its alias for spend-based behavior, while merchant applications can query the accumulated total for pricing decisions that Metronome does not enforce directly.\n \n ## Eligible spend and configuration\n+\n+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].\n \n Trackers can be configured during package creation, contract creation, or contract edit. Each has an alias, credit type, reset frequency, and applicable-spend specifiers. The documented eligibility is currently limited to commit purchases: a tracker can select manual commits, threshold-recharge commits, or both, and can optionally filter on whether a purchase is marked discounted. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold commits derive that classification from `discount_config`.\n \n This is not a generic customer-usage accumulator. The page does not say that usage events, rated usage, invoice totals, payment volume, or balance consumption count toward the tracker.\n \n@@ -29,16 +31,16 @@\n \n The guide does not say when a commit purchase enters accumulated spend or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect it. It also leaves alias uniqueness, edit and backfill behavior, period reset timing and time zone, backdated purchases, credit-type compatibility, multi-currency conversion, error handling, and tracker deletion unspecified.\n \n ## Status\n \n-Spend trackers are Public Beta, may introduce breaking changes before general availability, and require access through a Metronome representative.\n+Spend trackers are in Public Beta. Breaking changes may occur before general availability. The December 29 guide directs users to the [Metronome support portal](https://app.metronome.com/support) to request access. Earlier guidance directed them to a representative.\n \n ## Related\n \n - [[metronome-credits-and-commits]]\n - [[metronome-customers-and-contracts]]\n - [[metronome-alerts-and-notifications]]\n \n ## Sources\n \n-- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta scope, eligible commit purchases, reset-period accumulation, threshold-discount integration, and merchant enforcement boundary\n+- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals"
+      }
+    },
+    "evidence": {
+      "M0143": "5b6fcf77d5b9826596aac61365ade469298c00f20f4755f9ffdd1aaa518d987f"
+    }
+  },
+  "merge/2/reviewer/answer.json": {
+    "verdict": "approved",
+    "reason": "All three dated updates correctly scope the field names and customer-paid fraction to contract creation, identify earlier spellings as historical and leave alias acceptance unverified. The spend-tracker definition and reciprocal caption match the December guide’s commit-purchase eligibility, threshold discount caps and current-period totals. The prior access issue is resolved. Status now directs readers to the December 29 support portal and preserves the Public Beta warning about possible breaking changes.",
+    "required_changes": []
+  },
+  "merge/2/reviewer/call.json": {
+    "start": "2026-12-29T12:23:24+00:00",
+    "job": "M0143",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "68da288f3a2ff6814e70040676ad28c8148dc9e0aa726c88aedc2fb3380a4ca5",
+    "deadline": 165,
+    "bytes": 50247,
+    "thread_sha256": "843020b7cbaa6e81d693e760819a507b1eca198675064cc06e3142723beb2312",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25017,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:23:39+00:00",
+    "elapsed": 14.230981000000611,
+    "answer": "f6896b94477cc82010394478de19c4618e9b3ab952a166f824680c147187e97b"
+  },
+  "merge/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:23:24+00:00",
+    "job": "M0143",
+    "phase": "merge",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "68da288f3a2ff6814e70040676ad28c8148dc9e0aa726c88aedc2fb3380a4ca5",
+    "deadline": 165,
+    "bytes": 50247,
+    "thread_sha256": "843020b7cbaa6e81d693e760819a507b1eca198675064cc06e3142723beb2312",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25017,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 101,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:23:39+00:00",
+    "elapsed": 14.230981000000611,
+    "answer": "f6896b94477cc82010394478de19c4618e9b3ab952a166f824680c147187e97b"
+  },
+  "merge/approved.json": {
+    "attempt": 2,
+    "packet": "9641ad82fa0e97858152dc283385f801a0c1b009c84567f3d6b1585912c1667f",
+    "outputs": {
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md": "cd3c566f5208ec33d924336fdea971faacf93a426578f69c4b50e52189d1ac8c",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c",
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": "1f0ca2f18904cf73936db9a3039e92f7994d463f5daf4a0bb070c4a0eff41adc",
+      "wiki/concepts/metronome/metronome-spend-trackers.md": "55ec4948ec5ecf511a28a5f9ea63f51a5b50e50c8491fd9ae0427dd8ce327a2a"
+    },
+    "result": {
+      "verdict": "approved",
+      "reason": "All three dated updates correctly scope the field names and customer-paid fraction to contract creation, identify earlier spellings as historical and leave alias acceptance unverified. The spend-tracker definition and reciprocal caption match the December guide’s commit-purchase eligibility, threshold discount caps and current-period totals. The prior access issue is resolved. Status now directs readers to the December 29 support portal and preserves the Public Beta warning about possible breaking changes.",
+      "required_changes": []
+    }
+  },
+  "replacement/4/reviewer/answer.json": {
+    "job_id": "M0143",
+    "attempt": 4,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both answers and the December chapter accurately distinguish the dated field names, discount eligibility and billing-period cap. The December create-contract schema confirms the nested requirements and the customer-paid fraction. Acceptance of earlier spellings remains unverified. The five quotes match their cited passages, and the reciprocal row links to the correct dated heading with accurate scope. This verdict covers the content review only. Attempt 4 exceeds the delegated three-attempt limit and requires coordinator resolution.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "M0143-route"
+    ]
+  },
+  "replacement/4/reviewer/call.json": {
+    "start": "2026-12-29T12:15:32+00:00",
+    "job": "M0143",
+    "phase": "replacement",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "cf4edf5eb9154a1a1169430a2143b94621b9f7ca4754fe3a4dbe39ab8974490e",
+    "deadline": 165,
+    "bytes": 69827,
+    "thread_sha256": "39ce9dbb7eebe1df38a9f150e522b0be468363d2291933c8158d275a7ac3f78f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29763,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 441,
+      "reasoning_output_tokens": 301
+    },
+    "end": "2026-12-29T12:15:57+00:00",
+    "elapsed": 25.357963500078768,
+    "answer": "e6dbe9e2d6e8aef637ff029f893d1ffe5c18f87d131f19fbd5626696eb900bd3"
+  },
+  "replacement/4/reviewer/transport1.json": {
+    "start": "2026-12-29T12:15:32+00:00",
+    "job": "M0143",
+    "phase": "replacement",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "cf4edf5eb9154a1a1169430a2143b94621b9f7ca4754fe3a4dbe39ab8974490e",
+    "deadline": 165,
+    "bytes": 69827,
+    "thread_sha256": "39ce9dbb7eebe1df38a9f150e522b0be468363d2291933c8158d275a7ac3f78f",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29763,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 441,
+      "reasoning_output_tokens": 301
+    },
+    "end": "2026-12-29T12:15:57+00:00",
+    "elapsed": 25.357963500078768,
+    "answer": "e6dbe9e2d6e8aef637ff029f893d1ffe5c18f87d131f19fbd5626696eb900bd3"
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "Both answers match the dated guides and the supplied Create a contract schema. All five quotes match their cited lines. The concept’s Sources link resolves to the exact December 29, 2026 · Spend trackers heading, where the guide and schema links point to the correct December 29 captures.",
+    "checks": [
+      "Q1 covers discount fields for manual commits and prepaid balance threshold recharges. The December 29 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`. The latter contains `payment_fraction` and an optional `cap` with `spend_tracker_alias` and `amount` (lines 35, 40 and 62–74). The July 13 and August 28 guides used `count_as_discounted`, `discount_config` and `fraction` (both at lines 27 and 54–66). The December 29 `POST /v1/contracts/create` schema confirms the current names and conditional requirements. Acceptance of the earlier names as aliases remains unverified (lines 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726, 3045–3064 and 4524–4535).",
+      "Q2 covers which commit purchases count and when the prepaid threshold discount stops. The December 29 public-beta guide limits eligible spend to commit purchases. A tracker sums manual purchases, threshold recharges or both over its reset period and can filter by discount status (lines 21–23 and 29–35). On contract creation, the optional manual commit attributes are immutable after creation. Setting `counts_as_discounted` to true marks the commit for `DISCOUNTED_ONLY` trackers (schema lines 1038–1046 and 2717–2726). The threshold configuration determines discount status, and `payment_fraction` of 0.90 means the customer pays 90% of the original amount. In the example, discounted purchases from both sources count toward `promo-cap`. At 20000 in qualifying spend, new threshold commits lose the discount until the next billing period. The example leaves the cap’s unit and scale unspecified (guide lines 35, 48–58, 62–74 and 88, schema lines 3045–3064 and 4524–4535). For a separate payment-gated commit cap, the guide suggests checking current-period accumulated spend before issuing the commit and enforcing the rule in the application (lines 92, 103–112 and 126)."
+    ],
+    "changes": []
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-29T12:16:11+00:00",
+    "job": "M0143",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2a7075b6ef68e92a1338549fce95d8a145d5baf88555c1dc897d7d8547075b3d",
+    "deadline": 165,
+    "bytes": 60332,
+    "thread_sha256": "4fe896bfe5cf5c69dbed56353a316cb4aceead4d1e0c284857fee5239837aa89",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27567,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 567,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T12:16:34+00:00",
+    "elapsed": 23.262365207774565,
+    "answer": "43542e06e11c63aa2a0da2772bf7bb7f2a120ccf3f62120eca3094261b53655a"
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T12:16:11+00:00",
+    "job": "M0143",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "2a7075b6ef68e92a1338549fce95d8a145d5baf88555c1dc897d7d8547075b3d",
+    "deadline": 165,
+    "bytes": 60332,
+    "thread_sha256": "4fe896bfe5cf5c69dbed56353a316cb4aceead4d1e0c284857fee5239837aa89",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27567,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 567,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T12:16:34+00:00",
+    "elapsed": 23.262365207774565,
+    "answer": "43542e06e11c63aa2a0da2772bf7bb7f2a120ccf3f62120eca3094261b53655a"
+  },
+  "route-audit/1/route.json": {
+    "approval": "5e656a7363e7f42d420f77a2a1c6a54cc318757f50c66c9e49df1b8ef421ecb8",
+    "context": {
+      "catalog": "wiki/metronome-index.md",
+      "concept": "wiki/concepts/metronome/metronome-spend-trackers.md",
+      "rendered_reciprocal_section": "## Sources\n- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals",
+      "destination": "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md",
+      "chapter": "## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a billing-period cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n\n- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access (line 23).\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status (lines 29–35).\n- For `POST /v1/contracts/create`, the optional `commits[].spend_tracker_attributes` object is immutable after creation. If supplied, it requires the boolean `counts_as_discounted`. Setting it to `true` counts the commit as discounted for trackers using `DISCOUNTED_ONLY` (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726).\n- The optional `prepaid_balance_threshold_configuration.discount_configuration` requires `payment_fraction`. The example’s `0.90` means the customer pays 90% of the original amount, a 10% discount. An optional `cap` requires `spend_tracker_alias` and `amount`. The example uses `promo-cap` and `20000` without specifying the ceiling’s unit or scale (guide lines 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1485–1493, 1520–1524, 3045–3064 and 4524–4535).\n- Query the contract for the selected tracker’s current-period `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example puts a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking that tracker before issuing the commit and enforcing the rule in your application (lines 92–126).\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `POST /v1/contracts/create` examples nested `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`, with `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). The cap still references a tracker alias and amount, and reaching it still suspends discounts on new threshold commits until the next billing period (July 13 and August 28, lines 62–65 and 80, December 29, lines 70–73 and 88).\n\nThe December 29, 2026 `POST /v1/contracts/create` schema confirms the December spellings and resolves the fraction ambiguity for `payment_fraction`. It measures the share of the original amount the customer pays. The cited schema definitions omit the earlier `count_as_discounted`, `discount_config` and `fraction` spellings. Acceptance of those earlier names as aliases remains unverified. The comparison establishes a documentation change only for this operation (Create a contract, lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726 and 3045–3064).\n\nFor beta access, the July 13, 2026 guide directed readers to a Metronome representative (line 14). The August 28, 2026 guide pointed to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026 guide, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the discount cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\nSchema comparison — [[raw/metronome/api-reference/contracts/create-a-contract-2026-12-29|Create a contract, December 29]] · `CommitInput`, `SpendTrackerAttributesInput`, `PrepaidBalanceThresholdConfiguration` and `DiscountConfiguration`.\n",
+      "questions": [
+        "What field names does the spend tracker guide use for discounts?",
+        "What behavior do those settings control and what is the scope?"
+      ],
+      "answers": [
+        "The December 29, 2026 public-beta guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `POST /v1/contracts/create` example nests `payment_fraction` and `cap` under `discount_configuration`, with `spend_tracker_alias` and `amount` inside `cap` (lines 21–23, 35, 40 and 62–74). The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` and `prepaid_balance_threshold_configuration.discount_config`, with `fraction` and `cap` inside `discount_config` (both captures, lines 27, 32 and 54–66). The December 29, 2026 Create a contract request schema matches the December guide. It requires `counts_as_discounted` when `commits[].spend_tracker_attributes` is supplied and `payment_fraction` when `discount_configuration` is supplied. The optional `cap` requires both `spend_tracker_alias` and `amount`. The cited definitions omit the earlier spellings, so acceptance of those names as aliases remains unverified for `POST /v1/contracts/create` (schema lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726, 3045–3064 and 4524–4535).",
+        "The December 29, 2026 public-beta guide limits spend trackers to commit purchases. Each tracker sums manual purchases, threshold recharges or both over its reset period and can filter by discount status (lines 21–23 and 29–35). For `POST /v1/contracts/create`, setting `commits[].spend_tracker_attributes.counts_as_discounted` to `true` marks the manual commit for inclusion in `DISCOUNTED_ONLY` trackers. Those optional attributes are immutable after creation (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726). For threshold commits, `prepaid_balance_threshold_configuration.discount_configuration` determines discount status. Its `payment_fraction` of `0.90` means the customer pays 90% of the original amount, a 10% discount. In the example, discounted manual and threshold-recharge purchases both count toward `promo-cap` each billing period. Once accumulated spend reaches `20000`, new threshold commits receive no discount until the next billing period. The example leaves the ceiling’s unit and scale unspecified (guide lines 35, 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1520–1524, 3045–3064 and 4524–4535). For a separate internal cap on payment-gated commits, the guide suggests checking the selected tracker’s `accumulated_spend.amount` for the current reset period before issuing the commit and enforcing the rule in your application (guide lines 92, 103–112 and 126)."
+      ],
+      "quotes": [
+        {
+          "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+          "location": "L23"
+        },
+        {
+          "text": "Today, only commit purchases can count towards a spend tracker.",
+          "location": "L33"
+        },
+        {
+          "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+          "location": "L35"
+        },
+        {
+          "text": "\"payment_fraction\": 0.90,",
+          "location": "L69"
+        },
+        {
+          "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+          "location": "L88"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/approved.json": {
+    "approval": "5e656a7363e7f42d420f77a2a1c6a54cc318757f50c66c9e49df1b8ef421ecb8",
+    "route": "7ba53d13660dd0c6d071629be250337a63c89075a6fde09359308f1160f0a2e2",
+    "result": {
+      "verdict": "pass",
+      "reason": "Both answers match the dated guides and the supplied Create a contract schema. All five quotes match their cited lines. The concept’s Sources link resolves to the exact December 29, 2026 · Spend trackers heading, where the guide and schema links point to the correct December 29 captures.",
+      "checks": [
+        "Q1 covers discount fields for manual commits and prepaid balance threshold recharges. The December 29 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`. The latter contains `payment_fraction` and an optional `cap` with `spend_tracker_alias` and `amount` (lines 35, 40 and 62–74). The July 13 and August 28 guides used `count_as_discounted`, `discount_config` and `fraction` (both at lines 27 and 54–66). The December 29 `POST /v1/contracts/create` schema confirms the current names and conditional requirements. Acceptance of the earlier names as aliases remains unverified (lines 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726, 3045–3064 and 4524–4535).",
+        "Q2 covers which commit purchases count and when the prepaid threshold discount stops. The December 29 public-beta guide limits eligible spend to commit purchases. A tracker sums manual purchases, threshold recharges or both over its reset period and can filter by discount status (lines 21–23 and 29–35). On contract creation, the optional manual commit attributes are immutable after creation. Setting `counts_as_discounted` to true marks the commit for `DISCOUNTED_ONLY` trackers (schema lines 1038–1046 and 2717–2726). The threshold configuration determines discount status, and `payment_fraction` of 0.90 means the customer pays 90% of the original amount. In the example, discounted purchases from both sources count toward `promo-cap`. At 20000 in qualifying spend, new threshold commits lose the discount until the next billing period. The example leaves the cap’s unit and scale unspecified (guide lines 35, 48–58, 62–74 and 88, schema lines 3045–3064 and 4524–4535). For a separate payment-gated commit cap, the guide suggests checking current-period accumulated spend before issuing the commit and enforcing the rule in the application (lines 92, 103–112 and 126)."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/1/checks.json": [],
+  "source/1/input.json": {
+    "job_id": "M0143",
+    "attempt": 1,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md",
+    "canonical_url": "https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers",
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "concept": "metronome-spend-trackers",
+    "source_baseline": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "concept_baseline": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823"
+  },
+  "source/1/receipt.json": {
+    "job_id": "M0143",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Spend trackers\"\ntype: source\ndate_ingested: 2026-07-31\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers\"\noriginal_format: webpage\nraw_files:\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13.md\"\ntags: [metronome, spend-trackers, contracts, commits, prepaid-balance-thresholds, discounts, public-beta]\n---\n\n## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge purchases both count toward a cap. Once the customer reaches it, new threshold commits receive no discount until the next billing period.\n\n- The December 29 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over its reset period. `sources` selects manual purchases, threshold recharges or both. The optional `discounted` filter selects purchases by their discount classification.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the interpretation of `payment_fraction` unspecified. The supplied captures contain no operation schemas to verify the request fields independently.\n- Query the contract for the current period’s `accumulated_spend` amount and boundaries. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `discount_config` for threshold billing. Their `v1/contracts/create` examples used `discount_config.fraction` (both captures, lines 27, 54–64 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `discount_configuration`, and its example uses `discount_configuration.payment_fraction` (lines 35, 62–72 and 88). All three examples apply the same cap to discounted purchases from both sources and suspend discounts on new threshold commits until the next billing period (July 13 and August 28, lines 40–50 and 80, December 29, lines 48–58 and 88). Access instructions moved from a Metronome representative on July 13 to the support portal on August 28, with the portal link changing to `https://app.metronome.com/support` on December 29 (July 13 and August 28, line 14, December 29, line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nMetronome spend trackers accumulate selected contract spend over a reset period so another contract configuration or a merchant application can make a spend-based decision. In the documented public-beta scope, the only eligible spend type is commit purchases; the tracker can distinguish manual from threshold-recharge commits and optionally select purchases marked as discounted.\n\n## Key takeaways\n\n- Spend trackers are in Public Beta, can change before general availability, and require access through a Metronome representative.\n- A tracker can be configured during package creation, contract creation, or contract edit, and returns the sum of matching charges for its reset period.\n- `applicable_spend_specifiers` currently support only `COMMIT_PURCHASE`, with source selection for manual and/or threshold-recharge commits and an optional discounted-status filter.\n- A prepaid-balance threshold discount can reference a tracker alias and cap. After qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n- The contract query returns `accumulated_spend` with an amount and current-period boundaries. For pricing rules that are not wired to a contract configuration, the merchant must query the tracker and enforce the rule itself.\n\n## Public-beta scope\n\nThe guide labels spend trackers Public Beta, warns that breaking changes can occur before general availability, and directs customers to a Metronome representative for access. The create-contract API's broader feature-gating caution remains relevant: the presence of spend-tracker fields in documentation does not establish availability for every account.\n\n## Tracker definition and eligible spend\n\nA contract tracker has an alias, credit type, reset frequency, and one or more applicable-spend specifiers. The guide says it can be set during package creation, contract creation, or contract edit. It does not define the corresponding package or edit API requests, mutation semantics, or the complete set of reset-frequency values.\n\nThe documented specifier fields are:\n\n- `spend_type`: only commit purchases are currently eligible.\n- `sources`: select manual commits, threshold-billing commits, or both.\n- `discounted`: optionally select whether purchases marked discounted count. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold-billing commits use `discount_config`.\n\nThis scope is purchase spend, not customer usage-event volume, rated usage, invoice totals, balance consumption, or a general ledger. The page does not define when a commit purchase begins counting or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect the total.\n\n## Threshold-discount cap\n\nThe example creates a `promo-cap` tracker that resets each billing period and includes discounted manual and threshold-recharge commit purchases. A prepaid-balance threshold's `discount_config.cap` points to that tracker alias with an amount. When the cap is reached, subsequent threshold commits are not discounted until the next billing period.\n\nThe guide does not define the cap amount's unit or scaling, equality versus crossing behavior, concurrency handling around the cap, or whether previously discounted purchases can later be removed from accumulated spend. Its example uses `fraction: 0.90`; the related threshold guide already records that the documentation does not explicitly resolve whether this is a retained-price fraction or a discount fraction.\n\n## Retrieval and merchant-owned enforcement\n\nThe guide says querying the contract returns current-period `accumulated_spend`, including `amount`, `period_starting_at`, and `period_ending_before`, alongside the tracker definition. It does not state calculation freshness, consistency, pagination, historical-period retrieval, or a standalone tracker endpoint. The shown `v2/contracts/get` curl body contains a response-shaped `data` object, so it should not be treated as an authoritative request schema without the dedicated API reference.\n\nA tracker can directly drive a configuration that supports it, such as the threshold-billing discount cap. For a separate internal pricing rule, the guide makes enforcement merchant-owned: its payment-gated-commit example tells the user to check the tracker before issuing the commit. The page does not document a spend-tracker alert, webhook, customer-facing display component, automatic denial of manual commits, or product-access action.\n\n## Documentation boundaries\n\nSpend trackers aggregate selected commit-purchase spend for a defined reset period. This source does not establish a general customer-usage metric, an alert state machine, invoice or payment state, balance availability, revenue recognition, or payment success. It also leaves alias uniqueness, edit and backfill behavior, period reset timing, time zones, late-arriving or backdated purchases, multi-currency conversion, credit-type compatibility, threshold-cap atomicity, and error behavior unspecified.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-spend-trackers]], [[metronome-credits-and-commits]], [[metronome-customers-and-contracts]], [[metronome-alerts-and-notifications]]\n- Related sources: [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|December 29, 2026 · Spend trackers]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13|2026-07-13 snapshot — spend-tracker scope, threshold-discount cap, retrieval, and enforcement boundary]]\n",
+    "quotes": [
+      {
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+        "location": "L23"
+      },
+      {
+        "text": "Today, only commit purchases can count towards a spend tracker.",
+        "location": "L33"
+      },
+      {
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+        "location": "L35"
+      },
+      {
+        "text": "\"payment_fraction\": 0.90,",
+        "location": "L69"
+      },
+      {
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+        "location": "L88"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0143-route",
+          "target_path": "wiki/concepts/metronome/metronome-spend-trackers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "M0143",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "All five quotes match the December capture at the stated lines. The chapter and both answers accurately distinguish the guide’s field names from the earlier spellings and preserve the purchase filter, cap scope and reset timing. The reciprocal link resolves to the dated chapter. The chapter relies on August 28 for the timing of the access change but omits that capture from both raw_files and Raw Sources. The requested API field verification also remains open because the supplied evidence contains only guides.",
+    "required_changes": [
+      "Add metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md to raw_files and link the August 28 capture under Raw Sources so readers can verify the intermediate access instructions and field names.",
+      "Supply the pinned operation schema passages for manual commit classification and prepaid-balance threshold discounts on contract creation. Check both sets of spellings and the nested fraction field against those schemas, then report any agreement or conflict in the dated chapter and affected answers. Preserve any uncertainty the schemas leave unresolved."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "M0143-route"
+    ]
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T12:06:31+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "45e2f240c81f264650b85d90df0ff973aaa0c709f61ff69b96948da7fb767b5a",
+    "deadline": 165,
+    "bytes": 57056,
+    "thread_sha256": "51235abaf91b5858012d2b019bf261bd561f4f2a887c679a594aedd2b0dac58b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26613,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 362,
+      "reasoning_output_tokens": 76
+    },
+    "end": "2026-12-29T12:06:54+00:00",
+    "elapsed": 22.97126549994573,
+    "answer": "aee472573b0f989c97c1d1eae392f242b2830e1856f8de484dd6aea601c9803d"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T12:06:31+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "45e2f240c81f264650b85d90df0ff973aaa0c709f61ff69b96948da7fb767b5a",
+    "deadline": 165,
+    "bytes": 57056,
+    "thread_sha256": "51235abaf91b5858012d2b019bf261bd561f4f2a887c679a594aedd2b0dac58b",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26613,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 362,
+      "reasoning_output_tokens": 76
+    },
+    "end": "2026-12-29T12:06:54+00:00",
+    "elapsed": 22.97126549994573,
+    "answer": "aee472573b0f989c97c1d1eae392f242b2830e1856f8de484dd6aea601c9803d"
+  },
+  "source/1/validation.json": [],
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access."
+      },
+      {
+        "line": 33,
+        "text": "Today, only commit purchases can count towards a spend tracker."
+      },
+      {
+        "line": 35,
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`."
+      },
+      {
+        "line": 69,
+        "text": "\"payment_fraction\": 0.90,"
+      },
+      {
+        "line": 88,
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period."
+      }
+    ],
+    "summary": "In the guide’s example, discounted manual and threshold-recharge purchases both count toward a cap. Once the customer reaches it, new threshold commits receive no discount until the next billing period.",
+    "details": "- The December 29 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over its reset period. `sources` selects manual purchases, threshold recharges or both. The optional `discounted` filter selects purchases by their discount classification.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the interpretation of `payment_fraction` unspecified. The supplied captures contain no operation schemas to verify the request fields independently.\n- Query the contract for the current period’s `accumulated_spend` amount and boundaries. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.",
+    "change": "The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `discount_config` for threshold billing. Their `v1/contracts/create` examples used `discount_config.fraction` (both captures, lines 27, 54–64 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `discount_configuration`, and its example uses `discount_configuration.payment_fraction` (lines 35, 62–72 and 88). All three examples apply the same cap to discounted purchases from both sources and suspend discounts on new threshold commits until the next billing period (July 13 and August 28, lines 40–50 and 80, December 29, lines 48–58 and 88). Access instructions moved from a Metronome representative on July 13 to the support portal on August 28, with the portal link changing to `https://app.metronome.com/support` on December 29 (July 13 and August 28, line 14, December 29, line 23).",
+    "locator": "December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement",
+    "caption": "December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 spend tracker guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `v1/contracts/create` example uses `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40 and 62–72). The August 28, 2026 guide used `spend_tracker_attributes.count_as_discounted`, `discount_config` and `discount_config.fraction` (lines 27 and 54–64). The supplied evidence lacks the operation schemas needed to verify which spellings the API accepts.",
+      "The December 29, 2026 public-beta guide limits tracker eligibility to commit purchases. `spend_tracker_attributes.counts_as_discounted` determines how a manual purchase is marked, and `discount_configuration` determines that classification for threshold billing. The tracker’s optional `discounted` filter uses the classification to select purchases from the configured sources over the reset period (lines 21–23 and 29–35). In the billing-period example, discounted manual and threshold-recharge purchases both count toward the cap. Reaching it stops discounts on new threshold commits until the next billing period (lines 48–58, 62–74 and 88). The guide leaves the unit of `amount: 20000` and the meaning of `payment_fraction: 0.90` unspecified (lines 68–74). For a separate cap on manual payment-gated commits, the guide suggests that the application check the tracker before issuing the commit (lines 92 and 126)."
+    ]
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T12:05:56+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc2bb5b5dea8ab5fdd89651834cf66d8ce1ae61edd1a0b2b4a33f7d7bb38c33d",
+    "deadline": 165,
+    "bytes": 44971,
+    "thread_sha256": "b28da0f41bcbc450d83074cf0baf6bd5f5a2056f930a96923628e029d3ccb598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23868,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:06:31+00:00",
+    "elapsed": 34.56766491709277,
+    "answer": "60c94942bd06f06440b8bacd781ba6e74a38583db1af3b3d12ee5c15e669b8a4"
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T12:05:56+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "dc2bb5b5dea8ab5fdd89651834cf66d8ce1ae61edd1a0b2b4a33f7d7bb38c33d",
+    "deadline": 165,
+    "bytes": 44971,
+    "thread_sha256": "b28da0f41bcbc450d83074cf0baf6bd5f5a2056f930a96923628e029d3ccb598",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 23868,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1059,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:06:31+00:00",
+    "elapsed": 34.56766491709277,
+    "answer": "60c94942bd06f06440b8bacd781ba6e74a38583db1af3b3d12ee5c15e669b8a4"
+  },
+  "source/2/checks.json": [],
+  "source/2/input.json": {
+    "job_id": "M0143",
+    "attempt": 2,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md",
+    "canonical_url": "https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers",
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "concept": "metronome-spend-trackers",
+    "source_baseline": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "concept_baseline": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823"
+  },
+  "source/2/receipt.json": {
+    "job_id": "M0143",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Spend trackers\"\ntype: source\ndate_ingested: 2026-07-31\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers\"\noriginal_format: webpage\nraw_files:\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13.md\"\ntags: [metronome, spend-trackers, contracts, commits, prepaid-balance-thresholds, discounts, public-beta]\n---\n\n## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n\n- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. The `sources` field selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the interpretation of `payment_fraction` unspecified. Verification of the old and new field names requires the missing contract creation request schemas for manual commits and prepaid-balance thresholds.\n- Query the contract for the current period’s `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example places a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `discount_config` for threshold billing. Their `v1/contracts/create` examples used `discount_config.fraction` (both captures, lines 27, 32, 54–64 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `discount_configuration`. Its example uses `discount_configuration.payment_fraction` (lines 35, 40, 62–72 and 88). All three examples count discounted purchases from both sources and suspend discounts on new threshold commits once the cap is reached until the next billing period (July 13 and August 28, lines 40–50 and 80, December 29, lines 48–58 and 88). The July 13 guide directed readers to a Metronome representative for access (line 14). The August 28 guide directed them to `https://support.metronome.com/` (line 14). The December 29 guide points to `https://app.metronome.com/support` (line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nMetronome spend trackers accumulate selected contract spend over a reset period so another contract configuration or a merchant application can make a spend-based decision. In the documented public-beta scope, the only eligible spend type is commit purchases; the tracker can distinguish manual from threshold-recharge commits and optionally select purchases marked as discounted.\n\n## Key takeaways\n\n- Spend trackers are in Public Beta, can change before general availability, and require access through a Metronome representative.\n- A tracker can be configured during package creation, contract creation, or contract edit, and returns the sum of matching charges for its reset period.\n- `applicable_spend_specifiers` currently support only `COMMIT_PURCHASE`, with source selection for manual and/or threshold-recharge commits and an optional discounted-status filter.\n- A prepaid-balance threshold discount can reference a tracker alias and cap. After qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n- The contract query returns `accumulated_spend` with an amount and current-period boundaries. For pricing rules that are not wired to a contract configuration, the merchant must query the tracker and enforce the rule itself.\n\n## Public-beta scope\n\nThe guide labels spend trackers Public Beta, warns that breaking changes can occur before general availability, and directs customers to a Metronome representative for access. The create-contract API's broader feature-gating caution remains relevant: the presence of spend-tracker fields in documentation does not establish availability for every account.\n\n## Tracker definition and eligible spend\n\nA contract tracker has an alias, credit type, reset frequency, and one or more applicable-spend specifiers. The guide says it can be set during package creation, contract creation, or contract edit. It does not define the corresponding package or edit API requests, mutation semantics, or the complete set of reset-frequency values.\n\nThe documented specifier fields are:\n\n- `spend_type`: only commit purchases are currently eligible.\n- `sources`: select manual commits, threshold-billing commits, or both.\n- `discounted`: optionally select whether purchases marked discounted count. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold-billing commits use `discount_config`.\n\nThis scope is purchase spend, not customer usage-event volume, rated usage, invoice totals, balance consumption, or a general ledger. The page does not define when a commit purchase begins counting or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect the total.\n\n## Threshold-discount cap\n\nThe example creates a `promo-cap` tracker that resets each billing period and includes discounted manual and threshold-recharge commit purchases. A prepaid-balance threshold's `discount_config.cap` points to that tracker alias with an amount. When the cap is reached, subsequent threshold commits are not discounted until the next billing period.\n\nThe guide does not define the cap amount's unit or scaling, equality versus crossing behavior, concurrency handling around the cap, or whether previously discounted purchases can later be removed from accumulated spend. Its example uses `fraction: 0.90`; the related threshold guide already records that the documentation does not explicitly resolve whether this is a retained-price fraction or a discount fraction.\n\n## Retrieval and merchant-owned enforcement\n\nThe guide says querying the contract returns current-period `accumulated_spend`, including `amount`, `period_starting_at`, and `period_ending_before`, alongside the tracker definition. It does not state calculation freshness, consistency, pagination, historical-period retrieval, or a standalone tracker endpoint. The shown `v2/contracts/get` curl body contains a response-shaped `data` object, so it should not be treated as an authoritative request schema without the dedicated API reference.\n\nA tracker can directly drive a configuration that supports it, such as the threshold-billing discount cap. For a separate internal pricing rule, the guide makes enforcement merchant-owned: its payment-gated-commit example tells the user to check the tracker before issuing the commit. The page does not document a spend-tracker alert, webhook, customer-facing display component, automatic denial of manual commits, or product-access action.\n\n## Documentation boundaries\n\nSpend trackers aggregate selected commit-purchase spend for a defined reset period. This source does not establish a general customer-usage metric, an alert state machine, invoice or payment state, balance availability, revenue recognition, or payment success. It also leaves alias uniqueness, edit and backfill behavior, period reset timing, time zones, late-arriving or backdated purchases, multi-currency conversion, credit-type compatibility, threshold-cap atomicity, and error behavior unspecified.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-spend-trackers]], [[metronome-credits-and-commits]], [[metronome-customers-and-contracts]], [[metronome-alerts-and-notifications]]\n- Related sources: [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|December 29, 2026 · Spend trackers]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13|2026-07-13 snapshot — spend-tracker scope, threshold-discount cap, retrieval, and enforcement boundary]]\n",
+    "quotes": [
+      {
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+        "location": "L23"
+      },
+      {
+        "text": "Today, only commit purchases can count towards a spend tracker.",
+        "location": "L33"
+      },
+      {
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+        "location": "L35"
+      },
+      {
+        "text": "\"payment_fraction\": 0.90,",
+        "location": "L69"
+      },
+      {
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+        "location": "L88"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0143-route",
+          "target_path": "wiki/concepts/metronome/metronome-spend-trackers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "status": "candidate_ready"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "M0143",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The three captures confirm the dated field spellings, access instructions and unchanged cap behavior. All five quotes match their December locations. Both answers preserve the guide’s scope and distinguish threshold discount enforcement from the suggested application check. The reciprocal label accurately describes the dated chapter. The required operation-schema comparison remains unresolved, and the source omits the August capture from its evidence links and metadata.",
+    "required_changes": [
+      "Supply the pinned `v1/contracts/create` request schema passages for manual commit `spend_tracker_attributes` and `prepaid_balance_threshold_configuration`, including the nested discount and cap fields. Compare both sets of guide spellings against the dated schemas in the chapter and first answer. Preserve any discrepancies and limit conclusions to the operations and captures verified.",
+      "Add `metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md` to `raw_files` and link the August 28 capture under `## Raw Sources`. The chapter and first answer cite it directly for the earlier field names, and the chapter relies on it for the intermediate support portal."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "M0143-route"
+    ]
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T12:07:27+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "41753eb2737987eba9bbedbda443893a0ac179fbaf3ae53e405628ffeb10b6e6",
+    "deadline": 165,
+    "bytes": 57461,
+    "thread_sha256": "bfc8199b770360f285223042db7a5f20d878f786a703d0e696f63673a6940ef9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26718,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 342,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T12:07:47+00:00",
+    "elapsed": 20.497100790962577,
+    "answer": "91036dbcbcf6276533e6e102e86bf65eac2293ab94e9895b592eb6ba446aae66"
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T12:07:27+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "41753eb2737987eba9bbedbda443893a0ac179fbaf3ae53e405628ffeb10b6e6",
+    "deadline": 165,
+    "bytes": 57461,
+    "thread_sha256": "bfc8199b770360f285223042db7a5f20d878f786a703d0e696f63673a6940ef9",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26718,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 342,
+      "reasoning_output_tokens": 42
+    },
+    "end": "2026-12-29T12:07:47+00:00",
+    "elapsed": 20.497100790962577,
+    "answer": "91036dbcbcf6276533e6e102e86bf65eac2293ab94e9895b592eb6ba446aae66"
+  },
+  "source/2/validation.json": [],
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access."
+      },
+      {
+        "line": 33,
+        "text": "Today, only commit purchases can count towards a spend tracker."
+      },
+      {
+        "line": 35,
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`."
+      },
+      {
+        "line": 69,
+        "text": "\"payment_fraction\": 0.90,"
+      },
+      {
+        "line": 88,
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period."
+      }
+    ],
+    "summary": "In the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.",
+    "details": "- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. The `sources` field selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the interpretation of `payment_fraction` unspecified. Verification of the old and new field names requires the missing contract creation request schemas for manual commits and prepaid-balance thresholds.\n- Query the contract for the current period’s `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example places a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.",
+    "change": "The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `discount_config` for threshold billing. Their `v1/contracts/create` examples used `discount_config.fraction` (both captures, lines 27, 32, 54–64 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `discount_configuration`. Its example uses `discount_configuration.payment_fraction` (lines 35, 40, 62–72 and 88). All three examples count discounted purchases from both sources and suspend discounts on new threshold commits once the cap is reached until the next billing period (July 13 and August 28, lines 40–50 and 80, December 29, lines 48–58 and 88). The July 13 guide directed readers to a Metronome representative for access (line 14). The August 28 guide directed them to `https://support.metronome.com/` (line 14). The December 29 guide points to `https://app.metronome.com/support` (line 23).",
+    "locator": "December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement",
+    "caption": "December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 public-beta guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `v1/contracts/create` example places `payment_fraction` and `cap` under `discount_configuration` (lines 21–23, 35, 40 and 62–74). The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted`, `discount_config` and `discount_config.fraction` (both captures, lines 27, 32 and 54–66). The contract creation operation schemas were absent from the supplied evidence, so which spellings the API accepts remains unverified.",
+      "The December 29, 2026 public-beta guide limits tracked spend to commit purchases. `spend_tracker_attributes.counts_as_discounted` determines whether a manual commit counts as discounted. For threshold billing commits, `discount_configuration` determines that status. The tracker’s optional `discounted` filter uses the status to select purchases from the configured sources over the reset period (lines 21–23 and 29–35). In the `BILLING_PERIOD` example, discounted manual and threshold-recharge purchases both count toward the cap. Reaching it stops discounts on new threshold commits until the next billing period (lines 48–58, 62–74 and 88). The guide gives a cap amount of `20000` and a `payment_fraction` of `0.90` without specifying the amount’s unit or explaining the fraction calculation (lines 68–74). For a separate internal cap on payment-gated commits, the guide suggests checking the current contract total before issuing the commit and enforcing the rule in your application (lines 92, 103–112 and 126)."
+    ]
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T12:06:54+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6d082712c8cf62d2aa85dbd54792a81228eeefd3b834fa8bad6e70ce358269eb",
+    "deadline": 165,
+    "bytes": 51491,
+    "thread_sha256": "0f9d85227953d159dadf0344ee4cc7119821fb0fc0c56c9daa77ab8b69b2b6b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25293,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1185,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T12:07:27+00:00",
+    "elapsed": 33.03040187503211,
+    "answer": "1fc685b83a2237c59c8ad9cfbd25691e506a4fb238f893213de8ba199277a536"
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T12:06:54+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "6d082712c8cf62d2aa85dbd54792a81228eeefd3b834fa8bad6e70ce358269eb",
+    "deadline": 165,
+    "bytes": 51491,
+    "thread_sha256": "0f9d85227953d159dadf0344ee4cc7119821fb0fc0c56c9daa77ab8b69b2b6b4",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25293,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1185,
+      "reasoning_output_tokens": 19
+    },
+    "end": "2026-12-29T12:07:27+00:00",
+    "elapsed": 33.03040187503211,
+    "answer": "1fc685b83a2237c59c8ad9cfbd25691e506a4fb238f893213de8ba199277a536"
+  },
+  "source/3/checks.json": [],
+  "source/3/input.json": {
+    "job_id": "M0143",
+    "attempt": 3,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md",
+    "canonical_url": "https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers",
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "concept": "metronome-spend-trackers",
+    "source_baseline": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "concept_baseline": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823"
+  },
+  "source/3/receipt.json": {
+    "job_id": "M0143",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Spend trackers\"\ntype: source\ndate_ingested: 2026-07-31\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers\"\noriginal_format: webpage\nraw_files:\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13.md\"\ntags: [metronome, spend-trackers, contracts, commits, prepaid-balance-thresholds, discounts, public-beta]\n---\n\n## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n\n- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker when creating a package, creating a contract or editing a contract. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the calculation for `payment_fraction` unspecified.\n- Query the contract for the current period’s `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example places a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `v1/contracts/create` examples placed `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`. Its example places `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). Both versions of the example use `cap.spend_tracker_alias` and `cap.amount` and suspend discounts on new threshold commits once the cap is reached until the next billing period (July 13 and August 28, lines 40–50, 62–65 and 80, December 29, lines 48–58, 70–73 and 88). The supplied captures omit the dated `v1/contracts/create` request schemas for manual commits and prepaid-balance thresholds, so API acceptance of either set of spellings remains unverified.\n\nThe July 13, 2026 guide directed readers to a Metronome representative for access (line 14). The August 28, 2026 guide directed them to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nMetronome spend trackers accumulate selected contract spend over a reset period so another contract configuration or a merchant application can make a spend-based decision. In the documented public-beta scope, the only eligible spend type is commit purchases; the tracker can distinguish manual from threshold-recharge commits and optionally select purchases marked as discounted.\n\n## Key takeaways\n\n- Spend trackers are in Public Beta, can change before general availability, and require access through a Metronome representative.\n- A tracker can be configured during package creation, contract creation, or contract edit, and returns the sum of matching charges for its reset period.\n- `applicable_spend_specifiers` currently support only `COMMIT_PURCHASE`, with source selection for manual and/or threshold-recharge commits and an optional discounted-status filter.\n- A prepaid-balance threshold discount can reference a tracker alias and cap. After qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n- The contract query returns `accumulated_spend` with an amount and current-period boundaries. For pricing rules that are not wired to a contract configuration, the merchant must query the tracker and enforce the rule itself.\n\n## Public-beta scope\n\nThe guide labels spend trackers Public Beta, warns that breaking changes can occur before general availability, and directs customers to a Metronome representative for access. The create-contract API's broader feature-gating caution remains relevant: the presence of spend-tracker fields in documentation does not establish availability for every account.\n\n## Tracker definition and eligible spend\n\nA contract tracker has an alias, credit type, reset frequency, and one or more applicable-spend specifiers. The guide says it can be set during package creation, contract creation, or contract edit. It does not define the corresponding package or edit API requests, mutation semantics, or the complete set of reset-frequency values.\n\nThe documented specifier fields are:\n\n- `spend_type`: only commit purchases are currently eligible.\n- `sources`: select manual commits, threshold-billing commits, or both.\n- `discounted`: optionally select whether purchases marked discounted count. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold-billing commits use `discount_config`.\n\nThis scope is purchase spend, not customer usage-event volume, rated usage, invoice totals, balance consumption, or a general ledger. The page does not define when a commit purchase begins counting or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect the total.\n\n## Threshold-discount cap\n\nThe example creates a `promo-cap` tracker that resets each billing period and includes discounted manual and threshold-recharge commit purchases. A prepaid-balance threshold's `discount_config.cap` points to that tracker alias with an amount. When the cap is reached, subsequent threshold commits are not discounted until the next billing period.\n\nThe guide does not define the cap amount's unit or scaling, equality versus crossing behavior, concurrency handling around the cap, or whether previously discounted purchases can later be removed from accumulated spend. Its example uses `fraction: 0.90`; the related threshold guide already records that the documentation does not explicitly resolve whether this is a retained-price fraction or a discount fraction.\n\n## Retrieval and merchant-owned enforcement\n\nThe guide says querying the contract returns current-period `accumulated_spend`, including `amount`, `period_starting_at`, and `period_ending_before`, alongside the tracker definition. It does not state calculation freshness, consistency, pagination, historical-period retrieval, or a standalone tracker endpoint. The shown `v2/contracts/get` curl body contains a response-shaped `data` object, so it should not be treated as an authoritative request schema without the dedicated API reference.\n\nA tracker can directly drive a configuration that supports it, such as the threshold-billing discount cap. For a separate internal pricing rule, the guide makes enforcement merchant-owned: its payment-gated-commit example tells the user to check the tracker before issuing the commit. The page does not document a spend-tracker alert, webhook, customer-facing display component, automatic denial of manual commits, or product-access action.\n\n## Documentation boundaries\n\nSpend trackers aggregate selected commit-purchase spend for a defined reset period. This source does not establish a general customer-usage metric, an alert state machine, invoice or payment state, balance availability, revenue recognition, or payment success. It also leaves alias uniqueness, edit and backfill behavior, period reset timing, time zones, late-arriving or backdated purchases, multi-currency conversion, credit-type compatibility, threshold-cap atomicity, and error behavior unspecified.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-spend-trackers]], [[metronome-credits-and-commits]], [[metronome-customers-and-contracts]], [[metronome-alerts-and-notifications]]\n- Related sources: [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|December 29, 2026 · Spend trackers]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13|2026-07-13 snapshot — spend-tracker scope, threshold-discount cap, retrieval, and enforcement boundary]]\n",
+    "quotes": [
+      {
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+        "location": "L23"
+      },
+      {
+        "text": "Today, only commit purchases can count towards a spend tracker.",
+        "location": "L33"
+      },
+      {
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+        "location": "L35"
+      },
+      {
+        "text": "\"payment_fraction\": 0.90,",
+        "location": "L69"
+      },
+      {
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+        "location": "L88"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0143-route",
+          "target_path": "wiki/concepts/metronome/metronome-spend-trackers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "status": "candidate_ready"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "M0143",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The three captures support the dated field names, access guidance, purchase filters and threshold cap behavior. All five quotes match their cited lines. The reciprocal link resolves to the dated chapter. The requested operation check remains open because the supplied guides contain examples but omit the dated request schemas. The second answer also calls the tracker’s current-period spend the current contract total, which could lead readers to enforce a cap against unrelated charges. The chapter cites August 28 without a corresponding raw source entry.",
+    "required_changes": [
+      "Supply the dated `v1/contracts/create` request schema passages covering manual commit `spend_tracker_attributes` and `prepaid_balance_threshold_configuration`, including the nested discount fields. Compare both sets of spellings against those passages and report any differences in the chapter and first answer. Keep any unresolved acceptance claims explicitly qualified.",
+      "In the second answer, replace “current contract total” with “the selected tracker’s `accumulated_spend.amount` for the current reset period” so the payment-gated commit check uses the intended spend.",
+      "Add `metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md` to `raw_files` and link the August 28 capture under `## Raw Sources` so readers can follow the dated comparison."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "M0143-route"
+    ]
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T12:08:26+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "1e4d47be11f3412bade272b0a597ee86ee1a9fe9a48c7f796b6665414dc6d5e6",
+    "deadline": 165,
+    "bytes": 57959,
+    "thread_sha256": "31cd896ad45b11ab8b3245ea402df189c694588c3697fc425f033d36336abbec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26862,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 466,
+      "reasoning_output_tokens": 123
+    },
+    "end": "2026-12-29T12:08:52+00:00",
+    "elapsed": 25.595856041181833,
+    "answer": "f624e2341914f6d8b80cd9015ebb4dad620734815ac593b6d43ccca02bb4b570"
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T12:08:26+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "1e4d47be11f3412bade272b0a597ee86ee1a9fe9a48c7f796b6665414dc6d5e6",
+    "deadline": 165,
+    "bytes": 57959,
+    "thread_sha256": "31cd896ad45b11ab8b3245ea402df189c694588c3697fc425f033d36336abbec",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26862,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 466,
+      "reasoning_output_tokens": 123
+    },
+    "end": "2026-12-29T12:08:52+00:00",
+    "elapsed": 25.595856041181833,
+    "answer": "f624e2341914f6d8b80cd9015ebb4dad620734815ac593b6d43ccca02bb4b570"
+  },
+  "source/3/validation.json": [],
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access."
+      },
+      {
+        "line": 33,
+        "text": "Today, only commit purchases can count towards a spend tracker."
+      },
+      {
+        "line": 35,
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`."
+      },
+      {
+        "line": 69,
+        "text": "\"payment_fraction\": 0.90,"
+      },
+      {
+        "line": 88,
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period."
+      }
+    ],
+    "summary": "In the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.",
+    "details": "- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access.\n- Configure a tracker when creating a package, creating a contract or editing a contract. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status.\n- The `v1/contracts/create` example links `prepaid_balance_threshold_configuration.discount_configuration.cap.spend_tracker_alias` to `promo-cap`. The guide leaves the cap amount’s unit and the calculation for `payment_fraction` unspecified.\n- Query the contract for the current period’s `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example places a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking the total before issuing the commit and enforcing the cap in your application.",
+    "change": "The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `v1/contracts/create` examples placed `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`. Its example places `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). Both versions of the example use `cap.spend_tracker_alias` and `cap.amount` and suspend discounts on new threshold commits once the cap is reached until the next billing period (July 13 and August 28, lines 40–50, 62–65 and 80, December 29, lines 48–58, 70–73 and 88). The supplied captures omit the dated `v1/contracts/create` request schemas for manual commits and prepaid-balance thresholds, so API acceptance of either set of spellings remains unverified.\n\nThe July 13, 2026 guide directed readers to a Metronome representative for access (line 14). The August 28, 2026 guide directed them to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).",
+    "locator": "December 29, 2026, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement",
+    "caption": "December 29, 2026 public-beta guide to commit-purchase filters, threshold discount caps and current-period spend",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 public-beta guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `v1/contracts/create` example places `payment_fraction` and `cap` under `discount_configuration` (lines 21–23, 35, 40 and 62–74). The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` and `prepaid_balance_threshold_configuration.discount_config`, with `fraction` and `cap` under `discount_config` (both captures, lines 27, 32 and 54–66). All three examples use `cap.spend_tracker_alias` and `cap.amount` (July 13 and August 28, lines 62–65, December 29, lines 70–73). The dated `v1/contracts/create` request schemas for manual commits and prepaid-balance thresholds were absent from the supplied evidence, so which spellings the operation accepts remains unverified.",
+      "The December 29, 2026 public-beta guide limits tracked spend to commit purchases. `spend_tracker_attributes.counts_as_discounted` marks whether a manual commit counts as discounted. For threshold billing commits, `discount_configuration` determines that status. The tracker’s optional `discounted` filter uses the status to select purchases from the configured sources over the reset period (lines 21–23 and 29–35). In the `BILLING_PERIOD` example, discounted manual and threshold-recharge purchases both count toward the cap. Reaching it stops discounts on new threshold commits until the next billing period (lines 48–58, 62–74 and 88). The guide gives a cap amount of `20000` and a `payment_fraction` of `0.90` without specifying the amount’s unit or explaining the fraction calculation (lines 68–74). For a separate internal cap on payment-gated commits, the guide suggests checking the current contract total before issuing the commit and enforcing the rule in your application (lines 92, 103–112 and 126)."
+    ]
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T12:07:47+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "687a0caecf8507c627b1e7a72155a050a6794fa6bba4f0a66ca7f71e8a8c8993",
+    "deadline": 165,
+    "bytes": 51962,
+    "thread_sha256": "3a0bc5925a05b5a7792211f1323cc88f129df615dbb441768af3f921b9748622",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25412,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1328,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:08:26+00:00",
+    "elapsed": 39.26644912501797,
+    "answer": "f35017ceba2922cc377d4eb065371ff7be7de3325941d4e047fe0a52b1411690"
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T12:07:47+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "687a0caecf8507c627b1e7a72155a050a6794fa6bba4f0a66ca7f71e8a8c8993",
+    "deadline": 165,
+    "bytes": 51962,
+    "thread_sha256": "3a0bc5925a05b5a7792211f1323cc88f129df615dbb441768af3f921b9748622",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 25412,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1328,
+      "reasoning_output_tokens": 18
+    },
+    "end": "2026-12-29T12:08:26+00:00",
+    "elapsed": 39.26644912501797,
+    "answer": "f35017ceba2922cc377d4eb065371ff7be7de3325941d4e047fe0a52b1411690"
+  },
+  "source/4/checks.json": [],
+  "source/4/input.json": {
+    "job_id": "M0143",
+    "attempt": 4,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-customers-billing-manage-customers-spend-trackers.md",
+    "canonical_url": "https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers",
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "concept": "metronome-spend-trackers",
+    "source_baseline": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "concept_baseline": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823"
+  },
+  "source/4/receipt.json": {
+    "job_id": "M0143",
+    "attempt": 4,
+    "source_page": "---\ntitle: \"Spend trackers\"\ntype: source\ndate_ingested: 2026-07-31\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers\"\noriginal_format: webpage\nraw_files:\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13.md\"\ntags: [metronome, spend-trackers, contracts, commits, prepaid-balance-thresholds, discounts, public-beta]\n---\n\n## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a billing-period cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n\n- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access (line 23).\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status (lines 29–35).\n- For `POST /v1/contracts/create`, the optional `commits[].spend_tracker_attributes` object is immutable after creation. If supplied, it requires the boolean `counts_as_discounted`. Setting it to `true` counts the commit as discounted for trackers using `DISCOUNTED_ONLY` (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726).\n- The optional `prepaid_balance_threshold_configuration.discount_configuration` requires `payment_fraction`. The example’s `0.90` means the customer pays 90% of the original amount, a 10% discount. An optional `cap` requires `spend_tracker_alias` and `amount`. The example uses `promo-cap` and `20000` without specifying the ceiling’s unit or scale (guide lines 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1485–1493, 1520–1524, 3045–3064 and 4524–4535).\n- Query the contract for the selected tracker’s current-period `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example puts a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking that tracker before issuing the commit and enforcing the rule in your application (lines 92–126).\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `POST /v1/contracts/create` examples nested `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`, with `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). The cap still references a tracker alias and amount, and reaching it still suspends discounts on new threshold commits until the next billing period (July 13 and August 28, lines 62–65 and 80, December 29, lines 70–73 and 88).\n\nThe December 29, 2026 `POST /v1/contracts/create` schema confirms the December spellings and resolves the fraction ambiguity for `payment_fraction`. It measures the share of the original amount the customer pays. The cited schema definitions omit the earlier `count_as_discounted`, `discount_config` and `fraction` spellings. Acceptance of those earlier names as aliases remains unverified. The comparison establishes a documentation change only for this operation (Create a contract, lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726 and 3045–3064).\n\nFor beta access, the July 13, 2026 guide directed readers to a Metronome representative (line 14). The August 28, 2026 guide pointed to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026 guide, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the discount cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\nSchema comparison — [[raw/metronome/api-reference/contracts/create-a-contract-2026-12-29|Create a contract, December 29]] · `CommitInput`, `SpendTrackerAttributesInput`, `PrepaidBalanceThresholdConfiguration` and `DiscountConfiguration`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nMetronome spend trackers accumulate selected contract spend over a reset period so another contract configuration or a merchant application can make a spend-based decision. In the documented public-beta scope, the only eligible spend type is commit purchases; the tracker can distinguish manual from threshold-recharge commits and optionally select purchases marked as discounted.\n\n## Key takeaways\n\n- Spend trackers are in Public Beta, can change before general availability, and require access through a Metronome representative.\n- A tracker can be configured during package creation, contract creation, or contract edit, and returns the sum of matching charges for its reset period.\n- `applicable_spend_specifiers` currently support only `COMMIT_PURCHASE`, with source selection for manual and/or threshold-recharge commits and an optional discounted-status filter.\n- A prepaid-balance threshold discount can reference a tracker alias and cap. After qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n- The contract query returns `accumulated_spend` with an amount and current-period boundaries. For pricing rules that are not wired to a contract configuration, the merchant must query the tracker and enforce the rule itself.\n\n## Public-beta scope\n\nThe guide labels spend trackers Public Beta, warns that breaking changes can occur before general availability, and directs customers to a Metronome representative for access. The create-contract API's broader feature-gating caution remains relevant: the presence of spend-tracker fields in documentation does not establish availability for every account.\n\n## Tracker definition and eligible spend\n\nA contract tracker has an alias, credit type, reset frequency, and one or more applicable-spend specifiers. The guide says it can be set during package creation, contract creation, or contract edit. It does not define the corresponding package or edit API requests, mutation semantics, or the complete set of reset-frequency values.\n\nThe documented specifier fields are:\n\n- `spend_type`: only commit purchases are currently eligible.\n- `sources`: select manual commits, threshold-billing commits, or both.\n- `discounted`: optionally select whether purchases marked discounted count. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold-billing commits use `discount_config`.\n\nThis scope is purchase spend, not customer usage-event volume, rated usage, invoice totals, balance consumption, or a general ledger. The page does not define when a commit purchase begins counting or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect the total.\n\n## Threshold-discount cap\n\nThe example creates a `promo-cap` tracker that resets each billing period and includes discounted manual and threshold-recharge commit purchases. A prepaid-balance threshold's `discount_config.cap` points to that tracker alias with an amount. When the cap is reached, subsequent threshold commits are not discounted until the next billing period.\n\nThe guide does not define the cap amount's unit or scaling, equality versus crossing behavior, concurrency handling around the cap, or whether previously discounted purchases can later be removed from accumulated spend. Its example uses `fraction: 0.90`; the related threshold guide already records that the documentation does not explicitly resolve whether this is a retained-price fraction or a discount fraction.\n\n## Retrieval and merchant-owned enforcement\n\nThe guide says querying the contract returns current-period `accumulated_spend`, including `amount`, `period_starting_at`, and `period_ending_before`, alongside the tracker definition. It does not state calculation freshness, consistency, pagination, historical-period retrieval, or a standalone tracker endpoint. The shown `v2/contracts/get` curl body contains a response-shaped `data` object, so it should not be treated as an authoritative request schema without the dedicated API reference.\n\nA tracker can directly drive a configuration that supports it, such as the threshold-billing discount cap. For a separate internal pricing rule, the guide makes enforcement merchant-owned: its payment-gated-commit example tells the user to check the tracker before issuing the commit. The page does not document a spend-tracker alert, webhook, customer-facing display component, automatic denial of manual commits, or product-access action.\n\n## Documentation boundaries\n\nSpend trackers aggregate selected commit-purchase spend for a defined reset period. This source does not establish a general customer-usage metric, an alert state machine, invoice or payment state, balance availability, revenue recognition, or payment success. It also leaves alias uniqueness, edit and backfill behavior, period reset timing, time zones, late-arriving or backdated purchases, multi-currency conversion, credit-type compatibility, threshold-cap atomicity, and error behavior unspecified.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-spend-trackers]], [[metronome-credits-and-commits]], [[metronome-customers-and-contracts]], [[metronome-alerts-and-notifications]]\n- Related sources: [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|December 29, 2026 · Spend trackers]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28|Previous capture for comparison]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13|2026-07-13 snapshot — spend-tracker scope, threshold-discount cap, retrieval, and enforcement boundary]]\n",
+    "quotes": [
+      {
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+        "location": "L23"
+      },
+      {
+        "text": "Today, only commit purchases can count towards a spend tracker.",
+        "location": "L33"
+      },
+      {
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+        "location": "L35"
+      },
+      {
+        "text": "\"payment_fraction\": 0.90,",
+        "location": "L69"
+      },
+      {
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+        "location": "L88"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0143-route",
+          "target_path": "wiki/concepts/metronome/metronome-spend-trackers.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## Sources",
+          "proposed_markdown": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+    "status": "candidate_ready"
+  },
+  "source/4/reconciliation.json": {
+    "raw": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+    "source_input": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "unchanged_candidate": "cd3c566f5208ec33d924336fdea971faacf93a426578f69c4b50e52189d1ac8c",
+    "receipt": "80c1d42c2ec0ea978002fe314c613129824982c04fbf960f5b3fe97a59066962",
+    "reviewed_worker": "c6ca34542ce6c802e99fee6f0c205aab98ae564ce87caa5a3159f596f0896bab",
+    "prior_verdict": "e674c5d41f52505efa4c425a5ac7442ee6cd404ca85c4bb74a1afd077b8c1cfa",
+    "mechanical_checks": {
+      "quote_pairs": [
+        {
+          "line": 23,
+          "verbatim_line": "> Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+          "quoted": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+          "offset": 2,
+          "exact": true
+        },
+        {
+          "line": 33,
+          "verbatim_line": "* *`spend_type`:* Today, only commit purchases can count towards a spend tracker.",
+          "quoted": "Today, only commit purchases can count towards a spend tracker.",
+          "offset": 18,
+          "exact": true
+        },
+        {
+          "line": 35,
+          "verbatim_line": "* *`discounted`:* Optionally specify whether commits marked as \"discounted\" count towards the spend tracker. For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+          "quoted": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+          "offset": 109,
+          "exact": true
+        },
+        {
+          "line": 69,
+          "verbatim_line": "                \"payment_fraction\": 0.90,",
+          "quoted": "\"payment_fraction\": 0.90,",
+          "offset": 16,
+          "exact": true
+        },
+        {
+          "line": 88,
+          "verbatim_line": "For this contract, we have a spend tracker that is scoped to include discounted manual and threshold billing commits. The `discount_configuration` on the `prepaid_balance_threshold_configuration` points at this spend tracker to enforce a cap. When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+          "quoted": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+          "offset": 243,
+          "exact": true
+        }
+      ],
+      "before_body_sha256": "cf2bad6fbc6fc54342a61365eb3bb3cdac506f58949b547ac0054e1325d7b179",
+      "preserved_body_sha256": "cf2bad6fbc6fc54342a61365eb3bb3cdac506f58949b547ac0054e1325d7b179",
+      "earlier_raw_links_and_sections_retained": true,
+      "route_anchor": "## Sources",
+      "verified_row": 44,
+      "unique_original": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta scope, eligible commit purchases, reset-period accumulation, threshold-discount integration, and merchant enforcement boundary",
+      "replacement": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals"
+    },
+    "specific_lines": ""
+  },
+  "source/4/reviewer/answer.json": {
+    "job_id": "M0143",
+    "attempt": 4,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "Four of the five quotes differ from the pinned December guide. Only the payment_fraction quote at line 69 is verbatim. The handoff also rewrites the preserved historical chapters and changes their related links. The dated chapter and both standalone answers accurately distinguish the July and August spellings from the December spellings. The supplied POST /v1/contracts/create schema confirms the December field paths, conditional requirements, immutability of manual commit attributes and customer-paid fraction. The guide supports the purchase filters, billing-period cap, retrieval and application enforcement guidance. The reciprocal link targets the correct dated heading under Sources.",
+    "required_changes": [
+      "Replace the quotes at lines 23, 33, 35 and 88 with exact substrings from those lines in the December 29 capture. Preserve the guide’s wording about possible breaking changes, eligible purchases, discount classification and when discounts resume.",
+      "Restore the supplied existing wiki source verbatim from Overview through Raw Sources beneath Earlier documentation, including the original headings and related links. Retain the coordinator’s dated evidence additions and keep the current guidance in the December chapter."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "M0143-route"
+    ]
+  },
+  "source/4/reviewer/call.json": {
+    "start": "2026-12-29T12:12:33+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "6fc794dd2b080d806b0466500ab2d9c31bb23ee7d811a2646e8dcab566fc5b1d",
+    "deadline": 165,
+    "bytes": 69518,
+    "thread_sha256": "48702079e90a5497892a693d041b2902855fa986db3c632a3475cf290970e0a3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29593,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 379,
+      "reasoning_output_tokens": 81
+    },
+    "end": "2026-12-29T12:13:07+00:00",
+    "elapsed": 33.762248374987394,
+    "answer": "e674c5d41f52505efa4c425a5ac7442ee6cd404ca85c4bb74a1afd077b8c1cfa"
+  },
+  "source/4/reviewer/transport1.json": {
+    "start": "2026-12-29T12:12:33+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "6fc794dd2b080d806b0466500ab2d9c31bb23ee7d811a2646e8dcab566fc5b1d",
+    "deadline": 165,
+    "bytes": 69518,
+    "thread_sha256": "48702079e90a5497892a693d041b2902855fa986db3c632a3475cf290970e0a3",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 29593,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 379,
+      "reasoning_output_tokens": 81
+    },
+    "end": "2026-12-29T12:13:07+00:00",
+    "elapsed": 33.762248374987394,
+    "answer": "e674c5d41f52505efa4c425a5ac7442ee6cd404ca85c4bb74a1afd077b8c1cfa"
+  },
+  "source/4/validation.json": [],
+  "source/4/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 23,
+        "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access."
+      },
+      {
+        "line": 33,
+        "text": "Today, only commit purchases can count towards a spend tracker."
+      },
+      {
+        "line": 35,
+        "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`."
+      },
+      {
+        "line": 69,
+        "text": "\"payment_fraction\": 0.90,"
+      },
+      {
+        "line": 88,
+        "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period."
+      }
+    ],
+    "summary": "In the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a billing-period cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.",
+    "details": "- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access (line 23).\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status (lines 29–35).\n- For `POST /v1/contracts/create`, the optional `commits[].spend_tracker_attributes` object is immutable after creation. If supplied, it requires the boolean `counts_as_discounted`. Setting it to `true` counts the commit as discounted for trackers using `DISCOUNTED_ONLY` (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726).\n- The optional `prepaid_balance_threshold_configuration.discount_configuration` requires `payment_fraction`. The example’s `0.90` means the customer pays 90% of the original amount, a 10% discount. An optional `cap` requires `spend_tracker_alias` and `amount`. The example uses `promo-cap` and `20000` without specifying the ceiling’s unit or scale (guide lines 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1485–1493, 1520–1524, 3045–3064 and 4524–4535).\n- Query the contract for the selected tracker’s current-period `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example puts a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking that tracker before issuing the commit and enforcing the rule in your application (lines 92–126).",
+    "change": "The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `POST /v1/contracts/create` examples nested `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`, with `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). The cap still references a tracker alias and amount, and reaching it still suspends discounts on new threshold commits until the next billing period (July 13 and August 28, lines 62–65 and 80, December 29, lines 70–73 and 88).\n\nThe December 29, 2026 `POST /v1/contracts/create` schema confirms the December spellings and resolves the fraction ambiguity for `payment_fraction`. It measures the share of the original amount the customer pays. The cited schema definitions omit the earlier `count_as_discounted`, `discount_config` and `fraction` spellings. Acceptance of those earlier names as aliases remains unverified. The comparison establishes a documentation change only for this operation (Create a contract, lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726 and 3045–3064).\n\nFor beta access, the July 13, 2026 guide directed readers to a Metronome representative (line 14). The August 28, 2026 guide pointed to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).",
+    "locator": "December 29, 2026 guide, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the discount cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement",
+    "caption": "December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals",
+    "definition": "",
+    "answers": [
+      "The December 29, 2026 public-beta guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `POST /v1/contracts/create` example nests `payment_fraction` and `cap` under `discount_configuration`, with `spend_tracker_alias` and `amount` inside `cap` (lines 21–23, 35, 40 and 62–74). The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` and `prepaid_balance_threshold_configuration.discount_config`, with `fraction` and `cap` inside `discount_config` (both captures, lines 27, 32 and 54–66). The December 29, 2026 Create a contract request schema matches the December guide. It requires `counts_as_discounted` when `commits[].spend_tracker_attributes` is supplied and `payment_fraction` when `discount_configuration` is supplied. The optional `cap` requires both `spend_tracker_alias` and `amount`. The cited definitions omit the earlier spellings, so acceptance of those names as aliases remains unverified for `POST /v1/contracts/create` (schema lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726, 3045–3064 and 4524–4535).",
+      "The December 29, 2026 public-beta guide limits spend trackers to commit purchases. Each tracker sums manual purchases, threshold recharges or both over its reset period and can filter by discount status (lines 21–23 and 29–35). For `POST /v1/contracts/create`, setting `commits[].spend_tracker_attributes.counts_as_discounted` to `true` marks the manual commit for inclusion in `DISCOUNTED_ONLY` trackers. Those optional attributes are immutable after creation (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726). For threshold commits, `prepaid_balance_threshold_configuration.discount_configuration` determines discount status. Its `payment_fraction` of `0.90` means the customer pays 90% of the original amount, a 10% discount. In the example, discounted manual and threshold-recharge purchases both count toward `promo-cap` each billing period. Once accumulated spend reaches `20000`, new threshold commits receive no discount until the next billing period. The example leaves the ceiling’s unit and scale unspecified (guide lines 35, 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1520–1524, 3045–3064 and 4524–4535). For a separate internal cap on payment-gated commits, the guide suggests checking the selected tracker’s `accumulated_spend.amount` for the current reset period before issuing the commit and enforcing the rule in your application (guide lines 92, 103–112 and 126)."
+    ]
+  },
+  "source/4/worker/call.json": {
+    "start": "2026-12-29T12:11:33+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "f828b3c50415eca555f3d4db8ee115a337421e432f7cddd622a701171d14813e",
+    "deadline": 165,
+    "bytes": 61997,
+    "thread_sha256": "10c4186533052c1657b5bda2dbc6b878b01ef0c78a988fc3bcc9173cded98a76",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27719,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1803,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:12:24+00:00",
+    "elapsed": 50.86970358295366,
+    "answer": "c6ca34542ce6c802e99fee6f0c205aab98ae564ce87caa5a3159f596f0896bab"
+  },
+  "source/4/worker/transport1.json": {
+    "start": "2026-12-29T12:11:33+00:00",
+    "job": "M0143",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "f828b3c50415eca555f3d4db8ee115a337421e432f7cddd622a701171d14813e",
+    "deadline": 165,
+    "bytes": 61997,
+    "thread_sha256": "10c4186533052c1657b5bda2dbc6b878b01ef0c78a988fc3bcc9173cded98a76",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27719,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1803,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T12:12:24+00:00",
+    "elapsed": 50.86970358295366,
+    "answer": "c6ca34542ce6c802e99fee6f0c205aab98ae564ce87caa5a3159f596f0896bab"
+  },
+  "source/approved.json": {
+    "job": "M0143",
+    "attempt": 4,
+    "receipt": {
+      "job_id": "M0143",
+      "attempt": 4,
+      "source_page": "---\ntitle: \"Spend trackers\"\ntype: source\ndate_ingested: 2026-07-31\ndate_updated: 2026-12-29\ncanonical_url: \"https://docs.metronome.com/guides/customers-billing/manage-customers/spend-trackers\"\noriginal_format: webpage\nraw_files:\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28.md\"\n  - \"metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13.md\"\ntags: [metronome, spend-trackers, contracts, commits, prepaid-balance-thresholds, discounts, public-beta]\n---\n\n## December 29, 2026 · Spend trackers\n\nIn the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a billing-period cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n\n- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access (line 23).\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status (lines 29–35).\n- For `POST /v1/contracts/create`, the optional `commits[].spend_tracker_attributes` object is immutable after creation. If supplied, it requires the boolean `counts_as_discounted`. Setting it to `true` counts the commit as discounted for trackers using `DISCOUNTED_ONLY` (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726).\n- The optional `prepaid_balance_threshold_configuration.discount_configuration` requires `payment_fraction`. The example’s `0.90` means the customer pays 90% of the original amount, a 10% discount. An optional `cap` requires `spend_tracker_alias` and `amount`. The example uses `promo-cap` and `20000` without specifying the ceiling’s unit or scale (guide lines 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1485–1493, 1520–1524, 3045–3064 and 4524–4535).\n- Query the contract for the selected tracker’s current-period `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example puts a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking that tracker before issuing the commit and enforcing the rule in your application (lines 92–126).\n\nThe July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `POST /v1/contracts/create` examples nested `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`, with `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). The cap still references a tracker alias and amount, and reaching it still suspends discounts on new threshold commits until the next billing period (July 13 and August 28, lines 62–65 and 80, December 29, lines 70–73 and 88).\n\nThe December 29, 2026 `POST /v1/contracts/create` schema confirms the December spellings and resolves the fraction ambiguity for `payment_fraction`. It measures the share of the original amount the customer pays. The cited schema definitions omit the earlier `count_as_discounted`, `discount_config` and `fraction` spellings. Acceptance of those earlier names as aliases remains unverified. The comparison establishes a documentation change only for this operation (Create a contract, lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726 and 3045–3064).\n\nFor beta access, the July 13, 2026 guide directed readers to a Metronome representative (line 14). The August 28, 2026 guide pointed to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).\n\nEvidence — [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|Spend trackers, December 29]] · December 29, 2026 guide, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the discount cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement\n\nSchema comparison — [[raw/metronome/api-reference/contracts/create-a-contract-2026-12-29|Create a contract, December 29]] · `CommitInput`, `SpendTrackerAttributesInput`, `PrepaidBalanceThresholdConfiguration` and `DiscountConfiguration`.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nMetronome spend trackers accumulate selected contract spend over a reset period so another contract configuration or a merchant application can make a spend-based decision. In the documented public-beta scope, the only eligible spend type is commit purchases; the tracker can distinguish manual from threshold-recharge commits and optionally select purchases marked as discounted.\n\n## Key takeaways\n\n- Spend trackers are in Public Beta, can change before general availability, and require access through a Metronome representative.\n- A tracker can be configured during package creation, contract creation, or contract edit, and returns the sum of matching charges for its reset period.\n- `applicable_spend_specifiers` currently support only `COMMIT_PURCHASE`, with source selection for manual and/or threshold-recharge commits and an optional discounted-status filter.\n- A prepaid-balance threshold discount can reference a tracker alias and cap. After qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.\n- The contract query returns `accumulated_spend` with an amount and current-period boundaries. For pricing rules that are not wired to a contract configuration, the merchant must query the tracker and enforce the rule itself.\n\n## Public-beta scope\n\nThe guide labels spend trackers Public Beta, warns that breaking changes can occur before general availability, and directs customers to a Metronome representative for access. The create-contract API's broader feature-gating caution remains relevant: the presence of spend-tracker fields in documentation does not establish availability for every account.\n\n## Tracker definition and eligible spend\n\nA contract tracker has an alias, credit type, reset frequency, and one or more applicable-spend specifiers. The guide says it can be set during package creation, contract creation, or contract edit. It does not define the corresponding package or edit API requests, mutation semantics, or the complete set of reset-frequency values.\n\nThe documented specifier fields are:\n\n- `spend_type`: only commit purchases are currently eligible.\n- `sources`: select manual commits, threshold-billing commits, or both.\n- `discounted`: optionally select whether purchases marked discounted count. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold-billing commits use `discount_config`.\n\nThis scope is purchase spend, not customer usage-event volume, rated usage, invoice totals, balance consumption, or a general ledger. The page does not define when a commit purchase begins counting or how pending, payment-gated, failed, voided, canceled, refunded, or reversed purchases affect the total.\n\n## Threshold-discount cap\n\nThe example creates a `promo-cap` tracker that resets each billing period and includes discounted manual and threshold-recharge commit purchases. A prepaid-balance threshold's `discount_config.cap` points to that tracker alias with an amount. When the cap is reached, subsequent threshold commits are not discounted until the next billing period.\n\nThe guide does not define the cap amount's unit or scaling, equality versus crossing behavior, concurrency handling around the cap, or whether previously discounted purchases can later be removed from accumulated spend. Its example uses `fraction: 0.90`; the related threshold guide already records that the documentation does not explicitly resolve whether this is a retained-price fraction or a discount fraction.\n\n## Retrieval and merchant-owned enforcement\n\nThe guide says querying the contract returns current-period `accumulated_spend`, including `amount`, `period_starting_at`, and `period_ending_before`, alongside the tracker definition. It does not state calculation freshness, consistency, pagination, historical-period retrieval, or a standalone tracker endpoint. The shown `v2/contracts/get` curl body contains a response-shaped `data` object, so it should not be treated as an authoritative request schema without the dedicated API reference.\n\nA tracker can directly drive a configuration that supports it, such as the threshold-billing discount cap. For a separate internal pricing rule, the guide makes enforcement merchant-owned: its payment-gated-commit example tells the user to check the tracker before issuing the commit. The page does not document a spend-tracker alert, webhook, customer-facing display component, automatic denial of manual commits, or product-access action.\n\n## Documentation boundaries\n\nSpend trackers aggregate selected commit-purchase spend for a defined reset period. This source does not establish a general customer-usage metric, an alert state machine, invoice or payment state, balance availability, revenue recognition, or payment success. It also leaves alias uniqueness, edit and backfill behavior, period reset timing, time zones, late-arriving or backdated purchases, multi-currency conversion, credit-type compatibility, threshold-cap atomicity, and error behavior unspecified.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-spend-trackers]], [[metronome-credits-and-commits]], [[metronome-customers-and-contracts]], [[metronome-alerts-and-notifications]]\n- Related sources: [[source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-manual-payment-gated-commits]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29|December 29, 2026 · Spend trackers]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-08-28|Previous capture for comparison]]\n\n- [[raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-07-13|2026-07-13 snapshot — spend-tracker scope, threshold-discount cap, retrieval, and enforcement boundary]]\n",
+      "quotes": [
+        {
+          "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access.",
+          "location": "L23"
+        },
+        {
+          "text": "Today, only commit purchases can count towards a spend tracker.",
+          "location": "L33"
+        },
+        {
+          "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`.",
+          "location": "L35"
+        },
+        {
+          "text": "\"payment_fraction\": 0.90,",
+          "location": "L69"
+        },
+        {
+          "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period.",
+          "location": "L88"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "M0143-route",
+            "target_path": "wiki/concepts/metronome/metronome-spend-trackers.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## Sources",
+            "proposed_markdown": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/metronome/guides/customers-billing/manage-customers/spend-trackers-2026-12-29.md",
+      "raw_sha256": "f3c56182ae144b98faf1212e88f92a4360f1fc3e6f7da9758077df99aead0e9a",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 23,
+          "text": "Spend trackers are currently in a Public Beta. Breaking changes may occur between now and GA. Please use the [Metronome support portal](https://app.metronome.com/support) to request access."
+        },
+        {
+          "line": 33,
+          "text": "Today, only commit purchases can count towards a spend tracker."
+        },
+        {
+          "line": 35,
+          "text": "For manual commits, this is defined via `spend_tracker_attributes.counts_as_discounted`. For threshold billing commits, it is defined via the `discount_configuration`."
+        },
+        {
+          "line": 69,
+          "text": "\"payment_fraction\": 0.90,"
+        },
+        {
+          "line": 88,
+          "text": "When the cap is reached, new threshold commits will not be discounted until the start of the next billing period."
+        }
+      ],
+      "summary": "In the guide’s example, discounted manual and threshold-recharge commit purchases both count toward a billing-period cap. Once qualifying spend reaches the cap, new threshold commits receive no discount until the next billing period.",
+      "details": "- The December 29, 2026 guide labels spend trackers Public Beta, warns of possible breaking changes before general availability and directs readers to the Metronome support portal to request access (line 23).\n- Configure a tracker during package creation, contract creation or contract editing. It sums eligible commit purchases over the period set by `reset_frequency`. Within `applicable_spend_specifiers`, `sources` selects manual commits, threshold recharges or both. The optional `discounted` filter selects purchases by discount status (lines 29–35).\n- For `POST /v1/contracts/create`, the optional `commits[].spend_tracker_attributes` object is immutable after creation. If supplied, it requires the boolean `counts_as_discounted`. Setting it to `true` counts the commit as discounted for trackers using `DISCOUNTED_ONLY` (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726).\n- The optional `prepaid_balance_threshold_configuration.discount_configuration` requires `payment_fraction`. The example’s `0.90` means the customer pays 90% of the original amount, a 10% discount. An optional `cap` requires `spend_tracker_alias` and `amount`. The example uses `promo-cap` and `20000` without specifying the ceiling’s unit or scale (guide lines 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1485–1493, 1520–1524, 3045–3064 and 4524–4535).\n- Query the contract for the selected tracker’s current-period `accumulated_spend.amount`, `period_starting_at` and `period_ending_before`. The `v2/contracts/get` example puts a response-shaped `data` object in the curl body. For an internal cap on payment-gated commits, the guide suggests checking that tracker before issuing the commit and enforcing the rule in your application (lines 92–126).",
+      "change": "The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_config` for threshold billing. Their `POST /v1/contracts/create` examples nested `fraction` and `cap` under `discount_config` (both captures, lines 27, 32, 54–66 and 80). The December 29, 2026 guide uses `spend_tracker_attributes.counts_as_discounted` and `prepaid_balance_threshold_configuration.discount_configuration`, with `payment_fraction` and `cap` under `discount_configuration` (lines 35, 40, 62–74 and 88). The cap still references a tracker alias and amount, and reaching it still suspends discounts on new threshold commits until the next billing period (July 13 and August 28, lines 62–65 and 80, December 29, lines 70–73 and 88).\n\nThe December 29, 2026 `POST /v1/contracts/create` schema confirms the December spellings and resolves the fraction ambiguity for `payment_fraction`. It measures the share of the original amount the customer pays. The cited schema definitions omit the earlier `count_as_discounted`, `discount_config` and `fraction` spellings. Acceptance of those earlier names as aliases remains unverified. The comparison establishes a documentation change only for this operation (Create a contract, lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726 and 3045–3064).\n\nFor beta access, the July 13, 2026 guide directed readers to a Metronome representative (line 14). The August 28, 2026 guide pointed to `https://support.metronome.com/` (line 14). The December 29, 2026 guide points to `https://app.metronome.com/support` (line 23).",
+      "locator": "December 29, 2026 guide, lines 19–23 for beta access, `Create a spend tracker` lines 29–35 and 48–88 for eligibility and the discount cap, `Get spend tracker total` lines 92–126 for retrieval and application enforcement",
+      "caption": "December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals",
+      "definition": "",
+      "answers": [
+        "The December 29, 2026 public-beta guide uses `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration` for threshold billing. Its `POST /v1/contracts/create` example nests `payment_fraction` and `cap` under `discount_configuration`, with `spend_tracker_alias` and `amount` inside `cap` (lines 21–23, 35, 40 and 62–74). The July 13 and August 28, 2026 guides used `spend_tracker_attributes.count_as_discounted` and `prepaid_balance_threshold_configuration.discount_config`, with `fraction` and `cap` inside `discount_config` (both captures, lines 27, 32 and 54–66). The December 29, 2026 Create a contract request schema matches the December guide. It requires `counts_as_discounted` when `commits[].spend_tracker_attributes` is supplied and `payment_fraction` when `discount_configuration` is supplied. The optional `cap` requires both `spend_tracker_alias` and `amount`. The cited definitions omit the earlier spellings, so acceptance of those names as aliases remains unverified for `POST /v1/contracts/create` (schema lines 78, 468–471, 555–556, 1038–1046, 1485–1493, 1520–1524, 2717–2726, 3045–3064 and 4524–4535).",
+        "The December 29, 2026 public-beta guide limits spend trackers to commit purchases. Each tracker sums manual purchases, threshold recharges or both over its reset period and can filter by discount status (lines 21–23 and 29–35). For `POST /v1/contracts/create`, setting `commits[].spend_tracker_attributes.counts_as_discounted` to `true` marks the manual commit for inclusion in `DISCOUNTED_ONLY` trackers. Those optional attributes are immutable after creation (December 29 Create a contract schema, lines 468–471, 1038–1046 and 2717–2726). For threshold commits, `prepaid_balance_threshold_configuration.discount_configuration` determines discount status. Its `payment_fraction` of `0.90` means the customer pays 90% of the original amount, a 10% discount. In the example, discounted manual and threshold-recharge purchases both count toward `promo-cap` each billing period. Once accumulated spend reaches `20000`, new threshold commits receive no discount until the next billing period. The example leaves the ceiling’s unit and scale unspecified (guide lines 35, 48–58, 62–74 and 88, December 29 Create a contract schema, lines 1520–1524, 3045–3064 and 4524–4535). For a separate internal cap on payment-gated commits, the guide suggests checking the selected tracker’s `accumulated_spend.amount` for the current reset period before issuing the commit and enforcing the rule in your application (guide lines 92, 103–112 and 126)."
+      ]
+    },
+    "review": {
+      "job_id": "M0143",
+      "attempt": 4,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both answers and the December chapter accurately distinguish the dated field names, discount eligibility and billing-period cap. The December create-contract schema confirms the nested requirements and the customer-paid fraction. Acceptance of earlier spellings remains unverified. The five quotes match their cited passages, and the reciprocal row links to the correct dated heading with accurate scope. This verdict covers the content review only. Attempt 4 exceeds the delegated three-attempt limit and requires coordinator resolution.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "M0143-route"
+      ]
+    },
+    "review_sha256": "e6dbe9e2d6e8aef637ff029f893d1ffe5c18f87d131f19fbd5626696eb900bd3",
+    "worker_sha256": "c6ca34542ce6c802e99fee6f0c205aab98ae564ce87caa5a3159f596f0896bab",
+    "baseline": "f2c3c3d6261a383a178f1c8eac07a071ee408e29409f370eff007ab104709437",
+    "review_phase": "replacement"
+  },
+  "source/related.json": {
+    "source": "wiki/sources/metronome/source-metronome-api-reference-contracts-create-a-contract.md",
+    "path": "raw/metronome/api-reference/contracts/create-a-contract-2026-12-29.md",
+    "digest": "52a7966496f7167d472f158e815da07b2cd12e353215c68aaeeeea9a6696ca38",
+    "ranges": [
+      [
+        74,
+        80
+      ],
+      [
+        154,
+        162
+      ],
+      [
+        447,
+        479
+      ],
+      [
+        553,
+        557
+      ],
+      [
+        929,
+        937
+      ],
+      [
+        1036,
+        1046
+      ],
+      [
+        1485,
+        1526
+      ],
+      [
+        2717,
+        2734
+      ],
+      [
+        3045,
+        3064
+      ],
+      [
+        4524,
+        4545
+      ]
+    ]
+  },
+  "source/revised-route.json": {
+    "replace": "- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta scope, eligible commit purchases, reset-period accumulation, threshold-discount integration, and merchant enforcement boundary",
+    "section": "Sources",
+    "concept_sha256": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823",
+    "target": "wiki/concepts/metronome/metronome-spend-trackers.md",
+    "before": "December 2026 documentation",
+    "basis": "Existing unique whole-source row and route. Use the existing heading, update in place and retain all historical sections."
+  }
+}

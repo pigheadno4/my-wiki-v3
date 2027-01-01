@@ -1,0 +1,105 @@
+--- raw/metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-07-13.md
++++ raw/metronome/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract-2026-12-29.md
+@@ -1,10 +1,18 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # Contract edits and overrides
+ 
+-Metronome [rate cards](/guides/get-started/core-concepts/create-manage-rate-cards) contain default rates and entitlement states for your customers, or a subset of your customers. Individual customers can negotiate custom discounts when signing a contract, or you may want to grant time-based promotions to a cohort of customers. To enable these use cases in Metronome, use contract-level overrides.
++Metronome [rate cards](https://docs.metronome.com/guides/get-started/core-concepts/create-manage-rate-cards.md) contain default rates and entitlement states for your customers, or a subset of your customers. Individual customers can negotiate custom discounts when signing a contract, or you may want to grant time-based promotions to a cohort of customers. To enable these use cases in Metronome, use contract-level overrides.
+ 
+ ## Override types​
+ 
+@@ -16,11 +24,11 @@
+ * **Overwrite** sets a flat or tiered rate for the product. For example, an overwrite can specify that a product’s price is \$3.23. The price for that product remains at \$3.23 regardless of changes to the list price on the rate card.
+ * **Tiered** multiplies the rate on the rate card by the specified number, for a given quantity range. For example, specify a 0.9 multiplier with `size = 5` to give a 10% discount from the list rate only on the first 5 uses in the billing period.
+ 
+-<Info>
+-  **INFO**
+-
+-  You can only use tiered overrides when the contract uses explicit override prioritization.
+-</Info>
++> [!NOTE]
++>
++> **INFO**
++>
++> You can only use tiered overrides when the contract uses explicit override prioritization.
+ 
+ You can also override the entitlement for any product. For example, if a given product is disabled on the rate card but a customer has early access to the product, add an override to enable the product on the customer’s rate card. Once a product's entitlement is enabled, usage of that product appears on the customer’s invoices.
+ 
+@@ -74,11 +82,11 @@
+ }'
+ ```
+ 
+-<Info>
+-  **INFO**
+-
+-  You cannot use product tags to target overwrite overrides. When using dimensional pricing, you must use the product ID with or without pricing group values and specify all pricing group values to apply the override. For example, if the rate is specifically for the `us-east1` region and `gpu1` hardware type, you must specify the product ID and both pricing group values in the `override_specifiers`.
+-</Info>
++> [!NOTE]
++>
++> **INFO**
++>
++> You cannot use product tags to target overwrite overrides. When using dimensional pricing, you must use the product ID with or without pricing group values and specify all pricing group values to apply the override. For example, if the rate is specifically for the `us-east1` region and `gpu1` hardware type, you must specify the product ID and both pricing group values in the `override_specifiers`.
+ 
+ ## Example: Time-based discount against a product tag​
+ 
+@@ -110,7 +118,7 @@
+ 
+ ## Example: Discount on dimensional pricing​
+ 
+-When using [dimensional pricing](/guides/get-started/core-concepts/create-manage-rate-cards#dimensional-pricing%E2%80%8B), you may want to grant a discount on a subset of rates associated with one product without granting a discount on all rates.
++When using [dimensional pricing](https://docs.metronome.com/guides/get-started/core-concepts/create-manage-rate-cards.md#dimensional-pricing%E2%80%8B), you may want to grant a discount on a subset of rates associated with one product without granting a discount on all rates.
+ 
+ For example, a customer may know that they only use resources in regions `af-south-1` and `uaenorth`. So, they negotiate a discount for the usage of your product only in those two regions. If they use resources in other regions, they get charged at the list rate. This API call grants a discount on rates associated with usage in specific regions.
+ 
+@@ -221,6 +229,39 @@
+ }'
+ ```
+ 
++## Add or remove overrides on an existing contract
++
++To change overrides after a contract is created, use the [edit contract endpoint](https://docs.metronome.com/api-reference/contracts/edit-a-contract.md) (`POST /v2/contracts/edit`):
++
++* `add_overrides` adds overrides. Each override takes the same fields as the `overrides` array on contract creation.
++* `remove_overrides` removes overrides by ID. Find override IDs in the `overrides` array returned by [Get a contract](https://docs.metronome.com/api-reference/contracts/get-a-contract-v2.md), or in the response of the edit that added them.
++
++This API call removes one override and adds a 20% discount on a product, starting November 1, 2024.
++
++```bash theme={null}
++curl https://api.metronome.com/v2/contracts/edit \
++  -H "Authorization: Bearer <TOKEN>" \
++  -H "Content-Type: application/json" \
++  -d '{
++  "customer_id": "13117714-3f05-48e5-a6e9-a66093f13b4d",
++  "contract_id": "d7abd0cd-4ae9-4db7-8676-e986a4ebd8dc",
++  "remove_overrides": [
++    { "id": "<OVERRIDE_ID>" }
++  ],
++  "add_overrides": [
++    {
++      "starting_at": "2024-11-01T00:00:00.000Z",
++      "type": "multiplier",
++      "multiplier": 0.8,
++      "priority": 1,
++      "product_id": "d4fc086c-d8e5-4091-a235-fbba5da4ec14"
++    }
++  ]
++}'
++```
++
++Draft invoices update immediately to reflect the edit. Finalized invoices don't change. To apply the edit to them, void and regenerate them.
++
+ ## Override prioritization​
+ 
+ For a given line item on a usage invoice, only one override is prioritized. Overrides don't stack.

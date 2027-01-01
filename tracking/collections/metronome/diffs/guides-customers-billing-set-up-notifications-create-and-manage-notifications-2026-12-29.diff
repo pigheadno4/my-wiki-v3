@@ -1,0 +1,82 @@
+--- raw/metronome/guides/customers-billing/set-up-notifications/create-and-manage-notifications-2026-08-28.md
++++ raw/metronome/guides/customers-billing/set-up-notifications/create-and-manage-notifications-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -12,13 +20,13 @@
+ 
+ There are three different types of notifications you can receive from Metronome:
+ 
+-* **[Threshold notifications](/guides/customers-billing/set-up-notifications/threshold-notifications)** that fire when specific conditions are met, like spend exceeding a dollar amount or available credit amount dropping below a certain percentage
+-* **[System notifications](/guides/customers-billing/set-up-notifications/system-notifications)** that fire when an object is created or updated or at scheduled points in time, such as when a contract starts or ends
+-* **[Offset notifications](/guides/customers-billing/set-up-notifications/offset-notifications)** that fire at scheduled points in time as defined by a user set policy, such as 7 days before a commit expires or 3 days after a contract starts
++* **[Threshold notifications](https://docs.metronome.com/guides/customers-billing/set-up-notifications/threshold-notifications.md)** that fire when specific conditions are met, like spend exceeding a dollar amount or available credit amount dropping below a certain percentage
++* **[System notifications](https://docs.metronome.com/guides/customers-billing/set-up-notifications/system-notifications.md)** that fire when an object is created or updated or at scheduled points in time, such as when a contract or subscription starts or ends
++* **[Offset notifications](https://docs.metronome.com/guides/customers-billing/set-up-notifications/offset-notifications.md)** that fire at scheduled points in time as defined by a user set policy, such as 7 days before a commit expires or 3 days after a contract starts
+ 
+ ## How notifications work
+ 
+-Metronome notifications are delivered as JSON formatted [webhook notifications](/guides/platform-configuration/setup-webhooks/) to an endpoint you configure. These notifications are sent asynchronously and are designed to power automated workflows, customer communication, and internal operations.
++Metronome notifications are delivered as JSON formatted [webhook notifications](https://docs.metronome.com/guides/platform-configuration/webhooks/best-practices.md) to an endpoint you configure. These notifications are sent asynchronously and are designed to power automated workflows, customer communication, and internal operations.
+ 
+ ### Delivery mechanics
+ 
+@@ -30,11 +38,11 @@
+ 
+ ### Evaluation & scheduling
+ 
+-| **Notification** | **Timing**                                                                                                                                                                                                                                                                           |
+-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+-| **Threshold**    | *Emitted when new usage or data triggers a threshold condition.*<br />The threshold is evaluated at least once every three minutes. Notifications will fire within 5 minutes of the usage triggering the breach of the threshold being ingested.                                     |
+-| **System**       | *Emitted at the point in time the event happens*<br />Notifications are generated based on the configured timestamp of the object (e.g. contracts start) or action (e.g. contract edited) and are delivered in near real-time.                                                       |
+-| **Offset**       | *Emitted at the point in time of the defined policy for the event*<br />Notifications are generated based on the user-defined policy associated with a particular event (e.g. 3 days after commit segment starts or 4 days before contract ends) and are delivered in near real-time |
++| **Notification** | **Timing** |
++| - | - |
++| **Threshold** | *Emitted when new usage or data triggers a threshold condition.* The threshold is evaluated at least once every three minutes. Notifications will fire within 5 minutes of the usage triggering the breach of the threshold being ingested. |
++| **System** | *Emitted at the point in time the event happens* Notifications are generated based on the configured timestamp of the object (e.g. contracts start) or action (e.g. contract edited) and are delivered in near real-time. |
++| **Offset** | *Emitted at the point in time of the defined policy for the event* Notifications are generated based on the user-defined policy associated with a particular event (e.g. 3 days after commit segment starts or 4 days before contract ends) and are delivered in near real-time |
+ 
+ ### Notification states
+ 
+@@ -48,13 +56,13 @@
+   * **EVALUATING:** The threshold has yet to be evaluated, typically due to a customer having just been created
+   * **OK**: The condition has not been met
+   * **IN\_ALARM**: The condition is actively met
+-* When a threshold notification returns to `OK` from `IN_ALARM`, an additional `*_resolved` notification may be sent (if enabled).
++* When a threshold notification returns to `OK` from `IN_ALARM`, an additional `*_resolved` notification may be sent (if enabled). See [Detecting balance recovery](https://docs.metronome.com/guides/customers-billing/set-up-notifications/threshold-notifications.md#detecting-balance-recovery).
+ 
+-<Note>
+-  **DEFAULT STATE FOR THRESHOLD NOTIFICATIONS**
+-
+-  The default state for threshold notifications depends on the presence of underlying data. For example, a customer with no active commits would be in an `OK` state for commit balance notifications until a commit is created and consumed.
+-</Note>
++> [!NOTE]
++>
++> **DEFAULT STATE FOR THRESHOLD NOTIFICATIONS**
++>
++> The default state for threshold notifications depends on the presence of underlying data. For example, a customer with no active commits would be in an `OK` state for commit balance notifications until a commit is created and consumed.
+ 
+ ## Best practices
+ 
+@@ -82,9 +90,9 @@
+ * The number of active threshold configurations that can apply to all customers is 300.
+ * The number of active threshold notifications that can apply to a single customer is 1200.
+ 
+-<Note>
+-  To request higher limits for your Metronome account, please contact us via the [Metronome support portal](https://support.metronome.com/).
+-</Note>
++> [!NOTE]
++>
++> To request higher limits for your Metronome account, please contact us via the [Metronome support portal](https://app.metronome.com/support).
+ 
+ ## Additional notes
+ 

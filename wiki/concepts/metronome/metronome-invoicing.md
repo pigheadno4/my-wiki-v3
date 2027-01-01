@@ -330,7 +330,7 @@ Metronome's go-live checklist asks teams to understand the draft-to-grace-period
 - [[source-metronome-guides-invoices-invoice-optimization-issue-credit-memos]] — future credits, external A/R credit memos, draft versus finalized correction, void-and-regenerate re-billing, and refund ownership
 
 - [[source-metronome-guides-invoices-overview]] — Stripe, marketplace, and ERP invoicing options
-- [[source-metronome-api-reference-invoices-preview-events]] — draft-invoice previews calculated from proposed usage events
+- [[source-metronome-api-reference-invoices-preview-events#December 29, 2026 · Preview events|Preview events]] — Metronome v1 Preview Events API reference for generating draft invoices from up to 500 proposed usage events per customer preview
 - [[source-metronome-integrations-invoice-integrations-stripe]] — Stripe routing, settings, status synchronization, payment timing, and representation limits
 - [[source-metronome-guides-get-started-metronome-dashboard-quickstart]] — draft, finalization, provider-delivery, and collection boundary
 - [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]] — balance application, downstream-invoice suppression, and consolidation

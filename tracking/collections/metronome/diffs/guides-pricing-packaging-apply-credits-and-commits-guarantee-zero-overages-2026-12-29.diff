@@ -1,0 +1,78 @@
+--- raw/metronome/guides/pricing-packaging/apply-credits-and-commits/guarantee-zero-overages-2026-07-13.md
++++ raw/metronome/guides/pricing-packaging/apply-credits-and-commits/guarantee-zero-overages-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -6,14 +14,14 @@
+ 
+ Some customers must never be billed for usage beyond their committed balance—free trial accounts, fraud-sensitive segments, or customers on strict internal budgets. Guarantee zero overages in Metronome by setting list rates to 0 USD and encoding the real prices either as a commit rate on the rate card or as a commit-specific override on the contract. Usage burns down the commit at the real prices while balance exists, and falls back to 0 USD after the commit is exhausted.
+ 
+-<Note>
+-  **Only use this pattern when customers must never be charged for overages.** If you want to allow overages but need controls around them, Metronome offers two complementary mechanisms instead:
+-
+-  * **[Prepaid balance thresholds](/guides/customers-billing/optimize-customer-experience/prepaid-balance-thresholds)** auto-recharge a customer's prepaid commit balance when it drops to a `threshold_amount`, topping it back up to a `recharge_to_amount`. Useful when you want continuous service with automatic top-ups.
+-  * **[Spend thresholds](/guides/customers-billing/optimize-customer-experience/set-customer-spend-control)** cap how much a customer can accrue before a payment is triggered—useful for limiting fraud exposure in PLG workflows.
+-
+-  The pattern below is the right choice only when there is no tolerance for charging customers overages.
+-</Note>
++> [!NOTE]
++>
++> **Only use this pattern when customers must never be charged for overages.** If you want to allow overages but need controls around them, Metronome offers two complementary mechanisms instead:
++>
++> * **[Prepaid balance thresholds](https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/prepaid-balance-thresholds.md)** auto-recharge a customer's prepaid commit balance when it drops to a `threshold_amount`, topping it back up to a `recharge_to_amount`. Useful when you want continuous service with automatic top-ups.
++> * **[Spend thresholds](https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/set-customer-spend-control.md)** cap how much a customer can accrue before a payment is triggered—useful for limiting fraud exposure in PLG workflows.
++>
++> The pattern below is the right choice only when there is no tolerance for charging customers overages.
+ 
+ ## When to use this pattern
+ 
+@@ -34,16 +42,16 @@
+ 
+ ## Choose your implementation
+ 
+-|                          | Option A: Commit rate on the rate card                                   | Option B: Commit-specific override on the contract |
+-| ------------------------ | ------------------------------------------------------------------------ | -------------------------------------------------- |
+-| **Where prices live**    | On the rate card, alongside the 0 USD list rate                          | On each customer's contract                        |
+-| **Best for**             | Uniform pricing across all (or most) customers on the rate card          | Per-customer customization of commit prices        |
+-| **Setup cost**           | Configure once on the rate card                                          | Add an override on every contract                  |
+-| **Customer inheritance** | All customers using the rate card automatically inherit the commit price | Each contract specifies its own commit price       |
+-
+-<Tip>
+-  You can combine the two: set a default commit rate on the rate card for most customers, and use commit-specific overrides on contracts that need a different price. Overrides on the contract take precedence.
+-</Tip>
++| | Option A: Commit rate on the rate card | Option B: Commit-specific override on the contract |
++| - | - | - |
++| **Where prices live** | On the rate card, alongside the 0 USD list rate | On each customer's contract |
++| **Best for** | Uniform pricing across all (or most) customers on the rate card | Per-customer customization of commit prices |
++| **Setup cost** | Configure once on the rate card | Add an override on every contract |
++| **Customer inheritance** | All customers using the rate card automatically inherit the commit price | Each contract specifies its own commit price |
++
++> [!TIP]
++>
++> You can combine the two: set a default commit rate on the rate card for most customers, and use commit-specific overrides on contracts that need a different price. Overrides on the contract take precedence.
+ 
+ ## Option A: Commit rate on the rate card
+ 
+@@ -194,8 +202,8 @@
+ 
+ While the commit has balance, the override applies and usage is priced at 100 USD/unit. After the commit is exhausted, the override no longer applies and usage falls back to the rate card's 0 USD list rate.
+ 
+-<Note>
+-  **App-side gating is still required**
+-
+-  This pattern guarantees zero billing for any usage that leaks through, but it does not stop usage from being submitted. Gate access in your application using [balance thresholds](/guides/pricing-packaging/apply-credits-and-commits/alerts) or webhooks so customers can't continue consuming the product after their commit is exhausted.
+-</Note>
++> [!NOTE]
++>
++> **App-side gating is still required**
++>
++> This pattern guarantees zero billing for any usage that leaks through, but it does not stop usage from being submitted. Gate access in your application using [balance thresholds](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/alerts.md) or webhooks so customers can't continue consuming the product after their commit is exhausted.

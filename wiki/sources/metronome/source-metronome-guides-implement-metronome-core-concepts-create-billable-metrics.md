@@ -2,13 +2,31 @@
 title: "Metronome Create Billable Metrics"
 type: source
 date_ingested: 2026-08-30
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/guides/implement-metronome/core-concepts/create-billable-metrics"
 original_format: webpage
 raw_files:
+  - "metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-12-29.md"
   - "metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-08-28.md"
   - "metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-07-13.md"
 tags: [metronome, billable-metrics, usage-based-billing, metering]
 ---
+
+## December 29, 2026 · Create billable metrics
+
+To group usage on a Metronome streaming billable metric, require every group-key property before creating the metric. In the API, set `exists` to `true` on each corresponding `property_filters` entry. Metronome rejects the group key if you supply only `in_values`.
+
+- Choose streaming for simple filters and low-latency, high-volume workloads. Use SQL for more complex calculations such as distinct counts. Streaming `LATEST` supports grouping but currently excludes contract-level usage filters.
+- If a product uses both invoice presentation and dimensional pricing, combine all their properties in one compound group key. Streaming group keys are fixed at creation. Consult Metronome if you expect 1,000 possible values for a customer because API latency can increase.
+- Create the streaming metric before sending usage for default attribution. You can request a reflow of earlier events through Metronome support. Test matching by sending events through `ingest` and looking up their `transaction_ids` with `searchEvents`.
+
+On 2026-08-28, line 103 described either `Exists` or `In` as sufficient for a streaming group-key property. On 2026-12-29, lines 109–123 explicitly require `exists` set to `true` in the API, distinguish an omitted `exists` from a missing property filter, and show a compound key. Both captures say streaming group keys are fixed at creation (2026-08-28 line 103 and 2026-12-29 line 123).
+
+Evidence — [[raw/metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-12-29|Create billable metrics, December 29]] · 2026-12-29 lines 109–123 cover streaming group-key requirements, rejection cases and the API example. Lines 57–84 cover metric selection and reflow, lines 88–105 cover compound keys and cardinality, and line 152 covers matching tests.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -51,6 +69,8 @@ The guide does not provide complete create-metric, ingest, or event-search reque
 - Related sources: [[source-metronome-guides-events-design-usage-events]], [[source-metronome-api-reference-billable-metrics-create-a-billable-metric]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-api-reference-usage-search-events]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-12-29|December 29, 2026 · Create billable metrics]]
 
 - [[raw/metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-08-28|2026-08-28 snapshot - metric actors, design flow, streaming and SQL boundaries, group-key configuration, support-requested reflow, and matching test]]
 - [[raw/metronome/guides/implement-metronome/core-concepts/create-billable-metrics-2026-07-13|2026-07-13 snapshot - prior metric design, group-key, reflow, and testing guidance]]

@@ -2,13 +2,31 @@
 title: "Metronome Data Export Overview"
 type: source
 date_ingested: 2026-08-29
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/guides/reporting-insights/data-export/overview"
 original_format: webpage
 raw_files:
+  - "metronome/guides/reporting-insights/data-export/overview-2026-12-29.md"
   - "metronome/guides/reporting-insights/data-export/overview-2026-08-28.md"
   - "metronome/guides/reporting-insights/data-export/overview-2026-07-13.md"
 tags: [metronome, data-export, reporting, analytics]
 ---
+
+## December 29, 2026 · Overview
+
+Metronome can export Sandbox and Production data to one shared destination for reports and dashboards. The December 29, 2026 guide adds three tables to help readers plan reporting on billing provider configurations and credit type conversion schedules.
+
+- Configure one destination across all environments at `https://app.metronome.com/developer/data-export`. The guide directs readers to `solutions@metronome.com` for warehouse setup. After the initial export, Metronome updates data automatically at least daily, depending on the table.
+- Check each table’s transfer frequency and average freshness separately. Frequency measures how often Metronome sends new records. Freshness measures the average delay from generation to arrival, with no maximum delay specified. Incremental exports include only rows changed since the last export. Use `updated_at` to pull the latest updates.
+- For the listed object storage destinations, Metronome delivers Parquet files as an append-only log with at-least-once delivery. Updates and retries can repeat a primary key across files. Use the most recent data for each row.
+
+The August 28, 2026 matrix omitted three tables that appear on December 29, 2026. `customer_billing_provider_configuration` and `contracts_billing_provider_configuration_schedule` are incremental with transfers every 2 hours and 4 hours of average freshness. `contracts_credit_type_conversion_schedules` is a snapshot with transfers every 24 hours and 24 hours of average freshness. The existing tables retain their types and timing, and the single destination limit still applies across environments (August 28 lines 28 and 93–128, December 29 lines 37 and 101–139).
+
+Evidence — [[raw/metronome/guides/reporting-insights/data-export/overview-2026-12-29|Overview, December 29]] · December 29, 2026 lines 19–37 cover setup and destination scope. Supported destination types spans lines 29–95, including object storage layout and delivery at lines 70–91. Data availability spans lines 97–145, with the added tables at lines 107, 117 and 127 and timing definitions at line 139.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -43,6 +61,8 @@ The one-destination rule establishes a shared destination across environments; i
 - Related source: [[source-metronome-guides-reporting-insights-data-export-database-reference]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/reporting-insights/data-export/overview-2026-12-29|December 29, 2026 · Overview]]
 
 - [[raw/metronome/guides/reporting-insights/data-export/overview-2026-08-28|2026-08-28 snapshot - destination scope, object-storage delivery, availability matrix, and incremental-export behavior]]
 - [[raw/metronome/guides/reporting-insights/data-export/overview-2026-07-13|2026-07-13 snapshot - prior retained version]]

@@ -2,12 +2,30 @@
 title: "Metronome API: Get the Rate Schedule for a Contract"
 type: source
 date_ingested: 2026-08-27
-canonical_url: "https://docs.metronome.com/api-reference/contracts/get-the-rate-schedule-for-a-contract.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/api-reference/contracts/get-the-rate-schedule-for-a-contract"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/contracts/get-the-rate-schedule-for-a-contract-2026-12-29.md"
   - "metronome/api-reference/contracts/get-the-rate-schedule-for-a-contract-2026-07-13.md"
 tags: [metronome, api, contracts, rate-cards, pricing]
 ---
+
+## December 29, 2026 · Get the rate schedule for a contract
+
+Metronome’s `POST /v1/contracts/getContractRateSchedule` retrieves entitled rates for one customer contract at a selected time, accounting for scheduled rate-card changes and contract overrides. The December schema adds semi-annual billing to both the subscription rate filter and the returned schedule.
+
+- Supply `customer_id` and `contract_id` as UUIDs. The JSON schema requires both properties, though OpenAPI leaves `requestBody` unmarked for requiredness.
+- Omit `at` to use the current timestamp. Rates matching any selector qualify. Omitting selectors returns all entitled rates for that time.
+- To filter for semi-annual subscription rates, send `SEMI_ANNUAL` or `semi_annual` in `selectors[].billing_frequency`. Handle `SEMI_ANNUAL` in the optional response field `data[].billing_frequency`.
+
+On 2026-07-13, the selector and schedule entry listed monthly, quarterly, annual and weekly billing frequencies (lines 242–259 and 232–238). On 2026-12-29, the selector added `SEMI_ANNUAL` and `semi_annual` (lines 257–276), and the schedule entry added `SEMI_ANNUAL` (lines 246–253). The captures establish no rollout date.
+
+Evidence — [[raw/metronome/api-reference/contracts/get-the-rate-schedule-for-a-contract-2026-12-29|Get the rate schedule for a contract, December 29]] · 2026-12-29 OpenAPI lines 104–128 and 174–201 cover the operation and payload. Lines 246–253 define `ContractRateSchedule.billing_frequency` and lines 254–276 define `RateSelectorWithProductTags.billing_frequency`.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -40,5 +58,7 @@ The exact pagination and payload schemas, selector field catalog and matching ru
 - Related source: [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/contracts/get-the-rate-schedule-for-a-contract-2026-12-29|December 29, 2026 · Get the rate schedule for a contract]]
 
 - [[raw/metronome/api-reference/contracts/get-the-rate-schedule-for-a-contract-2026-07-13|2026-07-13 snapshot - complete endpoint, selectors, rate schedules, schemas, and examples]]

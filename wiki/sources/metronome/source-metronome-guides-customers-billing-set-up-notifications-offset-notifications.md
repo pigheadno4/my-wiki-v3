@@ -2,12 +2,30 @@
 title: "Metronome Offset Notifications"
 type: source
 date_ingested: 2026-07-31
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/customers-billing/set-up-notifications/offset-notifications"
 raw_files:
+  - "metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-12-29.md"
   - "metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-07-13.md"
 tags: [metronome, offset-notifications, webhooks, customer-lifecycle, recurring-commits]
 ---
+
+## December 29, 2026 · Offset notifications
+
+Metronome offset notifications schedule a webhook signal before or after a known date for a supported system event. Invoice, product, and rate card notifications do not support offsets.
+
+- Choose a supported type in the UI or send a name and policy with the event type and ISO 8601 offset amount to `POST /v2/notifications/create`. Offsets use hours, days, weeks, months, or years. The UI guide says the offset applies to all customers and sends events to all configured webhooks.
+- Offset payloads omit `properties`. Their `timestamp` gives the source event time. Metronome skips fire times already past when the offset is enabled or the entity is created or edited. Archiving the offset before its fire time prevents firing.
+- You cannot schedule an offset before `.create`, `.edit`, or `.archive` events. For recurring commits, Metronome generates subsequent child commits at most one future billing period ahead. A `commit.segment.start` offset longer than one period in advance fires when Metronome creates the next child commit.
+
+On 2026-07-13 the guide said to choose any of the system notification types referenced above (lines 21 and 56–57). On 2026-12-29 it restricts selection to supported types, explicitly excludes invoice, product, and rate card notifications, and adds a UI example seven days before a subscription ends (lines 29 and 64–65).
+
+Evidence — [[raw/metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-12-29|Offset notifications, December 29]] · 2026-12-29 lines 19–29 and 52 cover units, eligibility and payloads. Lines 60–74 cover setup, lines 78–86 cover firing scenarios, and lines 92–94 cover scheduling limits.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -55,5 +73,7 @@ This is a documented notification-timing limitation, not a complete recurring-co
 - Related sources: [[source-metronome-guides-platform-configuration-setup-webhooks]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-12-29|December 29, 2026 · Offset notifications]]
 
 - [[raw/metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-07-13|2026-07-13 snapshot — offset scheduling, payload, lifecycle, and recurring-commit caveat]]

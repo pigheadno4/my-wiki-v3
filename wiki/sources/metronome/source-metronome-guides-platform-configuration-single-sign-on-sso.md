@@ -2,12 +2,30 @@
 title: "Metronome Single Sign-On (SSO)"
 type: source
 date_ingested: 2026-08-01
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/guides/platform-configuration/single-sign-on-sso"
 original_format: webpage
 raw_files:
+  - "metronome/guides/platform-configuration/single-sign-on-sso-2026-12-29.md"
   - "metronome/guides/platform-configuration/single-sign-on-sso-2026-07-13.md"
 tags: [metronome, sso, saml, identity-provider, user-provisioning, access-control, platform-configuration]
 ---
+
+## December 29, 2026 · Single sign-on (SSO)
+
+At SSO cutover, Metronome registers your email domain and redirects anyone on that domain who tries a username and password to your identity provider. SAML 2.0 sign-in starts at the service provider by default.
+
+- Request SSO through the Metronome support portal. Send Metronome your identity provider (IdP) URL and X509 signing certificate, provide name and email claim mappings, and verify sign-in with Metronome before cutover.
+- To enable IdP-initiated SSO, specify it in your support request. An unsolicited SAML response prevents Metronome from verifying that the user initiated sign-in, creating a login CSRF risk. Metronome recommends an IdP tile that links to the service-provider-initiated flow.
+- Enabling SSO disables manual user creation by default. For people outside your domain, ask support to keep manual creation enabled for your account.
+
+On 2026-07-13, the guide documented both initiation paths, directed readers to a representative and said existing password logins ceased after verification (lines 13, 25, 41). On 2026-12-29, it directs readers to the support portal, identifies service-provider initiation as the default and IdP initiation as available on request, warns about login CSRF and explains domain redirection and the manual creation exception (lines 21, 35–45, 63–69). Both captures describe the same connection setup, claim mapping and joint testing (2026-07-13 lines 27–41, 2026-12-29 lines 47–63).
+
+Evidence — [[raw/metronome/guides/platform-configuration/single-sign-on-sso-2026-12-29|Single sign-on (SSO), December 29]] · 2026-12-29 lines 19–21 cover SAML initiation. User management with SSO, lines 23–63, covers access removal, login CSRF and setup. Enforcing SSO, lines 65–69, covers domain routing and manual user creation.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -40,5 +58,7 @@ After Metronome and the customer complete final tests, the account is switched t
 - Related sources: [[source-metronome-guides-platform-configuration-role-based-access-rbac]], [[source-metronome-guides-platform-configuration-security-principles]], [[source-metronome-api-reference-authentication]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/platform-configuration/single-sign-on-sso-2026-12-29|December 29, 2026 · Single sign-on (SSO)]]
 
 - [[raw/metronome/guides/platform-configuration/single-sign-on-sso-2026-07-13|2026-07-13 snapshot - SAML SSO setup, access removal, and password-login cutover]]

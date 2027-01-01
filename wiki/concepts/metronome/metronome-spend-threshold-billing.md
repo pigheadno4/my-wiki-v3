@@ -46,3 +46,7 @@ The source does not define spend aggregation across contracts, currency or amoun
 - [[metronome-integrations]]
 - [[metronome-alerts-and-notifications]]
 - [[metronome-webhooks]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-customers-billing-optimize-customer-experience-set-customer-spend-control#December 29, 2026 · Enforce spend thresholds|Enforce spend thresholds]] — Metronome guide to contract spend thresholds, commit invoicing with `NONE` and external payment collection

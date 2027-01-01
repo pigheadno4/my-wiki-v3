@@ -1,0 +1,103 @@
+--- raw/metronome/guides/implement-metronome/core-concepts/provision-contract-2026-07-13.md
++++ raw/metronome/guides/implement-metronome/core-concepts/provision-contract-2026-12-29.md
+@@ -1,23 +1,31 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # Provision a customer contract
+ 
+-Define a contract in Metronome that encodes the products customers can access, rates for each product, and access duration. Just as rate cards are built on products, contracts are built on rate cards. A contract references a specific rate card and bundles it with other Metronome models like [commits,](/guides/pricing-packaging/apply-credits-and-commits/create-a-pre-paid-commit) discounts, fixed products that don’t live on the rate card, and more.
+-
+-Create contracts with the Metronome app or with the [/contracts/create](/api-reference/contracts/create-a-contract) endpoint.
++Define a contract in Metronome that encodes the products customers can access, rates for each product, and access duration. Just as rate cards are built on products, contracts are built on rate cards. A contract references a specific rate card and bundles it with other Metronome models like [commits,](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/create-a-pre-paid-commit.md) discounts, fixed products that don’t live on the rate card, and more.
++
++Create contracts with the Metronome app or with the [/contracts/create](https://docs.metronome.com/api-reference/contracts/create-a-contract.md) endpoint.
+ 
+ ## Prerequisites
+ 
+ Before provisioning a contract you must have:
+ 
+-* Your [usage events](/guides/events/design-usage-events) connected to Metronome
+-* A [billable metric](/guides/get-started/core-concepts/create-billable-metrics/)
+-* A [product](/guides/get-started/core-concepts/create-products-contracts)
+-* A [rate card](/guides/get-started/core-concepts/create-manage-rate-cards)
+-* A [customer](/guides/get-started/core-concepts/provision-customer)
+-* A [`customer_billing_provider_configuration`](/guides/get-started/core-concepts/provision-customer)
++* Your [usage events](https://docs.metronome.com/guides/events/design-usage-events.md) connected to Metronome
++* A [billable metric](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md)
++* A [product](https://docs.metronome.com/guides/get-started/core-concepts/create-products-contracts.md)
++* A [rate card](https://docs.metronome.com/guides/get-started/core-concepts/create-manage-rate-cards.md)
++* A [customer](https://docs.metronome.com/guides/get-started/core-concepts/provision-customer.md)
++* A [`customer_billing_provider_configuration`](https://docs.metronome.com/guides/get-started/core-concepts/provision-customer)
+ 
+ ### Create a contract​
+ 
+@@ -33,9 +41,7 @@
+ 
+ The final contract looks like:
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/provision-contract/provision-contract-fe412f3eebd53427e5c051a091504620.png?fit=max&auto=format&n=TrrblT2KR7zYyGbN&q=85&s=e1cb4fad3f87c0ae87d99bc5d241d0b9" alt="Final contract" width="2178" height="1220" data-path="images/docs/get-started/core-concepts/provision-contract/provision-contract-fe412f3eebd53427e5c051a091504620.png" />
+-</Frame>
++![Final contract](https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/provision-contract/provision-contract-fe412f3eebd53427e5c051a091504620.png?fit=max\&auto=format\&n=TrrblT2KR7zYyGbN\&q=85\&s=e1cb4fad3f87c0ae87d99bc5d241d0b9)
+ 
+ To create the example contract with the `/contracts/create` API, execute this call:
+ 
+@@ -101,15 +107,19 @@
+   }'
+ ```
+ 
+-<Note>
+-  **BETA**
+-
+-  You can add a `billing_provider_configuration` to a contract that was created without one - potentially as part of a free trial conversion - via contract editing. The billing configuration will take effect at the start of the current billing period. For Stripe, this means that the current invoice will be sent to Stripe at the end of the month. For marketplaces, this means the entire billing period will be metered to the marketplace. For free trial use cases, ensure the customer is credited for the free trial so the free usage is not billed.
+-</Note>
++> [!NOTE]
++>
++> **BETA**
++>
++> You can add a `billing_provider_configuration` to a contract that was created without one - potentially as part of a free trial conversion - via contract editing. The billing configuration will take effect at the start of the current billing period. For Stripe, this means that the current invoice will be sent to Stripe at the end of the month. For marketplaces, this means the entire billing period will be metered to the marketplace. For free trial use cases, ensure the customer is credited for the free trial so the free usage is not billed.
+ 
+ ## Consolidate usage and scheduled invoices​
+ 
+ You have the option to specify if scheduled invoices should consolidate onto a customer's usage invoices.
++
++> [!TIP]
++>
++> For recurring fixed fees, such as a monthly platform fee, use a [subscription](https://docs.metronome.com/guides/pricing-packaging/subscription/provision-your-customer.md) with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead of recurring scheduled charges. Metronome recalculates a subscription's usage invoice line items from the current contract each time it invoices, so the charges stay on the correct usage invoice after contract edits such as end date changes or transitions. Use `scheduled_charges_on_usage_invoices` for one-time scheduled charges and commit purchases, which subscriptions can't represent.
+ 
+ This setting applies to all charges (including commits) on the contract. It follows this logic to determine whether to consolidate invoices:
+ 
+@@ -128,7 +138,7 @@
+ 
+ Provide discounts during contract creation or by editing an existing contract.
+ 
+-Apply discounts with credits, [overrides for product rates](/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract), price tiers, and more. If you use dimensional pricing, set price overrides for each combination of group key and product. To add additional terms like credits, commits, overrides for product rates, and more, edit the contract.
++Apply discounts with credits, [overrides for product rates](https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract.md), price tiers, and more. If you use dimensional pricing, set price overrides for each combination of group key and product. To add additional terms like credits, commits, overrides for product rates, and more, edit the contract.
+ 
+ Consider the example with your mock customer WidgetsExpress to see this in practice. The customer negotiated a discount on cloud products. To address this, edit the contract by overriding products with the `cloud` tag to be 5% off of the basic rate card.
+ 
+@@ -199,11 +209,11 @@
+ 
+ Usage filters have these limitations:
+ 
+-* For [streaming billable metrics](/guides/get-started/core-concepts/billable-metrics-basic-filters/), you must define the usage filter as a group key on the underlying billable metric. If you’re also using dimensional pricing and presentation group keys, the usage filter group key must be defined in a compound group key on the underlying billable metric with the dimensional pricing and presentation group keys.
+-* For [SQL billable metrics](/guides/get-started/core-concepts/billable-metrics-sql-editor/), the group key for the usage filter must be present as property value in the underlying events (for example, `properties.region`).
++* For [streaming billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/billable-metrics-basic-filters.md), you must define the usage filter as a group key on the underlying billable metric. If you’re also using dimensional pricing and presentation group keys, the usage filter group key must be defined in a compound group key on the underlying billable metric with the dimensional pricing and presentation group keys.
++* For [SQL billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/billable-metrics-sql-editor.md), the group key for the usage filter must be present as property value in the underlying events (for example, `properties.region`).
+ 
+ ## Add custom fields​
+ 
+-Use [custom fields](/api-reference/custom-fields) to add additional metadata to the contract or commit. This metadata can power downstream processes like revenue recognition workflows.
++Use [custom fields](https://docs.metronome.com/api-reference/custom-fields.md) to add additional metadata to the contract or commit. This metadata can power downstream processes like revenue recognition workflows.
+ 
+ For example, if you’re integrating with SFDC, you can create a custom field for `salesforce_opportunity_id` to map Metronome contracts, and revenue derived from it, to the associated SFDC opportunity.

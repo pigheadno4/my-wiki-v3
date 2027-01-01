@@ -75,3 +75,11 @@ The lifecycle page labels one operation as create-contract guidance while linkin
 - [[metronome-customers-and-contracts]]
 - [[metronome-credits-and-commits]]
 - [[metronome-usage-based-billing]]
+
+## December 2026 documentation
+
+- [[source-metronome-api-reference-contracts-get-subscription-quantity-history#December 29, 2026 · Get subscription quantity history|Get subscription quantity history]] — Metronome v1 API reference for historical subscription quantities and prices and how to identify the pricing unit.
+
+- [[source-metronome-guides-pricing-packaging-subscription-manage-subscription-lifecycle#December 29, 2026 · Manage subscription lifecycle|Manage subscription lifecycle]] — Metronome subscription lifecycle guide covering pricing, trials, plan changes, cancellation and webhook timing
+- [[source-metronome-guides-pricing-packaging-subscription-subscription-overview#December 29, 2026 · Overview|Overview]] — Metronome subscription overview covering rate-card pricing, custom-unit invoice conversion and customer contract settings
+- [[source-metronome-guides-pricing-packaging-subscription-define-subscription-pricing#December 29, 2026 · Define subscription pricing|Define subscription pricing]] — Metronome subscription pricing guide covering rate-card list prices, seat-based credits and custom pricing unit conversion

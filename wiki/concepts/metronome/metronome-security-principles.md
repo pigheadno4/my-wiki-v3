@@ -99,3 +99,10 @@ Metronome's go-live checklist recommends creating and securely storing a product
 
 - [[metronome]]
 - [[metronome-webhooks]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-platform-configuration-role-based-access-rbac#December 29, 2026 · Role-based access control (RBAC)|Role-based access control (RBAC)]] — Metronome RBAC guide for built-in role permissions, Writer access to integration credentials, SSO defaults and API token role assignment
+- [[source-metronome-guides-platform-configuration-single-sign-on-sso#December 29, 2026 · Single sign-on (SSO)|Single sign-on (SSO)]] — Metronome SAML 2.0 team login guide covering initiation choices, domain enforcement and external user access
+
+- [[source-metronome-api-reference-authentication#December 29, 2026 · API Authentication|API Authentication]] — Metronome API Authentication guide for bearer tokens, Stripe secret keys, first-request account creation and production access

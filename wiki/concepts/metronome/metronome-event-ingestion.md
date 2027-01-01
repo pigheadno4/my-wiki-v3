@@ -177,3 +177,7 @@ Metronome's go-live checklist recommends queueing usage events, sampling `search
 - [[metronome-customers-and-contracts]]
 - [[metronome-usage-based-billing]]
 - [[metronome-api-idempotency]]
+
+## December 2026 documentation
+
+- [[source-metronome-api-reference-usage-ingest-events#December 29, 2026 · Ingest events|Ingest events]] — [[source-metronome-api-reference-usage-ingest-events]] — `POST /v1/ingest` API reference for event field lengths, batch size, backdating and deduplication

@@ -2,12 +2,30 @@
 title: "Metronome System Notifications"
 type: source
 date_ingested: 2026-08-27
-canonical_url: "https://docs.metronome.com/guides/customers-billing/set-up-notifications/system-notifications.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/guides/customers-billing/set-up-notifications/system-notifications"
 original_format: webpage
 raw_files:
+  - "metronome/guides/customers-billing/set-up-notifications/system-notifications-2026-12-29.md"
   - "metronome/guides/customers-billing/set-up-notifications/system-notifications-2026-07-13.md"
 tags: [metronome, notifications, webhooks, contracts, commits, credits, lifecycle-events]
 ---
+
+## December 29, 2026 · System notifications
+
+Enable a Metronome system notification to publish future events of the selected type to all configured webhooks. Choose the trigger according to when the automation should run, such as when someone creates a contract or when the contract starts.
+
+- System notifications start disabled. In Notifications, select the event, toggle Status and confirm. Alternatively, call `POST /v2/notifications/edit` with the event type in `policy.type` and `is_enabled` set to `true`. Omit `id`, which applies only to offset notifications. HTTP `200` indicates success.
+- Enablement covers all customers. Metronome generates no events for past data, and the system notification policy cannot be edited. Configure receivers to handle system payloads without `properties` alongside threshold notifications.
+- Adding or updating custom fields on a contract, commit or credit does not trigger that object's edit notification. Invoice, product and rate card notifications apply account-wide and do not support offsets. Choose `rate_card.edit` for metadata edits and `rate_card.rates_changed` for changes to one or more rates. The latter payload includes `earliest_effective_at`, the earliest effective time among the changed rates.
+
+The 2026-07-13 catalog listed 15 contract, commit and credit events with general edit triggers (lines 21–37). The 2026-12-29 catalog adds 10 subscription, invoice, product and rate card events and spells out the custom-field exclusions, account-wide scope and offset limits (lines 29–57). July already specified the policy and enablement flag. December shows the nested `policy.type` and directs callers to omit `id` (2026-07-13 lines 378–382, 2026-12-29 lines 570–593). Both document prospective publication to all configured webhooks and an immutable policy (2026-07-13 lines 368–387, 2026-12-29 lines 560–599).
+
+Evidence — [[raw/metronome/guides/customers-billing/set-up-notifications/system-notifications-2026-12-29|System notifications, December 29]] · The 2026-12-29 guide covers trigger conditions and payload differences at lines 19–57, the rate-change example at lines 540–552 and UI and API enablement limits at lines 560–599.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -39,5 +57,7 @@ Use the raw page for the complete 15-policy event catalog; every contract, commi
 - Related source: [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/set-up-notifications/system-notifications-2026-12-29|December 29, 2026 · System notifications]]
 
 - [[raw/metronome/guides/customers-billing/set-up-notifications/system-notifications-2026-07-13|2026-07-13 snapshot - lifecycle-event catalog, webhook payload examples, enablement routes, scope, and historical-data limitation]]

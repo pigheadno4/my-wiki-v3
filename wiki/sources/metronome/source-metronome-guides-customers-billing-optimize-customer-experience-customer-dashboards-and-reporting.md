@@ -2,12 +2,30 @@
 title: "Build API-powered customer dashboards"
 type: source
 date_ingested: 2026-08-31
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting"
 original_format: webpage
 raw_files:
+  - "metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-12-29.md"
   - "metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-08-28.md"
 tags: [metronome, customer-dashboards, usage, balances, invoice-breakdowns, embedded-ui]
 ---
+
+## December 29, 2026 · Build API-powered customer dashboards
+
+Build a customer dashboard for usage, spend and balances through your backend, or embed a Metronome dashboard in your billing UI. The December guide specifies UTC-midnight bounds for usage queries and a display limit of 100 invoices for the embedded invoice dashboard.
+
+- **Custom dashboard.** Make all Metronome API calls from your backend and store the API token securely there. For `/v1/usage`, align both `starting_on` and `ending_before` to UTC midnight for every `window_size`, including `hour` and `none`. The guide says either bound falling at another time triggers HTTP `400` with `The specified dates must be UTC midnight`.
+- **Balances and spend.** Use `/listBalances` with `include_balance: true` for each commit or credit’s available balance. Future segments are excluded. Use `/getNetBalance` for an overview without ledger detail. Hourly or daily invoice breakdowns show applied commits and credits as separate deductions.
+- **Embedded dashboard.** Pass `customer_id` and the dashboard selection to `/dashboards/getEmbeddableUrl` and display the returned URL in an iframe. The invoice view covers up to 100 draft, finalized or voided invoices. The usage view covers the current contract’s past 30, 60 or 90 days. The commits and credits view shows balances, grant and deduction history, access schedules and expirations.
+
+On 2026-08-28, the daily `/v1/usage` example used UTC-midnight bounds without stating a rule for other windows (lines 60–80), and the embedded invoice view covered invoices up to 90 days old (line 675). On 2026-12-29, the guide explicitly requires both bounds at UTC midnight for every window and describes the HTTP `400` error (lines 64–84). It gives an invoice count limit of 100 in place of the age limit (line 671). The backend-only token rule and current-contract usage windows carry over (2026-08-28 lines 44 and 690, 2026-12-29 lines 50 and 684).
+
+Evidence — [[raw/metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-12-29|Build API-powered customer dashboards, December 29]] · 2026-12-29 lines 48–53 for token custody, 64–84 for usage bounds, 205–218 and 410–421 for balances, 431–441 for spend and 665–708 for dashboard limits and embedding.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -58,5 +76,7 @@ The API-wide `Idempotency-Key` authority applies to the POST usage, balance, and
 - Export context: [[source-metronome-guides-reporting-insights-data-export-overview]], [[source-metronome-guides-reporting-insights-data-export-database-reference]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-12-29|December 29, 2026 · Build API-powered customer dashboards]]
 
 - [[raw/metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-08-28|2026-08-28 snapshot - merchant-built and embedded customer dashboards, worked API examples, UI scopes, and authority conflicts]]

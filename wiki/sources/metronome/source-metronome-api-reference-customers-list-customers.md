@@ -2,12 +2,30 @@
 title: "Metronome API Reference: List Customers"
 type: source
 date_ingested: 2026-08-24
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: "https://docs.metronome.com/api-reference/customers/list-customers.md"
+canonical_url: "https://docs.metronome.com/api-reference/customers/list-customers"
 raw_files:
+  - "metronome/api-reference/customers/list-customers-2026-12-29.md"
   - "metronome/api-reference/customers/list-customers-2026-07-13.md"
 tags: [metronome, customers, api-reference, pagination, ingest-aliases]
 ---
+
+## December 29, 2026 · List customers
+
+`GET /v1/customers` can filter Metronome customers by `stripe_customer_id` on active Stripe billing provider configurations. A single Stripe customer ID can match multiple Metronome customers.
+
+- Check all matches before selecting a customer. Archiving a customer also archives its billing provider configurations, so archived customers generally won’t match the Stripe filter.
+- The list defaults to active customers. Use `only_archived` to request archived customers. The reference leaves the interaction between filters unspecified.
+- The optional `limit` accepts 1–100 results per page. Use `next_page` to continue. Each successful response requires `data` and a nullable `next_page`.
+
+On 2026-07-13, the query parameter list ended with `salesforce_account_ids` and went directly to the response schema (lines 101–139). On 2026-12-29, the reference also documents `stripe_customer_id` as an optional string query parameter for matching active Stripe billing provider configurations (lines 153–164). The captures establish when the filter appeared in the documentation, not when it became available.
+
+Evidence — [[raw/metronome/api-reference/customers/list-customers-2026-12-29|List customers, December 29]] · 2026-12-29 OpenAPI lines 102–163 cover the operation and filters, including `stripe_customer_id` at lines 153–163. Lines 164–181 and 197–213 cover the response and pagination parameters.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -54,5 +72,7 @@ Only HTTP `200 Success` is documented. The page does not define authentication o
 - Related sources: [[source-metronome-api-reference-customers-get-a-customer]], [[source-metronome-api-reference-customers-create-a-customer]], [[source-metronome-api-reference-pagination]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/customers/list-customers-2026-12-29|December 29, 2026 · List customers]]
 
 - [[raw/metronome/api-reference/customers/list-customers-2026-07-13|2026-07-13 snapshot — customer-list endpoint and embedded OpenAPI schema]]

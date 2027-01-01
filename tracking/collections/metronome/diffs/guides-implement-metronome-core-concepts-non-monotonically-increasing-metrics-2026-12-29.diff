@@ -1,0 +1,267 @@
+--- raw/metronome/guides/implement-metronome/core-concepts/non-monotonically-increasing-metrics-2026-07-13.md
++++ raw/metronome/guides/implement-metronome/core-concepts/non-monotonically-increasing-metrics-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -8,7 +16,7 @@
+ 
+ Non-monotonically increasing metrics typically use the `latest` aggregation type, which captures the most recent reported value at each point in time rather than counting or summing all events together.
+ 
+-This page covers behavioral nuances specific to non-monotonically increasing (e.g., `latest`) metrics. For general information about creating billable metrics, see [Create billable metrics](/guides/implement-metronome/core-concepts/create-billable-metrics#1-identify-usage-components).
++This page covers behavioral nuances specific to non-monotonically increasing (e.g., `latest`) metrics. For general information about creating billable metrics, see [Create billable metrics](https://docs.metronome.com/guides/implement-metronome/core-concepts/create-billable-metrics.md#1-identify-usage-components%E2%80%8B).
+ 
+ ## How Metronome bills non-monotonically increasing metrics
+ 
+@@ -16,12 +24,12 @@
+ 
+ **Example:** You send in the following `latest` values over four days:
+ 
+-| Day   | Reported value | Incremental quantity billed |
+-| ----- | -------------- | --------------------------- |
+-| Day 1 | 7              | 7                           |
+-| Day 2 | 9              | 2 *(9 − 7)*                 |
+-| Day 3 | 10             | 1 *(10 − 9)*                |
+-| Day 4 | 5              | −5 *(5 − 10)*               |
++| Day | Reported value | Incremental quantity billed |
++| - | - | - |
++| Day 1 | 7 | 7 |
++| Day 2 | 9 | 2 *(9 − 7)* |
++| Day 3 | 10 | 1 *(10 − 9)* |
++| Day 4 | 5 | −5 *(5 − 10)* |
+ 
+ Metronome computes the daily incremental change and uses that as the billable quantity. When the reported value **decreases**, the incremental quantity is **negative**, which results in a credit back to the customer for that period.
+ 
+@@ -41,9 +49,9 @@
+ Even though the absolute value on Day 2 is 9, the commit only covers the **incremental quantity** of **2** (the change from 7 to 9). The usage from Day 1 (quantity of 7) is not covered by the commit because it falls outside the commit's effective range.
+ 
+ | Period | Reported value | Incremental quantity | Covered by commit? |
+-| ------ | -------------- | -------------------- | ------------------ |
+-| Day 1  | 7              | 7                    | No                 |
+-| Day 2  | 9              | 2                    | Yes                |
++| - | - | - | - |
++| Day 1 | 7 | 7 | No |
++| Day 2 | 9 | 2 | Yes |
+ 
+ This behavior ensures that commits and credits are applied proportionally to the usage that actually occurred during their effective period.
+ 
+@@ -51,13 +59,13 @@
+ 
+ **Example invoice with credit coverage:**
+ 
+-| Name           | Applied commit or credit | Effective date | Quantity | Unit price           | Total        |
+-| -------------- | ------------------------ | -------------- | -------- | -------------------- | ------------ |
+-| Latest Product | –                        | Mar 1 – Mar 17 | 40       | \$3.00               | \$120.00     |
+-| Latest Product | Free credit              | Mar 17 – Apr 1 | 25       | \$4.00               | \$100.00     |
+-| Latest Product | –                        | Mar 17 – Apr 1 | 55       | \$4.00               | \$220.00     |
+-|                |                          |                |          | Free credit consumed | −\$100.00    |
+-|                |                          |                |          | **Total due**        | **\$340.00** |
++| Name | Applied commit or credit | Effective date | Quantity | Unit price | Total |
++| - | - | - | - | - | - |
++| Latest Product | – | Mar 1 – Mar 17 | 40 | \$3.00 | \$120.00 |
++| Latest Product | Free credit | Mar 17 – Apr 1 | 25 | \$4.00 | \$100.00 |
++| Latest Product | – | Mar 17 – Apr 1 | 55 | \$4.00 | \$220.00 |
++| | | | | Free credit consumed | −\$100.00 |
++| | | | | **Total due** | **\$340.00** |
+ 
+ In this example, the free credit covers 25 of the 80 incremental units that accrued during the Mar 17 – Apr 1 period. The remaining 55 units are billed at the standard rate.
+ 
+@@ -72,11 +80,11 @@
+ 
+ The incremental quantity on Day 2 is **2**. Only that quantity of 2 is billed at the new \$4.00 rate. Day 1's quantity of 7 remains at \$3.00.
+ 
+-| Period | Quantity | Rate      | Charge      |
+-| ------ | -------- | --------- | ----------- |
+-| Day 1  | 7        | \$3.00    | \$21.00     |
+-| Day 2  | 2        | \$4.00    | \$8.00      |
+-|        |          | **Total** | **\$29.00** |
++| Period | Quantity | Rate | Charge |
++| - | - | - | - |
++| Day 1 | 7 | \$3.00 | \$21.00 |
++| Day 2 | 2 | \$4.00 | \$8.00 |
++| | | **Total** | **\$29.00** |
+ 
+ ### Scenario 2: Value decreases (incremental is negative)
+ 
+@@ -87,17 +95,17 @@
+ 
+ **Example invoice with rate change and negative quantity:**
+ 
+-| Name           | Effective date | Quantity | Unit price    | Total       |
+-| -------------- | -------------- | -------- | ------------- | ----------- |
+-| Latest Product | Mar 1 – Mar 17 | 40       | \$3.00        | \$120.00    |
+-| Latest Product | Mar 17 – Apr 1 | −10      | \$4.00        | −\$40.00    |
+-|                |                |          | **Total due** | **\$80.00** |
++| Name | Effective date | Quantity | Unit price | Total |
++| - | - | - | - | - |
++| Latest Product | Mar 1 – Mar 17 | 40 | \$3.00 | \$120.00 |
++| Latest Product | Mar 17 – Apr 1 | −10 | \$4.00 | −\$40.00 |
++| | | | **Total due** | **\$80.00** |
+ 
+ In this case, the customer is billed \$120.00 for the first period at \$3.00/unit, then credited \$40.00 for the decrease of 10 units at the new \$4.00 rate, resulting in a net total of **\$80.00**.
+ 
+-<Warning>
+-  Because negative incremental quantities are priced at the **current effective rate** (not the original rate), a rate increase combined with a usage decrease can result in a credit that is larger per unit than the original charge. Make sure your rate change timing accounts for this behavior.
+-</Warning>
++> [!WARNING]
++>
++> Because negative incremental quantities are priced at the **current effective rate** (not the original rate), a rate increase combined with a usage decrease can result in a credit that is larger per unit than the original charge. Make sure your rate change timing accounts for this behavior.
+ 
+ ## Credits combined with rate changes and usage decreases
+ 
+@@ -114,50 +122,50 @@
+ 
+ **Example invoice with credit, rate change, and negative quantity:**
+ 
+-| Name           | Applied commit or credit | Effective date | Quantity | Unit price           | Total        |
+-| -------------- | ------------------------ | -------------- | -------- | -------------------- | ------------ |
+-| Latest Product | Free credit              | Mar 1 – Mar 17 | 33.33    | \$3.00               | \$100.00     |
+-| Latest Product | –                        | Mar 1 – Mar 17 | 6.67     | \$3.00               | \$20.00      |
+-| Latest Product | –                        | Mar 17 – Apr 1 | −10      | \$4.00               | −\$40.00     |
+-|                |                          |                |          | Subtotal             | \$80.00      |
+-|                |                          |                |          | Free credit consumed | −\$100.00    |
+-|                |                          |                |          | **Total due**        | **−\$20.00** |
++| Name | Applied commit or credit | Effective date | Quantity | Unit price | Total |
++| - | - | - | - | - | - |
++| Latest Product | Free credit | Mar 1 – Mar 17 | 33.33 | \$3.00 | \$100.00 |
++| Latest Product | – | Mar 1 – Mar 17 | 6.67 | \$3.00 | \$20.00 |
++| Latest Product | – | Mar 17 – Apr 1 | −10 | \$4.00 | −\$40.00 |
++| | | | | Subtotal | \$80.00 |
++| | | | | Free credit consumed | −\$100.00 |
++| | | | | **Total due** | **−\$20.00** |
+ 
+ The subtotal of the charges is \$80.00 (the same as the scenario without a credit). However, the full \$100.00 credit was consumed against the first tranche of positive charges. The result is a **negative total due of −\$20.00**.
+ 
+-<Warning>
+-  **Metronome does not look forward when applying credits.** Credits are drawn down against positive charge line items as they are encountered. The system does not pre-calculate the net invoice total and limit the credit accordingly. This means that when positive charges early in a period are followed by negative charges later (due to a usage decrease), a credit can be consumed in full even though the net invoice total would have been lower than the credit amount. This can result in negative invoice totals.
+-</Warning>
++> [!WARNING]
++>
++> **Metronome does not look forward when applying credits.** Credits are drawn down against positive charge line items as they are encountered. The system does not pre-calculate the net invoice total and limit the credit accordingly. This means that when positive charges early in a period are followed by negative charges later (due to a usage decrease), a credit can be consumed in full even though the net invoice total would have been lower than the credit amount. This can result in negative invoice totals.
+ 
+ Keep this in mind when configuring credits for products that use non-monotonically increasing metrics, especially in combination with mid-period rate changes.
+ 
+-<Tip>
+-  When using non-monotonically increasing metrics, we recommend configuring commits and credits to cover the **entire billing period** rather than a partial date range. This ensures that credits are applied holistically across all line items, including any negative incremental charges from usage decreases, and avoids unexpected negative invoice totals caused by credits being fully consumed against early positive charges before later negative charges are processed.
+-</Tip>
++> [!TIP]
++>
++> When using non-monotonically increasing metrics, we recommend configuring commits and credits to cover the **entire billing period** rather than a partial date range. This ensures that credits are applied holistically across all line items, including any negative incremental charges from usage decreases, and avoids unexpected negative invoice totals caused by credits being fully consumed against early positive charges before later negative charges are processed.
+ 
+ ## Invoice breakdowns
+ 
+-When you call the [invoice breakdowns endpoint](/api-reference/invoices/list-invoice-breakdowns), Metronome returns the **incremental quantity and its associated cost for each time window** — not the absolute reported value. This includes negative quantities when usage decreases.
++When you call the [invoice breakdowns endpoint](https://docs.metronome.com/api-reference/invoices/list-invoice-breakdowns.md), Metronome returns the **incremental quantity and its associated cost for each time window** — not the absolute reported value. This includes negative quantities when usage decreases.
+ 
+ ### Example
+ 
+ You send the following `latest` values:
+ 
+-| Day   | Reported value |
+-| ----- | -------------- |
+-| Day 1 | 7              |
+-| Day 2 | 9              |
+-| Day 3 | 10             |
+-| Day 4 | 5              |
++| Day | Reported value |
++| - | - |
++| Day 1 | 7 |
++| Day 2 | 9 |
++| Day 3 | 10 |
++| Day 4 | 5 |
+ 
+ The invoice breakdowns endpoint returns:
+ 
+-| Day   | Quantity | Cost            |
+-| ----- | -------- | --------------- |
+-| Day 1 | 7        | 7 × unit price  |
+-| Day 2 | 2        | 2 × unit price  |
+-| Day 3 | 1        | 1 × unit price  |
+-| Day 4 | −5       | −5 × unit price |
++| Day | Quantity | Cost |
++| - | - | - |
++| Day 1 | 7 | 7 × unit price |
++| Day 2 | 2 | 2 × unit price |
++| Day 3 | 1 | 1 × unit price |
++| Day 4 | −5 | −5 × unit price |
+ 
+ The **quantity** column reflects the incremental change, and the **cost** is calculated based on that incremental quantity. Negative quantities produce negative costs (credits).
+ 
+@@ -165,45 +173,45 @@
+ 
+ ## Usage endpoints
+ 
+-Unlike invoice breakdowns, the [usage endpoints](/api-reference/usage/get-usage-data-with-paginated-groupings) return the **absolute latest reported value per time window** — not the incremental change. The value you see depends on the granularity you request.
++Unlike invoice breakdowns, the [usage endpoints](https://docs.metronome.com/api-reference/usage/get-usage-data-with-paginated-groupings.md) return the **absolute latest reported value per time window** — not the incremental change. The value you see depends on the granularity you request.
+ 
+ ### Example
+ 
+ You send the following `latest` values:
+ 
+-| Day   | Reported value |
+-| ----- | -------------- |
+-| Day 1 | 7              |
+-| Day 2 | 8              |
+-| Day 3 | 9              |
++| Day | Reported value |
++| - | - |
++| Day 1 | 7 |
++| Day 2 | 8 |
++| Day 3 | 9 |
+ 
+ **With a daily breakdown**, the usage endpoint returns:
+ 
+-| Day   | Value |
+-| ----- | ----- |
+-| Day 1 | 7     |
+-| Day 2 | 8     |
+-| Day 3 | 9     |
++| Day | Value |
++| - | - |
++| Day 1 | 7 |
++| Day 2 | 8 |
++| Day 3 | 9 |
+ 
+ **With no breakdown** (full period), the usage endpoint returns:
+ 
+-| Period        | Value |
+-| ------------- | ----- |
+-| Day 1 – Day 3 | 9     |
++| Period | Value |
++| - | - |
++| Day 1 – Day 3 | 9 |
+ 
+ The value returned with no breakdown is the **latest reported value** across the entire queried window.
+ 
+-<Info>
+-  **Key distinction:** Invoice breakdowns show **incremental quantities** (the change between windows), while usage endpoints show the **absolute latest value** within each window. Keep this difference in mind when reconciling data between the two.
+-</Info>
++> [!NOTE]
++>
++> **Key distinction:** Invoice breakdowns show **incremental quantities** (the change between windows), while usage endpoints show the **absolute latest value** within each window. Keep this difference in mind when reconciling data between the two.
+ 
+ ## Summary
+ 
+-| Behavior                           | What to expect                                                                                                                    |
+-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+-| Billing quantity                   | Incremental change between reporting windows — can be negative                                                                    |
+-| Commits and credits                | Applied only to incremental usage within the commit/credit's effective date range                                                 |
+-| Rate changes                       | Each rate applies to the incremental quantity during its effective window; negative increments are priced at the current rate     |
++| Behavior | What to expect |
++| - | - |
++| Billing quantity | Incremental change between reporting windows — can be negative |
++| Commits and credits | Applied only to incremental usage within the commit/credit's effective date range |
++| Rate changes | Each rate applies to the incremental quantity during its effective window; negative increments are priced at the current rate |
+ | Credits + rate changes + decreases | Credits are consumed against positive charges as encountered; they do not look ahead. This can result in negative invoice totals. |
+-| Invoice breakdowns                 | Returns incremental quantities and costs per time window, including negative values                                               |
+-| Usage endpoints                    | Returns the absolute latest value per time window (not incremental)                                                               |
++| Invoice breakdowns | Returns incremental quantities and costs per time window, including negative values |
++| Usage endpoints | Returns the absolute latest value per time window (not incremental) |

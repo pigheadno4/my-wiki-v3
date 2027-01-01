@@ -2,12 +2,30 @@
 title: "Metronome Define Subscription Pricing"
 type: source
 date_ingested: 2026-07-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/pricing-packaging/subscription/define-subscription-pricing"
 raw_files:
+  - "metronome/guides/pricing-packaging/subscription/define-subscription-pricing-2026-12-29.md"
   - "metronome/guides/pricing-packaging/subscription/define-subscription-pricing-2026-07-13.md"
 tags: [metronome, subscriptions, pricing, rate-cards, entitlements, seat-based-billing]
 ---
+
+## December 29, 2026 · Define subscription pricing
+
+Create one Metronome subscription product per offering and add it to a rate card to set the list price for quantity `1`. Set the actual quantity and associated credits when creating the contract.
+
+- For seat-based credits, set `seat_id` as a presentation group key on every applicable usage product so Metronome can determine usage by product and seat.
+- When adding a rate through the API, use `flat` and specify `price`, `billing_frequency` and the entitlement state. For multiple subscription rates on one card, Metronome recommends setting `entitled` to `false` by default and enabling applicable rates during contract provisioning.
+- For custom pricing, first configure a conversion rate for the unit on the rate card. Set `credit_type_id` to identify the unit and express `price` in that unit. The invoice shows the subscription in that unit. If a commit or credit in the same unit falls short, a conversion line item converts the uncovered amount to the card’s fiat currency.
+
+The 2026-07-13 API instructions ended with entitlement setup and a flat-rate example (lines 41–60). The 2026-12-29 guide adds the custom pricing unit fields, conversion prerequisite and invoice treatment of any uncovered amount (lines 54 and 70). Both captures place the list price for quantity `1` on the rate card and defer quantity and credits to contract creation (2026-07-13 line 39, 2026-12-29 line 47).
+
+Evidence — [[raw/metronome/guides/pricing-packaging/subscription/define-subscription-pricing-2026-12-29|Define subscription pricing, December 29]] · 2026-12-29 lines 21–27 cover product creation and seat-based credits. Lines 45–54 cover rate setup and line 70 explains invoice conversion.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -44,5 +62,7 @@ If a rate card has more than one subscription rate, Metronome recommends default
 - Related sources: [[source-metronome-guides-pricing-packaging-subscription-subscription-overview]], [[source-metronome-guides-implement-metronome-core-concepts-create-manage-rate-cards]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/pricing-packaging/subscription/define-subscription-pricing-2026-12-29|December 29, 2026 · Define subscription pricing]]
 
 - [[raw/metronome/guides/pricing-packaging/subscription/define-subscription-pricing-2026-07-13|2026-07-13 snapshot — verbatim subscription-pricing guide]]

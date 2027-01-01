@@ -2,12 +2,30 @@
 title: "Metronome Provision a Customer Contract"
 type: source
 date_ingested: 2026-07-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/implement-metronome/core-concepts/provision-contract"
 raw_files:
+  - "metronome/guides/implement-metronome/core-concepts/provision-contract-2026-12-29.md"
   - "metronome/guides/implement-metronome/core-concepts/provision-contract-2026-07-13.md"
 tags: [metronome, contracts, rate-cards, commits, scheduled-charges, usage-filters, invoicing]
 ---
+
+## December 29, 2026 · Provision a customer contract
+
+Create a Metronome customer contract in the app or through `/v1/contracts/create` to set product access, rates and duration from a rate card. For recurring fixed fees on usage invoices, the guide now recommends a subscription with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE`.
+
+- Before provisioning, connect usage events and prepare a billable metric, product, rate card, customer and `customer_billing_provider_configuration`. The beta edit lets you add `billing_provider_configuration` to a contract created without it. It takes effect from the start of the current billing period. Stripe receives the current invoice at month end, while marketplaces receive metering for the entire period. Credit free trial usage to prevent billing it.
+- Metronome recalculates subscription line items from the current contract each time it invoices, keeping recurring fees on the correct usage invoice after end date changes or transitions. The quarterly scheduled platform fee remains a worked example. For one-time scheduled charges and commit purchases, use `scheduled_charges_on_usage_invoices`. Consolidation requires the exclusive usage period end and scheduled invoice date to fall on the same day while the usage invoice is still unfinalized.
+- Concurrent contracts can share customer-level commits and credits. To route usage to a contract, use a streaming metric group key or a property on the underlying SQL metric events. When using dimensional pricing and presentation group keys together, include both with the streaming filter key in one compound group key.
+
+On 2026-07-13, the guide illustrated recurring scheduled fees and gave consolidation rules (lines 28–36 and 114–129). On 2026-12-29, it added guidance to use subscriptions for recurring fixed fees on usage invoices and reserve the scheduled consolidation setting for one-time charges and commit purchases (lines 120–133). The worked examples and consolidation conditions remain (lines 36–44 and 128–139).
+
+Evidence — [[raw/metronome/guides/implement-metronome/core-concepts/provision-contract-2026-12-29|Provision a customer contract, December 29]] · 2026-12-29 lines 23–44 and 50–118 cover prerequisites, creation and beta provider attachment. Lines 120–139 cover invoice placement and consolidation. Lines 141–170 cover discounts and overrides, lines 172–217 cover usage filters and lines 219–223 cover custom fields.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -67,5 +85,7 @@ Contract or commit custom fields can support downstream workflows. The example p
 - Related sources: [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-guides-customers-billing-manage-customers-schedule-billing-provider-change]], [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/implement-metronome/core-concepts/provision-contract-2026-12-29|December 29, 2026 · Provision a customer contract]]
 
 - [[raw/metronome/guides/implement-metronome/core-concepts/provision-contract-2026-07-13|2026-07-13 snapshot — prerequisites, provisioning, consolidation, overrides, filters, and custom fields]]

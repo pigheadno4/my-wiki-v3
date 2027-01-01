@@ -1,0 +1,512 @@
+{
+  "M0001": {
+    "pattern": "(?:repeat|again|already).{0,80}archiv|archiv.{0,70}(?:repeat|again|already|idempoten)",
+    "hits": [
+      {
+        "file": "wiki/concepts/metronome/metronome-alerts-and-notifications.md",
+        "line": 47,
+        "text": "Archiving a customer stops notifications associated with that customer from being triggered. The archive page does not specify the timing of that suppression or treatment of notification work already generated or in flight. [[source-metronome-api-reference-customers-archive-a-customer]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-alerts-and-notifications.md",
+        "line": 56,
+        "text": "Threshold create/customer-state types add combined credit-and-commit percentage notifications and selected `SPEND`/`QUANTITY` access filters; quantity thresholds cannot specify a credit type. Threshold archival is now explicitly documented as succeeding when already archived. Custom-field changes on credits, commits or contracts do not emit `credit.edit`, `commit.edit` or `contract.edit`; consumers must not rely on those events to refresh custom-field-only changes. These are exact SDK docstring/type facts, not observed webhook or archival propagation. [[source-github-metronome-node]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-alerts-and-notifications.md",
+        "line": 98,
+        "text": "- [[source-metronome-api-reference-notifications-archive-an-offset-lifecycle-event-notification-configuration]] - offset-notification configuration archival, the documented nonprocessing effect, already-generated and delivery boundaries, and exact request and response locators"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-alerts-and-notifications.md",
+        "line": 129,
+        "text": "- [[source-metronome-api-reference-customers-archive-a-customer]] - customer-archive suppression of associated notification triggers, with timing and already-generated or in-flight scope unspecified"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-api-idempotency.md",
+        "line": 40,
+        "text": "The API-wide `Idempotency-Key` authority applies to `POST /v1/archiveCustomerBillingProviderConfigurations`: a provided-key result is persisted only after execution begins, meaning validation passed and no pre-execution concurrent-request conflict prevented execution. Identical same-key parameters then replay the original result, changed parameters return HTTP `409`, retention is at least 24 hours, and an admitted HTTP `500` can be persisted; the same key then replays that cached error. The authority directs callers to investigate resulting system state and decide whether to resolve manually or retry rather than assume a changed key is safe. The separate status-code authority instead advises checking for partial creation after `5XX` and then retrying with a different key. Neither authority defines one universally safe recovery sequence for immediate provider-configuration archival, contract detachment, grace-period invoice suppression, threshold disablement, or downstream convergence. Validation failures and pre-execution conflicts are not established cached results. The endpoint separately says one invalid configuration prevents the whole multi-configuration operation from succeeding, but adds no no-key, another-key, expired-key, repeated-archive, concurrent archive or provider-change, partial-effect, read-after-write, rollback, downstream-convergence, or final-recovery behavior. Its reference to freeing uniqueness keys for new billing-provider configurations is resource-lifecycle language, not the header cache; the key, scope, and release timing are not identified. A same-key replay is the original response, not fresh proof of current contract, invoice, threshold, metering, provider, or reconciliation state. [[source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer]] [[source-metronome-api-reference-idempotency]] [[source-metronome-api-reference-status-codes]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-api-idempotency.md",
+        "line": 52,
+        "text": "`POST /v1/contract-pricing/products/archive` is an irreversible product-lifecycle mutation under the API-wide `Idempotency-Key` result-replay contract. Identical same-key parameters replay the original result, changed parameters conflict, retention is at least 24 hours, and a cached result can be HTTP `500`; the endpoint's required `product_id` and returned generic `data.id` are resource or result identity surfaces, not idempotency keys. The archive page adds no behavior for no-key, another-key, or expired-key calls; repeated archival or an already archived product; concurrency with new-rate creation or reads; cached or ambiguous failure state; read-after-write visibility; cross-surface propagation; or historical rating and invoice outcomes. Same-key replay is not fresh proof that every catalog, rate, contract, UI, invoice, export, or report reflects the archive. [[source-metronome-api-reference-products-archive-a-product]] [[source-metronome-api-reference-idempotency]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-api-idempotency.md",
+        "line": 91,
+        "text": "`POST /v1/customers/archive` says ingest aliases remain idempotent for archived customers and directs callers to remove an alias before archival when it must be reused. This archived-customer alias reservation is distinct from request replay, and the endpoint itself gives no archive-specific retry contract. [[source-metronome-api-reference-customers-archive-a-customer]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-api-idempotency.md",
+        "line": 97,
+        "text": "`POST /v1/billable-metrics/archive` uses required payload UUID `id` to select the billable metric. HTTP `200` requires top-level `data` referencing the generic `Id` schema, which requires UUID `data.id`; the example repeats the request UUID, but the schema does not separately label the returned value or establish metric-resource versus archive-operation identity. `data.id` is not documented as an `Idempotency-Key` or as a separate archive-operation resource. The API-wide `Idempotency-Key` authority applies to this POST: after execution begins, identical same-key parameters replay the persisted original result, changed parameters return HTTP `409`, retention is at least 24 hours, and a cached result can be HTTP `500`. The endpoint itself documents only `200` and generic `404` and adds no semantics for repeated archival, an already archived metric, another or expired key, no-key retries, concurrent archival or Product association, read-after-write freshness, cached-error state, partial effects, rollback, or ambiguous-failure recovery. A same-key replay is not fresh proof of current archive visibility, Product behavior, event processing, invoice state, or downstream propagation. [[source-metronome-api-reference-billable-metrics-archive-a-billable-metric]] [[source-metronome-api-reference-idempotency]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-billable-metrics.md",
+        "line": 91,
+        "text": "Bearer-authenticated `POST /v1/billable-metrics/archive` targets a billable metric through required UUID `id` inside a supplied payload, although the enclosing request body is not marked required and the `Id` object has no closed-object policy. Archival prevents the metric from being selected for new Products, while the endpoint says Products already associated with it continue functioning and metering from the archived definition. The metric remains visible through Get and List with populated `archived_at`; the List authority separately excludes archived metrics by default unless `include_archived=true`. HTTP `200` requires top-level `data` referencing a generic `Id` object with required UUID `id`; its example repeats the request UUID, but the schema does not separately label the returned value or establish metric-resource versus archive-operation identity. The archive page does not define restoration, retention, already-archived behavior, accepted or late-event handling, propagation timing, read-after-write consistency, concurrency with Product changes, invoice recalculation, or downstream convergence. Its existing-Product metering claim materially conflicts with the Get endpoint's statement that an archived metric stops processing new usage events; preserve both scopes and verify runtime cutoff behavior. [[source-metronome-api-reference-billable-metrics-archive-a-billable-metric]] [[source-metronome-api-reference-billable-metrics-get-a-billable-metric]] [[source-metronome-api-reference-billable-metrics-list-all-billable-metrics]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+        "line": 103,
+        "text": "`include_archived` says exactly \"archived credits and credits from archived contracts.\" Commit alone exposes `archived_at`; Credit has no corresponding property. The contract-archive authority establishes that associated commits and credits are archived. This list surface still does not establish whether archived commits are returned, how Credit exposes archive status without `archived_at`, how the repeated-credit wording partitions results, or omitted-flag behavior."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+        "line": 145,
+        "text": "`include_contract_balances` requests contract-level records. `include_archived` says \"archived credits and credits from archived contracts,\" while Commit alone exposes `archived_at` and Credit does not. The contract-archive authority establishes that associated commits and credits are archived. The list surface still does not establish omitted-flag behavior, whether archived commits are returned, how Credit exposes archive status, how the repeated-credit wording partitions results, hierarchy effects, response ordering, cursor lifetime, or snapshot consistency."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-products-and-rate-cards.md",
+        "line": 19,
+        "text": "Bearer-authenticated `POST /v1/contract-pricing/products/archive` irreversibly archives one product selected by required payload UUID `product_id`. Current rate cards already associated with the product continue to function, but the archived product is no longer selectable for newly created rates; it remains retrievable in the UI and API and cannot be unarchived. The narrow continuity statement does not define whether existing rates retain a snapshot or live product reference, nor behavior for concurrent or scheduled new-rate creation, aliases, packages, contracts, overrides, late or corrected usage, historical rating, invoice recalculation, exports, reports, or propagation across catalog surfaces. HTTP `200` requires `data.id` and the example repeats the requested UUID, but the generic schema does not label product-resource versus archive-operation identity or expose affected rates, state, or completion time. [[source-metronome-api-reference-products-archive-a-product]] [[source-metronome-api-reference-products-get-a-product]] [[source-metronome-api-reference-products-list-products]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-products-and-rate-cards.md",
+        "line": 40,
+        "text": "Archiving a billable metric creates an asymmetric Product boundary: the metric can no longer define metering for a new Product, but the archive endpoint says a Product already associated with it continues to function and meter from the archived definition. Separately, the create-products-contracts guide establishes that usage-product billable-metric edits can use `Starting at` effective dating. The archive page does not require the metric to be unused, expose affected Product IDs, define whether a future-effective Product update selecting the metric counts as new use, or specify ordering against concurrent Product creation, update, or metric reassignment. Its HTTP `200` requires top-level `data` referencing a generic `Id` schema whose required UUID `id` example repeats the request UUID, but the schema does not label that value as metric-resource or archive-operation identity. The sparse result does not prove Product-state, rating, invoice, report, export, or downstream propagation. The existing-Product claim also remains unresolved against the dedicated Get-metric source's statement that archived metrics stop processing new usage events. [[source-metronome-api-reference-billable-metrics-archive-a-billable-metric]] [[source-metronome-api-reference-billable-metrics-get-a-billable-metric]] [[source-metronome-guides-implement-metronome-core-concepts-create-products-contracts]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-spend-threshold-billing.md",
+        "line": 14,
+        "text": "Archiving a billing-provider configuration automatically disables spend-based threshold recharge configurations for contracts using the archived provider. The endpoint does not define the state of an already triggered threshold charge, pending commit, Stripe invoice or PaymentIntent, external payment-gate workflow, webhook, or collected payment; nor does it define atomicity, re-enable behavior, replacement-provider prerequisites, duplicate prevention, or reconciliation after partial or ambiguous failure. Provider archive disablement must therefore remain separate from a documented paid/failed threshold-release outcome. [[source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer]]"
+      },
+      {
+        "file": "wiki/sources/metronome/github/source-github-metronome-node.md",
+        "line": 67,
+        "text": "- **Threshold notifications:** types add `low_remaining_contract_credit_and_commit_percentage_reached` and selected access-type filters; quantity access cannot specify a credit type. Archiving an already archived threshold is now explicitly documented as succeeding. Neither statement proves webhook delivery, entitlement enforcement or propagation timing."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-alerts-reset-a-threshold-notification.md",
+        "line": 27,
+        "text": "The source does not define whether archived, deleted, disabled, never-evaluated, already-evaluating, `OK`, or `IN_ALARM` notifications are eligible. It also does not state how the API validates that the alert belongs to the supplied customer, whether the customer and alert must be active, or whether system and offset notifications are rejected. The title and field description limit the documented contract to threshold notifications; they do not establish a general notification-reset API."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-alerts-reset-a-threshold-notification.md",
+        "line": 33,
+        "text": "The operation clears previous or cached evaluation state and starts a fresh assessment against current thresholds. Clearing evaluation state is not documented as archiving the notification, changing its threshold, deleting alert history, retracting an earlier webhook, restoring merchant-controlled access, or changing a customer balance or credit. The page does not name the state immediately after reset, so it does not establish that the alert enters `EVALUATING`, `OK`, `IN_ALARM`, or any other status before the background assessment finishes."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md",
+        "line": 9,
+        "text": "tags: [metronome, api, billable-metrics, products, archival, idempotency]"
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md",
+        "line": 14,
+        "text": "Bearer-authenticated `POST /v1/billable-metrics/archive` retires one billable metric selected by UUID. Archival prevents that metric from being chosen for new Products, while the page says Products already associated with it continue to meter from its archived definition. HTTP `200` returns a sparse generic `Id`-shaped result whose exact identity meaning is not labeled, and the separate API-wide `Idempotency-Key` authority governs request-result replay rather than metric archive state."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md",
+        "line": 21,
+        "text": "- HTTP `200` requires top-level `data` referencing the generic `Id` schema, which requires UUID `data.id`. The response example repeats the UUID shown in the request example, but the schema does not separately label the returned value or establish metric-resource identity versus archive-operation identity. `data.id` is not documented as an `Idempotency-Key` or as a separate archive-operation resource. The response exposes no archive timestamp, Product impact list, version, propagation status, or reconciliation result."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md",
+        "line": 22,
+        "text": "- The only documented endpoint failure is HTTP `404`, using an error object with required string `message` and the description \"The specified resource was not found.\" The page does not distinguish a nonexistent metric from an already archived, unauthorized, or otherwise invisible metric, and it does not document validation, conflict, authentication, authorization, rate-limit, server-error, or partial-effect responses."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md",
+        "line": 23,
+        "text": "- API-wide `Idempotency-Key` behavior applies to this POST: once execution begins, identical parameters with the same key replay the persisted original result, changed parameters conflict with HTTP `409`, retention is at least 24 hours, and a cached result can be HTTP `500`. The archive endpoint adds no repeated-call or already-archived semantics; no-key, different-key, expired-key, concurrent archive or Product-association ordering; fresh-state verification; rollback; or ambiguous-failure recovery contract."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-get-a-billable-metric.md",
+        "line": 72,
+        "text": "The narrative says archived metrics no longer process new usage events but remain accessible for historical reference, and the response uses `archived_at` to identify them. This page does not define archival propagation timing, whether already accepted events continue processing, how archive state affects products or historical invoice calculations, restoration support, data retention, or authorization differences for archived metrics."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-contracts-archive-a-contract.md",
+        "line": 22,
+        "text": "- A `200` response requires `data` containing an `Id` object. The page also lists `400` and `404` errors, but it does not enumerate validation cases or distinguish missing customer, missing contract, customer-contract mismatch, or an already archived contract."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-contracts-archive-a-contract.md",
+        "line": 55,
+        "text": "This endpoint page does not mention `Idempotency-Key`, repeated archive calls, request deduplication, or retry guidance. It also does not define concurrency ordering when archival races with invoice generation or finalization, contract edits or transitions, balance consumption, or another archive request. No propagation guarantee, transaction boundary, completion signal beyond the `200` response, timeout-recovery procedure, restoration mechanism, or read-after-write consistency rule is stated. Consult the separate API-wide authentication, status-code, and idempotency authorities, and do not assume that changing an idempotency key or retrying after an uncertain response is safe without reconciling the contract, invoices, balances, and ledger history."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-credits-and-commits-list-balances.md",
+        "line": 34,
+        "text": "The request's exact `include_archived` description is \"Include archived credits and credits from archived contracts.\" Its repeated noun does not establish whether archived commits are returned. Separately, the Commit response schema exposes optional RFC 3339 `archived_at` and says omission means the commit is not archived; the complete Credit schema has no `archived_at` property."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-credits-and-commits-list-balances.md",
+        "line": 37,
+        "text": "> The contract-archive authority establishes that archiving a contract archives its associated commits and credits. This list schema does not reconcile that lifecycle fact with its asymmetric visibility surface: it remains unknown whether `include_archived` returns archived commits, how Credit exposes archive status without `archived_at`, how the repeated-credit wording partitions archived credits versus credits from archived contracts, or what omission of `include_archived` does."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-a-customer.md",
+        "line": 41,
+        "text": "The assigned archive authority is limited to the statement that associated notifications will no longer be triggered. The separate [[source-metronome-guides-customers-billing-set-up-notifications-create-and-manage-notifications|notification lifecycle authority]] distinguishes threshold, system, and offset notifications and documents asynchronous JSON webhook delivery, retry, and at-least-once behavior. The archive page does not say which notification families its suppression covers, when suppression takes effect relative to the archive response, or what happens to evaluation or delivery work already generated or in flight. It therefore does not establish webhook cancellation or delivery recall."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-a-customer.md",
+        "line": 45,
+        "text": "HTTP `200` requires a top-level `data` property referencing the generic `Id` schema, which requires UUID `id`. The response example repeats the request UUID, but the schema does not label the returned value or include archival state, `archived_at`, affected contract or invoice identifiers, notification status, or an operation record. A successful response therefore does not expose completion details for each documented side effect."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-a-customer.md",
+        "line": 47,
+        "text": "The operation lists `400 Bad request` and `404` for a specified resource not found. Both use an error object requiring string `message`; no machine-readable error code or field-level validation detail is supplied. The page does not distinguish malformed or missing bodies, malformed UUIDs, inaccessible customers, active versus already archived state, or failures during contract, invoice, alias, or notification effects."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-a-customer.md",
+        "line": 49,
+        "text": "The separate [[source-metronome-api-reference-idempotency|API-wide idempotency authority]] applies `Idempotency-Key` to all POST endpoints: the same key with identical parameters returns the original result, changed parameters return HTTP `409 Conflict`, keys persist for at least 24 hours, and a cached result can be HTTP `500`. This archive endpoint does not repeat or narrow those guarantees and gives no archive-specific retry contract. A same-key replay returns the original result rather than proving a fresh archive execution or a current read of its side effects; archive-specific no-key, different-key, expired-key, repeated-call, concurrency, partial-failure, and reconciliation behavior remain undocumented."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer.md",
+        "line": 21,
+        "text": "- The operation automatically disables both spend-based and credit-based threshold recharge configurations on contracts using the archived provider. It does not establish the state of an already initiated charge, payment-gate workflow, pending commit, payment, invoice, balance, ledger entry, webhook, or downstream provider object, or define how a disabled configuration can be safely restored or replaced."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer.md",
+        "line": 32,
+        "text": "The operation lists generic HTTP `400` and `500` error bodies with required string `message`, but it does not map a foreign-customer configuration ID or other invalid customer/configuration identity, already-archived state, active-contract conflicts, authentication, authorization, rate limits, downstream failure, or partial effects to specific outcomes. A successful response proves only the documented Metronome archive result, not provider cancellation, invoice delivery or cancellation, payment, refund, tax, settlement, accounting, webhook completion, or reconciliation."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer.md",
+        "line": 34,
+        "text": "The separate API-wide [[source-metronome-api-reference-idempotency|`Idempotency-Key` authority]] applies to this POST. Metronome persists a provided-key result only after execution begins, meaning validation passed and no pre-execution concurrent-request conflict prevented execution. Identical same-key parameters then replay that original result, changed parameters return HTTP `409`, retention is at least 24 hours, and an admitted HTTP `500` can be persisted; the same key then replays that cached error. The idempotency authority directs callers to investigate resulting system state and decide whether to resolve manually or retry rather than assume a changed key is safe. The separate [[source-metronome-api-reference-status-codes|status-code authority]] instead advises checking whether a resource was partially created after `5XX` and then retrying with a different key. Neither authority defines one universally safe recovery sequence for immediate provider-configuration archival, contract detachment, grace-period invoice suppression, threshold disablement, or downstream convergence. Validation failures and pre-execution concurrent-request conflicts are not established cached results. The endpoint adds no no-key, another-key, expired-key, repeated-archive, concurrent archive or provider-change, read-after-write, rollback, final recovery, or fresh-state verification contract; a same-key replay is not fresh proof of current contract, invoice, threshold, metering, provider, or reconciliation state."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-notifications-list-offset-lifecycle-event-notification-configurations.md",
+        "line": 27,
+        "text": "- `archived_at` and the archive filter expose configuration lifecycle state, but this page does not define archival transition timing, already-generated or in-flight work, restoration, or historical completeness. Absence from the default non-archived view is not proof of deletion or of delivery suppression."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md",
+        "line": 14,
+        "text": "This OpenAPI page documents bearer-authenticated `POST /v1/contract-pricing/products/archive`, an irreversible product-lifecycle mutation selected by product UUID. Archival preserves the operation of rate cards already associated with the product, prevents the product from being selected for newly created rates, and retains product retrieval through the UI and API."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md",
+        "line": 28,
+        "text": "The endpoint lists generic HTTP `400 Bad request` and `404` not-found responses whose shared error schema requires string `message`. It does not map malformed or missing input, an unknown or already archived product, forbidden visibility, incompatible current state, conflict, rate limiting, timeout, or server failure to specific behavior; nor does it define atomicity, rollback, concurrent mutation ordering, read-after-write visibility, propagation timing, affected-object discovery, or partial-effect recovery."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md",
+        "line": 30,
+        "text": "Because this mutation uses POST, the separate API-wide [[metronome-api-idempotency|`Idempotency-Key` authority]] applies: after execution begins, identical same-key parameters replay the original result, changed parameters return HTTP `409`, keys persist for at least 24 hours, and a cached result can be HTTP `500`. This endpoint adds no archive-specific guarantee for no-key, different-key, or expired-key calls; repeated archival or an already archived product; concurrency with new-rate creation or product reads; cached or ambiguous failures; or propagation and recovery. Same-key replay recovers the original result, not fresh proof that every catalog, rate, contract, invoice, export, or UI surface reflects the archive. [[source-metronome-api-reference-idempotency]]"
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md",
+        "line": 36,
+        "text": "- **Response placement:** required top-level `data`, nested required UUID `id`, repeated-ID example, and lack of an archived product representation, operation identity, affected-rate list, state marker, or completion time are in raw."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md",
+        "line": 44,
+        "text": "- Related sources: [[source-metronome-api-reference-products-get-a-product]], [[source-metronome-api-reference-products-list-products]], [[source-metronome-guides-implement-metronome-core-concepts-create-products-contracts]], [[source-metronome-guides-implement-metronome-core-concepts-create-manage-rate-cards]], [[source-metronome-api-reference-rate-cards-archive-a-rate-card]], [[source-metronome-api-reference-idempotency]]"
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-rate-cards-archive-a-rate-card.md",
+        "line": 45,
+        "text": "The operation lists only `404`, with the generic message that the specified resource was not found. It does not distinguish a nonexistent ID from an already archived card or describe whether authorization filtering can also appear as not found. The operation does not list validation, authentication, authorization, conflict, rate-limit, or server-error responses."
+      }
+    ],
+    "baseline": {
+      "wiki/sources/metronome/source-metronome-api-reference-notifications-list-offset-lifecycle-event-notification-configurations.md": "693e9e8ab8d0111b3fab63bf38d6ea2b2ad31fc0d3fafdf4b743ef5e3e9e90cd",
+      "wiki/sources/metronome/source-metronome-api-reference-customers-archive-billing-provider-configurations-for-a-customer.md": "55eb43122a55ddb5d866b2e2d6d326c306f8dfba5ac94982440d62546e401274",
+      "wiki/concepts/metronome/metronome-customers-and-contracts.md": "9bc8ffe6ada596ae9c15e5250d2e47e2ce5f95d2fedb4bf2971c1e1246ddc312",
+      "wiki/concepts/metronome/metronome-products-and-rate-cards.md": "c89c7a09c47c07e36f4837fbd521dbff3f186038303c0864b9a0e296e2f4b022",
+      "wiki/concepts/metronome/metronome-spend-threshold-billing.md": "64fdb26fb98343e6165a677a0826b1d6f3ff9695c26594c02963d3b2362bb19e",
+      "wiki/sources/metronome/source-metronome-api-reference-alerts-reset-a-threshold-notification.md": "9297f1e724c5d22f25b0eaa9c63da3980df8a04aaad5005b5bb212811b4bede5",
+      "wiki/sources/metronome/source-metronome-api-reference-contracts-archive-a-contract.md": "42eadaa86f2b02e805cbf2b97b1feb2b0fa04634bf81c832241cdc309656a409",
+      "wiki/concepts/metronome/metronome-alerts-and-notifications.md": "c2be3869fa74308af5730db1ac1c48fa0447de7e25fee50047bb2787d3c4158c",
+      "wiki/concepts/metronome/metronome-billable-metrics.md": "6f2f683351cee03a23194bdd916e8f57a18a86df54aa75cc1195b5d05402c999",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "dfdc842e58da4b4e6f8e6a3871961cd8bf4c3d351a4c0337db9108a3a6637372",
+      "wiki/sources/metronome/source-metronome-api-reference-credits-and-commits-list-balances.md": "665ad0f57abd19477d67aba5afe33e479bd593005ea56a4b177e04befa27f692",
+      "wiki/sources/metronome/source-metronome-api-reference-customers-archive-a-customer.md": "fbf905ee8c0dcf9e9ff59c067d5dc98d58535352ceea14e9448e7c2d83b5f3dd",
+      "wiki/sources/metronome/source-metronome-api-reference-products-archive-a-product.md": "eb520026b60ed99c4401d1bb41856fc7f03563c77eeeb0f08bc55c9ab09972f0",
+      "wiki/sources/metronome/source-metronome-api-reference-rate-cards-archive-a-rate-card.md": "545eee4bd96d228356fb2c2feaa6d96ce7a090ab2523349a76cc3f1f79da9a71",
+      "wiki/sources/metronome/github/source-github-metronome-node.md": "79823e6a18f3fddc81371290a4e1f412be699ef22ed69910b03051439e344d87",
+      "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-archive-a-billable-metric.md": "b7572de1fc1d6b32937d4efee9c0e4a8b30fb000b51ed778bb345d1c1575b129",
+      "wiki/concepts/metronome/metronome-api-idempotency.md": "79beadbe2cd2ba620107065af33ead2dee212abd526ddf25c1970561c5239b9e",
+      "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-get-a-billable-metric.md": "c7b956156cd907829444384d227796572ac8fb49fb5b819760384cd49b8eaf06"
+    }
+  },
+  "M0007": {
+    "pattern": "(?:Stripe secret|Stripe API key|Stripe key|[a-z]linked [a-z]+ account)",
+    "hits": [],
+    "baseline": {}
+  },
+  "M0027": {
+    "pattern": "(?:contracts/list|list.customer.contracts).{0,150}(?:cursor|pagin|page|chronolog)|(?:cursor|pagin|page).{0,70}contracts/list",
+    "hits": [
+      {
+        "file": "wiki/companies/metronome.md",
+        "line": 170,
+        "text": "- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — chronological v2 contract listing, active-history selectors and embedded-collection completeness"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+        "line": 101,
+        "text": "Bearer-authenticated `GET /v1/customers/{customer_id}/plans` lists one UUID-identified customer's legacy Plan assignments in reverse-chronological order. Each item distinguishes customer-plan `id` from catalog `plan_id`, requires `starting_on`, and may expose `ending_before`; optional `limit` and `next_page` paginate required top-level `data` plus a nullable sibling cursor. For new integrations, the separately authoritative [List customer contracts (v2)](https://docs.metronome.com/api-reference/contracts/list-customer-contracts-v2) route is `POST /v2/contracts/list`: it lists a customer's Contracts chronologically for provisioning, current-agreement, and tier-history queries, supports `starting_at`, mutually exclusive `covering_date`, and `include_archived` filters, and requires a `data` array without documenting the legacy Plan GET's cursor. [[source-metronome-api-reference-contracts-get-a-contract-v2]] covers `POST /v2/contracts/get` for one identified Contract, and [List customer contracts (v1)](https://docs.metronome.com/api-reference/contracts/list-customer-contracts-v1) is itself a legacy `POST /v1/contracts/list` authority. These exact routes and source-scoped differences do not establish shape compatibility or a Plan-to-Contract or assignment-to-contract identity, field, or migration mapping. [[source-metronome-api-reference-plans-list-customer-plans]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+        "line": 268,
+        "text": "- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — chronological v2 customer-contract listing for current-agreement and tier-history retrieval, with exact selection, response, and embedded-collection completeness routes"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-products-and-rate-cards.md",
+        "line": 46,
+        "text": "At `@metronome/sdk@3.11.0`, product create/update and response types expose composite-only `include_composite_spend`, documented to default false. This proves SDK representation and transport of the field, not recursion safety or general tenant availability. Custom pricing units gain `client.v1.pricingUnits.create({name})` and `.archive({id})`; archival removes them from selectors by default but does not establish deletion or effects on historical rates/contracts. Contract-level named schedules are newly listed through the unusually nested `client.v1.contracts.rateCards.namedSchedules.list({customer_id, ...})`, using POST `/v1/contracts/listNamedSchedules` with body `next_page`, not the contract lists' new `cursor`. Optional properties qualify get/update and filter the list by a matching subset. Package usage-statement schedules add `CUSTOM_DATE`, and subscription shapes add `custom_credit_type_id`; these types alone do not specify arbitrary-date scheduling or conversion outcomes. [[source-github-metronome-node]]"
+      },
+      {
+        "file": "wiki/metronome-index.md",
+        "line": 31,
+        "text": "- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — chronological v2 contract listing, active-history selectors and embedded-collection completeness"
+      },
+      {
+        "file": "wiki/sources/metronome/github/source-github-metronome-node.md",
+        "line": 25,
+        "text": "The generated methods still POST to `/v1/contracts/list` or `/v2/contracts/list`, but now use `getAPIList` and `BodyCursorPageCursorField`. That page class reads response `cursor`, normalizes a missing/falsy cursor to an empty string, preserves the original request options/body and sends the next cursor in the JSON body. Its `hasNextPage()` depends on cursor presence rather than a nonempty item array. Do not substitute query `next_page` from other endpoint families. Both method docstrings describe 20 contracts per page; generated params expose `limit` but do not enforce that bound locally."
+      },
+      {
+        "file": "wiki/sources/metronome/github/source-github-metronome-node.md",
+        "line": 68,
+        "text": "- **Named schedules:** `v1.contracts.rateCards.namedSchedules.list()` newly calls `/v1/contracts/listNamedSchedules` for one required customer, optionally one contract, name, covering date and property subset. It uses `BodyCursorPage`/body `next_page`, unlike contract lists and lifecycle offset lists. Existing get/update methods gain property qualifiers. Do not confuse it with the separately nested rate-card-catalog named-schedule resource at `v1.contracts.namedSchedules`."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-contracts-list-contracts-associated-with-a-package.md",
+        "line": 42,
+        "text": "- [[raw/metronome/api-reference/contracts/list-contracts-associated-with-a-package-2026-07-13|2026-07-13 snapshot - package association scope, contract and customer identity, time filters, pagination, response placement, and authority boundaries]]"
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-contracts-list-customer-contracts-v2.md",
+        "line": 14,
+        "text": "This API reference documents bearer-authenticated `POST /v2/contracts/list` for listing one customer's contracts in chronological order. Use it to determine whether a customer has a contract, inspect the current agreement, or build a history of the customer's contract tiers; use the distinct contract-get operation when selecting one contract by ID."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-plans-list-customer-plans.md",
+        "line": 14,
+        "text": "Bearer-authenticated `GET /v1/customers/{customer_id}/plans` lists one customer's legacy Plan assignments in reverse-chronological order. The operation belongs to the deprecated Plans surface. For new integrations, the separately authoritative `POST /v2/contracts/list` route lists a customer's Contracts, while `POST /v2/contracts/get` retrieves one identified Contract; neither authority defines how this page's customer-plan identity or fields migrate to Contracts."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-plans-list-customer-plans.md",
+        "line": 26,
+        "text": "- This page is the deprecated Plans assignment list. The current [List customer contracts (v2)](https://docs.metronome.com/api-reference/contracts/list-customer-contracts-v2) authority uses `POST /v2/contracts/list` to return all Contracts for one customer in chronological order for provisioning, current-agreement, and tier-history queries. It supports `starting_at`, mutually exclusive `covering_date`, and `include_archived` filters and requires a `data` array without documenting this legacy GET's `next_page` cursor. The separate [[source-metronome-api-reference-contracts-get-a-contract-v2|v2 Contract get]] uses `POST /v2/contracts/get` for one identified Contract, while [List customer contracts (v1)](https://docs.metronome.com/api-reference/contracts/list-customer-contracts-v1) is itself a legacy `POST /v1/contracts/list` authority. These route, ordering, filter, and response differences are source-scoped navigation boundaries—not evidence of shape compatibility or a CustomerPlan-to-Contract identity, field, or migration mapping."
+      }
+    ],
+    "baseline": {
+      "wiki/concepts/metronome/metronome-products-and-rate-cards.md": "c89c7a09c47c07e36f4837fbd521dbff3f186038303c0864b9a0e296e2f4b022",
+      "wiki/concepts/metronome/metronome-customers-and-contracts.md": "9bc8ffe6ada596ae9c15e5250d2e47e2ce5f95d2fedb4bf2971c1e1246ddc312",
+      "wiki/companies/metronome.md": "c546c5a1428647a4747fe98a38f86733214f757d58e8a99e4de49b420bc49d31",
+      "wiki/metronome-index.md": "63bbbbf742131e7a1fc0decc1b924840c34227ae2dd677725b15285e1b44658a",
+      "wiki/sources/metronome/source-metronome-api-reference-contracts-list-customer-contracts-v2.md": "f80fa8e3bc3807d44090c9ff126e19c22de7a97fc83567c982f67a7a2df52580",
+      "wiki/sources/metronome/source-metronome-api-reference-plans-list-customer-plans.md": "6980e37e5b185d183391458da4bc7354d8682328f02d6ac6954e820816ca279c",
+      "wiki/sources/metronome/github/source-github-metronome-node.md": "79823e6a18f3fddc81371290a4e1f412be699ef22ed69910b03051439e344d87",
+      "wiki/sources/metronome/source-metronome-api-reference-contracts-list-contracts-associated-with-a-package.md": "c9066e9c5b42510e7bd4dee04a428d184ba13db82857a4f7afa37492d41ebffc"
+    }
+  },
+  "M0080": {
+    "pattern": "(?:100.{0,20}events|1.{1,5}100|previewEvents|Preview Events).{0,135}(?:event|preview|100|limit)",
+    "hits": [
+      {
+        "file": "wiki/companies/metronome.md",
+        "line": 33,
+        "text": "- The bearer-authenticated `POST /v1/ingest` schema accepts one to 100 events. Each requires a nonempty transaction ID, customer ID, event type, and RFC 3339 timestamp; transaction IDs are capped at 128 characters."
+      },
+      {
+        "file": "wiki/companies/metronome.md",
+        "line": 38,
+        "text": "- The Preview Events API simulates draft-invoice costs from proposed events without processing or billing them. `merge` includes existing billing-period usage, while `replace` ignores existing usage; calculation uses the customer's contract and can reflect tiers, commits and credits, free allotments, and multiple products. Multiple active contracts return separate preview invoices. The guide documents an 8 RPS per-client limit, excludes invoices with SQL billable metrics, and conflicts with the API reference on same-request duplicate transaction IDs."
+      },
+      {
+        "file": "wiki/companies/metronome.md",
+        "line": 39,
+        "text": "- High-volume ingestion supports batches of 100 events, with documented infrastructure capacity up to 110,000 events per second and a default 5,000-events-per-second limit. Metronome recommends event sampling, queue and retry controls, and dead-letter queues around the producer pipeline."
+      },
+      {
+        "file": "wiki/companies/metronome.md",
+        "line": 41,
+        "text": "The ingest endpoint reference separately advertises support for 100,000 events per second and a 34-day historical and deduplication window. It documents only a `200 Success` response without per-event results or errors, so partial-batch, retry, duplicate-response, and exact cutoff semantics remain unspecified."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+        "line": 90,
+        "text": "Body `limit` ranges from 1 to 100 seats and defaults to 25. With detail expansion, a second 100-item threshold governs cross-seat credits and commits, but the example returns two complete seats containing 108 commits; seats are included greedily, with no documented order or tie-breaker. The prose names `ending_before`, while the request schema exposes `effective_before` and describes it inclusively as on-or-before. The endpoint therefore does not resolve the accepted upper-bound field or inclusivity. Missing-seat and non-seat-subscription descriptions document `400` or error behavior, but the response map omits `400`. [[source-metronome-api-reference-credits-and-commits-list-seat-balances]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-customers-and-contracts.md",
+        "line": 31,
+        "text": "Bearer-authenticated `GET /v1/customers` returns active customers by default and can filter by one ingest alias, up to 100 customer IDs, only archived customers, or up to 100 Salesforce account IDs. It uses optional 1-100 `limit` and `next_page` query parameters and requires a customer-detail array plus nullable `next_page` in a successful response. The endpoint does not define filter-intersection semantics, result ordering, default page size, cursor lifetime, snapshot consistency, or freshness. [[source-metronome-api-reference-customers-list-customers]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-event-ingestion.md",
+        "line": 119,
+        "text": "The Preview Events API provides a separate, non-ingestion path for testing how supplied events would affect a customer's invoices under the current contract configuration. `replace` mode ignores historical usage, while `merge` combines the supplied events with existing usage. Preview transaction IDs are checked against historical events from the previous 34 days, but contracts with SQL billable metrics are not supported."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-event-ingestion.md",
+        "line": 123,
+        "text": "Preview Events is a simulation path: submitted events affect only the preview calculation and are not processed or billed. The guide says transaction IDs duplicating an `/ingest` event from the prior 34 days are deduplicated, but it does not say whether a preview reserves an ID or changes later ingest behavior. It also says duplicate IDs within one preview request are deduplicated, contradicting the dedicated API reference's statement that same-request duplicates cause an error."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-event-ingestion.md",
+        "line": 125,
+        "text": "The endpoint has an 8 RPS per-client limit and is not suitable for validating every event in real time. The guide recommends caching similar calculations and batching preview events, without defining cache validity, batch size, rate-limit headers, latency, or retry behavior. A customer invoice containing SQL-based billable metrics causes HTTP 400."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-invoicing.md",
+        "line": 108,
+        "text": "Metronome exposes `POST /v1/customers/{customer_id}/previewEvents` to calculate draft invoices from supplied usage events and the customer's current contract configuration before those events are processed. The request can replace historical usage or merge with it, and the response returns draft invoice records with totals and line items. Contracts using SQL billable metrics are excluded from this preview capability."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-invoicing.md",
+        "line": 110,
+        "text": "The cost-preview guide clarifies that Preview Events simulates invoice impact without processing or billing the proposed events. Its calculation can include tiered pricing, commit and credit coverage, free allotments, and multiple products. `merge` includes existing billing-period usage; `replace` ignores existing usage. Multiple active contracts return separate draft-invoice-shaped results."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-reporting-and-analytics.md",
+        "line": 34,
+        "text": "For package-cohort reporting, bearer-authenticated `POST /v1/packages/listContractsOnPackage` returns customer and contract identities associated with one package. `covering_date` selects contracts active at one timestamp and is mutually exclusive with the start-lower-bound `starting_at`; `include_archived` defaults false. HTTP `200` requires top-level `data` and allows nullable sibling `next_page`, while query pagination accepts a 1-100 `limit` and cursor. The endpoint defines no closed interval, default ordering, total count, cursor lifetime, stable snapshot, duplicate-or-skip behavior during contract changes, as-of marker, freshness, or read-after-mutation visibility. Its projections do not include package identity, contract terms, pricing, invoices, or mutation outcomes, so complete traversal cannot by itself prove a point-in-time cohort, financial population, migration completion, export completeness, or cross-system reconciliation. [[source-metronome-api-reference-contracts-list-contracts-associated-with-a-package]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-security-principles.md",
+        "line": 68,
+        "text": "Bearer-authenticated `GET /v1/auditLogs` retrieves account operations attributed to API, web-interface, or automated activity and supports inclusive `starting_on`, exclusive `ending_before`, paired resource-type and resource-ID filters, timestamp ordering, 1-100 result limits, and cursor polling. The narrative lists `next_page` among fields contained by AuditLog objects, but the OpenAPI-defined integration shape places required nullable `next_page` beside required `data` in the top-level HTTP 200 envelope. Each AuditLog requires only entry identity, timestamp, and request identity; actor, resource, action, outcome status, and description are optional. The endpoint presents cursor reuse as protection against missed logs, yet it defines no retention, historical-coverage, visibility-latency, backfill, cursor-lifetime, snapshot, duplicate/skip, immutability, deletion, export, or tamper-evidence guarantee. [[source-metronome-api-reference-security-get-audit-logs]]"
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-usage-based-billing.md",
+        "line": 48,
+        "text": "The Preview Events API provides a concrete validation step between usage-event design and invoice generation. It can calculate draft invoices from proposed events using the customer's current contract, either replacing historical usage for the calculation or merging with it. The preview does not support contracts with SQL billable metrics."
+      },
+      {
+        "file": "wiki/sources/metronome/github/source-github-metronome-node.md",
+        "line": 181,
+        "text": "The generated method documentation repeats a 34-day backdating and duplicate-detection window and an advertised 100,000-events-per-second capability. Dedicated event-ingestion sources remain authoritative for batch size, account limits, partial-ingest recovery, and producer retry policy."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-get-billable-metrics-for-a-customer.md",
+        "line": 51,
+        "text": "`data` is an array and has no documented minimum or maximum independent of `limit`. `next_page` is required but nullable. The page does not define result ordering, cursor lifetime, stability under concurrent metric or contract changes, cursor binding to the customer and filters, malformed or expired cursor errors, duplicate or skipped-item guarantees, or whether filter changes are permitted while continuing with a cursor. The separate API pagination reference supplies the general traversal convention; this endpoint schema remains the authority for its `1`–`100` limit."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-contracts-list-contracts-associated-with-a-package.md",
+        "line": 32,
+        "text": "Use the exact raw snapshot for the production server and bearer declaration; `POST /v1/packages/listContractsOnPackage` identity and operation ID; cohort-management and migration-planning narrative; package UUID and complete time and archive filter schema; request example; query cursor and 1-100 limit definitions; required response `data`, optional nullable sibling `next_page`, complete `ContractProjectionSummary` required and optional fields, and response example; `PackageNotFound` error shape; and the absent request-body-required marker, closed-object declaration, closed-interval filter, default page size, ordering, totals, snapshot, freshness, mutation, and reconciliation guarantees. Use the dedicated pagination source for cursor traversal, the idempotency source for API-wide POST replay, and dedicated package and contract authorities for package configuration, contract details, ending, replacement provisioning, and migration outcomes."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-sdks.md",
+        "line": 21,
+        "text": "- One ingest request can carry up to 100 events. The page describes `transaction_id` as the event-level deduplication key, permits event timestamps up to 34 days in the past, accepts a Metronome ID or application-defined customer identifier, and leaves `event_type` plus arbitrary `properties` to the producer. It does not define changed-payload collisions, partial-batch outcomes, or how generic SDK retries interact with event deduplication; the dedicated idempotency authority limits duplicate suppression to 34 days."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-usage-ingest-events.md",
+        "line": 14,
+        "text": "This API reference documents Metronome's bearer-authenticated `POST https://api.metronome.com/v1/ingest` endpoint for sending usage events that feed customer matching, billable metrics, credit drawdown, spend calculations, and invoicing. The request schema accepts a JSON array of one to 100 events, while the narrative describes real-time processing, a 34-day historical-ingest and deduplication window, and support for 100,000 events per second without pre-aggregation."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-usage-ingest-events.md",
+        "line": 22,
+        "text": "- Historical events may be backdated up to 34 days and immediately affect live customer spend. The page advertises support for 100,000 events per second and says capacity can scale beyond that figure, but it does not state an endpoint rate limit."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-api-reference-usage-ingest-events.md",
+        "line": 51,
+        "text": "The documented request limit is 100 events per batch. The narrative claims support for 100,000 events per second without pre-aggregation or rollups and says the system can scale upward, but does not state a default account limit, a rate-limit response, or how additional capacity is enabled. The separate high-volume guide states infrastructure capacity up to 110,000 events per second and a default account limit of 5,000; those claims describe different scopes and should not be collapsed into a single endpoint limit."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-preview-event-cost.md",
+        "line": 14,
+        "text": "Metronome's Preview Events endpoint simulates how proposed usage events would affect a customer's invoices under the customer's contract configuration without processing or billing those events. The guide positions it for pre-action cost estimates, budget planning, and what-if analysis, while documenting merge and replace modes, draft-invoice-shaped responses, transaction-ID handling, an 8-requests-per-second client limit, and exclusion of SQL-based billable metrics."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-preview-event-cost.md",
+        "line": 20,
+        "text": "- `merge` combines the preview events with existing usage in the billing period for incremental impact; `replace` ignores existing usage and evaluates only the proposed events."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-preview-event-cost.md",
+        "line": 39,
+        "text": "The basic request posts an `events` array and explicit mode to `POST /v1/customers/{customer_id}/previewEvents`. Its example event supplies `event_type`, `timestamp`, and string-valued properties but no `transaction_id`. The guide does not define full field requiredness, batch-size limits, timestamp bounds, property types, authentication scope, or general validation errors."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-get-started-developer-sdks.md",
+        "line": 19,
+        "text": "- An ingestion request can contain up to 100 events. `transaction_id` provides event-level deduplication, and timestamps may be up to 34 days in the past."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-get-started-developer-sdks.md",
+        "line": 39,
+        "text": "The `/ingest` examples include `transaction_id`, `timestamp`, `customer_id`, `event_type`, and arbitrary `properties`. The guide permits 100 events per request, treats the transaction ID as the deduplication key, and permits timestamps up to 34 days old. An accepted event still needs both a matching metric and a matched customer before it affects billing."
+      }
+    ],
+    "baseline": {
+      "wiki/concepts/metronome/metronome-reporting-and-analytics.md": "b3e6c813a7dc22c031a0a044d3503f0903584b5d5d42f3061c99387b30f4e802",
+      "wiki/concepts/metronome/metronome-event-ingestion.md": "90816ad24db58e4320ee1ca0e9e740b16e17b67f45b8cca3e17ac7e467d388cd",
+      "wiki/concepts/metronome/metronome-customers-and-contracts.md": "9bc8ffe6ada596ae9c15e5250d2e47e2ce5f95d2fedb4bf2971c1e1246ddc312",
+      "wiki/companies/metronome.md": "c546c5a1428647a4747fe98a38f86733214f757d58e8a99e4de49b420bc49d31",
+      "wiki/sources/metronome/source-metronome-api-reference-usage-ingest-events.md": "dc507010ee847c072851d5abaee8d8104ab8b2f461dcff2c8bed5d39727a0a2c",
+      "wiki/sources/metronome/source-metronome-api-reference-sdks.md": "46f57dd11814dd6286db32619be88cf035aa6550e3185589176d2e531d5fffe5",
+      "wiki/sources/metronome/source-metronome-api-reference-billable-metrics-get-billable-metrics-for-a-customer.md": "337db051ca22d29f770507018bd87956ccefbae4e7deede57544bb5fb3b1d47a",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "dfdc842e58da4b4e6f8e6a3871961cd8bf4c3d351a4c0337db9108a3a6637372",
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-preview-event-cost.md": "aabd3b28e48b4906701df7ff7d833abacec76e162af6bdbbc9af55f3f81bd96a",
+      "wiki/concepts/metronome/metronome-usage-based-billing.md": "eadd285e91b38a4d30ec95c249d83dc9c3048e741f324fe90a3e392e762e3ef5",
+      "wiki/sources/metronome/source-metronome-guides-get-started-developer-sdks.md": "47e06ca2a3754e3b0c4da4c7c88f42e20b7d24505f0bf27e3dbe40f03e2269c1",
+      "wiki/sources/metronome/github/source-github-metronome-node.md": "79823e6a18f3fddc81371290a4e1f412be699ef22ed69910b03051439e344d87",
+      "wiki/concepts/metronome/metronome-invoicing.md": "6ccec97e8f5099d68bce8a6fe634780de6d1bbf4c5729b9089e1a5f34cae67bf",
+      "wiki/sources/metronome/source-metronome-api-reference-contracts-list-contracts-associated-with-a-package.md": "c9066e9c5b42510e7bd4dee04a428d184ba13db82857a4f7afa37492d41ebffc",
+      "wiki/concepts/metronome/metronome-security-principles.md": "781a2dfc92a2ee176ff73730b71b3ce221f29c95c7c15ebe7bfb32fbb12853f3"
+    }
+  },
+  "M0133": {
+    "pattern": "(?:group_filters|compound grouping).{0,90}(?:limit|100|200|enforce)",
+    "hits": [],
+    "baseline": {}
+  },
+  "M0134": {
+    "pattern": "(?:customer_id|event_type).{0,100}(?:maxim|1,024|length|unbounded)",
+    "hits": [
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-implement-metronome-core-concepts-send-usage-events.md",
+        "line": 28,
+        "text": "The guide says a billable metric aggregates one property by default. Its email example uses `event_type: email_sent` with string-valued `num_recipients` and `size`, which can support recipient-count or maximum-size charging. A derived measure such as total data sent (`num_recipients` multiplied by `size`) requires SQL-based billable metrics."
+      }
+    ],
+    "baseline": {
+      "wiki/sources/metronome/source-metronome-guides-implement-metronome-core-concepts-send-usage-events.md": "271ad661e51d4128ecddaaf528acdc1ee7ba8db074531c8c7bcfb8acd96889ed"
+    }
+  },
+  "M0143": {
+    "pattern": "counts?_as_discounted|discount_config\\b|spend_tracker_attributes",
+    "hits": [
+      {
+        "file": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+        "line": 176,
+        "text": "> The threshold guide alternates between recharge at the threshold and recharge only below it. It also describes `discount_config.fraction` as the discount while showing `0.9` for a 10% discount, and its minimums note uses field labels that differ from the request examples. Confirm these boundaries against the current API schema."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+        "line": 178,
+        "text": "A threshold `discount_config.cap` can reference a public-beta spend tracker. The documented tracker currently sums selected commit purchases by manual or threshold-recharge source and optional discounted status. When qualifying spend reaches the cap, new threshold commits remain undiscounted until the tracker resets at the next billing period. A similar cap on manually issued payment-gated commits is not automatic: the merchant must query the tracker and enforce the check before issuing the commit."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-spend-trackers.md",
+        "line": 14,
+        "text": "Trackers can be configured during package creation, contract creation, or contract edit. Each has an alias, credit type, reset frequency, and applicable-spend specifiers. The documented eligibility is currently limited to commit purchases: a tracker can select manual commits, threshold-recharge commits, or both, and can optionally filter on whether a purchase is marked discounted. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold commits derive that classification from `discount_config`."
+      },
+      {
+        "file": "wiki/concepts/metronome/metronome-spend-trackers.md",
+        "line": 20,
+        "text": "A prepaid-balance threshold's `discount_config.cap` can reference a spend-tracker alias and amount. In the documented billing-period example, once qualifying discounted manual and threshold-recharge commit spend reaches the cap, new threshold commits remain undiscounted until the next billing period. The source does not define amount scaling, exact equality semantics, concurrent cap crossings, or retroactive adjustments."
+      },
+      {
+        "file": "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md",
+        "line": 53,
+        "text": "`discount_config` has a `fraction` and an optional `cap`. The cap is tracked through a spend tracker; after accumulated spend reaches the cap, later recharges are not discounted for the remainder of that tracker's period. With CPUs, the invoice schedule amount is first calculated using the overage rate. The guide's example converts 100 AI credits to $50 at a 2:1 conversion and says a 10% discount makes the charge $45."
+      }
+    ],
+    "baseline": {
+      "wiki/concepts/metronome/metronome-spend-trackers.md": "53483a422c99f2b0691d759676d9be8f718863ad98bd610b82bf9ef23413e823",
+      "wiki/sources/metronome/source-metronome-guides-customers-billing-optimize-customer-experience-prepaid-balance-thresholds.md": "96a14e8dbd3c2a02e7af62bb02cad55367b98b4297b5b94eeb1e08ef59a075e7",
+      "wiki/concepts/metronome/metronome-credits-and-commits.md": "dfdc842e58da4b4e6f8e6a3871961cd8bf4c3d351a4c0337db9108a3a6637372"
+    }
+  }
+}

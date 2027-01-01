@@ -2,12 +2,33 @@
 title: "Metronome API Reference: Create a Customer"
 type: source
 date_ingested: 2026-07-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/api-reference/customers/create-a-customer"
 raw_files:
+  - "metronome/api-reference/customers/create-a-customer-2026-12-29.md"
   - "metronome/api-reference/customers/create-a-customer-2026-07-13.md"
 tags: [metronome, customers, contracts, event-ingestion, billing-integrations]
 ---
+
+## December 29, 2026 · Create a customer
+
+Bearer-authenticated `POST /v1/customers` creates a Metronome customer and can configure invoice delivery or payment collection. The 2026-12-29 reference documents Beta rules for suppressing invoice delivery to Stripe or NetSuite.
+
+- Supply `name` in the payload. Metronome truncates names longer than 160 characters. Use `ingest_aliases` in place of deprecated `external_id` for usage matching. The schema allows up to 2,000 aliases of 1–128 characters each. The `requestBody` declaration leaves body requiredness unspecified.
+- Billing configuration can be added later. Each supplied entry requires `billing_provider` and at least one of `delivery_method` or `delivery_method_id`. The default empty `configuration` is invalid for most provider and delivery combinations. Select the intended configuration when creating the contract. Read the created customer UUID from `data.id` in the HTTP `200` response. The prose calls it `customer_id`.
+- Omitting `unbillable_invoices_configuration` sends every invoice to the provider. Stripe invoices suppressed by a rule can be force-sent. More specific rules take precedence. Multiple rules of equal specificity cause HTTP `400`. Omitting `fiat_credit_type_id` covers all currencies for the invoice type. A positive decimal `max_amount` requires that ID and suppresses totals at or below the threshold in that currency’s units. Omitting the threshold suppresses every match.
+
+> [!warning] Contradiction
+> The 2026-12-29 rule description says omitting `invoice_type` covers all invoices, but the schema requires it. Supply `invoice_type` on each rule (lines 408–425).
+
+On 2026-07-13, the billing input had no suppression rules, `delivery_method` included `tackle`, and `tax_provider` was limited to Stripe configurations using `auto_charge_payment_intent` or `manual_charge_payment_intent` (lines 269–315, 364–370). On 2026-12-29, the input includes Beta `unbillable_invoices_configuration`, the delivery enum omits `tackle`, and the tax description retains the Stripe restriction while dropping the collection-method qualifier (lines 283–350, 399–443). The AWS example also changes `aws_customer_id` and adds `aws_customer_account_id` and `aws_license_arn` (2026-07-13 lines 292–296, 2026-12-29 lines 304–311). These are example values and fields. The documented request payload reference and `200` and `409` responses are unchanged (2026-07-13 lines 153–196, 2026-12-29 lines 167–210).
+
+Evidence — [[raw/metronome/api-reference/customers/create-a-customer-2026-12-29|Create a customer, December 29]] · 2026-12-29, `OpenAPI` lines 45–49 and 115–210 for authentication, operation and responses, 213–282 for customer input and output, 283–350 and 399–443 for billing configuration, delivery methods and suppression rules.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -54,5 +75,7 @@ The reference also documents HTTP 409 when a customer with the requested ID alre
 - Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-integrations-invoice-integrations-stripe]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/customers/create-a-customer-2026-12-29|December 29, 2026 · Create a customer]]
 
 - [[raw/metronome/api-reference/customers/create-a-customer-2026-07-13|2026-07-13 snapshot — customer provisioning and embedded OpenAPI schema]]

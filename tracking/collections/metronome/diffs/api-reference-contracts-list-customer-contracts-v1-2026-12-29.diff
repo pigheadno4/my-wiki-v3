@@ -1,0 +1,507 @@
+--- raw/metronome/api-reference/contracts/list-customer-contracts-v1-2026-08-28.md
++++ raw/metronome/api-reference/contracts/list-customer-contracts-v1-2026-12-29.md
+@@ -1,10 +1,21 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # List customer contracts (v1)
+ 
+-> Retrieves all contracts for a specific customer, including pricing, terms, credits, and commitments. Use this to view a customer's contract history and current agreements for billing management. Returns contract details with optional ledgers and balance information. 
++> Retrieves a page of contracts for a specific customer, including pricing, terms, credits, and commitments. Use this to view a customer's contract history and current agreements for billing management. Returns contract details with optional ledgers and balance information.
++
++### Usage guidelines:
++- Pagination: Results are limited to 20 contracts per page; use 'cursor' for more
+ 
+ ⚠️ Note: This is the legacy v1 endpoint - new integrations should use the v2 endpoint for enhanced features.
+ 
+@@ -24,6 +35,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -89,10 +106,16 @@
+         - Contracts
+       summary: List customer contracts (v1)
+       description: >
+-        Retrieves all contracts for a specific customer, including pricing,
+-        terms, credits, and commitments. Use this to view a customer's contract
+-        history and current agreements for billing management. Returns contract
+-        details with optional ledgers and balance information. 
++        Retrieves a page of contracts for a specific customer, including
++        pricing, terms, credits, and commitments. Use this to view a customer's
++        contract history and current agreements for billing management. Returns
++        contract details with optional ledgers and balance information.
++
++
++        ### Usage guidelines:
++
++        - Pagination: Results are limited to 20 contracts per page; use 'cursor'
++        for more
+ 
+ 
+         ⚠️ Note: This is the legacy v1 endpoint - new integrations should use
+@@ -126,7 +149,7 @@
+                 starting_at:
+                   description: >-
+                     Optional RFC 3339 timestamp. If provided, the response will
+-                    include only contracts where effective_at is on or after the
++                    include only contracts where starting_at is on or after the
+                     provided date.  This cannot be provided if the covering_date
+                     filter is provided.
+                   type: string
+@@ -138,6 +161,17 @@
+                     Optional RFC 3339 timestamp. If provided, the response will
+                     include only contracts effective on the provided date.  This
+                     cannot be provided if the starting_at filter is provided.
++                limit:
++                  type: integer
++                  minimum: 1
++                  description: >-
++                    Max number of contracts to return per page. Range: 1-20.
++                    Default: 20.
++                cursor:
++                  type: string
++                  description: >-
++                    Cursor from a previous response to fetch the next page of
++                    contracts.
+             example:
+               customer_id: 9b85c1c1-5238-4f2a-a409-61412905e1e1
+       responses:
+@@ -149,11 +183,19 @@
+                 type: object
+                 required:
+                   - data
++                  - cursor
+                 properties:
+                   data:
+                     type: array
+                     items:
+                       $ref: '#/components/schemas/Contract'
++                  cursor:
++                    type: string
++                    nullable: true
++                    description: >-
++                      Pass this value as `cursor` in a subsequent request to
++                      fetch the next page of contracts. Null if there are no
++                      more contracts.
+               example:
+                 data:
+                   - id: d7abd0cd-4ae9-4db7-8676-e986a4ebd8dc
+@@ -319,6 +361,7 @@
+                         created_by: Bob
+                     custom_fields:
+                       x_account_id: KyVnHhSBWl7eY2bl
++                cursor: null
+         '404':
+           $ref: '#/components/responses/NotFound'
+ components:
+@@ -774,13 +817,17 @@
+             $ref: '#/components/schemas/UnbillableInvoiceRule'
+           description: >-
+             Rules that stop matching invoices from being sent to the billing
+-            provider. Only supported for Stripe billing provider configurations.
+-            When omitted, every invoice is sent to the billing provider.
++            provider. Supported for Stripe, NetSuite, AWS Marketplace, Azure,
++            and GCP billing provider configurations. When omitted, every invoice
++            is sent to the billing provider. Stripe invoices can be force-sent
++            after a rule suppresses them.
+           example:
+-            - invoice_type: usage
++            - invoice_type: USAGE
++            - invoice_type: USAGE
+               fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+               max_amount: 1000
+-            - invoice_type: usage
++            - invoice_type: SCHEDULED
++              fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+     ScheduledChargesOnUsageInvoices:
+       type: string
+       description: >-
+@@ -789,6 +836,17 @@
+         invoice's `ending_before` date for consolidation to occur. This field
+         cannot be modified after a Contract has been created. If this field is
+         omitted, charges will appear on a separate invoice from usage charges.
++
++
++        For recurring fixed fees, such as a monthly platform fee, use a
++        [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
++        with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE`
++        instead of recurring scheduled charges with this field set to `ALL`.
++        Metronome recalculates a subscription's usage invoice line items from
++        the current contract each time it invoices, so the charges stay on the
++        correct usage invoice after contract edits such as end date changes or
++        transitions. Use this field for one-time scheduled charges and commit
++        purchases, which subscriptions can't represent.
+       enum:
+         - ALL
+     Subscriptions:
+@@ -967,6 +1025,20 @@
+               $ref: '#/components/schemas/SubscriptionConfigAllocation'
+             apply_seat_increase_config:
+               $ref: '#/components/schemas/ApplySeatIncreaseConfigForRecurringCommit'
++            access_policy:
++              type: string
++              enum:
++                - BILLING_PERIOD_PAID
++                - INITIAL_BILLING_PERIOD_PAID_ONLY
++              x-mint:
++                metadata:
++                  tag: Beta
++              description: >-
++                Controls when a customer can access this commit when the
++                attached subscription is payment-gated. `BILLING_PERIOD_PAID`
++                releases the commit after payment for its billing period.
++                `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the commit after the
++                first payment.
+           description: >-
+             The subscription configuration for this commit, if it was generated
+             from a recurring commit with a subscription attached.
+@@ -1136,6 +1208,20 @@
+               $ref: '#/components/schemas/SubscriptionConfigAllocation'
+             apply_seat_increase_config:
+               $ref: '#/components/schemas/ApplySeatIncreaseConfigForRecurringCommit'
++            access_policy:
++              type: string
++              enum:
++                - BILLING_PERIOD_PAID
++                - INITIAL_BILLING_PERIOD_PAID_ONLY
++              x-mint:
++                metadata:
++                  tag: Beta
++              description: >-
++                Controls when a customer can access this credit when the
++                attached subscription is payment-gated. `BILLING_PERIOD_PAID`
++                releases the credit after payment for its billing period.
++                `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the credit after the
++                first payment.
+           description: >-
+             The subscription configuration for this credit, if it was generated
+             from a recurring credit with a subscription attached.
+@@ -1212,6 +1298,16 @@
+             contract_id:
+               type: string
+               format: uuid
++        created_at:
++          type: string
++          format: date-time
++          description: >
++            Timestamp of when the credit was created.
++
++            - Recurring credit: latter of credit service period date and parent
++            credit start date
++
++            - Rollover credit: when the new contract started
+         created_by:
+           type: string
+           description: >-
+@@ -1248,6 +1344,12 @@
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
+                 invoice:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: recurring_commit
+     RecurringCredit:
+       allOf:
+         - $ref: '#/components/schemas/RecurringCommitOrCreditBase'
+@@ -1260,6 +1362,12 @@
+               properties:
+                 access:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: recurring_credit
+     Override:
+       type: object
+       required:
+@@ -1601,6 +1709,8 @@
+             - monthly
+             - QUARTERLY
+             - quarterly
++            - SEMI_ANNUAL
++            - semi_annual
+             - ANNUAL
+             - annual
+             - WEEKLY
+@@ -1674,7 +1784,6 @@
+       enum:
+         - direct_to_billing_provider
+         - aws_sqs
+-        - tackle
+         - aws_sns
+     UnbillableInvoiceRule:
+       type: object
+@@ -1692,6 +1801,8 @@
+         invoice_type:
+           type: string
+           enum:
++            - USAGE
++            - SCHEDULED
+             - usage
+             - scheduled
+           description: The type of invoice this rule applies to.
+@@ -1710,7 +1821,7 @@
+             higher total is still sent to the billing provider. When omitted,
+             every matching invoice is suppressed regardless of amount.
+       example:
+-        invoice_type: usage
++        invoice_type: USAGE
+         fiat_credit_type_id: 2714e483-4ff1-48e4-9e25-ac732e8f24f2
+         max_amount: 1000
+     Subscription:
+@@ -1719,6 +1830,7 @@
+         - collection_schedule
+         - proration
+         - quantity_schedule
++        - created_at
+         - starting_at
+         - quantity_management_mode
+         - billing_periods
+@@ -1771,6 +1883,9 @@
+             must be provided with this option.
+         seat_config:
+           $ref: '#/components/schemas/SubscriptionSeatConfig'
++        created_at:
++          type: string
++          format: date-time
+         starting_at:
+           type: string
+           format: date-time
+@@ -1780,6 +1895,15 @@
+         fiat_credit_type_id:
+           type: string
+           format: uuid
++        custom_credit_type_id:
++          type: string
++          format: uuid
++          description: >-
++            If provided, the subscription's price will be in terms of this
++            custom pricing unit instead of the fiat currency.
++          x-mint:
++            groups:
++              - ff:enable-subscriptions-in-cpu
+         billing_cycle_config:
+           $ref: '#/components/schemas/SubscriptionBillingCycleConfig'
+         custom_fields:
+@@ -1791,6 +1915,27 @@
+             Custom fields from the subscription product referenced by
+             `subscription_rate.product`. These are distinct from the
+             subscription instance's `custom_fields`.
++        status:
++          x-mint:
++            metadata:
++              tag: Beta
++          type: string
++          enum:
++            - NOT_STARTED
++            - INCOMPLETE
++            - ACTIVE
++            - UNPAID
++            - ENDED
++        paid_quantity:
++          x-mint:
++            metadata:
++              tag: Beta
++          type: number
++        payment_gate_config:
++          $ref: '#/components/schemas/SubscriptionPaymentGateConfig'
++          x-mint:
++            metadata:
++              tag: Beta
+     SpendThresholdCommit:
+       type: object
+       allOf:
+@@ -1811,7 +1956,8 @@
+             payment. Select STRIPE for Metronome to facilitate payment via
+             Stripe. Select EXTERNAL to facilitate payment using your own payment
+             integration. Select NONE if you do not wish to payment gate the
+-            commit balance.
++            commit balance. With NONE, Metronome still finalizes the commit's
++            invoice and sends it to the contract's billing provider.
+         tax_type:
+           type: string
+           enum:
+@@ -1954,10 +2100,6 @@
+         - schedule_items
+       properties:
+         access_type:
+-          x-mint:
+-            groups:
+-              - ff:create-quantity-based-commits
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - SPEND
+@@ -1991,6 +2133,11 @@
+     SchedulePointInTime:
+       type: object
+       properties:
++        quantity_to_fiat_conversion_rate:
++          type: number
++          description: >-
++            Conversion rate from unused quantity units to the invoice currency
++            for a quantity-based postpaid commit.
+         credit_type:
+           $ref: '#/components/schemas/CreditType'
+         schedule_items:
+@@ -2200,6 +2347,15 @@
+             - unit_price
+             - credit_type_id
+           properties:
++            access_type:
++              type: string
++              enum:
++                - SPEND
++                - QUANTITY
++              description: >-
++                Indicates how the balance of child commits is drawn down.
++                `SPEND` deducts the dollar cost of usage. `QUANTITY` deducts the
++                number of units used.
+             unit_price:
+               type: number
+             quantity:
+@@ -2207,6 +2363,10 @@
+             credit_type_id:
+               type: string
+               format: uuid
++              description: >-
++                This ID identifies the credit type for the access amount.
++                Quantity-based recurring commits and credits return the null
++                credit type UUID.
+           description: The amount of commit to grant.
+         description:
+           type: string
+@@ -2284,6 +2444,8 @@
+             - monthly
+             - QUARTERLY
+             - quarterly
++            - SEMI_ANNUAL
++            - semi_annual
+             - ANNUAL
+             - annual
+             - WEEKLY
+@@ -2385,10 +2547,12 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+             - monthly
+             - quarterly
++            - semi_annual
+             - annual
+             - weekly
+         exclude:
+@@ -2636,10 +2800,12 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+             - monthly
+             - quarterly
++            - semi_annual
+             - annual
+             - weekly
+         product:
+@@ -2708,6 +2874,26 @@
+             on billable metrics and a presentation/pricing group key on contract
+             products.  This allows linked recurring credits with an allocation
+             per seat to be consumed by only one seat's usage.
++        add_seat_policy:
++          x-stainless-skip: true
++          x-mint:
++            groups:
++              - ff:payment-gated-seat-based-subscriptions
++          type: string
++          enum:
++            - REUSE_PAYMENT
++            - ALWAYS_INVOICE
++            - reuse_payment
++            - always_invoice
++          description: >-
++            How a SEAT_BASED subscription bills a seat added after another seat
++            was removed earlier in the same billing period. **REUSE_PAYMENT**:
++            The added seat reuses the removed seat's payment and is only
++            invoiced when the seat count rises above the period's highest count
++            so far. **ALWAYS_INVOICE**: Every seat ID not already paid for
++            earlier in the billing period is invoiced; a seat removed and
++            re-added in the same period is not invoiced again. Intended for
++            payment-gated subscriptions.
+     SubscriptionBillingCycleConfig:
+       type: object
+       required:
+@@ -2726,6 +2912,27 @@
+           description: >-
+             Controls whether this subscription consolidates onto usage invoices
+             or gets its own scheduled invoice.
++    SubscriptionPaymentGateConfig:
++      type: object
++      x-mint:
++        metadata:
++          tag: Beta
++      required:
++        - payment_gate_type
++      properties:
++        payment_gate_type:
++          type: string
++          enum:
++            - STRIPE
++          description: Successful Stripe payment gates access to the subscription.
++        tax_type:
++          type: string
++          enum:
++            - NONE
++            - STRIPE
++          description: >-
++            Determines whether Stripe calculates tax for the payment-gated
++            subscription.
+     BaseThresholdCommit:
+       type: object
+       required:
+@@ -3407,6 +3614,20 @@
+         subscription_id:
+           type: string
+           format: uuid
++        access_policy:
++          type: string
++          enum:
++            - BILLING_PERIOD_PAID
++            - INITIAL_BILLING_PERIOD_PAID_ONLY
++          x-mint:
++            metadata:
++              tag: Beta
++          description: >-
++            Controls when a customer can access recurring commit or credit child
++            balances when the attached subscription is payment-gated.
++            `BILLING_PERIOD_PAID` releases each balance after payment for its
++            billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all
++            balances after the first payment.
+     MinimumConfig:
+       type: object
+       description: >-

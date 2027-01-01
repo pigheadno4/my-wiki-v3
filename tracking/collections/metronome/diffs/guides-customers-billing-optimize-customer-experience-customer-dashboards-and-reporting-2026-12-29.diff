@@ -1,0 +1,1166 @@
+--- raw/metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-08-28.md
++++ raw/metronome/guides/customers-billing/optimize-customer-experience/customer-dashboards-and-reporting-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -12,9 +20,7 @@
+ 
+ Explore a fully working reference dashboard built on the Metronome API. This example dashboard shows how you can display usage tracking, credit balance management, invoice history, and self-serve controls, powered by the same endpoints documented below.
+ 
+-<a className="mint-inline-block mint-bg-[#82FB8E] mint-text-gray-900 mint-font-medium mint-px-6 mint-py-3 mint-rounded-full" href="/guides/customers-billing/demo-dashboard/app">
+-  Open demo dashboard →
+-</a>
++[Open demo dashboard →](https://docs.metronome.com/guides/customers-billing/demo-dashboard/app)
+ 
+ ## Show customers data they want to see
+ 
+@@ -33,11 +39,11 @@
+ 
+ Metronome offers several API endpoints that provide data useful for powering dashboards that your customers want to see. This section explores a few of these endpoints.
+ 
+-For assistance in designing your customer dashboard with Metronome APIs, contact us via the [Metronome support portal](https://support.metronome.com/).
++For assistance in designing your customer dashboard with Metronome APIs, contact us via the [Metronome support portal](https://app.metronome.com/support).
+ 
+ ### Backend integration pattern best practice
+ 
+-When integrating Metronome data into your application to expose to your end users, you must ensure that all Metronome APIs get called from one of your backend services to return data to your frontend application. Implement all authentication against Metronome using a securely stored [token](/api-reference/authorization) available to your backend service. Never expose Metronome API tokens to users or use them on frontend clients.
++When integrating Metronome data into your application to expose to your end users, you must ensure that all Metronome APIs get called from one of your backend services to return data to your frontend application. Implement all authentication against Metronome using a securely stored [token](https://docs.metronome.com/api-reference/authorization.md) available to your backend service. Never expose Metronome API tokens to users or use them on frontend clients.
+ 
+ ```
+ Your Frontend App <--> Your Backend Service <--> Metronome APIs
+@@ -49,11 +55,9 @@
+ 
+ To explore how you can create this, consider the following example: create a bar chart that filters down to usage of a particular metric over time.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/usage-visibility-fdce11566d08bbcc48965b1e813ab849.png?fit=max&auto=format&n=EFj4IzRwX7Op9TX1&q=85&s=b784015e3251e6274db34023b96b5953" alt="Display granular usage visibility" width="1108" height="576" data-path="images/optimize-customer-experience/usage-visibility-fdce11566d08bbcc48965b1e813ab849.png" />
+-</Frame>
+-
+-The Metronome [usage endpoint](/api-reference/usage/get-batched-usage-data) provides the foundation for showing users visibility into usage from each of their billable metrics over time.
++![Display granular usage visibility](https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/usage-visibility-fdce11566d08bbcc48965b1e813ab849.png?fit=max\&auto=format\&n=EFj4IzRwX7Op9TX1\&q=85\&s=b784015e3251e6274db34023b96b5953)
++
++The Metronome [usage endpoint](https://docs.metronome.com/api-reference/usage/get-batched-usage-data.md) provides the foundation for showing users visibility into usage from each of their billable metrics over time.
+ 
+ For example, this request shows daily usage from the `CPU hours` billable metric over the month of October 2024, broken out by region:
+ 
+@@ -73,103 +77,103 @@
+   }'
+ ```
+ 
++`starting_on` and `ending_before` must both be aligned to UTC midnight (for example, `2024-10-01T00:00:00Z`) for every `window_size`, including `hour` and `none`. Metronome returns a `400` error with the message `The specified dates must be UTC midnight` when either timestamp falls at any other time.
++
+ An example response to this request looks like:
+ 
+-<Accordion title="View response">
+-  ```json theme={null}
+-  {
+-    "data": [
+-      {
+-        "value": 37,
+-        "group_key": "region",
+-        "group_value": "ap-south-1",
+-        "starting_on": "2024-10-01T00:00:00+00:00",
+-        "ending_before": "2024-10-02T00:00:00+00:00"
+-      },
+-      {
+-        "value": 24,
+-        "group_key": "region",
+-        "group_value": "us-east-1",
+-        "starting_on": "2024-10-01T00:00:00+00:00",
+-        "ending_before": "2024-10-02T00:00:00+00:00"
+-      },
+-      {
+-        "value": 12,
+-        "group_key": "region",
+-        "group_value": "us-east-2",
+-        "starting_on": "2024-10-01T00:00:00+00:00",
+-        "ending_before": "2024-10-02T00:00:00+00:00"
+-      },
+-      {
+-        "value": 91,
+-        "group_key": "region",
+-        "group_value": "ap-south-1",
+-        "starting_on": "2024-10-02T00:00:00+00:00",
+-        "ending_before": "2024-10-03T00:00:00+00:00"
+-      }
+-    ],
+-    "next_page": null
+-  }
+-  ```
+-</Accordion>
++> [accordion] View response
++>
++> ```json theme={null}
++> {
++>   "data": [
++>     {
++>       "value": 37,
++>       "group_key": "region",
++>       "group_value": "ap-south-1",
++>       "starting_on": "2024-10-01T00:00:00+00:00",
++>       "ending_before": "2024-10-02T00:00:00+00:00"
++>     },
++>     {
++>       "value": 24,
++>       "group_key": "region",
++>       "group_value": "us-east-1",
++>       "starting_on": "2024-10-01T00:00:00+00:00",
++>       "ending_before": "2024-10-02T00:00:00+00:00"
++>     },
++>     {
++>       "value": 12,
++>       "group_key": "region",
++>       "group_value": "us-east-2",
++>       "starting_on": "2024-10-01T00:00:00+00:00",
++>       "ending_before": "2024-10-02T00:00:00+00:00"
++>     },
++>     {
++>       "value": 91,
++>       "group_key": "region",
++>       "group_value": "ap-south-1",
++>       "starting_on": "2024-10-02T00:00:00+00:00",
++>       "ending_before": "2024-10-03T00:00:00+00:00"
++>     }
++>   ],
++>   "next_page": null
++> }
++> ```
+ 
+ Use this pseudocode to pull together data from the Metronome usage endpoint in your backend and present it to users as a stacked bar chart in your frontend.
+ 
+-<CodeGroup>
+-  ```python Backend theme={null}
+-  # Step 1: Extract the data from the API response
+-  data = metronome_api_response['data']
+-
+-  # Step 2: Create a dictionary to store the processed data
+-  processed_data = {}
+-
+-  # Step 3: Iterate through the data and organize it by date and region
+-  for item in data:
+-      date = item['starting_on']
+-      region = item['group_value']
+-      value = item['value']
+-
+-      if date not in processed_data:
+-          processed_data[date] = {}
+-
+-      processed_data[date][region] = value
+-
+-  # Step 4: Create a list of unique regions and sort them
+-  regions = sorted(set(item['group_value'] for item in data))
+-
+-  # Step 5: Prepare the data for charting
+-  chart_data = []
+-  for date in sorted(processed_data.keys()):
+-      data_point = {'date': date}
+-      cumulative_value = 0
+-      for region in regions:
+-          value = processed_data[date].get(region, 0)
+-          data_point[f"{region}_start"] = cumulative_value
+-          cumulative_value += value
+-          data_point[f"{region}_end"] = cumulative_value
+-      chart_data.append(data_point)
+-
+-  # Return chart data for frontend chart library usage
+-  return chart_data
+-  ```
+-
+-  ```javascript Frontend theme={null}
+-  # Step 1: Fetch billable metric chart data from your backend (from above)
+-  chart_data = fetch_from_backend('/api/customer_usage/:customer_id')
+-
+-  # Step 2: Use the chart_data to create your stacked bar chart
+-  # The exact implementation depends on your charting library
+-  # Example using a hypothetical charting library:
+-  create_stacked_bar_chart(
+-      data=chart_data,
+-      x_axis='date',
+-      y_axis='value',
+-      stacks=regions,
+-      colors=['blue', 'red', 'green'], # Assign colors to each region
+-      title='Usage by Region Over Time'
+-  )
+-  ```
+-</CodeGroup>
++```python Backend theme={null}
++# Step 1: Extract the data from the API response
++data = metronome_api_response['data']
++
++# Step 2: Create a dictionary to store the processed data
++processed_data = {}
++
++# Step 3: Iterate through the data and organize it by date and region
++for item in data:
++    date = item['starting_on']
++    region = item['group_value']
++    value = item['value']
++
++    if date not in processed_data:
++        processed_data[date] = {}
++
++    processed_data[date][region] = value
++
++# Step 4: Create a list of unique regions and sort them
++regions = sorted(set(item['group_value'] for item in data))
++
++# Step 5: Prepare the data for charting
++chart_data = []
++for date in sorted(processed_data.keys()):
++    data_point = {'date': date}
++    cumulative_value = 0
++    for region in regions:
++        value = processed_data[date].get(region, 0)
++        data_point[f"{region}_start"] = cumulative_value
++        cumulative_value += value
++        data_point[f"{region}_end"] = cumulative_value
++    chart_data.append(data_point)
++
++# Return chart data for frontend chart library usage
++return chart_data
++```
++
++```javascript Frontend theme={null}
++# Step 1: Fetch billable metric chart data from your backend (from above)
++chart_data = fetch_from_backend('/api/customer_usage/:customer_id')
++
++# Step 2: Use the chart_data to create your stacked bar chart
++# The exact implementation depends on your charting library
++# Example using a hypothetical charting library:
++create_stacked_bar_chart(
++    data=chart_data,
++    x_axis='date',
++    y_axis='value',
++    stacks=regions,
++    colors=['blue', 'red', 'green'], # Assign colors to each region
++    title='Usage by Region Over Time'
++)
++```
+ 
+ ### Display commitment tracking
+ 
+@@ -177,11 +181,9 @@
+ 
+ This example table shows how you could display this information to your customer:
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/commitment-tracking-ad8d69832510b0565b8fea1ce51e8d97.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=bc6fa2cf97373149ae5649056a6b29ae" alt="Commitment tracking" width="2614" height="648" data-path="images/optimize-customer-experience/commitment-tracking-ad8d69832510b0565b8fea1ce51e8d97.png" />
+-</Frame>
+-
+-Use the Metronome [`/listBalances`](/api-reference/credits-and-commits/list-balances) endpoint to understand the current state of a customer's balance across commits and credits.
++![Commitment tracking](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/commitment-tracking-ad8d69832510b0565b8fea1ce51e8d97.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=bc6fa2cf97373149ae5649056a6b29ae)
++
++Use the Metronome [`/listBalances`](https://docs.metronome.com/api-reference/credits-and-commits/list-balances) endpoint to understand the current state of a customer's balance across commits and credits.
+ 
+ For example, consider a customer that has:
+ 
+@@ -211,197 +213,195 @@
+   }'
+ ```
+ 
+-<Accordion title="View response">
+-  ```json theme={null}
+-  {
+-    "data": [
+-      {
+-        "id": "b8bc055d-2c0f-4629-b9e4-c87e0b59da1e",
+-        "contract": {
+-          "id": "8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"
+-        },
+-        "product": {
+-          "id": "d72716a4-1dcc-4e91-8ad4-a1be29c917a7",
+-          "name": "Prepaid Credits"
+-        },
+-        "priority": 100,
+-        "applicable_contract_ids": ["8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"],
+-        "access_schedule": {
+-          "credit_type": {
+-            "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-            "name": "USD (cents)"
+-          },
+-          "schedule_items": [
+-            {
+-              "id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
+-              "amount": 10000,
+-              "starting_at": "2024-09-01T00:00:00+00:00",
+-              "ending_before": "2025-09-01T00:00:00+00:00"
+-            }
+-          ]
+-        },
+-        "balance": 2000,
+-        "ledger": [
+-          {
+-            "amount": 10000,
+-            "timestamp": "2024-09-01T00:00:00+00:00",
+-            "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
+-            "type": "PREPAID_COMMIT_SEGMENT_START"
+-          },
+-          {
+-            "amount": -6500,
+-            "timestamp": "2024-10-01T00:00:00+00:00",
+-            "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
+-            "type": "PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION",
+-            "invoice_id": "3f13f349-c1a6-5e98-81ce-fd3743904e6f"
+-          },
+-          {
+-            "amount": -1500,
+-            "timestamp": "2024-11-01T00:00:00+00:00",
+-            "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
+-            "type": "PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION",
+-            "invoice_id": "832ed401-17ed-56dd-87c4-b5684a52b26c"
+-          }
+-        ],
+-        "custom_fields": {},
+-        "type": "PREPAID",
+-        "invoice_schedule": {
+-          "credit_type": {
+-            "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-            "name": "USD (cents)"
+-          },
+-          "schedule_items": [
+-            {
+-              "id": "a528d105-4a7c-4a93-b630-56ccf8a675d5",
+-              "invoice_id": "0267436e-3c4d-5ee4-9369-5618f27229a5",
+-              "amount": 10000,
+-              "unit_price": 10000,
+-              "quantity": 1,
+-              "timestamp": "2024-09-01T00:00:00+00:00"
+-            }
+-          ]
+-        }
+-      },
+-      {
+-        "id": "c0522458-353f-4a39-bad2-a315ff2eed88",
+-        "contract": {
+-          "id": "8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"
+-        },
+-        "product": {
+-          "id": "aa52ce3b-f896-4f5c-b1ec-a71dff8ebfeb",
+-          "name": "Reward credit"
+-        },
+-        "priority": 1,
+-        "applicable_contract_ids": ["8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"],
+-        "access_schedule": {
+-          "credit_type": {
+-            "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-            "name": "USD (cents)"
+-          },
+-          "schedule_items": [
+-            {
+-              "id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
+-              "amount": 500,
+-              "starting_at": "2024-10-01T00:00:00+00:00",
+-              "ending_before": "2024-11-01T00:00:00+00:00"
+-            }
+-          ]
+-        },
+-        "balance": 0,
+-        "ledger": [
+-          {
+-            "amount": 500,
+-            "timestamp": "2024-10-01T00:00:00+00:00",
+-            "segment_id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
+-            "type": "CREDIT_SEGMENT_START"
+-          },
+-          {
+-            "amount": -500,
+-            "timestamp": "2024-11-01T00:00:00+00:00",
+-            "segment_id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
+-            "type": "CREDIT_AUTOMATED_INVOICE_DEDUCTION",
+-            "invoice_id": "832ed401-17ed-56dd-87c4-b5684a52b26c"
+-          }
+-        ],
+-        "custom_fields": {},
+-        "type": "CREDIT"
+-      }
+-    ],
+-    "next_page": null
+-  }
+-  ```
+-</Accordion>
++> [accordion] View response
++>
++> ```json theme={null}
++> {
++>   "data": [
++>     {
++>       "id": "b8bc055d-2c0f-4629-b9e4-c87e0b59da1e",
++>       "contract": {
++>         "id": "8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"
++>       },
++>       "product": {
++>         "id": "d72716a4-1dcc-4e91-8ad4-a1be29c917a7",
++>         "name": "Prepaid Credits"
++>       },
++>       "priority": 100,
++>       "applicable_contract_ids": ["8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"],
++>       "access_schedule": {
++>         "credit_type": {
++>           "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>           "name": "USD (cents)"
++>         },
++>         "schedule_items": [
++>           {
++>             "id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
++>             "amount": 10000,
++>             "starting_at": "2024-09-01T00:00:00+00:00",
++>             "ending_before": "2025-09-01T00:00:00+00:00"
++>           }
++>         ]
++>       },
++>       "balance": 2000,
++>       "ledger": [
++>         {
++>           "amount": 10000,
++>           "timestamp": "2024-09-01T00:00:00+00:00",
++>           "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
++>           "type": "PREPAID_COMMIT_SEGMENT_START"
++>         },
++>         {
++>           "amount": -6500,
++>           "timestamp": "2024-10-01T00:00:00+00:00",
++>           "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
++>           "type": "PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION",
++>           "invoice_id": "3f13f349-c1a6-5e98-81ce-fd3743904e6f"
++>         },
++>         {
++>           "amount": -1500,
++>           "timestamp": "2024-11-01T00:00:00+00:00",
++>           "segment_id": "e20d07a1-63c0-4fef-ac23-50f7b710cf3e",
++>           "type": "PREPAID_COMMIT_AUTOMATED_INVOICE_DEDUCTION",
++>           "invoice_id": "832ed401-17ed-56dd-87c4-b5684a52b26c"
++>         }
++>       ],
++>       "custom_fields": {},
++>       "type": "PREPAID",
++>       "invoice_schedule": {
++>         "credit_type": {
++>           "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>           "name": "USD (cents)"
++>         },
++>         "schedule_items": [
++>           {
++>             "id": "a528d105-4a7c-4a93-b630-56ccf8a675d5",
++>             "invoice_id": "0267436e-3c4d-5ee4-9369-5618f27229a5",
++>             "amount": 10000,
++>             "unit_price": 10000,
++>             "quantity": 1,
++>             "timestamp": "2024-09-01T00:00:00+00:00"
++>           }
++>         ]
++>       }
++>     },
++>     {
++>       "id": "c0522458-353f-4a39-bad2-a315ff2eed88",
++>       "contract": {
++>         "id": "8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"
++>       },
++>       "product": {
++>         "id": "aa52ce3b-f896-4f5c-b1ec-a71dff8ebfeb",
++>         "name": "Reward credit"
++>       },
++>       "priority": 1,
++>       "applicable_contract_ids": ["8b6cb03d-c9c7-4230-9656-ed8e106bc7bd"],
++>       "access_schedule": {
++>         "credit_type": {
++>           "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>           "name": "USD (cents)"
++>         },
++>         "schedule_items": [
++>           {
++>             "id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
++>             "amount": 500,
++>             "starting_at": "2024-10-01T00:00:00+00:00",
++>             "ending_before": "2024-11-01T00:00:00+00:00"
++>           }
++>         ]
++>       },
++>       "balance": 0,
++>       "ledger": [
++>         {
++>           "amount": 500,
++>           "timestamp": "2024-10-01T00:00:00+00:00",
++>           "segment_id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
++>           "type": "CREDIT_SEGMENT_START"
++>         },
++>         {
++>           "amount": -500,
++>           "timestamp": "2024-11-01T00:00:00+00:00",
++>           "segment_id": "3b4be61d-26d0-46a5-acb5-c55d5cce0d9c",
++>           "type": "CREDIT_AUTOMATED_INVOICE_DEDUCTION",
++>           "invoice_id": "832ed401-17ed-56dd-87c4-b5684a52b26c"
++>         }
++>       ],
++>       "custom_fields": {},
++>       "type": "CREDIT"
++>     }
++>   ],
++>   "next_page": null
++> }
++> ```
+ 
+ Use this pseudocode to pull together the data from the Metronome `/listBalances` endpoint in your backend and present it to end users as a stacked bar chart in your frontend.
+ 
+-<CodeGroup>
+-  ```python Backend theme={null}
+-  # Step 1: Extract the data from the Metronome API response
+-  data = metronome_api_response['data']
+-
+-  # Step 2: Initialize variables for overall totals
+-  total_granted = 0
+-  total_used = 0
+-
+-  # Step 3: Process each grant
+-  processed_grants = []
+-  for item in data:
+-      grant_id = item['id']
+-      grant_type = item['type']
+-      product_name = item['product']['name']
+-
+-      # Calculate total granted for this item
+-      granted = sum(schedule_item['amount'] for schedule_item in item['access_schedule']['schedule_items'])
+-
+-      # Get remaining amount
+-      remaining = item['balance']
+-
+-      # Calculate used amount
+-      used = granted - remaining
+-
+-      # Add to overall totals
+-      total_granted += granted
+-      total_used += used
+-
+-      # Add grant info to list
+-      processed_grants.append({
+-          'id': grant_id,
+-          'type': grant_type,
+-          'product_name': product_name,
+-          'granted': granted,
+-          'used': used,
+-          'remaining': remaining
+-      })
+-
+-  # Step 4: Calculate total remaining
+-  total_remaining = total_granted - total_used
+-
+-  # Step 5: Prepare result
+-  result = {
+-      'grants': processed_grants,
+-      'total': {
+-          'granted': total_granted,
+-          'used': total_used,
+-          'remaining': total_remaining
+-      }
+-  }
+-
+-  # Step 6: Return processed data for frontend use
+-  return result
+-  ```
+-
+-  ```javascript Frontend theme={null}
+-  # Step 1: Fetch processed credit and commit data from backend
+-  processed_data = fetch_from_backend('/api/credit_commit_data/:customer_id')
+-
+-  # Step 2: Display individual grants
+-  for grant in processed_data['grants']:
+-      display_grant_info(grant)
+-
+-  # Step 3: Display overall totals
+-  display_overall_totals(processed_data['total'])
+-  ```
+-</CodeGroup>
++```python Backend theme={null}
++# Step 1: Extract the data from the Metronome API response
++data = metronome_api_response['data']
++
++# Step 2: Initialize variables for overall totals
++total_granted = 0
++total_used = 0
++
++# Step 3: Process each grant
++processed_grants = []
++for item in data:
++    grant_id = item['id']
++    grant_type = item['type']
++    product_name = item['product']['name']
++
++    # Calculate total granted for this item
++    granted = sum(schedule_item['amount'] for schedule_item in item['access_schedule']['schedule_items'])
++
++    # Get remaining amount
++    remaining = item['balance']
++
++    # Calculate used amount
++    used = granted - remaining
++
++    # Add to overall totals
++    total_granted += granted
++    total_used += used
++
++    # Add grant info to list
++    processed_grants.append({
++        'id': grant_id,
++        'type': grant_type,
++        'product_name': product_name,
++        'granted': granted,
++        'used': used,
++        'remaining': remaining
++    })
++
++# Step 4: Calculate total remaining
++total_remaining = total_granted - total_used
++
++# Step 5: Prepare result
++result = {
++    'grants': processed_grants,
++    'total': {
++        'granted': total_granted,
++        'used': total_used,
++        'remaining': total_remaining
++    }
++}
++
++# Step 6: Return processed data for frontend use
++return result
++```
++
++```javascript Frontend theme={null}
++# Step 1: Fetch processed credit and commit data from backend
++processed_data = fetch_from_backend('/api/credit_commit_data/:customer_id')
++
++# Step 2: Display individual grants
++for grant in processed_data['grants']:
++    display_grant_info(grant)
++
++# Step 3: Display overall totals
++display_overall_totals(processed_data['total'])
++```
+ 
+ Additionally, you may want to show a running total of the remaining balance to your customer on a general overview page, without the ledger detail. Metronome offers an ergonomic way to pull a total remaining balance in these scenarios.
+ 
+@@ -422,11 +422,9 @@
+ 
+ To articulate a customer's cost, create a dashboard inside of your product that shows spend over time, segmented by certain properties. For example, spend by region over time:
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/up-to-date-spend-79da8c8a70745d80275b7d649789844e.png?fit=max&auto=format&n=EFj4IzRwX7Op9TX1&q=85&s=0eb2e47a1182002c6ce818bc87314288" alt="Display up-to-date spend" width="2402" height="1296" data-path="images/optimize-customer-experience/up-to-date-spend-79da8c8a70745d80275b7d649789844e.png" />
+-</Frame>
+-
+-Use the Metronome [invoice breakdown endpoint](/api-reference/invoices/list-invoice-breakdowns) to view spend over a given time window. The invoice breakdown endpoint gets returned for each line item on a customer's invoice in hourly or daily buckets.
++![Display up-to-date spend](https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/up-to-date-spend-79da8c8a70745d80275b7d649789844e.png?fit=max\&auto=format\&n=EFj4IzRwX7Op9TX1\&q=85\&s=0eb2e47a1182002c6ce818bc87314288)
++
++Use the Metronome [invoice breakdown endpoint](https://docs.metronome.com/api-reference/invoices/list-invoice-breakdowns.md) to view spend over a given time window. The invoice breakdown endpoint gets returned for each line item on a customer's invoice in hourly or daily buckets.
+ 
+ If commits or credits get consumed against certain line items during the period, they display as separate line items to mark the deductions for the amount of credits used.
+ 
+@@ -438,229 +436,227 @@
+   -H "Content-Type: application/json"
+ ```
+ 
+-<Accordion title="View response">
+-  ```json theme={null}
+-  {
+-    "data": [
+-      {
+-        "id": "c5b9aab9-377b-517d-a634-924e35e7d110",
+-        "issued_at": "2024-11-02T00:00:00+00:00",
+-        "start_timestamp": "2024-10-01T00:00:00+00:00",
+-        "end_timestamp": "2024-11-01T00:00:00+00:00",
+-        "customer_id": "140a7113-76c4-4ce2-9379-29fa3375d23c",
+-        "customer_custom_fields": {},
+-        "type": "USAGE",
+-        "credit_type": {
+-          "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-          "name": "USD (cents)"
+-        },
+-        "status": "DRAFT",
+-        "total": 7300,
+-        "external_invoice": null,
+-        "contract_id": "28d9bc16-7c56-4d4a-a2b9-b4c3ede34eeb",
+-        "contract_custom_fields": {},
+-        "line_items": [
+-          {
+-            "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
+-            "product_type": "UsageProductListItem",
+-            "product_custom_fields": {},
+-            "name": "My Product",
+-            "total": 3700,
+-            "credit_type": {
+-              "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-              "name": "USD (cents)"
+-            },
+-            "starting_at": "2024-10-01T00:00:00+00:00",
+-            "ending_before": "2024-11-01T00:00:00+00:00",
+-            "unit_price": 100,
+-            "quantity": 37,
+-            "presentation_group_values": {
+-              "region": "ap-south-1"
+-            }
+-          },
+-          {
+-            "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
+-            "product_type": "UsageProductListItem",
+-            "product_custom_fields": {},
+-            "name": "My Product",
+-            "total": 2400,
+-            "credit_type": {
+-              "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-              "name": "USD (cents)"
+-            },
+-            "starting_at": "2024-10-01T00:00:00+00:00",
+-            "ending_before": "2024-11-01T00:00:00+00:00",
+-            "unit_price": 100,
+-            "quantity": 24,
+-            "presentation_group_values": {
+-              "region": "us-east-1"
+-            }
+-          },
+-          {
+-            "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
+-            "product_type": "UsageProductListItem",
+-            "product_custom_fields": {},
+-            "name": "My Product",
+-            "total": 1200,
+-            "credit_type": {
+-              "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-              "name": "USD (cents)"
+-            },
+-            "starting_at": "2024-10-01T00:00:00+00:00",
+-            "ending_before": "2024-11-01T00:00:00+00:00",
+-            "unit_price": 100,
+-            "quantity": 12,
+-            "presentation_group_values": {
+-              "region": "us-east-2"
+-            }
+-          }
+-        ],
+-        "custom_fields": {},
+-        "billable_status": "billable",
+-        "breakdown_start_timestamp": "2024-10-01T00:00:00.000Z",
+-        "breakdown_end_timestamp": "2024-10-02T00:00:00.000Z"
+-      }
+-    ],
+-    "next_page": null
+-  }
+-  ```
+-</Accordion>
++> [accordion] View response
++>
++> ```json theme={null}
++> {
++>   "data": [
++>     {
++>       "id": "c5b9aab9-377b-517d-a634-924e35e7d110",
++>       "issued_at": "2024-11-02T00:00:00+00:00",
++>       "start_timestamp": "2024-10-01T00:00:00+00:00",
++>       "end_timestamp": "2024-11-01T00:00:00+00:00",
++>       "customer_id": "140a7113-76c4-4ce2-9379-29fa3375d23c",
++>       "customer_custom_fields": {},
++>       "type": "USAGE",
++>       "credit_type": {
++>         "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>         "name": "USD (cents)"
++>       },
++>       "status": "DRAFT",
++>       "total": 7300,
++>       "external_invoice": null,
++>       "contract_id": "28d9bc16-7c56-4d4a-a2b9-b4c3ede34eeb",
++>       "contract_custom_fields": {},
++>       "line_items": [
++>         {
++>           "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
++>           "product_type": "UsageProductListItem",
++>           "product_custom_fields": {},
++>           "name": "My Product",
++>           "total": 3700,
++>           "credit_type": {
++>             "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>             "name": "USD (cents)"
++>           },
++>           "starting_at": "2024-10-01T00:00:00+00:00",
++>           "ending_before": "2024-11-01T00:00:00+00:00",
++>           "unit_price": 100,
++>           "quantity": 37,
++>           "presentation_group_values": {
++>             "region": "ap-south-1"
++>           }
++>         },
++>         {
++>           "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
++>           "product_type": "UsageProductListItem",
++>           "product_custom_fields": {},
++>           "name": "My Product",
++>           "total": 2400,
++>           "credit_type": {
++>             "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>             "name": "USD (cents)"
++>           },
++>           "starting_at": "2024-10-01T00:00:00+00:00",
++>           "ending_before": "2024-11-01T00:00:00+00:00",
++>           "unit_price": 100,
++>           "quantity": 24,
++>           "presentation_group_values": {
++>             "region": "us-east-1"
++>           }
++>         },
++>         {
++>           "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
++>           "product_type": "UsageProductListItem",
++>           "product_custom_fields": {},
++>           "name": "My Product",
++>           "total": 1200,
++>           "credit_type": {
++>             "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>             "name": "USD (cents)"
++>           },
++>           "starting_at": "2024-10-01T00:00:00+00:00",
++>           "ending_before": "2024-11-01T00:00:00+00:00",
++>           "unit_price": 100,
++>           "quantity": 12,
++>           "presentation_group_values": {
++>             "region": "us-east-2"
++>           }
++>         }
++>       ],
++>       "custom_fields": {},
++>       "billable_status": "billable",
++>       "breakdown_start_timestamp": "2024-10-01T00:00:00.000Z",
++>       "breakdown_end_timestamp": "2024-10-02T00:00:00.000Z"
++>     }
++>   ],
++>   "next_page": null
++> }
++> ```
+ 
+ If you update the scenario above to show the customer burning down against a \$200 prepaid commit, you see the commit deductions represented in the breakdown in addition to the usage line items. Use these fields if you want to show credit and commit burndown over time.
+ 
+-<Accordion title="View response">
+-  ```json theme={null}
+-  {
+-    "data": [
+-      {
+-        "id": "5d960878-2553-5290-bddd-8def5f42532a",
+-        "issued_at": "2024-11-02T00:00:00+00:00",
+-        "start_timestamp": "2024-10-01T00:00:00+00:00",
+-        "end_timestamp": "2024-11-01T00:00:00+00:00",
+-        "customer_id": "140a7113-76c4-4ce2-9379-29fa3375d23c",
+-        "customer_custom_fields": {},
+-        "type": "USAGE",
+-        "credit_type": {
+-          "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-          "name": "USD (cents)"
+-        },
+-        "status": "DRAFT",
+-        "total": 0,
+-        "external_invoice": null,
+-        "contract_id": "95a390e3-b5c6-4264-8c7a-3583ec574c42",
+-        "contract_custom_fields": {},
+-        "line_items": [
+-          {
+-            "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
+-            "product_type": "UsageProductListItem",
+-            "product_custom_fields": {},
+-            "name": "My Product",
+-            "total": 3700,
+-            "credit_type": {
+-              "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-              "name": "USD (cents)"
+-            },
+-            "starting_at": "2024-10-01T00:00:00+00:00",
+-            "ending_before": "2024-11-01T00:00:00+00:00",
+-            "commit_id": "f3243ab9-dd22-4a6e-b4c3-7b2a0f8e8732",
+-            "commit_segment_id": "ede54bc6-0c23-4d0b-a096-d6c79f38ff31",
+-            "commit_type": "PrepaidCommit",
+-            "commit_custom_fields": {},
+-            "unit_price": 100,
+-            "quantity": 37,
+-            "presentation_group_values": {
+-              "region": "ap-south-1"
+-            }
+-          },
+-          {
+-            "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
+-            "product_type": "UsageProductListItem",
+-            "product_custom_fields": {},
+-            "name": "Prepaid Credits applied",
+-            "total": -3700,
+-            "credit_type": {
+-              "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
+-              "name": "USD (cents)"
+-            },
+-            "starting_at": "2024-10-01T00:00:00+00:00",
+-            "ending_before": "2024-11-01T00:00:00+00:00",
+-            "commit_id": "f3243ab9-dd22-4a6e-b4c3-7b2a0f8e8732",
+-            "commit_segment_id": "ede54bc6-0c23-4d0b-a096-d6c79f38ff31",
+-            "commit_type": "PrepaidCommit",
+-            "commit_custom_fields": {}
+-          }
+-        ],
+-        "custom_fields": {},
+-        "billable_status": "billable",
+-        "breakdown_start_timestamp": "2024-10-01T00:00:00.000Z",
+-        "breakdown_end_timestamp": "2024-10-02T00:00:00.000Z"
+-      }
+-    ],
+-    "next_page": null
+-  }
+-  ```
+-</Accordion>
++> [accordion] View response
++>
++> ```json theme={null}
++> {
++>   "data": [
++>     {
++>       "id": "5d960878-2553-5290-bddd-8def5f42532a",
++>       "issued_at": "2024-11-02T00:00:00+00:00",
++>       "start_timestamp": "2024-10-01T00:00:00+00:00",
++>       "end_timestamp": "2024-11-01T00:00:00+00:00",
++>       "customer_id": "140a7113-76c4-4ce2-9379-29fa3375d23c",
++>       "customer_custom_fields": {},
++>       "type": "USAGE",
++>       "credit_type": {
++>         "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>         "name": "USD (cents)"
++>       },
++>       "status": "DRAFT",
++>       "total": 0,
++>       "external_invoice": null,
++>       "contract_id": "95a390e3-b5c6-4264-8c7a-3583ec574c42",
++>       "contract_custom_fields": {},
++>       "line_items": [
++>         {
++>           "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
++>           "product_type": "UsageProductListItem",
++>           "product_custom_fields": {},
++>           "name": "My Product",
++>           "total": 3700,
++>           "credit_type": {
++>             "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>             "name": "USD (cents)"
++>           },
++>           "starting_at": "2024-10-01T00:00:00+00:00",
++>           "ending_before": "2024-11-01T00:00:00+00:00",
++>           "commit_id": "f3243ab9-dd22-4a6e-b4c3-7b2a0f8e8732",
++>           "commit_segment_id": "ede54bc6-0c23-4d0b-a096-d6c79f38ff31",
++>           "commit_type": "PrepaidCommit",
++>           "commit_custom_fields": {},
++>           "unit_price": 100,
++>           "quantity": 37,
++>           "presentation_group_values": {
++>             "region": "ap-south-1"
++>           }
++>         },
++>         {
++>           "product_id": "d111fa1e-861e-48bb-82a6-3924d6cf0636",
++>           "product_type": "UsageProductListItem",
++>           "product_custom_fields": {},
++>           "name": "Prepaid Credits applied",
++>           "total": -3700,
++>           "credit_type": {
++>             "id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++>             "name": "USD (cents)"
++>           },
++>           "starting_at": "2024-10-01T00:00:00+00:00",
++>           "ending_before": "2024-11-01T00:00:00+00:00",
++>           "commit_id": "f3243ab9-dd22-4a6e-b4c3-7b2a0f8e8732",
++>           "commit_segment_id": "ede54bc6-0c23-4d0b-a096-d6c79f38ff31",
++>           "commit_type": "PrepaidCommit",
++>           "commit_custom_fields": {}
++>         }
++>       ],
++>       "custom_fields": {},
++>       "billable_status": "billable",
++>       "breakdown_start_timestamp": "2024-10-01T00:00:00.000Z",
++>       "breakdown_end_timestamp": "2024-10-02T00:00:00.000Z"
++>     }
++>   ],
++>   "next_page": null
++> }
++> ```
+ 
+ Use this pseudocode to pull together data from the Metronome invoice breakdown endpoint in your backend and present it to users as a stacked bar chart in your frontend.
+ 
+-<CodeGroup>
+-  ```python Backend theme={null}
+-  # Step 1: Extract the data from the Metronome API response
+-  data = metronome_api_response['data']
+-
+-  # Step 2: Create a dictionary to store the processed data
+-  processed_data = {}
+-
+-  # Step 3: Iterate through the data and organize it by date and region
+-  for item in data:
+-      date = item['breakdown_start_timestamp']
+-      for line_item in item['line_items']:
+-          region = line_item['presentation_group_values']['region']
+-          value = line_item['total'] / 100  # Convert cents to dollars
+-
+-          if date not in processed_data:
+-              processed_data[date] = {}
+-
+-          if region not in processed_data[date]:
+-              processed_data[date][region] = 0
+-
+-          processed_data[date][region] += value
+-
+-  # Step 4: Create a list of unique regions and sort them
+-  regions = sorted(set(region for date_data in processed_data.values() for region in date_data.keys()))
+-
+-  # Step 5: Prepare the data for charting
+-  chart_data = []
+-  for date in sorted(processed_data.keys()):
+-      data_point = {'date': date}
+-      for region in regions:
+-          data_point[region] = processed_data[date].get(region, 0)
+-      chart_data.append(data_point)
+-
+-  # Return chart data for frontend chart library usage
+-  return chart_data
+-  ```
+-
+-  ```javascript Frontend theme={null}
+-  # Step 1: Fetch spend over time chart data from your backend
+-  chart_data = fetch_from_backend('/api/customer_spend/:customer_id')
+-
+-  # Step 2: Extract unique regions from the chart data
+-  regions = list(set(key.split('_')[0] for key in chart_data[0].keys() if key.endswith('_start')))
+-
+-  # Step 3: Use the chart_data to create your stacked bar chart
+-  # The exact implementation depends on your charting library
+-  # Example using Chart.js:
+-  create_stacked_bar_chart(
+-      data=chart_data,
+-      x_axis='date',
+-      y_axis='Spend (USD)',
+-      stacks=regions,
+-      colors=['#4e79a7', '#f28e2c', '#e15759'],  # Assign colors to each region
+-      title='Spend by Region Over Time'
+-  )
+-  ```
+-</CodeGroup>
++```python Backend theme={null}
++# Step 1: Extract the data from the Metronome API response
++data = metronome_api_response['data']
++
++# Step 2: Create a dictionary to store the processed data
++processed_data = {}
++
++# Step 3: Iterate through the data and organize it by date and region
++for item in data:
++    date = item['breakdown_start_timestamp']
++    for line_item in item['line_items']:
++        region = line_item['presentation_group_values']['region']
++        value = line_item['total'] / 100  # Convert cents to dollars
++
++        if date not in processed_data:
++            processed_data[date] = {}
++
++        if region not in processed_data[date]:
++            processed_data[date][region] = 0
++
++        processed_data[date][region] += value
++
++# Step 4: Create a list of unique regions and sort them
++regions = sorted(set(region for date_data in processed_data.values() for region in date_data.keys()))
++
++# Step 5: Prepare the data for charting
++chart_data = []
++for date in sorted(processed_data.keys()):
++    data_point = {'date': date}
++    for region in regions:
++        data_point[region] = processed_data[date].get(region, 0)
++    chart_data.append(data_point)
++
++# Return chart data for frontend chart library usage
++return chart_data
++```
++
++```javascript Frontend theme={null}
++# Step 1: Fetch spend over time chart data from your backend
++chart_data = fetch_from_backend('/api/customer_spend/:customer_id')
++
++# Step 2: Extract unique regions from the chart data
++regions = list(set(key.split('_')[0] for key in chart_data[0].keys() if key.endswith('_start')))
++
++# Step 3: Use the chart_data to create your stacked bar chart
++# The exact implementation depends on your charting library
++# Example using Chart.js:
++create_stacked_bar_chart(
++    data=chart_data,
++    x_axis='date',
++    y_axis='Spend (USD)',
++    stacks=regions,
++    colors=['#4e79a7', '#f28e2c', '#e15759'],  # Assign colors to each region
++    title='Spend by Region Over Time'
++)
++```
+ 
+ ## Embeddable dashboards
+ 
+@@ -668,11 +664,9 @@
+ 
+ ### Invoice Dashboard
+ 
+-The invoice dashboard allows your customers to view their current and historical invoices (draft, finalized, and voided), up to 90 days old.
+-
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-invoice-dashboard-d7f7d0437f79ff47d7fb1ef59c7b0494.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=7af99751ce28ec6bbbe1dae1a182dee3" alt="Invoice dashboard screenshot" width="1313" height="405" data-path="images/optimize-customer-experience/embed-invoice-dashboard-d7f7d0437f79ff47d7fb1ef59c7b0494.png" />
+-</Frame>
++The invoice dashboard allows your customers to view their current and historical invoices (draft, finalized, and voided), up to 100 invoices.
++
++![Invoice dashboard screenshot](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-invoice-dashboard-d7f7d0437f79ff47d7fb1ef59c7b0494.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=7af99751ce28ec6bbbe1dae1a182dee3)
+ 
+ Filter the invoices returned using the `dashboard_options` array, which has the following optional parameters:
+ 
+@@ -685,9 +679,7 @@
+ 
+ The usage dashboard shows usage metrics attached to a customer's current contract for the past 30, 60, or 90 days.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/embed-usage-dashboard-9bdb8b6e399a006c498765506e018ca9.png?fit=max&auto=format&n=EFj4IzRwX7Op9TX1&q=85&s=3b5cde91dfff0508ecd8d56af89a8ffc" alt="Usage dashboard screenshot" width="1158" height="634" data-path="images/optimize-customer-experience/embed-usage-dashboard-9bdb8b6e399a006c498765506e018ca9.png" />
+-</Frame>
++![Usage dashboard screenshot](https://mintcdn.com/metronome-b35a6a36/EFj4IzRwX7Op9TX1/images/optimize-customer-experience/embed-usage-dashboard-9bdb8b6e399a006c498765506e018ca9.png?fit=max\&auto=format\&n=EFj4IzRwX7Op9TX1\&q=85\&s=3b5cde91dfff0508ecd8d56af89a8ffc)
+ 
+ ### Commits and credits dashboard
+ 
+@@ -697,24 +689,20 @@
+ * Grant and deduction history
+ * Access schedules and expiration dates
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-commits-and-credits-dashboard-31100d4112d26f01012abcebef08dda4.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=ca2ebc5369e89ee6d96890af06b3c6db" alt="Commits and credits dashboard screenshot" width="2416" height="2130" data-path="images/optimize-customer-experience/embed-commits-and-credits-dashboard-31100d4112d26f01012abcebef08dda4.png" />
+-</Frame>
++![Commits and credits dashboard screenshot](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-commits-and-credits-dashboard-31100d4112d26f01012abcebef08dda4.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=ca2ebc5369e89ee6d96890af06b3c6db)
+ 
+ ### Embed a dashboard
+ 
+ Use the Metronome API to retrieve an embeddable dashboard URL which can be displayed through an iframe within your internal billing UI.
+ 
+-1. Create an [API token](/api-reference/authorization) (if you don't already have one)
+-
+-2. Use the [`/dashboards/getEmbeddableUrl`](/api-reference/customers/get-an-embeddable-customer-dashboard) endpoint to pass the `customer_id` and specify the dashboard you want to display.
++1. Create an [API token](https://docs.metronome.com/api-reference/authorization.md) (if you don't already have one)
++
++2. Use the [`/dashboards/getEmbeddableUrl`](https://docs.metronome.com/api-reference/customers/get-an-embeddable-customer-dashboard) endpoint to pass the `customer_id` and specify the dashboard you want to display.
+ 
+ ### Override the color palette
+ 
+-The `/dashboards/getEmbeddableUrl` endpoint supports a `color_overrides` array to override the color palette and match your design. See the full [list of colors](/api-reference/customers/get-an-embeddable-customer-dashboard).
++The `/dashboards/getEmbeddableUrl` endpoint supports a `color_overrides` array to override the color palette and match your design. See the full [list of colors](https://docs.metronome.com/api-reference/customers/get-an-embeddable-customer-dashboard.md).
+ 
+ The image demonstrates where Metronome uses each named color. For example, `gray_dark` applies to standard text; `primary_medium` applies to selected text.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-style-guide-invoice-e2934a0c3c5f3dc8435e75c0cfa96e8a.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=6c9457039468a6c19eab0d0cf5870848" alt="Dashboard style guide for invoice dashboard" width="2366" height="1548" data-path="images/optimize-customer-experience/embed-style-guide-invoice-e2934a0c3c5f3dc8435e75c0cfa96e8a.png" />
+-</Frame>
++![Dashboard style guide for invoice dashboard](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/optimize-customer-experience/embed-style-guide-invoice-e2934a0c3c5f3dc8435e75c0cfa96e8a.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=6c9457039468a6c19eab0d0cf5870848)

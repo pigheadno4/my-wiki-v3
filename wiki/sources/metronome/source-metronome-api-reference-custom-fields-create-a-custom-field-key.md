@@ -2,12 +2,30 @@
 title: "Metronome API Reference: Create a Custom Field Key"
 type: source
 date_ingested: 2026-08-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/api-reference/custom-fields/create-a-custom-field-key"
 raw_files:
+  - "metronome/api-reference/custom-fields/create-a-custom-field-key-2026-12-29.md"
   - "metronome/api-reference/custom-fields/create-a-custom-field-key-2026-07-13.md"
 tags: [metronome, api, custom-fields, metadata, idempotency, invoicing]
 ---
+
+## December 29, 2026 · Create a custom field key
+
+Metronome’s bearer-authenticated `POST /v1/customFields/addKey` adds a custom field key to the allow list for one entity type. Use Set Custom Field Values separately to assign a value to a specific customer.
+
+- A supplied JSON object requires `entity`, string `key` and boolean `enforce_uniqueness`. OpenAPI does not mark the body itself as required.
+- With `enforce_uniqueness` enabled, assigning an existing value under that key fails. The page gives no rule for creating a duplicate key.
+- The summary mentions billable metrics, contracts and alerts, while the usage bullet describes customers. Use the 23-value `ManagedEntity` enum for request names. Check account access before relying on the four recurring types tagged `ff:recurring-commit-custom-fields`. The `professional_service` annotation names a specific client ID.
+
+On 2026-07-13, `ManagedEntity` listed 19 values and annotated `professional_service` with a client ID (lines 168–192). On 2026-12-29, the enum listed 23 values, adding `recurring_commit`, `recurring_credit`, `package_recurring_commit` and `package_recurring_credit`, each annotated `ff:recurring-commit-custom-fields` (lines 182–218). The annotation does not establish rollout or account eligibility.
+
+Evidence — [[raw/metronome/api-reference/custom-fields/create-a-custom-field-key-2026-12-29|Create a custom field key, December 29]] · 2026-12-29 lines 19–30 cover key creation, value assignment and usage. OpenAPI lines 45–46 and 113–179 cover authentication, the request and HTTP `200` Success. Lines 182–218 give the entity enum and annotations.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -40,5 +58,7 @@ Use the exact raw page for the complete `ManagedEntity` enum and the `profession
 - Related sources: [[source-metronome-api-reference-custom-fields]], [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/custom-fields/create-a-custom-field-key-2026-12-29|December 29, 2026 · Create a custom field key]]
 
 - [[raw/metronome/api-reference/custom-fields/create-a-custom-field-key-2026-07-13|2026-07-13 snapshot — custom-field key creation schema, managed-entity scope, uniqueness constraint, downstream uses, and response boundary]]

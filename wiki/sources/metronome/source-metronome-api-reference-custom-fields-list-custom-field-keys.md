@@ -2,12 +2,29 @@
 title: "Metronome List Custom Field Keys API"
 type: source
 date_ingested: 2026-09-01
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/api-reference/custom-fields/list-custom-field-keys"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/custom-fields/list-custom-field-keys-2026-12-29.md"
   - "metronome/api-reference/custom-fields/list-custom-field-keys-2026-07-13.md"
 tags: [metronome, api-reference, custom-fields, pagination, idempotency, reporting]
 ---
+
+## December 29, 2026 · List custom field keys
+
+Metronome’s bearer-authenticated `POST /v1/customFields/listKeys` lists active custom field key definitions for discovery or configuration audits. The December schema adds four recurring entity types to both the optional `entities` filter and the returned `data[].entity` field.
+
+- All four additions carry the `ff:recurring-commit-custom-fields` annotation. The reference does not establish availability for a particular caller. The separate client-specific annotation applies to `professional_service`.
+- The reference leaves the scope of “your” active keys undefined. Use each returned `next_page` as a query cursor until it is `null`. The operation lists only `next_page`, while the API-wide pagination guidance cited in the earlier wiki chapter also describes `limit`. Whether `listKeys` accepts `limit` remains unresolved.
+
+On 2026-07-13, the filter and result shared a 19-value `ManagedEntity` enum with a client-specific annotation for `professional_service` (lines 108–112, 136–137, 161–185). On 2026-12-29, the enum has 23 values. The additions are `recurring_commit`, `recurring_credit`, `package_recurring_commit` and `package_recurring_credit`, each annotated `ff:recurring-commit-custom-fields` (lines 122–126, 150–151, 175–211).
+
+Evidence — [[raw/metronome/api-reference/custom-fields/list-custom-field-keys-2026-12-29|List custom field keys, December 29]] · 2026-12-29, lines 19, 31–35 and 102–129 for scope, authentication and filtering, lines 130–173 for results and pagination, and lines 175–215 for `ManagedEntity`, annotations and bearer authentication.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -39,5 +56,7 @@ Use the exact raw snapshot for the production server and bearer declaration; `PO
 - Related sources: [[source-metronome-api-reference-custom-fields]], [[source-metronome-api-reference-custom-fields-create-a-custom-field-key]], [[source-metronome-api-reference-custom-fields-delete-a-custom-field-key]], [[source-metronome-api-reference-pagination]], [[source-metronome-api-reference-authentication]], [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/custom-fields/list-custom-field-keys-2026-12-29|December 29, 2026 · List custom field keys]]
 
 - [[raw/metronome/api-reference/custom-fields/list-custom-field-keys-2026-07-13|2026-07-13 snapshot - active-key scope, entity filtering, response placement, managed-entity catalog, pagination, and discovery boundaries]]

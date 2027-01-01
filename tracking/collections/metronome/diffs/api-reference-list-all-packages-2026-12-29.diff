@@ -1,0 +1,386 @@
+--- raw/metronome/api-reference/list-all-packages-2026-08-28.md
++++ raw/metronome/api-reference/list-all-packages-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -22,6 +30,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -317,6 +331,17 @@
+               - ff:tb-spend-trackers
+           items:
+             $ref: '#/components/schemas/SpendTrackerTemplate'
++        credit_type_conversion_overrides:
++          x-mint:
++            groups:
++              - ff:enable-cpu-conversion-overrides
++          x-stainless-skip: true
++          type: array
++          items:
++            $ref: '#/components/schemas/CreditTypeConversionOverrideTemplate'
++          description: >-
++            The overrides of the conversion rate for custom pricing units that
++            apply to each contract created from the package.
+         subscriptions:
+           type: array
+           items:
+@@ -594,6 +619,17 @@
+         invoice's `ending_before` date for consolidation to occur. This field
+         cannot be modified after a Contract has been created. If this field is
+         omitted, charges will appear on a separate invoice from usage charges.
++
++
++        For recurring fixed fees, such as a monthly platform fee, use a
++        [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
++        with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE`
++        instead of recurring scheduled charges with this field set to `ALL`.
++        Metronome recalculates a subscription's usage invoice line items from
++        the current contract each time it invoices, so the charges stay on the
++        correct usage invoice after contract edits such as end date changes or
++        transitions. Use this field for one-time scheduled charges and commit
++        purchases, which subscriptions can't represent.
+       enum:
+         - ALL
+     UsageStatementScheduleTemplate:
+@@ -606,6 +642,7 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+         day:
+@@ -613,6 +650,7 @@
+           enum:
+             - FIRST_OF_MONTH
+             - CONTRACT_START
++            - CUSTOM_DATE
+     BillingProviderType:
+       type: string
+       enum:
+@@ -639,7 +677,6 @@
+       enum:
+         - direct_to_billing_provider
+         - aws_sqs
+-        - tackle
+         - aws_sns
+     RecurringCommitTemplate:
+       allOf:
+@@ -670,6 +707,12 @@
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
+                 invoice:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: package_recurring_commit
+     RecurringCreditTemplate:
+       allOf:
+         - $ref: '#/components/schemas/RecurringCommitOrCreditTemplateBase'
+@@ -682,6 +725,12 @@
+               properties:
+                 access:
+                   $ref: '#/components/schemas/ProrationRoundingConfig'
++            custom_fields:
++              $ref: '#/components/schemas/CustomField'
++              x-mint:
++                groups:
++                  - ff:recurring-commit-custom-fields
++              x-cf-entity: package_recurring_credit
+     SpendThresholdConfiguration:
+       type: object
+       required:
+@@ -780,6 +829,42 @@
+           type: array
+           items:
+             $ref: '#/components/schemas/SpendTrackerApplicableSpendSpecifier'
++    CreditTypeConversionOverrideTemplate:
++      type: object
++      description: >-
++        An override of the rate card's conversion rate for a custom pricing unit
++        over an interval relative to the start of each contract created from the
++        package.
++      required:
++        - id
++        - custom_credit_type_id
++        - fiat_per_custom_credit
++        - starting_at_offset
++      properties:
++        id:
++          type: string
++          format: uuid
++        custom_credit_type_id:
++          type: string
++          format: uuid
++          description: The custom pricing unit that is overridden.
++        fiat_per_custom_credit:
++          type: number
++          nullable: true
++          description: >-
++            The amount of fiat currency per one custom pricing unit over the
++            interval. Null means there is no override for the interval, so the
++            rate card's conversion applies.
++        starting_at_offset:
++          $ref: '#/components/schemas/RelativeDate'
++          description: >-
++            Offset relative to the contract start date indicating when the
++            override starts applying (inclusive).
++        duration:
++          $ref: '#/components/schemas/RelativeDate'
++          description: >-
++            Offset relative to the override start indicating when the override
++            stops applying (exclusive). Omitted if the override has no end.
+     SubscriptionTemplate:
+       type: object
+       required:
+@@ -799,6 +884,12 @@
+           type: string
+         description:
+           type: string
++        subscription_alias:
++          type: string
++          description: >-
++            Human-readable, per-package-unique alias for this subscription
++            template, if one was set at package creation. Can be used to
++            reference the subscription in contract customizations.
+         collection_schedule:
+           type: string
+           enum:
+@@ -837,8 +928,22 @@
+         fiat_credit_type_id:
+           type: string
+           format: uuid
++        custom_credit_type_id:
++          type: string
++          format: uuid
++          description: >-
++            If provided, the subscription's price will be in terms of this
++            custom pricing unit instead of the fiat currency.
++          x-mint:
++            groups:
++              - ff:enable-subscriptions-in-cpu
+         billing_cycle_config:
+           $ref: '#/components/schemas/SubscriptionBillingCycleConfigTemplate'
++        payment_gate_config:
++          $ref: '#/components/schemas/SubscriptionPaymentGateConfig'
++          x-mint:
++            metadata:
++              tag: Beta
+     CustomField:
+       type: object
+       description: 'Custom fields to be added eg. { "key1": "value1", "key2": "value2" }'
+@@ -851,10 +956,6 @@
+         - schedule_items
+       properties:
+         access_type:
+-          x-mint:
+-            groups:
+-              - ff:create-quantity-based-commits
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - SPEND
+@@ -889,6 +990,11 @@
+         - credit_type
+         - schedule_items
+       properties:
++        quantity_to_fiat_conversion_rate:
++          type: number
++          description: >-
++            Fiat minor units (for example, USD cents) charged per unused native
++            unit of a quantity-based postpaid commit.
+         credit_type:
+           $ref: '#/components/schemas/CreditType'
+         schedule_items:
+@@ -981,6 +1087,7 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+         exclude:
+@@ -1129,6 +1236,15 @@
+             - unit_price
+             - credit_type_id
+           properties:
++            access_type:
++              type: string
++              enum:
++                - SPEND
++                - QUANTITY
++              description: >-
++                Indicates how the balance of child commits is drawn down.
++                `SPEND` deducts the dollar cost of usage. `QUANTITY` deducts the
++                number of units used.
+             unit_price:
+               type: number
+             quantity:
+@@ -1136,6 +1252,10 @@
+             credit_type_id:
+               type: string
+               format: uuid
++              description: >-
++                This ID identifies the credit type for the access amount.
++                Quantity-based recurring commits and credits return the null
++                credit type UUID.
+           description: The amount of commit to grant.
+         description:
+           type: string
+@@ -1200,6 +1320,7 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+             - DAILY
+@@ -1222,6 +1343,17 @@
+             Determines whether the first and last commit will be prorated.  If
+             not provided, the default is FIRST_AND_LAST (i.e. prorate both the
+             first and last commits).
++        anchor_date:
++          type: string
++          enum:
++            - SUBSCRIPTION_START
++            - FIRST_OF_MONTH
++            - USAGE_STATEMENT_ANCHOR
++            - CUSTOM_DATE
++          description: >-
++            Recurring cycle anchor for recurring commits or credits created from
++            this template. `USAGE_STATEMENT_ANCHOR` tracks the contract's usage
++            statement anchor.
+         subscription_config:
+           $ref: '#/components/schemas/RecurringCommitSubscriptionConfigTemplate'
+           description: Attach a subscription to the recurring commit/credit.
+@@ -1269,7 +1401,8 @@
+             payment. Select STRIPE for Metronome to facilitate payment via
+             Stripe. Select EXTERNAL to facilitate payment using your own payment
+             integration. Select NONE if you do not wish to payment gate the
+-            commit balance.
++            commit balance. With NONE, Metronome still finalizes the commit's
++            invoice and sends it to the contract's billing provider.
+         tax_type:
+           type: string
+           enum:
+@@ -1440,10 +1573,12 @@
+           enum:
+             - MONTHLY
+             - QUARTERLY
++            - SEMI_ANNUAL
+             - ANNUAL
+             - WEEKLY
+             - monthly
+             - quarterly
++            - semi_annual
+             - annual
+             - weekly
+         product:
+@@ -1488,6 +1623,26 @@
+             on billable metrics and a presentation/pricing group key on contract
+             products.  This allows linked recurring credits with an allocation
+             per seat to be consumed by only one seat's usage.
++        add_seat_policy:
++          x-stainless-skip: true
++          x-mint:
++            groups:
++              - ff:payment-gated-seat-based-subscriptions
++          type: string
++          enum:
++            - REUSE_PAYMENT
++            - ALWAYS_INVOICE
++            - reuse_payment
++            - always_invoice
++          description: >-
++            How a SEAT_BASED subscription bills a seat added after another seat
++            was removed earlier in the same billing period. **REUSE_PAYMENT**:
++            The added seat reuses the removed seat's payment and is only
++            invoiced when the seat count rises above the period's highest count
++            so far. **ALWAYS_INVOICE**: Every seat ID not already paid for
++            earlier in the billing period is invoiced; a seat removed and
++            re-added in the same period is not invoiced again. Intended for
++            payment-gated subscriptions.
+     SubscriptionBillingCycleConfigTemplate:
+       type: object
+       properties:
+@@ -1496,6 +1651,38 @@
+           enum:
+             - ON_SCHEDULED_INVOICE
+             - ON_USAGE_INVOICE
++        billing_cycle_anchor:
++          type: string
++          enum:
++            - SUBSCRIPTION_START
++            - FIRST_OF_MONTH
++            - CUSTOM_DATE
++            - USAGE_STATEMENT_ANCHOR
++          description: >-
++            Which date each subscription materialized from this template anchors
++            its billing cycle to. USAGE_STATEMENT_ANCHOR (the default) tracks
++            the contract's usage statement anchor.
++    SubscriptionPaymentGateConfig:
++      type: object
++      x-mint:
++        metadata:
++          tag: Beta
++      required:
++        - payment_gate_type
++      properties:
++        payment_gate_type:
++          type: string
++          enum:
++            - STRIPE
++          description: Successful Stripe payment gates access to the subscription.
++        tax_type:
++          type: string
++          enum:
++            - NONE
++            - STRIPE
++          description: >-
++            Determines whether Stripe calculates tax for the payment-gated
++            subscription.
+     CreditType:
+       required:
+         - name
+@@ -1551,6 +1738,20 @@
+         subscription_template_id:
+           type: string
+           format: uuid
++        access_policy:
++          type: string
++          enum:
++            - BILLING_PERIOD_PAID
++            - INITIAL_BILLING_PERIOD_PAID_ONLY
++          x-mint:
++            metadata:
++              tag: Beta
++          description: >-
++            Controls when a customer can access recurring commit or credit child
++            balances when the subscription is payment-gated.
++            `BILLING_PERIOD_PAID` releases each balance after payment for its
++            billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all
++            balances after the first payment.
+     BaseThresholdCommit:
+       type: object
+       required:

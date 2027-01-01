@@ -110,13 +110,29 @@ Full additive: offline simulation, reader handling and linked refunds. The offli
 
 Notes-only delta: Stripe confirms the offline Tap to Pay destination-charge fix on both 5.8.1 and 6.0.0 at unchanged tags. See [[stripe-log]] and [[source-github-stripe-terminal-ios]].
 
+## [2026-12-29] ingest | Metronome M52 documentation refresh
+
+Reviewed 18 December 29 captures, covering 0 existing sources and 18 new sources. The [[metronome-index]] catalog now has 250 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M52/results.md)
+
 ## [2026-12-29] ingest | Stripe S54 documentation refresh
 
 Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S54/results.md)
 
+## [2026-12-29] ingest | Metronome M50 documentation refresh
+
+Reviewed 8 December 29 captures, covering 8 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M50/results.md)
+
 ## [2026-12-29] ingest | Stripe S53 documentation refresh
 
 Reviewed 100 December 29 captures, covering 100 existing sources and 0 new sources. The [[stripe-index]] catalog now has 2,327 sources. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S53/results.md)
+
+## [2026-12-29] ingest | Metronome M51 documentation refresh
+
+Reviewed 12 December 29 captures, covering 12 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M51/results.md)
+
+## [2026-12-29] ingest | Metronome M49 documentation refresh
+
+Reviewed 12 December 29 captures, covering 12 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M49/results.md)
 
 ## [2026-12-29] ingest | Stripe S52 documentation refresh
 
@@ -129,6 +145,10 @@ Reviewed 92 December 29 captures, covering 89 existing sources and 3 new sources
 ## [2026-12-29] ingest | Stripe S50 priority refresh
 
 Reviewed 23 December 29 captures, covering 10 existing sources and 12 new sources. The [[stripe-index]] catalog now has 2,324 sources. The changes include the Visa CE 3.0 lookback window, meter summary boundaries and twelve breaking release notes. See [[stripe-identity]] and [[stripe-data-migration]] for the new topics. [Review record](../tracking/ingest/stripe/refresh-2026-12-29/S50/results.md)
+
+## [2026-12-29] ingest | Metronome M47 priority refresh
+
+Reviewed 8 December 29 captures, covering 8 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. The updated references distinguish contract pagination, invoice previews, event ingestion and spend tracker settings. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M47/results.md)
 
 ## [2026-12-29] ingest | React Stripe.js `default-branch@9bc4341` (unreleased)
 

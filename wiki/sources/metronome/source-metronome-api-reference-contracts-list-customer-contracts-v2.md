@@ -2,12 +2,31 @@
 title: "Metronome API: List Customer Contracts (v2)"
 type: source
 date_ingested: 2026-09-13
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/api-reference/contracts/list-customer-contracts-v2"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/contracts/list-customer-contracts-v2-2026-12-29.md"
   - "metronome/api-reference/contracts/list-customer-contracts-v2-2026-08-28.md"
 tags: [metronome, api-reference, contracts, customers, contract-history]
 ---
+
+## December 29, 2026 · List customer contracts (v2)
+
+`POST /v2/contracts/list` returns one customer’s contracts in chronological order, up to 20 per page. Pass each non-null response `cursor` in the next request’s JSON body to retrieve the next page.
+
+- Use bearer authentication. The JSON schema requires a UUID in `customer_id`. The optional `limit` ranges from 1 to 20 contracts per page and defaults to 20. Read each page from `data` and stop when the response has no non-null `cursor`.
+- Choose at most one RFC 3339 time filter. `starting_at` selects contracts that started on or after the timestamp. `covering_date` selects contracts active at that time. Pass the current time for active contracts now. Set `include_archived` to `true` to include archived contracts.
+- `include_ledgers` adds commit and credit ledgers. `include_balance` adds their balances. Either option may slow the response.
+- Embedded collections can be incomplete even on the final contract page. If a contract’s `has_more.commits` is true, use `/contracts/customerCommits/list` for the full commit list. If `has_more.credits` is true, use `/contracts/customerCredits/list` for the full credit list.
+
+The 2026-08-28 reference described all of one customer’s contracts in chronological order and gave no page size or continuation cursor (lines 11–19 and 125–179). The 2026-12-29 reference retains chronological order and explicitly documents pagination. The optional `limit` ranges from 1 to 20 contracts per page and defaults to 20. Each non-null response `cursor` retrieves the next page when passed back in the request body. A null cursor marks the end of the list (lines 19–29 and 185–218).
+
+Evidence — [[raw/metronome/api-reference/contracts/list-customer-contracts-v2-2026-12-29|List customer contracts (v2), December 29]] · The 2026-12-29 capture covers ordering and pagination at lines 19–29. Under `## OpenAPI`, lines 42–45 and 3480–3483 identify bearer authentication, lines 112–218 cover the operation, JSON filters and page traversal, and lines 387–396 and 927–947 cover `ContractV2.has_more` and the dedicated commit and credit list endpoints.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -39,5 +58,7 @@ This API reference documents bearer-authenticated `POST /v2/contracts/list` for 
 - Single-contract retrieval: [[source-metronome-api-reference-contracts-get-a-contract-v2]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/contracts/list-customer-contracts-v2-2026-12-29|December 29, 2026 · List customer contracts (v2)]]
 
 - [[raw/metronome/api-reference/contracts/list-customer-contracts-v2-2026-08-28|List customer contracts (v2)]] — complete collected documentation and embedded OpenAPI operation

@@ -2,12 +2,30 @@
 title: "Metronome Get Subscription Quantity History API"
 type: source
 date_ingested: 2026-08-21
-canonical_url: "https://docs.metronome.com/api-reference/contracts/get-subscription-quantity-history.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/api-reference/contracts/get-subscription-quantity-history"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/contracts/get-subscription-quantity-history-2026-12-29.md"
   - "metronome/api-reference/contracts/get-subscription-quantity-history-2026-07-13.md"
 tags: [metronome, contracts, subscriptions, seat-based-billing, api-reference]
 ---
+
+## December 29, 2026 · Get subscription quantity history
+
+Metronome’s `POST /v1/contracts/getSubscriptionQuantityHistory` retrieves historical quantities and prices for one subscription. Use `data.custom_credit_type_id` as the pricing unit when present and `data.fiat_credit_type_id` otherwise.
+
+- Use bearer authentication. The JSON object requires UUID strings for `customer_id`, `contract_id` and `subscription_id`. OpenAPI leaves `requestBody` itself unmarked as required.
+- History excludes future scheduled quantity changes. Use `getContract` to view them.
+- The optional `custom_credit_type_id` field carries the `x-mint` group `ff:enable-subscriptions-in-cpu`. The capture establishes neither rollout timing nor account eligibility.
+
+On 2026-07-13, `SubscriptionQuantityHistory` listed `fiat_credit_type_id` without specifying how to select the pricing unit (lines 182–191). On 2026-12-29, the response schema adds optional `custom_credit_type_id` and specifies that it takes precedence for history prices when present, with `fiat_credit_type_id` as the fallback (lines 196–214).
+
+Evidence — [[raw/metronome/api-reference/contracts/get-subscription-quantity-history-2026-12-29|Get subscription quantity history, December 29]] · 2026-12-29, lines 17–21 for historical scope, 36–37 and 240–243 for bearer authentication, 104–141 for the operation and request, and 147–157 and 196–214 for the response and pricing unit.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -48,5 +66,7 @@ The only documented error response is HTTP `400`, whose schema requires string `
 - Related audit endpoint: [[source-metronome-api-reference-contracts-get-contract-edit-history]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/contracts/get-subscription-quantity-history-2026-12-29|December 29, 2026 · Get subscription quantity history]]
 
 - [[raw/metronome/api-reference/contracts/get-subscription-quantity-history-2026-07-13|2026-07-13 snapshot — subscription quantity and price history API schema]]

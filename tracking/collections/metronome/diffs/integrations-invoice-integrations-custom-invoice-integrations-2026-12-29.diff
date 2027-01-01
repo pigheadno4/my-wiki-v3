@@ -1,0 +1,156 @@
+--- raw/metronome/integrations/invoice-integrations/custom-invoice-integrations-2026-08-28.md
++++ raw/metronome/integrations/invoice-integrations/custom-invoice-integrations-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -6,13 +14,13 @@
+ 
+ This guide explores how to set up invoicing in systems not covered by Metronome’s native integrations.
+ 
+-To support these workflows, you can collaborate with Metronome to create [data exports](/guides/reporting-insights/data-export/overview) or build a managed integration that connects to your billing system of choice. Managed integrations get built using the data export feature or Metronome APIs.
++To support these workflows, you can collaborate with Metronome to create [data exports](https://docs.metronome.com/guides/reporting-insights/data-export/overview.md) or build a managed integration that connects to your billing system of choice. Managed integrations get built using the data export feature or Metronome APIs.
+ 
+ ## Integration approach
+ 
+ Often, out-of-the-box integrations to invoicing platforms don’t meet the core requirements of clients and require significant customization. This is because they focus on syncing data without considering the end-to-end use case and business model. In contrast, managed integrations with Metronome take a first-principles approach to meeting client invoicing requirements.
+ 
+-As Metronome invests deeper into different business models, we continuously assess whether to build new native integrations to more billing platforms like our [Invoicing with Stripe](/integrations/invoice-integrations/stripe), [Invoicing with NetSuite](/integrations/invoice-integrations/netsuite), and [Invoicing with marketplaces](/integrations/marketplace-integrations/aws) solutions.
++As Metronome invests deeper into different business models, we continuously assess whether to build new native integrations to more billing platforms like our [Invoicing with Stripe](https://docs.metronome.com/integrations/invoice-integrations/stripe.md), [Invoicing with NetSuite](https://docs.metronome.com/integrations/invoice-integrations/netsuite.md), and [Invoicing with marketplaces](https://docs.metronome.com/integrations/marketplace-integrations/aws.md) solutions.
+ 
+ For more information on how to set up a managed integration, contact [solutions@metronome.com](mailto:solutions@metronome.com).
+ 
+@@ -32,15 +40,15 @@
+ 
+ ### Configure required objects
+ 
+-To support this use case, start by building out your customer and item objects inside of your selected billing system and store them in custom fields in Metronome. Learn more about how to use [custom fields](/api-reference/custom-fields).
++To support this use case, start by building out your customer and item objects inside of your selected billing system and store them in custom fields in Metronome. Learn more about how to use [custom fields](https://docs.metronome.com/api-reference/custom-fields.md).
+ 
+ Recommended custom fields in Metronome:
+ 
+-| Metronome entity | Custom field key  | Value                                                          |
+-| ---------------- | ----------------- | -------------------------------------------------------------- |
+-| Product          | `qbo_item_id`     | The QBO Item ID for this Metronome product                     |
+-| Customer         | `qbo_customer_id` | The QBO Customer ID for this Metronome customer                |
+-| Contract         | `qbo_memo_ref`    | Optional — reference to help link contracts to invoices in QBO |
++| Metronome entity | Custom field key | Value |
++| - | - | - |
++| Product | `qbo_item_id` | The QBO Item ID for this Metronome product |
++| Customer | `qbo_customer_id` | The QBO Customer ID for this Metronome customer |
++| Contract | `qbo_memo_ref` | Optional — reference to help link contracts to invoices in QBO |
+ 
+ ### Customer mapping
+ 
+@@ -52,16 +60,16 @@
+ 
+ You have two strategies for mapping Metronome line items to QBO Items:
+ 
+-| Strategy         | How it works                                                                                                 | Trade-offs                                                                                  |
+-| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
++| Strategy | How it works | Trade-offs |
++| - | - | - |
+ | Per-product item | Create a QBO item for each Metronome product (e.g., "Warehouse Compute", "API Calls"). Map via `product_id`. | QBO reports break down revenue by product. Requires item governance and naming conventions. |
+-| Single Item      | Create one generic QBO item (e.g. “Metronome Usage”). All line items reference this one item.                | Less detail in QBO reports (all revenue appears under one category). Simple and fast setup. |
++| Single Item | Create one generic QBO item (e.g. “Metronome Usage”). All line items reference this one item. | Less detail in QBO reports (all revenue appears under one category). Simple and fast setup. |
+ 
+ ### Integrate through the API
+ 
+ Follow this recommended approach to push invoices to your downstream billing provider by building an integration on top of Metronome APIs:
+ 
+-1. Set up a [webhook endpoint](/guides/platform-configuration/setup-webhooks) and listen for the `invoice.finalized` event. This event gets created once an invoice is finalized in Metronome after the grace period ends.
++1. Set up a [webhook endpoint](https://docs.metronome.com/guides/platform-configuration/webhooks/best-practices.md) and listen for the `invoice.finalized` event. This event gets created once an invoice is finalized in Metronome after the grace period ends.
+ 
+ ```json theme={null}
+ {
+@@ -75,11 +83,11 @@
+ }
+ ```
+ 
+-<Note>
+-  **NOTE**
+-
+-  The `invoice.finalized` event is not enabled by default for Metronome clients. To turn this event on, contact us via the [Metronome support portal](https://support.metronome.com/).
+-</Note>
++> [!NOTE]
++>
++> **NOTE**
++>
++> The `invoice.finalized` event is not enabled by default for Metronome clients. To turn this event on, contact us via the [Metronome support portal](https://app.metronome.com/support).
+ 
+ 2. This webhook provides `customer_id` and `invoice_id`. Use `customer_id` to query the `/listInvoices` endpoint for `finalized` invoices from the associated billing period.
+ 
+@@ -96,11 +104,11 @@
+ 
+ 3. Parse and transform the response into the appropriate format and upsert the invoice and line items.
+ 
+-   <Note>
+-     **NOTE**
+-
+-     For QuickBooks, you need a customer and at least one item to exist.
+-   </Note>
++   > [!NOTE]
++   >
++   > **NOTE**
++   >
++   > For QuickBooks, you need a customer and at least one item to exist.
+ 
+ ### Transform and map fields
+ 
+@@ -108,24 +116,24 @@
+ 
+ #### Invoice header mapping
+ 
+-| Metronome field | QBO field         | Notes                                                                                     |
+-| --------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+-| customer\_id    | CustomerRef.value | Use your stored QBO Customer ID mapping                                                   |
+-| issued\_at      | TxnDate           | Date portion only. Fall back to end\_timestamp if null                                    |
+-| invoice.id      | DocNumber         | QBO has a strict length limit. Use "MTR-" + first 8 chars of UUID                         |
+-| end\_timestamp  | DueDate           | Or set a payment term (e.g. Net30) from the TxnDate                                       |
+-| (multiple)      | PrivateNote       | Store fields such as: full Invoice ID, status, billing period, contract ID, contract name |
+-| (multiple)      | CustomerMemo      | Human-readable summary of the billing period and plan                                     |
++| Metronome field | QBO field | Notes |
++| - | - | - |
++| customer\_id | CustomerRef.value | Use your stored QBO Customer ID mapping |
++| issued\_at | TxnDate | Date portion only. Fall back to end\_timestamp if null |
++| invoice.id | DocNumber | QBO has a strict length limit. Use "MTR-" + first 8 chars of UUID |
++| end\_timestamp | DueDate | Or set a payment term (e.g. Net30) from the TxnDate |
++| (multiple) | PrivateNote | Store fields such as: full Invoice ID, status, billing period, contract ID, contract name |
++| (multiple) | CustomerMemo | Human-readable summary of the billing period and plan |
+ 
+ #### Line item mapping
+ 
+-| Metronome field  | QBO field                     | Notes                                                                    |
+-| ---------------- | ----------------------------- | ------------------------------------------------------------------------ |
+-| line.name        | SalesItemLineDetail.ItemRef   | Map to your QBO Item (single or per-product)                             |
+-| line.quantity    | SalesItemLineDetail.Qty       | Pass through directly                                                    |
+-| line.unit\_price | SalesItemLineDetail.UnitPrice | Pass through directly                                                    |
+-| line.total       | Line.Amount                   | Check if amounts are in cents or dollars and convert accordingly         |
+-| (composite)      | Line.Description              | Include: line name, type, time window, pricing group values, product\_id |
++| Metronome field | QBO field | Notes |
++| - | - | - |
++| line.name | SalesItemLineDetail.ItemRef | Map to your QBO Item (single or per-product) |
++| line.quantity | SalesItemLineDetail.Qty | Pass through directly |
++| line.unit\_price | SalesItemLineDetail.UnitPrice | Pass through directly |
++| line.total | Line.Amount | Check if amounts are in cents or dollars and convert accordingly |
++| (composite) | Line.Description | Include: line name, type, time window, pricing group values, product\_id |
+ 
+ ### Create the invoice
+ 
+@@ -159,6 +167,6 @@
+ 
+ To build the necessary orchestration layer, you can choose to leverage existing developer environments or a third-party tool.
+ 
+-If you’re investigating third-party tools, Metronome recommends using the IPaaS system Workato. Workato is an automation tool that enables organizations to transform and transmit data using point-and-click workflow building capabilities. Metronome published a [connector](/integrations/platform-integrations/workato-connector) in the Workato Public library, which acts as a wrapper to the Metronome API similar to an SDK. Leveraging these public connectors can accelerate the speed of development and provide additional clarity on how to interact with the distinct endpoints.
++If you’re investigating third-party tools, Metronome recommends using the IPaaS system Workato. Workato is an automation tool that enables organizations to transform and transmit data using point-and-click workflow building capabilities. Metronome published a [connector](https://docs.metronome.com/integrations/platform-integrations/workato-connector.md) in the Workato Public library, which acts as a wrapper to the Metronome API similar to an SDK. Leveraging these public connectors can accelerate the speed of development and provide additional clarity on how to interact with the distinct endpoints.
+ 
+-For more information on integrating with the API or leveraging public connectors, contact us via the [Metronome support portal](https://support.metronome.com/).
++For more information on integrating with the API or leveraging public connectors, contact us via the [Metronome support portal](https://app.metronome.com/support).

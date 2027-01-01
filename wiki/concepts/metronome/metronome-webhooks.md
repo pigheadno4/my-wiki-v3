@@ -98,3 +98,7 @@ Metronome's go-live checklist places three checks in its webhook-and-error-handl
 - [[metronome-invoicing]]
 - [[metronome-usage-based-billing]]
 - [[metronome-alerts-and-notifications]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-customers-billing-set-up-notifications-system-notifications#December 29, 2026 · System notifications|System notifications]] — Metronome System notifications guide for selecting webhook triggers, checking payload examples and enabling publication through the UI or v2 API

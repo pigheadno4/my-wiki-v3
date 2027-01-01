@@ -2,12 +2,33 @@
 title: "Model hierarchical customer relationships"
 type: source
 date_ingested: 2026-08-19
-canonical_url: "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships.md"
+date_updated: 2026-12-29
+canonical_url: "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships"
 original_format: webpage
 raw_files:
+  - "metronome/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships-2026-12-29.md"
   - "metronome/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships-2026-07-13.md"
 tags: [metronome, account-hierarchies, customers, contracts, commits, consolidated-invoicing]
 ---
+
+## December 29, 2026 · Model hierarchical customer relationships
+
+Use a Metronome account hierarchy to give subsidiaries separate contracts and pricing, control access to parent commits and decide who pays. If every child shares the parent’s contract and pricing and the parent pays for all usage, ingest aliases can attribute child usage to a single parent customer.
+
+- Create a customer and configure Stripe billing for each organization. Link each child to the parent contract and customer IDs during contract creation. Each customer needs its own contract. The guide limits hierarchies to one parent-child level and 10 active nodes. Metronome rates each child’s usage separately. Parent pricing tiers apply only to direct parent usage.
+- A parent commit’s `hierarchy_configuration.child_access` can allow all children, no children or selected contract IDs. Both contracts must be active during the same period. Child drawdown alone does not automatically trigger parent commit balance alerts. Metronome evaluates them when parent usage arrives. The parent spend alert sentence is incomplete. Invoice and commit embeddable dashboards do not work for customers with a contract in a hierarchy.
+- Self-paying children must use `usage_statement_behavior: "SEPARATE"`. Consolidation requires `invoice_consolidation_type: "CONCATENATE"` on the parent and `payer: "PARENT"` with `usage_statement_behavior: "CONSOLIDATE"` on the child. The child’s usage service period must fall within the parent’s and both invoices must have the same issue day. When consolidation is configured, Metronome retains standalone usage statements in its UI, API and data export and withholds them from downstream billing providers. Avoid counting parent spend twice.
+
+> [!warning] Denomination check
+> The guide describes commits of $10M, $200K and $500K and gives corresponding access and invoice schedule amounts of `10000000`, `200000` and `500000`. If expressed in USD cents, those values represent $100,000, $2,000 and $5,000 respectively. The examples omit the unit, so they alone cannot establish a contradiction. Verify the denomination before copying the amounts.
+
+The 2026-07-13 guide already showed a parent paying for all subsidiaries while each kept its own contract and pricing (lines 25, 127–131 and 214–218). The 2026-12-29 guide adds an ingest-alias option for attributing usage to one parent customer when all children share the parent’s contract and pricing and the parent pays for all usage (line 23). Hierarchy prerequisites, consolidation checks and limits stayed the same (2026-07-13 lines 29–37 and 521–554, 2026-12-29 lines 41–49 and 533–566).
+
+Evidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships-2026-12-29|Model hierarchical customer relationships, December 29]] · 2026-12-29 lines 19–49 cover model selection and prerequisites. Lines 53–84, 152–177 and 197–228 show commit amounts and access. Line 232 covers standalone statements and double counting. Lines 298–364 show selective commit access. Lines 366–508 show hierarchy and invoice origin lookups. Lines 533–566 cover troubleshooting and limits.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -70,5 +91,7 @@ No direct contradiction was found with the existing create-contract or edit-comm
 - Related sources: [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-api-reference-credits-and-commits-edit-a-commit]], [[source-metronome-integrations-invoice-integrations-stripe]], [[source-metronome-guides-pricing-packaging-make-pricing-changes-use-currency-custompricingunits]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships-2026-12-29|December 29, 2026 · Model hierarchical customer relationships]]
 
 - [[raw/metronome/guides/pricing-packaging/billing-model-guides/model-hierarchical-customer-relationships-2026-07-13|2026-07-13 snapshot — hierarchy contracts, shared commits, consolidated invoicing, origin analysis, and limitations]]

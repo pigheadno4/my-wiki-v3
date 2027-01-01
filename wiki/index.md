@@ -18,7 +18,7 @@
 
 - [[paypal]] — PayPal: payment platform, JS SDK, Venmo, Orders API
 - [[stripe]] — Stripe: developer-first payment APIs, PaymentIntents, Checkout, Subscriptions, Elements
-- [[metronome]] — Stripe-owned usage-based billing provider capsule; collection complete, 50 sources ingested through reviewed serial and coordinator-controlled parallel campaigns
+- [[metronome]] — Stripe-owned usage-based billing platform. See [[metronome-index]] for current source and collection coverage.
 - [[adyen]] — Adyen: Web Drop-in and Components, Sessions, cards, 3DS2, and checkout actions
 - [[braintree]] — Braintree: Node.js gateway operations, modular Web and native SDKs, Hosted Fields, 3DS, wallets, subscriptions, and nonce-based server handoff
 

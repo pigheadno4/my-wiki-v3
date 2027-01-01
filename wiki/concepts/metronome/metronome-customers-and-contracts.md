@@ -265,8 +265,8 @@ The Metronome dashboard quickstart creates a customer, optionally assigns ingest
 ## Sources
 - [[source-metronome-api-reference-contracts-get-a-contract-v1]] — legacy bearer-authenticated single-contract retrieval by customer and contract UUID, with optional balance and ledger expansion and exact returned-contract schema navigation
 - [[source-metronome-api-reference-plans-end-a-customer-plan]] — deprecated customer-Plan end-date mutation, exclusive midnight-UTC cutoff, conditional invoice voiding and Stripe void/delete attempt, and exact target and payload locators
-- [[source-metronome-api-reference-contracts-list-customer-contracts-v2]] — chronological v2 customer-contract listing for current-agreement and tier-history retrieval, with exact selection, response, and embedded-collection completeness routes
-- [[source-metronome-api-reference-contracts-list-customer-contracts-v1]] - legacy customer-contract history and current-agreement listing, customer and time selectors, optional ledger and balance expansion, and exact returned-contract schema routes
+- [[source-metronome-api-reference-contracts-list-customer-contracts-v2#December 29, 2026 · List customer contracts (v2)|List customer contracts (v2)]] — Metronome v2 API reference for filtering and paging through one customer’s contracts in chronological order
+- [[source-metronome-api-reference-contracts-list-customer-contracts-v1#December 29, 2026 · List customer contracts (v1)|List customer contracts (v1)]] — Legacy v1 API reference for listing one customer’s contracts with cursor pagination
 - [[source-metronome-api-reference-plans-add-a-plan-to-a-customer]] - deprecated customer-to-Plan association for a specified date range, with Contracts migration warning and exact customer, Plan, interval, adjustment, and response locators
 - [[source-metronome-api-reference-plans-get-the-plan-adjustments-for-a-customer]] - deprecated customer-Plan price-adjustment lookup by customer and customer-plan relationship identity, with exact response-schema navigation and no documented Contracts replacement mapping
 
@@ -390,3 +390,16 @@ The Metronome dashboard quickstart creates a customer, optionally assigns ingest
 - [[metronome-credits-and-commits]]
 - [[metronome-api-idempotency]]
 - [[metronome-subscriptions]]
+
+## December 2026 documentation
+
+- [[source-metronome-api-reference-customers-set-billing-provider-configurations-for-a-customer#December 29, 2026 · Set billing provider configurations for a customer|Set billing provider configurations for a customer]] — Metronome Customers API v1 reference for creating customer billing configurations, choosing delivery methods and suppressing invoices
+- [[source-metronome-api-reference-contracts-get-the-rate-schedule-for-a-contract#December 29, 2026 · Get the rate schedule for a contract|Get the rate schedule for a contract]] — Metronome v1 API reference for retrieving a customer contract’s entitled rates and filtering by subscription billing frequency.
+- [[source-metronome-api-reference-customers-create-a-customer#December 29, 2026 · Create a customer|Create a customer]] — Metronome `POST /v1/customers` API reference for customer provisioning and Beta invoice suppression rules for Stripe and NetSuite
+- [[source-metronome-api-reference-customers-list-customers#December 29, 2026 · List customers|List customers]] — Metronome API reference for `GET /v1/customers` covering account-wide customer search, Stripe customer ID matching and pagination.
+- [[source-metronome-api-reference-customers-fetch-billing-provider-configurations-for-a-customer#December 29, 2026 · Fetch billing provider configurations for a customer|Fetch billing provider configurations for a customer]] — Metronome v1 customer billing-provider configuration lookup for contract provisioning, archive status and Beta invoice suppression
+- [[source-metronome-api-reference-contracts-update-the-contract-end-date#December 29, 2026 · Update the contract end date|Update the contract end date]] — Metronome v1 API reference for updating a contract’s end date and opting into subhour alignment.
+
+- [[source-metronome-guides-pricing-packaging-billing-model-guides-model-hierarchical-customer-relationships#December 29, 2026 · Model hierarchical customer relationships|Model hierarchical customer relationships]] — Metronome guide to choosing ingest aliases or separate parent-child contracts, sharing commits and consolidating usage invoices
+- [[source-metronome-guides-customers-billing-manage-customers-provision-a-customer#December 29, 2026 · Provision a customer|Provision a customer]] — Metronome customer and contract provisioning guide covering billing destinations, public-preview millisecond alignment and invoice consolidation
+- [[source-metronome-guides-implement-metronome-core-concepts-provision-contract#December 29, 2026 · Provision a customer contract|Provision a customer contract]] — Metronome customer contract provisioning guide covering recurring fee placement, scheduled invoice consolidation, beta provider attachment and usage filters

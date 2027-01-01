@@ -12,6 +12,26 @@ Newest entries appear first. Detailed collection evidence remains under `trackin
 - Added workflow, configuration and draft invoice checks to [[source-github-ai]] and [[changelog-github-ai]]. The amounts are expectations, not sandbox results. Updated [[metronome-integrations]], [[metronome-usage-based-billing]], [[metronome]] and [[metronome-index]].
 - Both prior ingests remain intact. The latest ingested revision is still `0519b4b` from October. No new repository, source page or work item; `metronome-industries/ai-eval` remains disabled.
 
+## [2026-12-29] ingest | Metronome M52 documentation refresh
+
+Reviewed 18 December 29 captures, covering 0 existing sources and 18 new sources. The [[metronome-index]] catalog now has 250 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M52/results.md)
+
+## [2026-12-29] ingest | Metronome M50 documentation refresh
+
+Reviewed 8 December 29 captures, covering 8 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M50/results.md)
+
+## [2026-12-29] ingest | Metronome M51 documentation refresh
+
+Reviewed 12 December 29 captures, covering 12 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M51/results.md)
+
+## [2026-12-29] ingest | Metronome M49 documentation refresh
+
+Reviewed 12 December 29 captures, covering 12 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M49/results.md)
+
+## [2026-12-29] ingest | Metronome M47 priority refresh
+
+Reviewed 8 December 29 captures, covering 8 existing sources and 0 new sources. The [[metronome-index]] catalog now has 232 sources. The updated references distinguish contract pagination, invoice previews, event ingestion and spend tracker settings. [Review record](../tracking/ingest/metronome/refresh-2026-12-29/M47/results.md)
+
 ## 2026-10-31 - Metronome Node SDK 3.11.0 full additive ingest
 
 - User-approved full override for `github-255c5762c0ce5e6af973`, `@metronome/sdk@3.10.0` (`f8ac11210fbca9616a220e82ea82ac1d340ea2df`) to `3.11.0` (`5e8d4ac4659f9378f2341e4e18f89274908523ed`), released 2026-10-27 and collected 2026-10-31. Generated packet remains delta; the approved full mode is authoritative.

@@ -2,12 +2,33 @@
 title: "Metronome Get All Threshold Notifications API"
 type: source
 date_ingested: 2026-08-31
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/api-reference/alerts/get-all-threshold-notifications"
 raw_files:
+  - "metronome/api-reference/alerts/get-all-threshold-notifications-2026-12-29.md"
   - "metronome/api-reference/alerts/get-all-threshold-notifications-2026-08-28.md"
 tags: [metronome, api, alerts, threshold-notifications, monitoring, pagination]
 ---
+
+## December 29, 2026 · Get all threshold notifications
+
+Metronome’s bearer-authenticated `POST /v1/customer-alerts/list` retrieves threshold notification configurations and current evaluation states for one customer. The December response schema adds `low_remaining_contract_credit_and_commit_percentage_reached` to `data[].alert.type`.
+
+- Supply the customer’s Metronome UUID in `customer_id`. The JSON schema requires this property, while OpenAPI leaves the request body itself unmarked for requiredness. Omitted-body behavior is unspecified.
+- The default includes only enabled configurations. To include disabled or archived configurations, pass a nonempty `alert_statuses` array. Follow each non-null response `next_page` as a query parameter to retrieve further results.
+- Distinguish `data[].alert.status` from `data[].customer_status`. The latter reports `ok`, `in_alarm`, `evaluating`, or `null`, with `null` documented for archived notifications.
+
+> [!warning] Contradiction
+> The December response example uses `low_credit_balance_reached` at line 205, but the twelve-value `Alert.type` enum at lines 303–318 omits it. The example alone cannot establish runtime support. The August wiki’s eleven-value count describes the earlier list schema. The December list schema still omits `usage_threshold_reached` and `billable_metric_id`, so it cannot resolve the earlier wiki’s comparison with the create and get operations.
+
+On 2026-08-28, `Alert.type` listed eleven values. The `access_type` description omitted the combined credit and commit percentage type, and `alert_specifiers` described only the combined balance alert (lines 289–303 and 377–403). On 2026-12-29, the enum adds `low_remaining_contract_credit_and_commit_percentage_reached`, the `access_type` description includes it, and `alert_specifiers` identifies the commits and credits used to calculate either remaining balance or percentage. The capture also drops the `access_type` feature-group and SDK-skip annotations (lines 303–318 and 392–416). Update response parsers and displays to recognize the added type and its scope. These documentation changes establish no rollout date or account eligibility.
+
+Evidence — [[raw/metronome/api-reference/alerts/get-all-threshold-notifications-2026-12-29|Get all threshold notifications, December 29]] · 2026-12-29, `Get all threshold notifications` → `Usage guidelines` lines 34–38 and `OpenAPI` lines 51–54, 121–125, 169–205, 225–284, 303–337 and 392–416.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -51,5 +72,7 @@ The operation lists only HTTP `200`; it supplies no endpoint-specific invalid-cu
 - Related sources: [[source-metronome-api-reference-alerts-get-a-threshold-notification]], [[source-metronome-api-reference-alerts-create-a-threshold-notification]], [[source-metronome-api-reference-alerts-reset-a-threshold-notification]], [[source-metronome-plans-shared-endpoints-notifications]], [[source-metronome-guides-customers-billing-set-up-notifications-create-and-manage-notifications]], [[source-metronome-guides-platform-configuration-setup-webhooks]], [[source-metronome-guides-reporting-insights-in-app-reporting]], [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/alerts/get-all-threshold-notifications-2026-12-29|December 29, 2026 · Get all threshold notifications]]
 
 - [[raw/metronome/api-reference/alerts/get-all-threshold-notifications-2026-08-28|2026-08-28 snapshot - complete customer-scoped threshold-notification list narrative, filters, current-state response, pagination, nested configuration schemas, and OpenAPI metadata]]

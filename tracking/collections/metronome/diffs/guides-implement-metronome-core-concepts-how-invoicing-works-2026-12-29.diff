@@ -1,0 +1,128 @@
+--- raw/metronome/guides/implement-metronome/core-concepts/how-invoicing-works-2026-08-28.md
++++ raw/metronome/guides/implement-metronome/core-concepts/how-invoicing-works-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -6,11 +14,11 @@
+ 
+ Invoices in Metronome represent the products or services sold to or consumed by your customers. This page describes invoice types, statuses, line items, and configurable presentation.
+ 
+-<Note>
+-  **CUSTOMER BILLING**
+-
+-  To learn how to bill your customers and collect payment for Metronome invoices, view our [invoicing guides](/guides/invoices/overview)
+-</Note>
++> [!NOTE]
++>
++> **CUSTOMER BILLING**
++>
++> To learn how to bill your customers and collect payment for Metronome invoices, view our [invoicing guides](https://docs.metronome.com/guides/invoices/overview.md)
+ 
+ In the context of usage-based billing, where customers are charged based on actual consumption of a service (like cloud storage, API calls, or data processing), the invoice plays a crucial role for several reasons:
+ 
+@@ -57,15 +65,15 @@
+ 
+ Scheduled invoices are identified by the type `SCHEDULED`. There is no grace period for these invoices. They are finalized on the configured `issue_date` (see limitations below) and do not have a `billing_period_start_date` or `billing_period_end_date`.
+ 
+-<Note>
+-  **SCHEDULED INVOICE FINALIZATION MECHANICS**
+-
+-  Scheduled invoices are finalized according to specific timing rules based on their issue date and contract creation time:
+-
+-  * If the issue date is in the past or present, the invoice is finalized immediately
+-  * If the issue date is within 2 hours of contract creation, the invoice is finalized within 2 hours and 30 minutes of the contract being created
+-  * If the issue date is more than 2 hours from contract creation, the invoice is finalized within 30 minutes of the issue date
+-</Note>
++> [!NOTE]
++>
++> **SCHEDULED INVOICE FINALIZATION MECHANICS**
++>
++> Scheduled invoices are finalized according to specific timing rules based on their issue date and contract creation time:
++>
++> * If the issue date is in the past or present, the invoice is finalized immediately
++> * If the issue date is within 2 hours of contract creation, the invoice is finalized within 2 hours and 30 minutes of the contract being created
++> * If the issue date is more than 2 hours from contract creation, the invoice is finalized within 30 minutes of the issue date
+ 
+ ## Invoice lifecycle​
+ 
+@@ -87,21 +95,21 @@
+ 
+ ### Grace period​
+ 
+-After the billing period ends, Metronome enforces a grace period before finalizing the invoice. This buffer period allows for late-arriving usage data and invoice corrections. The grace period is 24 hours by default. Contact us via the [Metronome support portal](https://support.metronome.com/) to customize the grace period.
++After the billing period ends, Metronome enforces a grace period before finalizing the invoice. This buffer period allows for late-arriving usage data and invoice corrections. The grace period is 24 hours by default. Contact us via the [Metronome support portal](https://app.metronome.com/support) to customize the grace period.
+ 
+ ### Finalized invoices​
+ 
+-Once an invoice is finalized (`status` = `FINALIZED`), no further changes can be made, even if additional usage is reported for the period. The finalized invoice is immutable and ready for customer delivery and official reporting. If the finalized invoice contains errors, it can be voided and regenerated, incorporating any updated changes. Finalized invoices are distributed and collected based on your contract's [billing configuration](/guides/customers-billing/manage-customers/provision-a-customer#add-a-billing-configuration-to-a-customer).
++Once an invoice is finalized (`status` = `FINALIZED`), no further changes can be made, even if additional usage is reported for the period. The finalized invoice is immutable and ready for customer delivery and official reporting. If the finalized invoice contains errors, it can be voided and regenerated, incorporating any updated changes. Finalized invoices are distributed and collected based on your contract's [billing configuration](https://docs.metronome.com/guides/customers-billing/manage-customers/provision-a-customer.md#add-a-billing-configuration-to-a-customer).
+ 
+ ### Voided invoices
+ 
+ A finalized invoice can be voided (`status` = `VOID`) if it was created in error due to a provisioning issue.
+ 
+-<Note>
+-  **REGENERATE VOIDED INVOICES**
+-
+-  Once an invoice has been voided, you can regenerate it through the UI when viewing the invoice, or through the [/invoices/regenerate](/api-reference/invoices/regenerate-an-invoice) API endpoint. When an invoice is regenerated, it will be recalculated using up-to-date usage and pricing terms.
+-</Note>
++> [!NOTE]
++>
++> **REGENERATE VOIDED INVOICES**
++>
++> Once an invoice has been voided, you can regenerate it through the UI when viewing the invoice, or through the [/invoices/regenerate](https://docs.metronome.com/api-reference/invoices/regenerate-an-invoice.md) API endpoint. When an invoice is regenerated, it will be recalculated using up-to-date usage and pricing terms.
+ 
+ ## Invoice line items
+ 
+@@ -119,9 +127,9 @@
+ 
+ Your customer is provisioned with access to a product named API Tokens with a unit price of \$1 per unit. The customer also prepurchased a \$50 prepaid commit, which corresponds to 50 tokens. If the customer used 80 tokens in the current billing period, the Draft invoice is broken down into:
+ 
+-<Info>
+-  All monetary values in this invoice are in the currency's denomination. For USD, values are in **cents** — so a `"total"` of `3000` means \$30.00 and a `"unit_price"` of `100` means \$1.00. Other currencies may use whole units. See [currency denomination](/guides/pricing-packaging/make-pricing-changes/use-currency-custompricingunits#currency-denomination) for details.
+-</Info>
++> [!NOTE]
++>
++> All monetary values in this invoice are in the currency's denomination. For USD, values are in **cents** — so a `"total"` of `3000` means \$30.00 and a `"unit_price"` of `100` means \$1.00. Other currencies may use whole units. See [currency denomination](https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/use-currency-custompricingunits.md#currency-denomination) for details.
+ 
+ * A line item for the first 50 tokens consumed resulting in a total of \$50
+ * A line item adjustment indicating that the \$50 prepaid commitment offset the total for the first \$50
+@@ -205,9 +213,7 @@
+ 
+ The [Metronome app](https://app.metronome.com/) visualizes the invoice object, showing the usage quantity continuously updated as usage events are ingested for this customer and adjustments like prepaid commit and credits grants applied.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-visualization-0c80fcdcdf83c0cc8f24897d213a430b.png?fit=max&auto=format&n=TrrblT2KR7zYyGbN&q=85&s=0431ce544e3a1341a73878b3003ca9fe" alt="Invoice visualization" width="855" height="364" data-path="images/docs/get-started/core-concepts/invoicing/invoice-visualization-0c80fcdcdf83c0cc8f24897d213a430b.png" />
+-</Frame>
++![Invoice visualization](https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-visualization-0c80fcdcdf83c0cc8f24897d213a430b.png?fit=max\&auto=format\&n=TrrblT2KR7zYyGbN\&q=85\&s=0431ce544e3a1341a73878b3003ca9fe)
+ 
+ ## Invoice presentation​
+ 
+@@ -223,9 +229,7 @@
+ 
+ Consider the example of `Tokens Consumed`, where you add a pricing group key `type` to the product and set two rates in the rate card: one for `type = input` and one for `type = output`. The invoice now has two line items, showing the pricing group key value for each:
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-pricing-group-keys-8a6bf1ee9499a71314f996c72c90e2fa.png?fit=max&auto=format&n=TrrblT2KR7zYyGbN&q=85&s=784fd04d6060a68d51197eba5786e077" alt="Invoice with pricing grouped keys" width="1688" height="782" data-path="images/docs/get-started/core-concepts/invoicing/invoice-pricing-group-keys-8a6bf1ee9499a71314f996c72c90e2fa.png" />
+-</Frame>
++![Invoice with pricing grouped keys](https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-pricing-group-keys-8a6bf1ee9499a71314f996c72c90e2fa.png?fit=max\&auto=format\&n=TrrblT2KR7zYyGbN\&q=85\&s=784fd04d6060a68d51197eba5786e077)
+ 
+ Note that unlike usage products without a pricing group key, Metronome does not create line items for each pricing group key unless it has usage data.
+ 
+@@ -235,6 +239,4 @@
+ 
+ Consider the previous example where customers create `projects` and consume tokens by project. You want to group the usage line items by `project_name` on the invoice. To do so, set a presentation group key on your `Tokens Consumed` product. The Metronome invoice automatically groups line items by `project_name`.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-presentation-group-keys-6fb71250f9fd6c7e1302157df51a349d.png?fit=max&auto=format&n=TrrblT2KR7zYyGbN&q=85&s=10b6e816f60da5156d875b6a05622158" alt="Invoice with presentation grouped keys" width="1690" height="1074" data-path="images/docs/get-started/core-concepts/invoicing/invoice-presentation-group-keys-6fb71250f9fd6c7e1302157df51a349d.png" />
+-</Frame>
++![Invoice with presentation grouped keys](https://mintcdn.com/metronome-b35a6a36/TrrblT2KR7zYyGbN/images/docs/get-started/core-concepts/invoicing/invoice-presentation-group-keys-6fb71250f9fd6c7e1302157df51a349d.png?fit=max\&auto=format\&n=TrrblT2KR7zYyGbN\&q=85\&s=10b6e816f60da5156d875b6a05622158)

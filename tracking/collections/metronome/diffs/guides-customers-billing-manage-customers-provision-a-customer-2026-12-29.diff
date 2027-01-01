@@ -1,0 +1,269 @@
+--- raw/metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-08-28.md
++++ raw/metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -12,10 +20,10 @@
+ 
+ Before provisioning a customer you must have:
+ 
+-* Your [usage events](/guides/events/design-usage-events) connected to Metronome
+-* A [billable metric](/guides/get-started/core-concepts/create-billable-metrics/)
+-* A [product](/guides/get-started/core-concepts/create-products-contracts)
+-* A [rate card](/guides/get-started/core-concepts/create-manage-rate-cards)
++* Your [usage events](https://docs.metronome.com/guides/events/design-usage-events.md) connected to Metronome
++* A [billable metric](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md)
++* A [product](https://docs.metronome.com/guides/get-started/core-concepts/create-products-contracts.md)
++* A [rate card](https://docs.metronome.com/guides/get-started/core-concepts/create-manage-rate-cards.md)
+ 
+ ## Create a customer
+ 
+@@ -35,7 +43,7 @@
+   + Sub-Org 4 - IngestAlias4
+ ```
+ 
+-You can split out each sub-organization's usage on the invoice Metronome generates. Learn how to use [group keys](/guides/get-started/core-concepts/create-billable-metrics#3-define-group-keys%E2%80%8B) to modify invoice presentation.
++You can split out each sub-organization's usage on the invoice Metronome generates. Learn how to use [group keys](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md#3-define-group-keys%E2%80%8B) to modify invoice presentation. For the full pattern, including the API calls and how to move a sub-organization to a different parent, see [Bill one customer for usage from many sub-accounts](https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/bill-parent-for-child-usage.md).
+ 
+ Ingest aliases can be specified on the Metronome customer object at time of creation or any point after. Retroactively adding an ingest alias on the customer is a way to take Metronome out of the hot path of customer signup while properly metering usage. For example, if you first send usage keyed on `IngestAlias1` and later add this ingest alias to an existing customer, Metronome retroactively associates that usage to the correct customer.
+ 
+@@ -80,11 +88,11 @@
+ 
+ A customer in Metronome can billed in different destinations, often depending on your billing motion. You must first create a `customer_billing_provider_configuration` on the customer and then assign it to a contract. Metronome allows you to configure multiple `customer_billing_provider_configurations` per customer, which means one customer can be billed in multiple systems - one per contract.
+ 
+-<Note>
+-  **INFO**
+-
+-  Before setting up a `customer_billing_provider_configuration`, Metronome must first be connected to the relevant system. Follow the steps in [Invoice with Stripe](/integrations/invoice-integrations/stripe) or [Invoice with the Marketplaces (AWS and Azure)](/integrations/marketplace-integrations/aws).
+-</Note>
++> [!NOTE]
++>
++> **INFO**
++>
++> Before setting up a `customer_billing_provider_configuration`, Metronome must first be connected to the relevant system. Follow the steps in [Invoice with Stripe](https://docs.metronome.com/integrations/invoice-integrations/stripe.md) or [Invoice with the Marketplaces (AWS and Azure)](https://docs.metronome.com/integrations/marketplace-integrations/aws.md).
+ 
+ Metronome recommends setting the `customer_billing_provider_configurations` on customer creation. For example, let's say WidgetsExpress purchased your product via AWS Marketplace. Amend the previous call to add a `customer_billing_provider_configurations` to the WidgetExpress customer:
+ 
+@@ -105,6 +113,8 @@
+         "billing_provider": "aws_marketplace",
+         "configuration": {
+           "aws_customer_id": "ABC123ABC12",
++          "aws_customer_account_id": "123456789012",
++          "aws_license_arn": "arn:aws:license-manager::111122223333:license:l-0abc123def4567890",
+           "aws_product_code": "my_product",
+           "aws_region": "us-west-1"
+         },
+@@ -116,17 +126,17 @@
+ 
+ After submission, the customer will be created with the associated AWS configuration. However, it will not be billed to AWS until a contract is created with AWS set as the contract's `billing_provider_configuration`. If you do not set a `customer_billing_provider_configuration` on customer creation, you can add one later using the `/setCustomerBillingProviderConfigurations` endpoint.
+ 
+-<Note>
+-  **BETA**
+-
+-  You can archive a `customer_billing_provider_configuration` by either archiving the customer or archiving the specific configuration via the `/archiveCustomerBillingProviderConfigurations` endpoint. When you archive a billing configuration, it becomes available for reuse on a new customer. If you archive a `customer_billing_provider_configuration` that is attached to an active contract, the config will be archived on the contract immediately and no longer bill to the associated destination. A new `billing_provider_configuration` cannot be provisioned on the contract.
+-</Note>
++> [!NOTE]
++>
++> **BETA**
++>
++> You can archive a `customer_billing_provider_configuration` by either archiving the customer or archiving the specific configuration via the `/archiveCustomerBillingProviderConfigurations` endpoint. When you archive a billing configuration, it becomes available for reuse on a new customer. If you archive a `customer_billing_provider_configuration` that is attached to an active contract, the config will be archived on the contract immediately and no longer bill to the associated destination. A new `billing_provider_configuration` cannot be provisioned on the contract.
+ 
+ ## Provision a customer contract
+ 
+-Define a contract in Metronome that encodes the products customers can access, rates for each product, and access duration. Just as rate cards are built on products, contracts are built on rate cards. A contract references a specific rate card and bundles it with other Metronome models like [commits,](/guides/pricing-packaging/apply-credits-and-commits/create-a-pre-paid-commit) discounts, fixed products that don't live on the rate card, and more.
+-
+-Create contracts with the Metronome app or with the [/contracts/create endpoint](/api-reference/contracts/create-a-contract).
++Define a contract in Metronome that encodes the products customers can access, rates for each product, and access duration. Just as rate cards are built on products, contracts are built on rate cards. A contract references a specific rate card and bundles it with other Metronome models like [commits,](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/create-a-pre-paid-commit.md) discounts, fixed products that don't live on the rate card, and more.
++
++Create contracts with the Metronome app or with the [/contracts/create endpoint](https://docs.metronome.com/api-reference/contracts/create-a-contract.md).
+ 
+ ### Create a contract
+ 
+@@ -142,9 +152,7 @@
+ 
+ The final contract looks like:
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/manage-customers/provision-contract-fe412f3eebd53427e5c051a091504620.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=f65fd32892d905d20bf0223a1c8b6350" alt="Final contract" width="2178" height="1220" data-path="images/manage-customers/provision-contract-fe412f3eebd53427e5c051a091504620.png" />
+-</Frame>
++![Final contract](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/manage-customers/provision-contract-fe412f3eebd53427e5c051a091504620.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=f65fd32892d905d20bf0223a1c8b6350)
+ 
+ To create the example contract with the `/contracts/create` API, execute this call:
+ 
+@@ -210,9 +218,142 @@
+       }'
+ ```
+ 
++## Use millisecond-aligned contract start and end
++
++In Metronome, all actions impacting invoice compute are hour-aligned, with the exception of contract start and end. You can specify millisecond-aligned contract start and end. When a contract has a millisecond-aligned start or end, any commits or credits on that contract also respect the start and end.
++
++> [!NOTE]
++>
++> **PUBLIC PREVIEW**
++>
++> Millisecond-aligned contract start and end is currently in public preview and comes with a number of limitations, listed below. Make sure your use case is well supported before using this functionality.
++>
++> To use millisecond alignment, you must pass `allow_subhour_alignment: true` in your API request.
++
++This feature is most useful for immediate upgrades. Imagine there are two plan tiers:
++
++* Silver tier: \$20/month, which comes with 20 AI credits a month
++* Gold tier: \$40/month, which comes with 50 AI credits a month
++
++When a user upgrades from the Silver tier to the Gold tier, they should be charged and gain access to more AI credits immediately.
++
++When using millisecond-aligned contract start and end, the service period **must** cycle at an hour-aligned boundary. For example, this API call creates a contract with a start time of September 6, 2026 at 10:30 AM UTC. The contract includes a rate card and an included credit allocation of \$1,000 in credits per month.
++
++```bash theme={null}
++curl --request POST \
++  --url https://api.metronome.com/v1/contracts/create \
++  --header 'Authorization: Bearer <token>' \
++  --header 'Content-Type: application/json' \
++  --data '{
++    "customer_id": "60de37f4-8fc8-4a02-ac57-614b2e0012e5",
++    "rate_card_id": "8ec14457-6ad4-4592-8e8b-48902f627344",
++    "starting_at": "2026-09-06T10:30:00.000Z",
++    "allow_subhour_alignment": true,
++    "usage_statement_schedule": {
++      "frequency": "MONTHLY",
++      "day": "CONTRACT_START"
++    },
++    "recurring_credits": [
++      {
++        "product_id": "35a467c7-fc24-46c2-884b-66af8d349674",
++        "access_amount": {
++          "unit_price": 100000,
++          "credit_type_id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++          "quantity": 1
++        },
++        "priority": 1,
++        "proration": "NONE",
++        "starting_at": "2026-09-06T10:30:00.000Z",
++        "commit_duration": {
++          "value": 1,
++          "unit": "PERIODS"
++        }
++      }
++    ]
++  }'
++```
++
++This contract's first service period starts on September 6, 2026 at 10:30 AM UTC and ends on October 6, 2026 at 10:00 AM UTC. The service period is slightly shorter than a full month. The first monthly credit has the same start and end dates as the service period. The next service period and monthly credit span from October 6, 2026 at 10:00 AM UTC to November 6, 2026 at 10:00 AM UTC, a full period.
++
++After you create the contract, the `getContract` API returns this response. Note that `recurring_credits.anchor_date` and `usage_statement_schedule.billing_anchor_date` are populated at 10:00 AM.
++
++```json theme={null}
++{
++  ...
++  "recurring_credits": [
++    {
++      "access_amount": {
++        "access_type": "SPEND",
++        "credit_type_id": "2714e483-4ff1-48e4-9e25-ac732e8f24f2",
++        "quantity": 1,
++        "unit_price": 100000
++      },
++      "anchor_date": "2026-09-06T10:00:00.000Z",
++      "commit_duration": {
++        "unit": "PERIODS",
++        "value": 1
++      },
++      "contract": {
++        "id": "fdc26ddd-b385-4aa3-94ea-25aa0a661c7c"
++      },
++      "id": "746ff40c-1492-437e-a02d-ab08fc4fb98d",
++      "priority": 1,
++      "product": {
++        "id": "35a467c7-fc24-46c2-884b-66af8d349674",
++        "name": "Support"
++      },
++      "proration": "NONE",
++      "rate_type": "LIST_RATE",
++      "starting_at": "2026-09-06T10:30:00.000Z"
++    }
++  ],
++  "revenue_system_configuration_schedule": [],
++  "scheduled_charges": [],
++  "spend_trackers": [],
++  "starting_at": "2026-09-06T10:30:00+00:00",
++  "subscriptions": [],
++  "transitions": [],
++  "usage_filter": [],
++  "usage_statement_schedule": {
++    "billing_anchor_date": "2026-09-06T10:00:00+00:00",
++    "frequency": "MONTHLY"
++  }
++  ...
++}
++```
++
++Other fields can be millisecond-aligned if they match the contract start. These include the `starting_at` of an override, the `starting_at` of a commit or credit access schedule, and the `starting_at` of a subscription. You can't pass an arbitrary sub-hour timestamp into these terms.
++
++> [!NOTE]
++>
++> Invoice schedules don't need to be hour-aligned. You can issue scheduled charges at any time, or charge for a prepaid commitment at any time.
++
++### Limitations
++
++Millisecond-aligned contracts are subject to a number of limitations. Primarily, Metronome limits the amount of non-hour-aligned invoice computation it performs, and in some cases Metronome rounds access schedules down to the nearest hour boundary.
++
++By default, you can't create a contract with a non-hour-aligned start or end if:
++
++* There are more than 15 billable metrics on the rate card.
++* There are already 2 active contracts for this customer with a non-hour-aligned start or end.
++* You're using contract transitions with a non-hour-aligned start time, and there are already two other invoices with a sub-hour start or end in draft. The check only counts sub hour drafts on the source contract and the 2 contracts before it in the transition chain.
++
++In addition, Metronome rounds down to the nearest hour in these cases:
++
++* **Standalone (non-recurring) rollover commits and credits** have an access schedule of 12 months from the start date of the contract that was transitioned to. If the start date isn't hour-aligned, the end of the access schedule is rounded down to the nearest hour.
++* **Packages with durations**: If you create a package with a duration of 1 year and provision it with a non-hour-aligned start date, the end date is set to the floored hour of the start date, plus one year. Similarly, if any term on a package has a duration (for example, an override with a `starting_at` that is 1 month after the contract starts), that term uses the floored hour.
++
++> [!NOTE]
++>
++> Please reach out to your Metronome representative with any questions about this feature set.
++
+ ## Consolidate usage and scheduled invoices
+ 
+ You have the option to specify if scheduled invoices should consolidate onto a customer's usage invoices.
++
++> [!TIP]
++>
++> For recurring fixed fees, such as a monthly platform fee, use a [subscription](https://docs.metronome.com/guides/pricing-packaging/subscription/provision-your-customer.md) with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead of recurring scheduled charges. Metronome recalculates a subscription's usage invoice line items from the current contract each time it invoices, so the charges stay on the correct usage invoice after contract edits such as end date changes or transitions. Use `scheduled_charges_on_usage_invoices` for one-time scheduled charges and commit purchases, which subscriptions can't represent.
+ 
+ This setting applies to all charges (including commits) on the contract. It follows this logic to determine whether to consolidate invoices:
+ 
+@@ -231,7 +372,7 @@
+ 
+ Provide discounts during contract creation or by editing an existing contract.
+ 
+-Apply discounts with credits, [overrides for product rates](/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract), price tiers, and more. If you use dimensional pricing, set price overrides for each combination of group key and product. To add additional terms like credits, commits, overrides for product rates, and more, edit the contract.
++Apply discounts with credits, [overrides for product rates](https://docs.metronome.com/guides/pricing-packaging/make-pricing-changes/edit-or-override-a-contract.md), price tiers, and more. If you use dimensional pricing, set price overrides for each combination of group key and product. To add additional terms like credits, commits, overrides for product rates, and more, edit the contract.
+ 
+ Consider the example with your mock customer WidgetsExpress to see this in practice. The customer negotiated a discount on cloud products. To address this, edit the contract by overriding products with the `cloud` tag to be 5% off of the basic rate card.
+ 
+@@ -302,12 +443,12 @@
+ 
+ Usage filters have these limitations:
+ 
+-* For [streaming billable metrics](/guides/get-started/core-concepts/create-billable-metrics/), you must define the usage filter as a group key on the underlying billable metric. If you're also using dimensional pricing and presentation group keys, the usage filter group key must be defined in a compound group key on the underlying billable metric with the dimensional pricing and presentation group keys.
+-* For [SQL billable metrics](/guides/get-started/core-concepts/create-billable-metrics#define-group-keys-on-sql-billable-metrics%E2%80%8B/), the group key for the usage filter must be present as property value in the underlying events (for example, `properties.region`).
++* For [streaming billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md), you must define the usage filter as a group key on the underlying billable metric. If you're also using dimensional pricing and presentation group keys, the usage filter group key must be defined in a compound group key on the underlying billable metric with the dimensional pricing and presentation group keys.
++* For [SQL billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md#define-group-keys-on-sql-billable-metrics%E2%80%8B/), the group key for the usage filter must be present as property value in the underlying events (for example, `properties.region`).
+ * `LATEST` billable metrics are not currently compatible with contract-level usage filters. Applying a contract-level usage filter to a contract that rates a product backed by a `LATEST` billable metric can cause invoice computation errors. Use `LATEST` only on contracts without usage filters.
+ 
+ ## Add custom fields
+ 
+-Use [custom fields](/developer-resources/custom-fields/) to add additional metadata to the contract or commit. This metadata can power downstream processes like revenue recognition workflows.
++Use [custom fields](https://docs.metronome.com/developer-resources/custom-fields.md) to add additional metadata to the contract or commit. This metadata can power downstream processes like revenue recognition workflows.
+ 
+ For example, if you're integrating with SFDC, you can create a custom field for `salesforce_opportunity_id` to map Metronome contracts, and revenue derived from it, to the associated SFDC opportunity.

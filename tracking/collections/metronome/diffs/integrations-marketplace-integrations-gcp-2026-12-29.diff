@@ -1,0 +1,381 @@
+--- raw/metronome/integrations/marketplace-integrations/gcp-2026-08-28.md
++++ raw/metronome/integrations/marketplace-integrations/gcp-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -6,35 +14,6 @@
+ 
+ > This guide describes how to enable Metronome to invoice on your behalf through GCP Marketplace.
+ 
+-export const List = ({marker, children}) => {
+-  return <>
+-            <style>
+-                {`
+-          .custom-list-from-snippet li {
+-            list-style-type: var(--marker-style);
+-            
+-            padding-left: 0 !important;
+-
+-          }
+-          .custom-list-from-snippet li::marker {
+-            color: rgb(var(--gray-600));
+-
+-          }
+-          .custom-list-from-snippet li::before {
+-            display: none;
+-          }
+-        `}
+-            </style>
+-
+-            <ul className="custom-list-from-snippet" style={{
+-    '--marker-style': marker,
+-    'padding-inline-start': '1.5rem'
+-  }}>
+-                {children}
+-            </ul>
+-        </>;
+-};
+-
+ ## Set up GCP authentication for Metronome to meter on your behalf
+ 
+ In order to meter your listings, Metronome will require access to the procurement and metering APIs in your marketplace GCP project. Metronome will access your project via [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation), which allows federated access to your project by Metronome without the need to store long-lived tokens or keys. You will then associate a [Google Service Account](https://cloud.google.com/iam/docs/service-account-overview) with the Workload Identity Federation pool, to which you will attach the appropriate fine-grained permissions for Metronome's metering operations.
+@@ -47,19 +26,15 @@
+ 
+ 2. Copy Metronome's **Service Account ID**, **AWS Account ID**, and **AWS Lambda Role Name** from the menu:
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-account-id.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=bead45d6f3ad0ce9f6f3e94e40736a4c" alt="GCP service account ID" width="1186" height="1064" data-path="images/Integrations/gcp/gcp-service-account-id.png" />
+-   </Frame>
++   ![GCP service account ID](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-account-id.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=bead45d6f3ad0ce9f6f3e94e40736a4c)
+ 
+ 3. In GCP, go to the [GCP Console welcome page](https://console.cloud.google.com/welcome) and select your target project from the project picker in the top left. Your **Project ID** and **Project Number** will be displayed here:
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-project-details.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=2a14b2f06bf2cdbe97ec62b1b89c3eb8" alt="GCP project details" width="865" height="485" data-path="images/Integrations/gcp/gcp-project-details.png" />
+-   </Frame>
++   ![GCP project details](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-project-details.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=2a14b2f06bf2cdbe97ec62b1b89c3eb8)
+ 
+ 4. Using any of the configuration methods provided in the [Github repository](https://github.com/Metronome-Industries/metronome-gcp-marketplace-configuration), supply your **metronome\_service\_account\_id**, **metronome\_aws\_account\_id**, **metronome\_aws\_lambda\_role\_name**, **project\_id**, and **project\_number** as input arguments. This will deploy a **Workload Identity Federation Pool**, an **AWS Workload Identity Federation Provider**, and a **Service Account** to your project with the appropriate configuration.
+ 
+-   <List marker="lower-roman">
++   <ul>
+      * For Terraform configuration, supply the required variables to the module:
+ 
+        ```bash theme={null}
+@@ -79,22 +54,22 @@
+        export METRONOME_AWS_ACCOUNT_ID="123456789012"
+        export METRONOME_AWS_LAMBDA_ROLE_NAME="metronome-lambda-role"
+        ```
+-   </List>
++   </ul>
+ 
+ 5. Also in GCP console, Metronome will need the appropriate GCP APIs enabled in order to authenticate to your project, discover your GCP entitlements, and report usage to GCP. See [GCP's Documentation](https://cloud.google.com/apis/docs/getting-started#enabling_apis) for more information on how to enable APIs, and ensure the following APIs are enabled:
+-   <List marker="disc">
+-     * Identity and Access Management (IAM) API
+-     * IAM Service Account Credentials API
+-     * Cloud Commerce Partner Procurement API
+-     * Service Control API
+-     * Service Management API
+-   </List>
++
++               
++
++               \<ul>* Identity and Access Management (IAM) API
++   \* IAM Service Account Credentials API
++   \* Cloud Commerce Partner Procurement API
++   \* Service Control API
++   \* Service Management API</ul>
++           
+ 
+ 6. Finally, go to the [Workload Identity Federation pools](https://console.cloud.google.com/iam-admin/workload-identity-pools) page in your GCP console and click on the Pool that was created in step 4. Click **Connected service accounts**, and then **Download** next to the service account we created in step 4. Save this credentials file for submission to Metronome in a later step.
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-workload-identity-download.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=383439e3f3191fab33f5a81c6d526480" alt="GCP workload identity download" width="1170" height="846" data-path="images/Integrations/gcp/gcp-workload-identity-download.png" />
+-   </Frame>
++   ![GCP workload identity download](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-workload-identity-download.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=383439e3f3191fab33f5a81c6d526480)
+ 
+ ## Create a GCP Marketplace listing
+ 
+@@ -104,95 +79,91 @@
+ 
+ 2. From the GCP Producer Portal home page, use **Add Product** to begin setting up a new listing.
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-add-product.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=d28822560c799578e3e6dea79cc8982b" alt="GCP add product" width="1946" height="454" data-path="images/Integrations/gcp/gcp-add-product.png" />
+-   </Frame>
++   ![GCP add product](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-add-product.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=d28822560c799578e3e6dea79cc8982b)
+ 
+ 3. Complete the **Product Details** section. This is all identifying information about your listing — Metronome does not require any specific settings here.
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-product-details-page.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=88e88ae2082eca916bdf0ba977eea393" alt="Product details" width="1190" height="1956" data-path="images/Integrations/gcp/gcp-product-details-page.png" />
+-   </Frame>
++   ![Product details](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-product-details-page.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=88e88ae2082eca916bdf0ba977eea393)
+ 
+ 4. Complete the **Pricing** section. In particular, in the **Price Model** tab, you will create a **plan** with a **usage-based metric** and **pricing** for that metric. Metronome has specific requirements for each:
+ 
+-   <List marker="lower-roman">
+-     * Create a new **plan** and add a **metric** with the following settings:
+-
+-         <List marker="disc">
+-           * **Metric ID** set to `usage_fee`
+-           * **Reporting unit** set to `count`
+-           * **Display unit** set to `Custom`
+-           * **Custom unit**: We recommend something generic like "**Usage Fee**". Do **not** set the Custom unit to a value that implies an actual currency, e.g. "**USD**".
+-         </List>
+-
+-         <Warning>
+-           **CAUTION**
+-
+-           The metric ID must be called `usage_fee` for the integration to work correctly.
+-         </Warning>
+-
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-metric-configuration.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=9811cec57b9c51f9c09016393f8f8082" alt="GCP metric configuration" width="1162" height="1524" data-path="images/Integrations/gcp/gcp-metric-configuration.png" />
+-         </Frame>
+-
+-     * Once the metric is submitted, configure **pricing** on the metric by adding a **usage fee** with the following settings:
+-
+-         <List marker="disc">
+-           * **Display quantity** set to `1`
+-           * **Price** set to `0.01`
+-         </List>
+-
+-         <Warning>
+-           **CAUTION**
+-
+-           Deviating from these values will cause the integration to fail.
+-         </Warning>
+-
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-pricing-configuration.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=199a6f03ff1331f0ef060f3c601c2171" alt="GCP pricing configuration" width="1024" height="1368" data-path="images/Integrations/gcp/gcp-pricing-configuration.png" />
+-         </Frame>
+-
+-     * You will then be asked to create **feature(s)** on your listing. Metronome is not opinionated on what your feature(s) are named, but you will need to have at least one feature with your usage-based pricing plan attached.
+-
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-feature-configuration.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=3fbf97326e5bc40c70daf3659dcb469a" alt="GCP feature configuration" width="1390" height="968" data-path="images/Integrations/gcp/gcp-feature-configuration.png" />
+-         </Frame>
+-
+-     * You will additionally fill out the **Tax Category** and **Terms & Policies** sections. There are no Metronome-specific requirements for these sections.
+-   </List>
+-
+-5. Complete the final section, **Technical Integration**. Here, in particular, you will need to configure your Metronome-provided service account with access to the appropriate APIs in order for Metronome to have access to meter your listing. Completing this section will require your **Metronome Service Account ID** that you created and deployed in the [Set up Workload Identity Federation](#set-up-workload-identity-federation) section.
+-
+-   <List marker="lower-roman">
++
++               
++
++               
++
++   \<ul>
++
++   \* Create a new **plan** and add a **metric** with the following settings:
++
++
++                 
++
++                 \\<ul>* **Metric ID** set to `usage_fee`
++     \\* **Reporting unit** set to `count`
++     \\* **Display unit** set to `Custom`
++     \\* **Custom unit**: We recommend something generic like "**Usage Fee**". Do **not** set the Custom unit to a value that implies an actual currency, e.g. "**USD**".</ul>
++             
++
++     \> \\[!WARNING]
++     \>
++     \> **CAUTION**
++     \>
++     \> The metric ID must be called `usage_fee` for the integration to work correctly.
++
++     ![GCP metric configuration](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-metric-configuration.png?fit=max\\&auto=format\\&n=IMIJTftzi5_ibFC5\\&q=85\\&s=9811cec57b9c51f9c09016393f8f8082)
++
++   \* Once the metric is submitted, configure **pricing** on the metric by adding a **usage fee** with the following settings:
++
++
++                 
++
++                 \\<ul>* **Display quantity** set to `1`
++     \\* **Price** set to `0.01`</ul>
++             
++
++     \> \\[!WARNING]
++     \>
++     \> **CAUTION**
++     \>
++     \> Deviating from these values will cause the integration to fail.
++
++     ![GCP pricing configuration](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-pricing-configuration.png?fit=max\\&auto=format\\&n=IMIJTftzi5_ibFC5\\&q=85\\&s=199a6f03ff1331f0ef060f3c601c2171)
++
++   \* You will then be asked to create **feature(s)** on your listing. Metronome is not opinionated on what your feature(s) are named, but you will need to have at least one feature with your usage-based pricing plan attached.
++
++     ![GCP feature configuration](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-feature-configuration.png?fit=max\\&auto=format\\&n=IMIJTftzi5_ibFC5\\&q=85\\&s=3fbf97326e5bc40c70daf3659dcb469a)
++
++   \* You will additionally fill out the **Tax Category** and **Terms & Policies** sections. There are no Metronome-specific requirements for these sections.
++
++   \</ul>
++
++
++           
++
++5. Complete the final section, **Technical Integration**. Here, in particular, you will need to configure your Metronome-provided service account with access to the appropriate APIs in order for Metronome to have access to meter your listing. Completing this section will require your **Metronome Service Account ID** that you created and deployed in the [Set up GCP authentication for Metronome to meter on your behalf](#set-up-gcp-authentication-for-metronome-to-meter-on-your-behalf) section.
++
++   <ul>
+      * In the **Billing Integration** section, under step 1, you will need to provide Metronome's service account ID access to **Partner Procurement API.** Metronome requires this access in order to read and track metadata about your listing's entitlements. Click **Add Service Account** and type or paste in Metronome's service account ID:
+ 
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-procurement-api-access.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=ab7f38500c05b1b800383d27626b5c9c" alt="GCP procurement API access" width="1198" height="756" data-path="images/Integrations/gcp/gcp-procurement-api-access.png" />
+-         </Frame>
++       ![GCP procurement API access](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-procurement-api-access.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=ab7f38500c05b1b800383d27626b5c9c)
+ 
+      * In the same **Partner Procurement API** integration step, just below the service account, your **Provider ID** will be displayed. Take note of this identifier as you will need to submit it to Metronome in the final step:
+ 
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-provider-id.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=78b6ef5075747f26f4470df4b7ad4ab6" alt="GCP provider ID" width="663" height="140" data-path="images/Integrations/gcp/gcp-provider-id.png" />
+-         </Frame>
++       ![GCP provider ID](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-provider-id.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=78b6ef5075747f26f4470df4b7ad4ab6)
+ 
+      * The next step is to configure a **Pub/Sub integration**. Metronome does not require access to Pub/Sub at this time. However, here you may link your own internal service account(s) for any backend integrations you will use to manage GCP Marketplace subscriptions to your listing.
+ 
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-pub-sub-integration.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=b871c9363783afa8445fcd8f304c059a" alt="GCP pub/sub integration" width="1198" height="824" data-path="images/Integrations/gcp/gcp-pub-sub-integration.png" />
+-         </Frame>
++       ![GCP pub/sub integration](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-pub-sub-integration.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=b871c9363783afa8445fcd8f304c059a)
+ 
+      * Finally, still in **Billing Integration**, under step 3, you will need to provide the same service account ID with access to the **Service Controller API** by again clicking **Add Service Account** and entering the identifier. Doing so permits Metronome to submit usage metrics to Google for billing:
+ 
+-         <Frame>
+-           <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-controller-api-access.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=6b9ebf3f7e8399c09d7130ad673dc803" alt="GCP service controller API access" width="1204" height="800" data-path="images/Integrations/gcp/gcp-service-controller-api-access.png" />
+-         </Frame>
++       ![GCP service controller API access](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-controller-api-access.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=6b9ebf3f7e8399c09d7130ad673dc803)
+ 
+        **Note**: Google may automatically attach a system service account here, which should remain in place.
+ 
+      * Complete the **Frontend Integration** section and submit. There are no Metronome-specific requirements for this section.
+-   </List>
++   </ul>
+ 
+ 6. With all required sections for your listing submitted, Google will proceed with a review and approval workflow before your listing may be published.
+ 
+@@ -204,9 +175,7 @@
+ 
+ 2. Submit your **Provider ID** and your **Workload Identity Configuration** JSON file to the appropriate fields:
+ 
+-   <Frame>
+-     <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-configuration-submission.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=7a1d4d166cb85502a59e890c69c8c025" alt="GCP configuration submission" width="541" height="817" data-path="images/Integrations/gcp/gcp-configuration-submission.png" />
+-   </Frame>
++   ![GCP configuration submission](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-configuration-submission.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=7a1d4d166cb85502a59e890c69c8c025)
+ 
+ 3. Click **Save changes** to submit. Metronome will validate access has been granted to the listing correctly, and if successful, the integration will be saved.
+ 
+@@ -225,29 +194,25 @@
+ 
+    * **Entitlement ID** is the unique identifier representing your customer's offer/subscription in GCP. It is also referenced as **Order ID.** Example:
+ 
+-     <Frame>
+-       <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-entitlement-id.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=53be792a6eb7f9879b4189b76678e18d" alt="GCP entitlement ID" width="632" height="158" data-path="images/Integrations/gcp/gcp-entitlement-id.png" />
+-     </Frame>
++     ![GCP entitlement ID](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-entitlement-id.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=53be792a6eb7f9879b4189b76678e18d)
+ 
+    * **Service Name** is a domain name that identifies your product/listing to Google. It is displayed as **Product** on an offer:
+ 
+-     <Frame>
+-       <img src="https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-name.png?fit=max&auto=format&n=IMIJTftzi5_ibFC5&q=85&s=a428fb308cbd8bf6855f1bde75ce1ba4" alt="GCP service name" width="400" height="210" data-path="images/Integrations/gcp/gcp-service-name.png" />
+-     </Frame>
+-
+-4. Create a new contract for the customer that matches the details of the contract they signed with you in the GCP Marketplace. Include any credits and commits the customer has as part of the contract. Learn how to [provision contracts](/guides/customers-billing/manage-customers/provision-a-customer) in Metronome.
++     ![GCP service name](https://mintcdn.com/metronome-b35a6a36/IMIJTftzi5_ibFC5/images/Integrations/gcp/gcp-service-name.png?fit=max\&auto=format\&n=IMIJTftzi5_ibFC5\&q=85\&s=a428fb308cbd8bf6855f1bde75ce1ba4)
++
++4. Create a new contract for the customer that matches the details of the contract they signed with you in the GCP Marketplace. Include any credits and commits the customer has as part of the contract. Learn how to [provision contracts](https://docs.metronome.com/guides/customers-billing/manage-customers/provision-a-customer.md) in Metronome.
+ 
+ 5. Under the **Billing Configuration** section of the configure contract flow, select GCP as the billing provider.
+ 
+-   <Warning>
+-     **CAUTION**
+-
+-     You cannot add or change the billing provider after creating the contract.
+-   </Warning>
++   > [!WARNING]
++   >
++   > **CAUTION**
++   >
++   > You can't change the billing provider directly on the contract after you create it. To switch an existing contract to or from a marketplace billing provider, [schedule a billing provider change](https://docs.metronome.com/guides/customers-billing/manage-customers/schedule-billing-provider-change.md) that takes effect at the start of the next billing period.
+ 
+ 6. Alternatively, you can use the following endpoints to set up GCP as a customer's billing provider and assign it to a contract:
+    * To set up a new customer configured with GCP Marketplace:
+-     * Call the [create customer](/api-reference/customers/create-a-customer) endpoint
++     * Call the [create customer](https://docs.metronome.com/api-reference/customers/create-a-customer.md) endpoint
+      * In the request payload, include `customer_billing_provider_configurations`:
+        * In the `configuration` property, specify `gcp_entitlement_id` and `gcp_service_name`
+ 
+@@ -266,7 +231,7 @@
+          ```
+ 
+    * To configure an existing customer with GCP Marketplace:
+-     * Call the [set customer billing provider configurations](/api-reference/customers/set-billing-provider-configurations-for-a-customer) endpoint
++     * Call the [set customer billing provider configurations](https://docs.metronome.com/api-reference/customers/set-billing-provider-configurations-for-a-customer.md) endpoint
+      * In the request payload, include your configuration:
+        * In the `configuration` property, specify `gcp_entitlement_id` and `gcp_service_name`
+ 
+@@ -285,7 +250,7 @@
+          ```
+ 
+    * To set up a new contract with invoices metered to GCP Marketplace:
+-     * Call the [create contract](/api-reference/contracts/create-a-contract) endpoint
++     * Call the [create contract](https://docs.metronome.com/api-reference/contracts/create-a-contract.md) endpoint
+      * In the request payload, include `billing_provider_configuration`:
+ 
+        ```json theme={null}
+@@ -318,6 +283,35 @@
+ 
+ To end the customer's contract with the Metronome API, use the `/contracts/updateEndDate` endpoint.
+ 
++## Get notified when Metronome disables metering
++
++Metronome permanently disables metering for a customer's GCP Marketplace configuration when it can no longer send usage to GCP for that customer. After that, Metronome sends no more usage to GCP for that configuration, so GCP does not bill any usage that accrues later. To find out right away, listen for the `marketplaces.gcp_metering_disabled` webhook.
++
++Metronome disables GCP metering when:
++
++* The subscription has an end time (for example, a private offer), and that end time has passed. Pay-as-you-go subscriptions with no end time are not disabled for this reason.
++* GCP rejects a usage report with one of these errors:
++  * `SERVICE_NOT_ACTIVATED`: your service is not activated for the customer's project.
++  * `BILLING_DISABLED`: billing is disabled on the customer's project.
++  * `PROJECT_DELETED`: the customer's project was deleted.
++
++Metronome sends the webhook once, when metering changes from enabled to disabled. No additional configuration is needed: the webhook is sent automatically when you have a [webhook destination](https://docs.metronome.com/guides/platform-configuration/webhooks/best-practices.md) set up.
++
++```json theme={null}
++{
++  "id": "c9afa306-4449-45f3-9bce-68e4927a1f0b",
++  "properties": {
++    "customer_id": "1eea08e0-2fe0-45ad-96e2-3c1dbc2ce3a8",
++    "gcp_usage_reporting_id": "project_number:012345678912",
++    "gcp_entitlement_id": "f6ccac8e-9918-4c8f-9597-8a210a84c31c",
++    "gcp_service_name": "your-listing.endpoints.provider.cloud.goog"
++  },
++  "type": "marketplaces.gcp_metering_disabled"
++}
++```
++
++When you receive this webhook, check the customer's entitlement in GCP Marketplace and update your application and the customer's contract in Metronome to match. If the customer should still be billed through GCP, contact Metronome through the [support portal](https://app.metronome.com/support). For all webhook types, see [External notifications](https://docs.metronome.com/guides/platform-configuration/webhooks/webhook-types.md#external-notifications).
++
+ ## Limitations of GCP Marketplace listings
+ 
+ Billing through the GCP Marketplace has some limitations.
+@@ -326,7 +320,7 @@
+ 
+ There's no way to *decrease* a customer's total bill. For example, consider a customer who was meant to receive \$1,000 in credits when they started using your product. Due to a typo, they erroneously received only \$100. The mistake gets noticed one week into their first billing period, when the customer notices a \$500 charge on their GCP bill. In Metronome, this mistake is easily rectified by adding an additional \$900 credit, but in GCP, there's no way to reduce that bill.
+ 
+-If this situation arises, Metronome stops billing for that customer until their usage catches up to the amount they've already been billed. If this is insufficient to correct the problem, you must issue a manual refund through the GCP Marketplace. Contact your GCP representative or use the [Metronome support portal](https://support.metronome.com/) for help.
++If this situation arises, Metronome stops billing for that customer until their usage catches up to the amount they've already been billed. If this is insufficient to correct the problem, you must issue a manual refund through the GCP Marketplace. Contact your GCP representative or use the [Metronome support portal](https://app.metronome.com/support) for help.
+ 
+ **GCP Marketplace strictly enforces the end of a customer's Marketplace contract or subscription.**
+ 

@@ -22,7 +22,7 @@ The Basic Filters editor always creates a streaming billable metric. Its worked 
 - The create endpoint additionally enumerates lower-, title-, and uppercase forms of `UNIQUE`, contradicting the guide's SQL-only distinct-count direction. It does not define UNIQUE semantics or promise general case normalization.
 - `group_keys` divide usage into buckets, similar to SQL `GROUP BY`, and can support grouped invoice presentation.
 - A pricing group key permits dimension-specific rates, while a presentation group key creates invoice breakdowns without changing the price.
-- When presentation and pricing dimensions are both needed, their properties must be combined in one compound metric group key. On a streaming metric, each group-key property must first use an `Exists` or `In` property filter, and group keys cannot be edited after creation.
+- When presentation and pricing dimensions are both needed, their properties must be combined in one compound metric group key. The [[source-metronome-guides-implement-metronome-core-concepts-create-billable-metrics#December 29, 2026 · Create billable metrics|December 29 metric guide]] requires `exists: true` in the `property_filters` entry for each streaming group-key property. Using `in_values` alone is insufficient. Streaming group keys cannot be edited after creation.
 - Customer-level group-key cardinality approaching one thousand values can increase API latency; the guide treats this as a reason to contact Metronome, not a hard limit.
 - Context retained on usage events can support later metric changes. The event-design guide uses `domain` for grouped usage reporting and `data_center` for region-specific metrics and prices.
 - A billable metric aggregates one property by default. Derived calculations across properties, such as multiplying recipient count by message size, require a SQL-based metric.
@@ -175,3 +175,9 @@ The new group-key skill requires a confirmed dimension/role/cardinality plan bef
 - [[metronome-event-ingestion]]
 - [[metronome-products-and-rate-cards]]
 - [[metronome-usage-based-billing]]
+
+## December 2026 documentation
+
+- [[source-metronome-guides-implement-metronome-core-concepts-create-billable-metrics#December 29, 2026 · Create billable metrics|Create billable metrics]] — Metronome implementation guide for choosing and testing billable metrics and configuring required streaming group-key properties
+
+- [[source-metronome-api-reference-usage-get-usage-data-with-paginated-groupings#December 29, 2026 · Get usage data with paginated groupings|Get usage data with paginated groupings]] — `POST /v1/usage/groups` API reference for grouped customer usage, the combined filter limit and cursor pagination.

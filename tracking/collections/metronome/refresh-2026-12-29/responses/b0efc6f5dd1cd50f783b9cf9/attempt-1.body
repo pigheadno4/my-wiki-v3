@@ -1,0 +1,254 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.metronome.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# SQL cookbook
+
+> Common SQL queries and examples for analyzing your Metronome data warehouse exports
+
+This page provides practical SQL query examples for working with your Metronome data exports. Use these queries as starting points for your own analysis and reporting.
+
+> [!TIP]
+>
+> All examples use standard SQL syntax. Adjust date functions and syntax as
+> needed for your specific data warehouse (Snowflake, BigQuery, Redshift, etc.).
+
+## Core Entities
+
+### Customers
+
+> [accordion] Fetch total active customers
+>
+> Count all non-archived customers.
+>
+> ```sql theme={null}
+> SELECT COUNT(0)
+> FROM customer
+> WHERE archived_at IS NULL;
+> ```
+>
+> **Tables:** [`customer`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#customer)
+
+### Events
+
+> [accordion] Fetch event count per month
+>
+> Track event ingestion volume over time.
+>
+> ```sql theme={null}
+> SELECT DATE_TRUNC('MONTH', timestamp) AS month,
+>        COUNT(0) AS event_count
+> FROM events
+> GROUP BY 1
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`events`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#events)
+
+## Invoicing
+
+### Finalized Invoices
+
+> [accordion] Fetch monthly invoice totals
+>
+> Calculate total invoice counts and amounts by month.
+>
+> ```sql theme={null}
+> SELECT DATE_TRUNC("MONTH", end_timestamp) AS month,
+>        COUNT(0) AS invoice_count,
+>        SUM(total) AS invoice_total
+> FROM invoice
+> GROUP BY 1
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`invoice`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#invoice)
+
+> [accordion] Fetch monthly totals by line item type
+>
+> Break down monthly revenue by line item type.
+>
+> ```sql theme={null}
+> SELECT DATE_TRUNC("MONTH", i.end_timestamp) AS month,
+>        li.line_item_type,
+>        SUM(li.total) AS total
+> FROM invoice i
+> JOIN line_item li ON i.id = li.invoice_id
+> GROUP BY 1, 2
+> ORDER BY 2, 1;
+> ```
+>
+> **Tables:** [`invoice`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#invoice), [`line_item`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#line-item)
+
+### Draft Invoices
+
+> [accordion] Fetch daily draft invoice totals
+>
+> Track draft invoice progression over time.
+>
+> ```sql theme={null}
+> SELECT snapshot_time,
+>        COUNT(0) AS invoice_count,
+>        SUM(total) AS invoice_total
+> FROM draft_invoice
+> GROUP BY 1
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`draft_invoice`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#draft-invoice)
+
+> [accordion] Fetch draft invoice total by contract from most recent snapshot
+>
+> Get the latest draft invoice totals grouped by contract.
+>
+> ```sql theme={null}
+> SELECT contract_id,
+>        COUNT(0) AS invoice_count,
+>        SUM(total) AS invoice_total
+> FROM draft_invoice
+> WHERE snapshot_time = (SELECT MAX(snapshot_time) FROM draft_invoice)
+> GROUP BY 1
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`draft_invoice`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#draft-invoice)
+
+### Invoice Breakdowns
+
+> [accordion] Fetch daily draft aggregate line item quantity and total
+>
+> Analyze line item metrics from the most recent draft breakdowns snapshot.
+>
+> ```sql theme={null}
+> WITH max_draft_breakdown_snapshot AS (
+>     SELECT max(snapshot_timestamp) AS max_snapshot_ts
+>     FROM breakdowns_draft_invoices
+> )
+> SELECT i.breakdown_start_timestamp,
+>        li.name,
+>        SUM(li.quantity) AS quantity,
+>        SUM(li.total/100) AS total_dollars
+> FROM breakdowns_draft_invoices i
+> JOIN breakdowns_draft_line_items li
+>   ON i.id = li.invoice_breakdown_id
+>   AND i.snapshot_timestamp = li.snapshot_timestamp
+> WHERE i.environment_type = 'PRODUCTION'
+>   AND i.snapshot_timestamp = (SELECT max_snapshot_ts FROM max_draft_breakdown_snapshot)
+>   AND li.total >= 0
+> GROUP BY 1, 2
+> ORDER BY 1 DESC;
+> ```
+>
+> **Tables:** [`breakdowns_draft_invoices`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#breakdowns-draft-invoices), [`breakdowns_draft_line_items`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#breakdowns-draft-line-items)
+
+> [accordion] Fetch daily draft invoice line item totals by customer
+>
+> Get detailed draft line item breakdowns per customer and invoice.
+>
+> ```sql theme={null}
+> WITH max_draft_breakdown_snapshot AS (
+>     SELECT max(snapshot_timestamp) AS max_snapshot_ts
+>     FROM breakdowns_draft_invoices
+> )
+> SELECT i.customer_id,
+>        i.breakdown_start_timestamp,
+>        i.invoice_id,
+>        li.name,
+>        li.quantity,
+>        li.total/100 AS total_dollars
+> FROM breakdowns_draft_invoices i
+> JOIN breakdowns_draft_line_items li
+>   ON i.id = li.invoice_breakdown_id
+>   AND i.snapshot_timestamp = li.snapshot_timestamp
+> WHERE i.environment_type = 'PRODUCTION'
+>   AND i.snapshot_timestamp = (SELECT max_snapshot_ts FROM max_draft_breakdown_snapshot)
+> GROUP BY 1, 2
+> ORDER BY 1 DESC;
+> ```
+>
+> **Tables:** [`breakdowns_draft_invoices`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#breakdowns-draft-invoices), [`breakdowns_draft_line_items`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#breakdowns-draft-line-items)
+
+## Contracts
+
+> [accordion] Fetch archived contracts
+>
+> List all archived contracts.
+>
+> ```sql theme={null}
+> SELECT *
+> FROM contracts_contracts
+> WHERE archived_at IS NOT NULL;
+> ```
+>
+> **Tables:** [`contracts_contracts`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#contracts-contracts)
+
+> [accordion] Fetch the most recent overrides on a contract
+>
+> Get the latest pricing overrides for a specific contract.
+>
+> ```sql theme={null}
+> SELECT *
+> FROM contracts_overrides
+> WHERE contract_id = '<contract_id>'
+> ORDER BY updated_at DESC;
+> ```
+>
+> **Tables:** [`contracts_overrides`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#contracts-overrides)
+>
+> > [!TIP]
+> >
+> > Replace `<contract_id>` with your actual contract ID.
+
+> [accordion] Fetch active rate card entry count per rate card
+>
+> Analyze rate card coverage by counting active entries.
+>
+> ```sql theme={null}
+> SELECT crc.id AS rate_card_id, COUNT(*)
+> FROM contracts_rate_cards crc
+> JOIN contracts_rate_card_entries crce ON crc.id = crce.rate_card_id
+> WHERE crce.ending_before > NOW()
+> GROUP BY 1
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`contracts_rate_cards`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#contracts-rate-cards), [`contracts_rate_card_entries`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#contracts-rate-card-entries)
+
+## Alerts
+
+> [accordion] Fetch alerts with webhooks enabled
+>
+> Get all active alerts configured to send webhooks.
+>
+> ```sql theme={null}
+> SELECT id, name, alert_type, threshold
+> FROM alert
+> WHERE webhooks_enabled = TRUE
+>   AND disabled_at IS NULL;
+> ```
+>
+> **Tables:** [`alert`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#alert)
+
+> [accordion] Fetch count of alerts by day over the last week
+>
+> Analyze alert trigger frequency by day.
+>
+> ```sql theme={null}
+> SELECT DATE_TRUNC("DAY", ah.created_at) AS alert_date,
+>        alert.name,
+>        COUNT(alert.id) AS triggered_count
+> FROM customer_alert_history ah
+> JOIN alert ON ah.alert_id = alert.id
+> GROUP BY 1, 2
+> ORDER BY 1;
+> ```
+>
+> **Tables:** [`customer_alert_history`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#customer-alert-history), [`alert`](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference#alert)

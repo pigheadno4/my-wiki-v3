@@ -2,12 +2,30 @@
 title: "Metronome Guide: Create Packages"
 type: source
 date_ingested: 2026-08-26
+date_updated: 2026-12-29
 original_format: webpage
-canonical_url: "https://docs.metronome.com/guides/implement-metronome/core-concepts/packages-overview.md"
+canonical_url: "https://docs.metronome.com/guides/implement-metronome/core-concepts/packages-overview"
 raw_files:
+  - "metronome/guides/implement-metronome/core-concepts/packages-overview-2026-12-29.md"
   - "metronome/guides/implement-metronome/core-concepts/packages-overview-2026-07-13.md"
 tags: [metronome, packages, aliases, contracts, rate-cards, pricing]
 ---
+
+## December 29, 2026 · Create packages
+
+Create a reusable package of contract terms on one Metronome rate card, then provision customers by package ID or alias. The December 29, 2026 guide describes how to customize an individual contract during provisioning.
+
+- Before calling `/packages/create`, connect usage events and have a billable metric, product and rate card. Omit `customer_id` and customer billing configuration. Use `starting_at_offset` from contract start and `duration` from that offset, or `date_offset` for a point in time. Rate overrides may use relative or absolute dates.
+- At `/contracts/create`, you can set initial subscription quantity or `seat_ids`, add terms, or use a transition to end an existing contract as the new one starts. To replace the package billing provider, use `set_billing_provider_configuration` with a `billing_provider_configuration_id` or both `billing_provider` and `delivery_method`. Set `billing_provider_configuration_id` to `null` for no provider.
+- Packages cannot be edited. Create a new package and schedule the same alias for future signups. To change an existing customer's terms, provision a new package or edit the underlying contract. Package-term custom fields pass to contracts. Only the inherited contract values can subsequently be updated through `/customFields/setValues`.
+
+On 2026-07-13, the guide allowed a package ID or alias and `transition` but warned that additional terms would return HTTP 400 (lines 130–134). On 2026-12-29, it describes provisioning customizations and shows a subscription alias used to set the initial quantity to 10 (lines 95–98 and 139–165). The cohort lookup spelling changed from `/packages/listContractsonPackage` to `/packages/listContractsOnPackage` (July line 181, December line 212). Both captures retain immutable packages and scheduled alias rollouts (July lines 138–139 and 175, December lines 169 and 206).
+
+Evidence — [[raw/metronome/guides/implement-metronome/core-concepts/packages-overview-2026-12-29|Create packages, December 29]] · December 29 lines 23–38 and 111–118 cover prerequisites and timing. See “Provision customers with a package” lines 120–165, “Update package pricing” lines 167–206 and “View and manage packages” lines 208–218. Package-term custom fields appear at lines 220–224.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -36,5 +54,7 @@ Use the raw page for the complete UI sequence; both curl examples; all example a
 - Secondary concept: [[metronome-custom-fields]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/implement-metronome/core-concepts/packages-overview-2026-12-29|December 29, 2026 · Create packages]]
 
 - [[raw/metronome/guides/implement-metronome/core-concepts/packages-overview-2026-07-13|2026-07-13 snapshot - package definition, creation and provisioning flow, immutable versioning, alias rollout, and term custom fields]]

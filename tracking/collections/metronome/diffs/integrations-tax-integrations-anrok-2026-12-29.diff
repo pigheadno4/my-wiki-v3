@@ -1,0 +1,95 @@
+--- raw/metronome/integrations/tax-integrations/anrok-2026-08-28.md
++++ raw/metronome/integrations/tax-integrations/anrok-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -15,14 +23,14 @@
+ 1. Install the [**Anrok app**](https://marketplace.stripe.com/apps/anrok) in your Stripe dashboard from the Stripe App Marketplace.
+ 2. **Configure Anrok** to connect to your Stripe account. Follow Anrok's setup instructions at [anrok.com/integrations/stripe](https://anrok.com/integrations/stripe). In the Stripe Dashboard, go to **Settings > Tax > [Integrations](https://dashboard.stripe.com/settings/tax/integrations)** and confirm Anrok is selected as your tax calculation provider and that "Use automatic tax" is toggled **ON**. See [Stripe's third-party tax apps guide](https://docs.stripe.com/tax/third-party-apps) for details.
+    1. [Complete tax registration](https://docs.stripe.com/tax/registering) in the applicable jurisdictions for sales tax, VAT, and GST.
+-3. [Connect your Stripe account](/integrations/invoice-integrations/stripe) to Metronome.
++3. [Connect your Stripe account](https://docs.metronome.com/integrations/invoice-integrations/stripe.md) to Metronome.
+ 4. Link each Metronome customer to their Stripe customer ID.
+ 5. Ensure each Stripe customer has a [**Customer Address**](https://docs.stripe.com/api/customers/object#customer_object-address) set and is marked as **Taxable**.
+-6. Once you've completed setup, contact us via the [Metronome support portal](https://support.metronome.com/) to enable tax application on your account.
++6. Once you've completed setup, contact us via the [Metronome support portal](https://app.metronome.com/support) to enable tax application on your account.
+ 
+-<Note>
+-  The Customer Address field is the `address` object on the [Stripe Customer object](https://docs.stripe.com/api/customers/object#customer_object-address), which determines tax jurisdiction. Failure to assign a Customer Address results in failure to apply tax.
+-</Note>
++> [!NOTE]
++>
++> The Customer Address field is the `address` object on the [Stripe Customer object](https://docs.stripe.com/api/customers/object#customer_object-address), which determines tax jurisdiction. Failure to assign a Customer Address results in failure to apply tax.
+ 
+ ## Step 1: Create Stripe products
+ 
+@@ -32,10 +40,10 @@
+ 
+ ## Step 2: Create the Stripe Product ID custom field in Metronome
+ 
+-1. Create a `stripe_product_id` [custom field](/api-reference/custom-fields) on the **Product** entity in Metronome.
++1. Create a `stripe_product_id` [custom field](https://docs.metronome.com/api-reference/custom-fields.md) on the **Product** entity in Metronome.
+ 2. For each Metronome product, set the `stripe_product_id` value to the corresponding Stripe product ID.
+ 
+-See [Stripe Tax Step 2](/integrations/tax-integrations/stripe-tax#step-2-create-the-stripe-product-id-custom-field-in-metronome) for detailed instructions.
++See [Stripe Tax Step 2](https://docs.metronome.com/integrations/tax-integrations/stripe-tax.md#step-2-create-the-stripe-product-id-custom-field-in-metronome) for detailed instructions.
+ 
+ ## Step 3: Configure entity mapping
+ 
+@@ -44,9 +52,9 @@
+ 1. Go to **Developer > Integrations > Stripe > Edit Mapping**.
+ 2. Add the following mapping:
+ 
+-| Stripe vendor entity | Stripe vendor key | Metronome entity  | Metronome key       |
+-| -------------------- | ----------------- | ----------------- | ------------------- |
+-| `invoiceitem.price`  | `product`         | `ContractProduct` | `stripe_product_id` |
++| Stripe vendor entity | Stripe vendor key | Metronome entity | Metronome key |
++| - | - | - | - |
++| `invoiceitem.price` | `product` | `ContractProduct` | `stripe_product_id` |
+ 
+ 3. Click **Save**.
+ 
+@@ -56,9 +64,9 @@
+ 
+ Anrok calculates tax inline through the Stripe app. You don't need "Leave invoices as drafts" enabled for this flow.
+ 
+-**For threshold billing ([prepaid balance recharges](/guides/customers-billing/optimize-customer-experience/prepaid-balance-thresholds), spend thresholds):**
++**For threshold billing ([prepaid balance recharges](https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/prepaid-balance-thresholds.md), spend thresholds):**
+ 
+-Set `tax_type: "STRIPE"` and `payment_type: "INVOICE"` in the `payment_gate_config`. See the [Stripe Tax threshold billing docs](/integrations/tax-integrations/stripe-tax#threshold-billing) for the exact API payload.
++Set `tax_type: "STRIPE"` and `payment_type: "INVOICE"` in the `payment_gate_config`. See the [Stripe Tax threshold billing docs](https://docs.metronome.com/integrations/tax-integrations/stripe-tax.md#threshold-billing) for the exact API payload.
+ 
+ ## Test your configuration
+ 
+@@ -70,11 +78,11 @@
+ ## FAQ and troubleshooting
+ 
+ **Q: My invoices are failing or are finalizing without tax -- what should I check?**
+-The most common causes are a missing [Customer Address](https://docs.stripe.com/api/customers/object#customer_object-address) on the Stripe customer or an incomplete entity mapping in Metronome. Start by confirming that the Stripe customer has sufficient location information to accurately calculate tax rates for the customer. Next, check if the entity mapping is complete in Metronome. If both are verified and tax still isn't being applied, contact us via the [Metronome support portal](https://support.metronome.com/) to check your account configuration.
++The most common causes are a missing [Customer Address](https://docs.stripe.com/api/customers/object#customer_object-address) on the Stripe customer or an incomplete entity mapping in Metronome. Start by confirming that the Stripe customer has sufficient location information to accurately calculate tax rates for the customer. Next, check if the entity mapping is complete in Metronome. If both are verified and tax still isn't being applied, contact us via the [Metronome support portal](https://app.metronome.com/support) to check your account configuration.
+ 
+ **Q: Can I use Anrok for compliance and Stripe Tax for calculation?**
+ 
+-Yes. Many customers use Stripe Tax for the actual tax calculation and Anrok for tax compliance, filing, and reporting. In this case, follow the [Stripe Tax setup guide](/integrations/tax-integrations/stripe-tax)—Anrok automatically picks up the transaction data from Stripe for compliance purposes.
++Yes. Many customers use Stripe Tax for the actual tax calculation and Anrok for tax compliance, filing, and reporting. In this case, follow the [Stripe Tax setup guide](https://docs.metronome.com/integrations/tax-integrations/stripe-tax.md)—Anrok automatically picks up the transaction data from Stripe for compliance purposes.
+ 
+ **Q: How do I verify Anrok is working?**
+ 
+@@ -94,7 +102,7 @@
+ }
+ ```
+ 
+-If you see `"enabled": false` or `"provider": null`, the integration isn't active. Verify the [Anrok app is installed](https://marketplace.stripe.com/apps/anrok) in Stripe. Otherwise, contact us via the [Metronome support portal](https://support.metronome.com/) for tax automation.
++If you see `"enabled": false` or `"provider": null`, the integration isn't active. Verify the [Anrok app is installed](https://marketplace.stripe.com/apps/anrok) in Stripe. Otherwise, contact us via the [Metronome support portal](https://app.metronome.com/support) for tax automation.
+ 
+ **Q: Do I need to set a default tax behavior in Stripe?**
+ 

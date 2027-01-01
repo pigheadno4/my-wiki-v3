@@ -1,0 +1,585 @@
+{
+  "route-audit/approved.json": {
+    "approval": "676dd4bff152405c15d36f9001891de5855be4667bfe4c8bcbf604cfd6609212",
+    "route": "616681e750d1ee2400f49637a3cf755c1ca180da06b7470dfcd238e17dd403cf",
+    "result": {
+      "verdict": "pass",
+      "reason": "The reciprocal link resolves to the exact December 29 chapter at the trusted source target. Its evidence link points to the pinned 2026-12-29 raw. All three quotes match current lines 35, 62 and 297. The chapter and both answers preserve type precedence and distinguish the documented prepaid rules from the unresolved postpaid tie-breakers.",
+      "checks": [
+        "Q1 concerns which active balance covers shared usage first and which eligible invoice line receives it. For earliest-expiration-first drawdown within a type, assign each grant a numeric `priority` using its final `ending_before` date as `YYYYMMDD`. Lower values win. Rollovers come first, with postpaid rollovers ahead of prepaid rollovers and credits. Ordinary prepaid balances precede postpaid commits. At equal prepaid priority, cost basis and applicability can outweigh expiration. Use the same scheme across the customer’s grants because omitted priorities on contract creation and editing default to `100`. Use the respective v2 commit or credit edit endpoint for existing grants and compare balances through `POST /v1/contracts/customerBalances/list` with `include_balance` set to `true`. Eligible invoice lines follow product type, earlier start, higher unit price and alphabetical name. The 2026-12-29 evidence is at lines 25–66, 267–308, 400–410 and 412–421.",
+        "Q2 compares the guide’s drawdown and invoice-line rules across captures. On 2026-07-13, the example put `50` ahead of `100`, expiration followed cost basis and applicability, and the prepaid list ended with the fewest applicable contracts (lines 45–51, 61–66, 79–80 and 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains date-coded priorities and the contract default of `100`, and adds quantity-based before spend-based access as the final prepaid tie-breaker (lines 55–62 and 267–308). Type precedence and invoice-line ordering stayed the same. Both abbreviated postpaid lists omit usage applicability, and December’s also omits access type (2026-07-13 lines 17–33, 53–55 and 256–265, 2026-12-29 lines 27–43, 64–66 and 412–421)."
+      ],
+      "changes": []
+    },
+    "attempt": 1
+  },
+  "source/approved.json": {
+    "job": "M0201",
+    "attempt": 2,
+    "receipt": {
+      "job_id": "M0201",
+      "attempt": 2,
+      "source_page": "---\ntitle: \"Understand Metronome Prioritization Rules\"\ntype: source\ndate_ingested: 2026-08-19\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13.md\"\ntags: [metronome, credits, commits, prioritization, invoice-line-items]\n---\n\n## December 29, 2026 · Understand prioritization rules\n\nWhen several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.\n\n- Postpaid rollover commits precede prepaid rollover commits and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date-coded values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.\n\nThe 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Type precedence and invoice-line ordering stayed the same (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|Understand prioritization rules, December 29]] · 2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis guide defines two related ordering systems in Metronome: which applicable credit or commit balance burns down first, and which eligible invoice line item receives that balance first. Balance type is the outer ordering rule, while priority and increasingly specific applicability and schedule attributes break ties within a type.\n\n## Key takeaways\n\n- Metronome's overall balance order is rollover commits and credits first, then prepaid commits and credits, then postpaid commits. Within the rollover tier, postpaid rollover commits precede prepaid rollover commits and credits.\n- Commit type takes precedence over the `priority` field. Priority orders balances only within the same type and cannot move an ordinary postpaid commit ahead of a prepaid balance.\n- Rollover balances of the same type are ordered by priority, then narrower product applicability, narrower usage applicability, and earlier `ending_before`.\n- Prepaid balances use priority, zero-dollar before paid cost basis, narrower product applicability, narrower usage applicability, earlier end and start times, and finally fewer applicable contracts. The page says postpaid commits follow the same logic, but its abbreviated postpaid list omits usage applicability.\n- Eligible invoice lines are ordered independently: usage products before subscription products before composite products, then earlier start date, higher unit price, and finally line-item name from A to Z.\n\n## Balance burn-down order\n\nMetronome first separates balances by type. Rollover balances are consumed before the ordinary prepaid and postpaid tiers; among rollover balances, postpaid rollover commits come before prepaid rollover commits and credits. After rollover, prepaid commits and credits burn down before postpaid commits regardless of their priority values. A priority therefore cannot override the type sequence.\n\nFor rollover balances of the same type, the tie-breakers are priority, product applicability, usage applicability, and `ending_before`. Fewer applicable products or usage group-value specifiers consume first, and an earlier end time wins the final documented tie. The guide defines usage applicability here as the number of group value specifiers containing only `presentation_group_value` or `pricing_group_value`; direct `applicable_product_ids` or `applicable_product_tags` do not count as usage applicability.\n\nFor prepaid commits and credits, priority is followed by cost basis, with a zero-dollar basis before paid value. Remaining ties use fewer applicable products, fewer applicable usage values, earlier `ending_before`, earlier `starting_on`, and fewer applicable contracts. The worked request illustrates priority by assigning commit A priority `50` and commits B through F priority `100`, then consuming A first; the prose does not separately state a universal numeric-direction rule.\n\nThe postpaid section says it follows the same ordering logic as prepaid balances, then abbreviates that sequence as priority, cost basis, product applicability, `ending_before`, `starting_on`, and applicable-contract count. Because that abbreviated list omits usage applicability even though the page says the logic is the same, this source alone does not resolve whether the omission is intentional.\n\n## Invoice line-item prioritization\n\nWhen more than one invoice line can receive a credit or commit, Metronome applies the balance to usage products before subscription products and then composite products. Ties within a product type go to the earlier line-item start date, then the higher unit price, then alphabetical line-item name. The worked example therefore applies a balance to Data Reads at $2.60 before Data Storage at $1 when both usage lines span the same dates.\n\n## Documentation boundaries\n\n> [!warning] Contradiction\n> The existing broad summary that credits and prepaid commits always draw down before postpaid commits needs a rollover exception: this guide explicitly places postpaid rollover commits ahead of prepaid rollover commits and credits. The ordinary non-rollover rule still places prepaid balances before postpaid commits regardless of priority.\n\nThe page provides ordering behavior and one contract-creation example, not a complete contract API reference. Its staging request, identifiers, dates, and amounts are illustrative, and it does not document response schemas, validation failures, idempotency, concurrent balance consumption, or atomicity. The postpaid tie-breaker omission above should be verified before relying on usage applicability as a postpaid tie-breaker.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-credits-and-commits]], [[metronome-invoicing]]\n- Related sources: [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]], [[source-metronome-api-reference-credits-and-commits-edit-a-commit]], [[source-metronome-guides-invoices-invoice-optimization-issue-credit-memos]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|December 29, 2026 · Understand prioritization rules]]\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13|2026-07-13 snapshot - credit, commit, and invoice-line prioritization rules]]\n",
+      "quotes": [
+        {
+          "text": "**Commit type always takes precedence over priority.**",
+          "location": "L35"
+        },
+        {
+          "text": "Quantity-based credits/commits burn down before spend-based credits/commits.",
+          "location": "L62"
+        },
+        {
+          "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`.",
+          "location": "L297"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "M0201-route",
+            "target_path": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules#December 29, 2026 · Understand prioritization rules|Understand prioritization rules]] — Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md",
+      "raw_sha256": "d962d1f04af7ed5da281c803035aa207539deebc2e9d2f1c7493f04752389bdc",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 35,
+          "text": "**Commit type always takes precedence over priority.**"
+        },
+        {
+          "line": 62,
+          "text": "Quantity-based credits/commits burn down before spend-based credits/commits."
+        },
+        {
+          "line": 297,
+          "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`."
+        }
+      ],
+      "summary": "When several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.",
+      "details": "- Postpaid rollover commits precede prepaid rollover commits and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date-coded values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.",
+      "change": "The 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Type precedence and invoice-line ordering stayed the same (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).",
+      "locator": "2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.",
+      "caption": "Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+      "definition": "",
+      "answers": [
+        "To draw down the earliest-expiring balance first when several active grants cover the same usage, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`. Lower values win within a type. Rollovers come first, with postpaid rollover commits ahead of prepaid rollover commits and credits, then ordinary prepaid balances, then postpaid commits. At equal prepaid priority, free or more narrowly applicable balances can win before expiration is considered. Apply the scheme across the customer’s grants because contract creation and editing default omitted priorities to `100`, ahead of date-coded values within the same type. For existing grants, use `POST /v2/contracts/commits/edit` or `POST /v2/contracts/credits/edit`. Check each grant’s `balance` with `POST /v1/contracts/customerBalances/list` and `include_balance` set to `true` (2026-12-29 lines 25–43, 267–308, 400–410).",
+        "On 2026-07-13, the example already consumed priority `50` before `100`, and the prepaid rules already favored earlier expiration after priority, cost basis and applicability tied. The last listed tie-breaker was the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains how to encode the final expiration date as `YYYYMMDD` and warns that an omitted priority on contract creation or editing defaults to `100` and sorts ahead of date-coded priorities within the same type. It also adds quantity-based before spend-based access when all earlier prepaid rules tie (lines 55–62, 267–308). Type precedence and eligible invoice-line ordering stayed the same. Both postpaid lists omit usage applicability, and December’s also leaves the new access-type rule unspecified (2026-07-13 lines 17–33, 53–55, 256–265 and 2026-12-29 lines 27–43, 64–66, 412–421)."
+      ]
+    },
+    "review": {
+      "job_id": "M0201",
+      "attempt": 2,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "Both captures support the chapter and standalone answers. July already illustrated lower priority values winning and used expiration to break prepaid ties. December makes the numeric direction explicit, adds the final prepaid access-type rule and explains date-coded priorities and the contract default. The chapter preserves type precedence, invoice-line ordering and the ambiguity in the postpaid list. All three quotes match their December lines. The reciprocal link targets the dated chapter and accurately describes its scope. No local findings were supplied.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "M0201-route"
+      ]
+    },
+    "review_sha256": "cb193733cd85450af2cda97abda1b4244b63c94595d57068cb305d120e9cecbb",
+    "worker_sha256": "52684c674100f287ca1667e48332e6a591271743d15fab7f46175a8a4d2cb7cd",
+    "baseline": "b1ef00db7a3878284568d907af90d55aae26be5cd0eab9c5b14ed233c5ae4827"
+  },
+  "route-audit/1/route.json": {
+    "approval": "676dd4bff152405c15d36f9001891de5855be4667bfe4c8bcbf604cfd6609212",
+    "context": {
+      "catalog": "wiki/metronome-index.md",
+      "concept": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+      "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules#December 29, 2026 · Understand prioritization rules|Understand prioritization rules]] — Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+      "destination": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules.md",
+      "chapter": "## December 29, 2026 · Understand prioritization rules\n\nWhen several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.\n\n- Postpaid rollover commits precede prepaid rollover commits and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date-coded values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.\n\nThe 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Type precedence and invoice-line ordering stayed the same (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|Understand prioritization rules, December 29]] · 2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.\n",
+      "questions": [
+        "For Understand prioritization rules, what is the concrete task and what limits, prerequisites or decision points affect it?",
+        "Compared with the previous capture, what changed for the reader and what stayed the same? Give dated evidence for both."
+      ],
+      "answers": [
+        "To draw down the earliest-expiring balance first when several active grants cover the same usage, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`. Lower values win within a type. Rollovers come first, with postpaid rollover commits ahead of prepaid rollover commits and credits, then ordinary prepaid balances, then postpaid commits. At equal prepaid priority, free or more narrowly applicable balances can win before expiration is considered. Apply the scheme across the customer’s grants because contract creation and editing default omitted priorities to `100`, ahead of date-coded values within the same type. For existing grants, use `POST /v2/contracts/commits/edit` or `POST /v2/contracts/credits/edit`. Check each grant’s `balance` with `POST /v1/contracts/customerBalances/list` and `include_balance` set to `true` (2026-12-29 lines 25–43, 267–308, 400–410).",
+        "On 2026-07-13, the example already consumed priority `50` before `100`, and the prepaid rules already favored earlier expiration after priority, cost basis and applicability tied. The last listed tie-breaker was the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains how to encode the final expiration date as `YYYYMMDD` and warns that an omitted priority on contract creation or editing defaults to `100` and sorts ahead of date-coded priorities within the same type. It also adds quantity-based before spend-based access when all earlier prepaid rules tie (lines 55–62, 267–308). Type precedence and eligible invoice-line ordering stayed the same. Both postpaid lists omit usage applicability, and December’s also leaves the new access-type rule unspecified (2026-07-13 lines 17–33, 53–55, 256–265 and 2026-12-29 lines 27–43, 64–66, 412–421)."
+      ],
+      "quotes": [
+        {
+          "text": "**Commit type always takes precedence over priority.**",
+          "location": "L35"
+        },
+        {
+          "text": "Quantity-based credits/commits burn down before spend-based credits/commits.",
+          "location": "L62"
+        },
+        {
+          "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`.",
+          "location": "L297"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T13:20:38+00:00",
+    "job": "M0201",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "548fbf3565ca7cf430abc7912997b34eedd959b72e4923907527ce5523737f27",
+    "deadline": 165,
+    "bytes": 55291,
+    "thread_sha256": "ceefd0e4068a909b6694876b91c39e35730c69c619e30a6e47050d7186ce2acb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27350,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 529,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:21:01+00:00",
+    "elapsed": 23.61353962495923,
+    "answer": "75db0a6bc983cf6e8902df3a2409ab5ccdd939fd542e6a4d4a4edd0c16482952"
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-29T13:20:38+00:00",
+    "job": "M0201",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "548fbf3565ca7cf430abc7912997b34eedd959b72e4923907527ce5523737f27",
+    "deadline": 165,
+    "bytes": 55291,
+    "thread_sha256": "ceefd0e4068a909b6694876b91c39e35730c69c619e30a6e47050d7186ce2acb",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27350,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 529,
+      "reasoning_output_tokens": 12
+    },
+    "end": "2026-12-29T13:21:01+00:00",
+    "elapsed": 23.61353962495923,
+    "answer": "75db0a6bc983cf6e8902df3a2409ab5ccdd939fd542e6a4d4a4edd0c16482952"
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "pass",
+    "reason": "The reciprocal link resolves to the exact December 29 chapter at the trusted source target. Its evidence link points to the pinned 2026-12-29 raw. All three quotes match current lines 35, 62 and 297. The chapter and both answers preserve type precedence and distinguish the documented prepaid rules from the unresolved postpaid tie-breakers.",
+    "checks": [
+      "Q1 concerns which active balance covers shared usage first and which eligible invoice line receives it. For earliest-expiration-first drawdown within a type, assign each grant a numeric `priority` using its final `ending_before` date as `YYYYMMDD`. Lower values win. Rollovers come first, with postpaid rollovers ahead of prepaid rollovers and credits. Ordinary prepaid balances precede postpaid commits. At equal prepaid priority, cost basis and applicability can outweigh expiration. Use the same scheme across the customer’s grants because omitted priorities on contract creation and editing default to `100`. Use the respective v2 commit or credit edit endpoint for existing grants and compare balances through `POST /v1/contracts/customerBalances/list` with `include_balance` set to `true`. Eligible invoice lines follow product type, earlier start, higher unit price and alphabetical name. The 2026-12-29 evidence is at lines 25–66, 267–308, 400–410 and 412–421.",
+      "Q2 compares the guide’s drawdown and invoice-line rules across captures. On 2026-07-13, the example put `50` ahead of `100`, expiration followed cost basis and applicability, and the prepaid list ended with the fewest applicable contracts (lines 45–51, 61–66, 79–80 and 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains date-coded priorities and the contract default of `100`, and adds quantity-based before spend-based access as the final prepaid tie-breaker (lines 55–62 and 267–308). Type precedence and invoice-line ordering stayed the same. Both abbreviated postpaid lists omit usage applicability, and December’s also omits access type (2026-07-13 lines 17–33, 53–55 and 256–265, 2026-12-29 lines 27–43, 64–66 and 412–421)."
+    ],
+    "changes": []
+  },
+  "source/1/input.json": {
+    "job_id": "M0201",
+    "attempt": 1,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules",
+    "raw_path": "raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md",
+    "raw_sha256": "d962d1f04af7ed5da281c803035aa207539deebc2e9d2f1c7493f04752389bdc",
+    "concept": "metronome-credits-and-commits",
+    "source_baseline": "b1ef00db7a3878284568d907af90d55aae26be5cd0eab9c5b14ed233c5ae4827",
+    "concept_baseline": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c"
+  },
+  "source/1/checks.json": [],
+  "source/1/validation.json": [],
+  "source/1/receipt.json": {
+    "job_id": "M0201",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Understand Metronome Prioritization Rules\"\ntype: source\ndate_ingested: 2026-08-19\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13.md\"\ntags: [metronome, credits, commits, prioritization, invoice-line-items]\n---\n\n## December 29, 2026 · Understand prioritization rules\n\nWhen several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.\n\n- Postpaid rollovers precede prepaid rollovers and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.\n\nThe 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Both captures retain type precedence and invoice-line ordering (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|Understand prioritization rules, December 29]] · 2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis guide defines two related ordering systems in Metronome: which applicable credit or commit balance burns down first, and which eligible invoice line item receives that balance first. Balance type is the outer ordering rule, while priority and increasingly specific applicability and schedule attributes break ties within a type.\n\n## Key takeaways\n\n- Metronome's overall balance order is rollover commits and credits first, then prepaid commits and credits, then postpaid commits. Within the rollover tier, postpaid rollover commits precede prepaid rollover commits and credits.\n- Commit type takes precedence over the `priority` field. Priority orders balances only within the same type and cannot move an ordinary postpaid commit ahead of a prepaid balance.\n- Rollover balances of the same type are ordered by priority, then narrower product applicability, narrower usage applicability, and earlier `ending_before`.\n- Prepaid balances use priority, zero-dollar before paid cost basis, narrower product applicability, narrower usage applicability, earlier end and start times, and finally fewer applicable contracts. The page says postpaid commits follow the same logic, but its abbreviated postpaid list omits usage applicability.\n- Eligible invoice lines are ordered independently: usage products before subscription products before composite products, then earlier start date, higher unit price, and finally line-item name from A to Z.\n\n## Balance burn-down order\n\nMetronome first separates balances by type. Rollover balances are consumed before the ordinary prepaid and postpaid tiers; among rollover balances, postpaid rollover commits come before prepaid rollover commits and credits. After rollover, prepaid commits and credits burn down before postpaid commits regardless of their priority values. A priority therefore cannot override the type sequence.\n\nFor rollover balances of the same type, the tie-breakers are priority, product applicability, usage applicability, and `ending_before`. Fewer applicable products or usage group-value specifiers consume first, and an earlier end time wins the final documented tie. The guide defines usage applicability here as the number of group value specifiers containing only `presentation_group_value` or `pricing_group_value`; direct `applicable_product_ids` or `applicable_product_tags` do not count as usage applicability.\n\nFor prepaid commits and credits, priority is followed by cost basis, with a zero-dollar basis before paid value. Remaining ties use fewer applicable products, fewer applicable usage values, earlier `ending_before`, earlier `starting_on`, and fewer applicable contracts. The worked request illustrates priority by assigning commit A priority `50` and commits B through F priority `100`, then consuming A first; the prose does not separately state a universal numeric-direction rule.\n\nThe postpaid section says it follows the same ordering logic as prepaid balances, then abbreviates that sequence as priority, cost basis, product applicability, `ending_before`, `starting_on`, and applicable-contract count. Because that abbreviated list omits usage applicability even though the page says the logic is the same, this source alone does not resolve whether the omission is intentional.\n\n## Invoice line-item prioritization\n\nWhen more than one invoice line can receive a credit or commit, Metronome applies the balance to usage products before subscription products and then composite products. Ties within a product type go to the earlier line-item start date, then the higher unit price, then alphabetical line-item name. The worked example therefore applies a balance to Data Reads at $2.60 before Data Storage at $1 when both usage lines span the same dates.\n\n## Documentation boundaries\n\n> [!warning] Contradiction\n> The existing broad summary that credits and prepaid commits always draw down before postpaid commits needs a rollover exception: this guide explicitly places postpaid rollover commits ahead of prepaid rollover commits and credits. The ordinary non-rollover rule still places prepaid balances before postpaid commits regardless of priority.\n\nThe page provides ordering behavior and one contract-creation example, not a complete contract API reference. Its staging request, identifiers, dates, and amounts are illustrative, and it does not document response schemas, validation failures, idempotency, concurrent balance consumption, or atomicity. The postpaid tie-breaker omission above should be verified before relying on usage applicability as a postpaid tie-breaker.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-credits-and-commits]], [[metronome-invoicing]]\n- Related sources: [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]], [[source-metronome-api-reference-credits-and-commits-edit-a-commit]], [[source-metronome-guides-invoices-invoice-optimization-issue-credit-memos]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|December 29, 2026 · Understand prioritization rules]]\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13|2026-07-13 snapshot - credit, commit, and invoice-line prioritization rules]]\n",
+    "quotes": [
+      {
+        "text": "**Commit type always takes precedence over priority.**",
+        "location": "L35"
+      },
+      {
+        "text": "Quantity-based credits/commits burn down before spend-based credits/commits.",
+        "location": "L62"
+      },
+      {
+        "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`.",
+        "location": "L297"
+      },
+      {
+        "text": "On [Create a contract](https://docs.metronome.com/api-reference/contracts/create-a-contract.md) and [Edit a contract](https://docs.metronome.com/api-reference/contracts/edit-a-contract.md), `priority` is optional and defaults to `100`, so a commit or credit created without it sorts ahead of every date-coded grant.",
+        "location": "L306"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0201-route",
+          "target_path": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules#December 29, 2026 · Understand prioritization rules|Understand prioritization rules]] — Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md",
+    "raw_sha256": "d962d1f04af7ed5da281c803035aa207539deebc2e9d2f1c7493f04752389bdc",
+    "status": "candidate_ready"
+  },
+  "source/2/input.json": {
+    "job_id": "M0201",
+    "attempt": 2,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules",
+    "raw_path": "raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md",
+    "raw_sha256": "d962d1f04af7ed5da281c803035aa207539deebc2e9d2f1c7493f04752389bdc",
+    "concept": "metronome-credits-and-commits",
+    "source_baseline": "b1ef00db7a3878284568d907af90d55aae26be5cd0eab9c5b14ed233c5ae4827",
+    "concept_baseline": "54ef6c15765612d577b80f1cf1116cabee476f448b817c8c9837650964e8584c"
+  },
+  "source/2/checks.json": [],
+  "source/2/validation.json": [],
+  "source/2/receipt.json": {
+    "job_id": "M0201",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Understand Metronome Prioritization Rules\"\ntype: source\ndate_ingested: 2026-08-19\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13.md\"\ntags: [metronome, credits, commits, prioritization, invoice-line-items]\n---\n\n## December 29, 2026 · Understand prioritization rules\n\nWhen several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.\n\n- Postpaid rollover commits precede prepaid rollover commits and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date-coded values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.\n\nThe 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Type precedence and invoice-line ordering stayed the same (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|Understand prioritization rules, December 29]] · 2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis guide defines two related ordering systems in Metronome: which applicable credit or commit balance burns down first, and which eligible invoice line item receives that balance first. Balance type is the outer ordering rule, while priority and increasingly specific applicability and schedule attributes break ties within a type.\n\n## Key takeaways\n\n- Metronome's overall balance order is rollover commits and credits first, then prepaid commits and credits, then postpaid commits. Within the rollover tier, postpaid rollover commits precede prepaid rollover commits and credits.\n- Commit type takes precedence over the `priority` field. Priority orders balances only within the same type and cannot move an ordinary postpaid commit ahead of a prepaid balance.\n- Rollover balances of the same type are ordered by priority, then narrower product applicability, narrower usage applicability, and earlier `ending_before`.\n- Prepaid balances use priority, zero-dollar before paid cost basis, narrower product applicability, narrower usage applicability, earlier end and start times, and finally fewer applicable contracts. The page says postpaid commits follow the same logic, but its abbreviated postpaid list omits usage applicability.\n- Eligible invoice lines are ordered independently: usage products before subscription products before composite products, then earlier start date, higher unit price, and finally line-item name from A to Z.\n\n## Balance burn-down order\n\nMetronome first separates balances by type. Rollover balances are consumed before the ordinary prepaid and postpaid tiers; among rollover balances, postpaid rollover commits come before prepaid rollover commits and credits. After rollover, prepaid commits and credits burn down before postpaid commits regardless of their priority values. A priority therefore cannot override the type sequence.\n\nFor rollover balances of the same type, the tie-breakers are priority, product applicability, usage applicability, and `ending_before`. Fewer applicable products or usage group-value specifiers consume first, and an earlier end time wins the final documented tie. The guide defines usage applicability here as the number of group value specifiers containing only `presentation_group_value` or `pricing_group_value`; direct `applicable_product_ids` or `applicable_product_tags` do not count as usage applicability.\n\nFor prepaid commits and credits, priority is followed by cost basis, with a zero-dollar basis before paid value. Remaining ties use fewer applicable products, fewer applicable usage values, earlier `ending_before`, earlier `starting_on`, and fewer applicable contracts. The worked request illustrates priority by assigning commit A priority `50` and commits B through F priority `100`, then consuming A first; the prose does not separately state a universal numeric-direction rule.\n\nThe postpaid section says it follows the same ordering logic as prepaid balances, then abbreviates that sequence as priority, cost basis, product applicability, `ending_before`, `starting_on`, and applicable-contract count. Because that abbreviated list omits usage applicability even though the page says the logic is the same, this source alone does not resolve whether the omission is intentional.\n\n## Invoice line-item prioritization\n\nWhen more than one invoice line can receive a credit or commit, Metronome applies the balance to usage products before subscription products and then composite products. Ties within a product type go to the earlier line-item start date, then the higher unit price, then alphabetical line-item name. The worked example therefore applies a balance to Data Reads at $2.60 before Data Storage at $1 when both usage lines span the same dates.\n\n## Documentation boundaries\n\n> [!warning] Contradiction\n> The existing broad summary that credits and prepaid commits always draw down before postpaid commits needs a rollover exception: this guide explicitly places postpaid rollover commits ahead of prepaid rollover commits and credits. The ordinary non-rollover rule still places prepaid balances before postpaid commits regardless of priority.\n\nThe page provides ordering behavior and one contract-creation example, not a complete contract API reference. Its staging request, identifiers, dates, and amounts are illustrative, and it does not document response schemas, validation failures, idempotency, concurrent balance consumption, or atomicity. The postpaid tie-breaker omission above should be verified before relying on usage applicability as a postpaid tie-breaker.\n\n## Related\n\n- Company: [[metronome]]\n- Concepts: [[metronome-credits-and-commits]], [[metronome-invoicing]]\n- Related sources: [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-create-a-pre-paid-commit]], [[source-metronome-api-reference-credits-and-commits-edit-a-commit]], [[source-metronome-guides-invoices-invoice-optimization-issue-credit-memos]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29|December 29, 2026 · Understand prioritization rules]]\n\n- [[raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-07-13|2026-07-13 snapshot - credit, commit, and invoice-line prioritization rules]]\n",
+    "quotes": [
+      {
+        "text": "**Commit type always takes precedence over priority.**",
+        "location": "L35"
+      },
+      {
+        "text": "Quantity-based credits/commits burn down before spend-based credits/commits.",
+        "location": "L62"
+      },
+      {
+        "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`.",
+        "location": "L297"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0201-route",
+          "target_path": "wiki/concepts/metronome/metronome-credits-and-commits.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-apply-credits-and-commits-prioritization-rules#December 29, 2026 · Understand prioritization rules|Understand prioritization rules]] — Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules-2026-12-29.md",
+    "raw_sha256": "d962d1f04af7ed5da281c803035aa207539deebc2e9d2f1c7493f04752389bdc",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:18:29+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4589b488f98947fd3320782e22586676162fad1d2b410498965bee0ff0a12095",
+    "deadline": 165,
+    "bytes": 58840,
+    "thread_sha256": "87dd9ae98e0dd39eb220fc54246d9c49a222172a261a791985eb4f4fa176ae04",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28156,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 85
+    },
+    "end": "2026-12-29T13:18:51+00:00",
+    "elapsed": 22.050512874964625,
+    "answer": "d9eca4cbcf65ffd1bf04c80e755d544d10b75eb3a263b072c530c077f61fb999"
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:18:29+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "4589b488f98947fd3320782e22586676162fad1d2b410498965bee0ff0a12095",
+    "deadline": 165,
+    "bytes": 58840,
+    "thread_sha256": "87dd9ae98e0dd39eb220fc54246d9c49a222172a261a791985eb4f4fa176ae04",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28156,
+      "cached_input_tokens": 10496,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 306,
+      "reasoning_output_tokens": 85
+    },
+    "end": "2026-12-29T13:18:51+00:00",
+    "elapsed": 22.050512874964625,
+    "answer": "d9eca4cbcf65ffd1bf04c80e755d544d10b75eb3a263b072c530c077f61fb999"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "M0201",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The comparison answer says the contract default of `100` sorts first within the type. December 29 lines 278, 297 and 306 establish that lower values win and `100` precedes every date-coded priority. A same-type grant at `50` still precedes `100`, as illustrated on July 13 lines 61–66, 79–80 and 105–106. The chapter and first answer preserve the correct comparison. The dated changes, postpaid ambiguity, current quotes and locators, and reciprocal route match the supplied evidence. The local checks reported no findings.",
+    "required_changes": [
+      "In the second standalone answer, replace “the contract default of `100` sorts first within the type” with “an omitted priority on contract creation or editing defaults to `100` and sorts ahead of date-coded priorities within the same type”."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      "M0201-route"
+    ]
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:17:46+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "774a486e3271a441b20f74c081107a2169bb96d1d9a1fcd74c3ccedcfcb6d8f4",
+    "deadline": 165,
+    "bytes": 52215,
+    "thread_sha256": "1e6978db551cdb00d20243187da4a2c58e3ca21a800cc9ed70126d94387d743e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26481,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:22+00:00",
+    "elapsed": 35.91292929206975,
+    "answer": "b8aff1a2bb1bc0357e93bc7a72fc3e2c982f17743aba938ec6987e24e94f9bd0"
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:17:46+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "774a486e3271a441b20f74c081107a2169bb96d1d9a1fcd74c3ccedcfcb6d8f4",
+    "deadline": 165,
+    "bytes": 52215,
+    "thread_sha256": "1e6978db551cdb00d20243187da4a2c58e3ca21a800cc9ed70126d94387d743e",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 26481,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:18:22+00:00",
+    "elapsed": 35.91292929206975,
+    "answer": "b8aff1a2bb1bc0357e93bc7a72fc3e2c982f17743aba938ec6987e24e94f9bd0"
+  },
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 35,
+        "text": "**Commit type always takes precedence over priority.**"
+      },
+      {
+        "line": 62,
+        "text": "Quantity-based credits/commits burn down before spend-based credits/commits."
+      },
+      {
+        "line": 297,
+        "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`."
+      },
+      {
+        "line": 306,
+        "text": "On [Create a contract](https://docs.metronome.com/api-reference/contracts/create-a-contract.md) and [Edit a contract](https://docs.metronome.com/api-reference/contracts/edit-a-contract.md), `priority` is optional and defaults to `100`, so a commit or credit created without it sorts ahead of every date-coded grant."
+      }
+    ],
+    "summary": "When several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.",
+    "details": "- Postpaid rollovers precede prepaid rollovers and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.",
+    "change": "The 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Both captures retain type precedence and invoice-line ordering (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).",
+    "locator": "2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.",
+    "caption": "Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+    "definition": "",
+    "answers": [
+      "To draw down the earliest-expiring balance first when several active grants cover the same usage, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`. Lower values win within a type. Rollovers come first, with postpaid rollovers ahead of prepaid rollovers and credits, then ordinary prepaid balances, then postpaid commits. At equal prepaid priority, free and more narrowly applicable balances can win before expiration is considered. Apply the scheme across the customer’s grants because contract creation and editing default omitted priorities to `100`, ahead of date values within the type. For existing grants, use `POST /v2/contracts/commits/edit` or `POST /v2/contracts/credits/edit`. Check each `balance` with `POST /v1/contracts/customerBalances/list` and `include_balance` set to `true` (2026-12-29 lines 25–43, 267–308, 400–410).",
+      "On 2026-07-13, the example already consumed priority `50` before `100`, and the prepaid rules already favored earlier expiration after priority, cost basis and applicability tied. The last listed tie-breaker was the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains how to encode the final expiration date as `YYYYMMDD`, warns that the contract default of `100` sorts first within the type and adds quantity-based before spend-based access when all earlier prepaid rules tie (lines 55–62, 267–308). Type precedence and eligible invoice-line ordering stayed the same. Both postpaid lists omit usage applicability, and December’s also leaves the new access-type rule unspecified (2026-07-13 lines 17–33, 53–55, 256–265 and 2026-12-29 lines 27–43, 64–66, 412–421)."
+    ]
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:20:09+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "035ce3a7871ea4bcfb7628edc886fc0eaac3213b16a954fe2f605b20c0f39d0c",
+    "deadline": 165,
+    "bytes": 58600,
+    "thread_sha256": "a673e356486dbb2f33ce7302af19c5b200c48c1271efebed0563cac0490cb2cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28090,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 277,
+      "reasoning_output_tokens": 133
+    },
+    "end": "2026-12-29T13:20:33+00:00",
+    "elapsed": 24.087702583055943,
+    "answer": "cb193733cd85450af2cda97abda1b4244b63c94595d57068cb305d120e9cecbb"
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:20:09+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "035ce3a7871ea4bcfb7628edc886fc0eaac3213b16a954fe2f605b20c0f39d0c",
+    "deadline": 165,
+    "bytes": 58600,
+    "thread_sha256": "a673e356486dbb2f33ce7302af19c5b200c48c1271efebed0563cac0490cb2cd",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 28090,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 277,
+      "reasoning_output_tokens": 133
+    },
+    "end": "2026-12-29T13:20:33+00:00",
+    "elapsed": 24.087702583055943,
+    "answer": "cb193733cd85450af2cda97abda1b4244b63c94595d57068cb305d120e9cecbb"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "M0201",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "Both captures support the chapter and standalone answers. July already illustrated lower priority values winning and used expiration to break prepaid ties. December makes the numeric direction explicit, adds the final prepaid access-type rule and explains date-coded priorities and the contract default. The chapter preserves type precedence, invoice-line ordering and the ambiguity in the postpaid list. All three quotes match their December lines. The reciprocal link targets the dated chapter and accurately describes its scope. No local findings were supplied.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "M0201-route"
+    ]
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:19:24+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "440e9d866f9a5557480590eb466ee951da8c94e13a268e6b19bb7fe94c8ec991",
+    "deadline": 165,
+    "bytes": 58298,
+    "thread_sha256": "1940a8a38e3e2ce422f219c4253548ad8076ab61f392d17e1ab05f49b29ea129",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27909,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:20:00+00:00",
+    "elapsed": 35.761437834007666,
+    "answer": "52684c674100f287ca1667e48332e6a591271743d15fab7f46175a8a4d2cb7cd"
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:19:24+00:00",
+    "job": "M0201",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "440e9d866f9a5557480590eb466ee951da8c94e13a268e6b19bb7fe94c8ec991",
+    "deadline": 165,
+    "bytes": 58298,
+    "thread_sha256": "1940a8a38e3e2ce422f219c4253548ad8076ab61f392d17e1ab05f49b29ea129",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 27909,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1104,
+      "reasoning_output_tokens": 0
+    },
+    "end": "2026-12-29T13:20:00+00:00",
+    "elapsed": 35.761437834007666,
+    "answer": "52684c674100f287ca1667e48332e6a591271743d15fab7f46175a8a4d2cb7cd"
+  },
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 35,
+        "text": "**Commit type always takes precedence over priority.**"
+      },
+      {
+        "line": 62,
+        "text": "Quantity-based credits/commits burn down before spend-based credits/commits."
+      },
+      {
+        "line": 297,
+        "text": "To enforce FEFO across free and paid grants, set `priority` to the date in the grant's final `ending_before`, written as `YYYYMMDD`."
+      }
+    ],
+    "summary": "When several active balances cover the same usage, Metronome draws down rollovers first, then prepaid commits and credits, then postpaid commits. To consume earlier-expiring grants first within a type, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`.",
+    "details": "- Postpaid rollover commits precede prepaid rollover commits and credits. Within a rollover type, lower `priority` wins, followed by fewer applicable products, fewer group value specifiers and earlier `ending_before`.\n- For prepaid commits and credits, lower `priority` wins, then zero cost before paid, fewer applicable products, fewer group value specifiers, earlier `ending_before`, earlier `starting_on`, fewer applicable contracts and finally quantity-based before spend-based access. Use date priorities consistently across the customer’s grants. On contract creation and editing, omitted priorities default to `100` and outrank date-coded values within the same type.\n- Eligible invoice lines receive balances in usage, subscription, then composite product order. Ties go to earlier start dates, higher unit prices, then names from A to Z.\n\n> [!warning] Contradiction\n> The postpaid section says it follows prepaid ordering, but its list omits usage applicability and access type. The guide leaves both postpaid tie-breakers unresolved.",
+    "change": "The 2026-07-13 guide illustrated priority `50` winning over `100` and ended prepaid ties at the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). The 2026-12-29 guide explicitly says lower values win, adds access type as the final prepaid tie-breaker and explains date-based priority and the contract default of `100` (lines 62, 273–285, 295–308). Type precedence and invoice-line ordering stayed the same (2026-07-13 lines 17–29, 256–265 and 2026-12-29 lines 27–40, 412–421).",
+    "locator": "2026-12-29 lines 25–66 cover balance order and the postpaid ambiguity. Lines 267–308 explain earliest-expiration-first ordering and how to change existing priorities. Lines 390–410 show the illustrative drawdown and balance check. Lines 412–421 cover invoice lines.",
+    "caption": "Metronome guide to credit and commit drawdown, earliest-expiration-first priority settings and eligible invoice-line ordering",
+    "definition": "",
+    "answers": [
+      "To draw down the earliest-expiring balance first when several active grants cover the same usage, set each grant’s numeric `priority` to its final `ending_before` date as `YYYYMMDD`. Lower values win within a type. Rollovers come first, with postpaid rollover commits ahead of prepaid rollover commits and credits, then ordinary prepaid balances, then postpaid commits. At equal prepaid priority, free or more narrowly applicable balances can win before expiration is considered. Apply the scheme across the customer’s grants because contract creation and editing default omitted priorities to `100`, ahead of date-coded values within the same type. For existing grants, use `POST /v2/contracts/commits/edit` or `POST /v2/contracts/credits/edit`. Check each grant’s `balance` with `POST /v1/contracts/customerBalances/list` and `include_balance` set to `true` (2026-12-29 lines 25–43, 267–308, 400–410).",
+      "On 2026-07-13, the example already consumed priority `50` before `100`, and the prepaid rules already favored earlier expiration after priority, cost basis and applicability tied. The last listed tie-breaker was the fewest applicable contracts (lines 45–51, 61–66, 79–80, 105–106). On 2026-12-29, the guide explicitly states that lower values win, explains how to encode the final expiration date as `YYYYMMDD` and warns that an omitted priority on contract creation or editing defaults to `100` and sorts ahead of date-coded priorities within the same type. It also adds quantity-based before spend-based access when all earlier prepaid rules tie (lines 55–62, 267–308). Type precedence and eligible invoice-line ordering stayed the same. Both postpaid lists omit usage applicability, and December’s also leaves the new access-type rule unspecified (2026-07-13 lines 17–33, 53–55, 256–265 and 2026-12-29 lines 27–43, 64–66, 412–421)."
+    ]
+  }
+}

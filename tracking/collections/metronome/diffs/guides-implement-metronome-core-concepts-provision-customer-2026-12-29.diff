@@ -1,0 +1,80 @@
+--- raw/metronome/guides/implement-metronome/core-concepts/provision-customer-2026-07-13.md
++++ raw/metronome/guides/implement-metronome/core-concepts/provision-customer-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -8,11 +16,11 @@
+ 
+ Creating your customer includes creating the customer object and configuring the optional associated billing configurations.
+ 
+-<Info>
+-  **INFO**
+-
+-  A customer needs at least one [contract](/guides/get-started/core-concepts/provision-contract) provisioned to start rating for billing. You can also configure multiple contracts per customer, if needed.
+-</Info>
++> [!NOTE]
++>
++> **INFO**
++>
++> A customer needs at least one [contract](https://docs.metronome.com/guides/get-started/core-concepts/provision-contract.md) provisioned to start rating for billing. You can also configure multiple contracts per customer, if needed.
+ 
+ ## Create a customer​
+ 
+@@ -32,7 +40,7 @@
+   + Sub-Org 4 - IngestAlias4
+ ```
+ 
+-You can split out each sub-organization’s usage on the invoice Metronome generates. Learn how to use [group keys](/guides/get-started/core-concepts/create-billable-metrics#3-define-group-keys%E2%80%8B) to modify invoice presentation.
++You can split out each sub-organization’s usage on the invoice Metronome generates. Learn how to use [group keys](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md#3-define-group-keys%E2%80%8B) to modify invoice presentation.
+ 
+ Ingest aliases can be specified on the Metronome customer object at time of creation or any point after. Retroactively adding an ingest alias on the customer is a way to take Metronome out of the hot path of customer signup while properly metering usage. For example, if you first send usage keyed on `IngestAlias1` and later add this ingest alias to an existing customer, Metronome retroactively associates that usage to the correct customer.
+ 
+@@ -77,11 +85,11 @@
+ 
+ A customer in Metronome can be billed in different destinations, often depending on your billing motion. You must first create a `customer_billing_provider_configuration` on the customer and then assign it to a contract. Metronome allows you to configure multiple `customer_billing_provider_configurations` per customer, which means one customer can be billed in multiple systems - one per contract.
+ 
+-<Note>
+-  **INFO**
+-
+-  Before setting up a `customer_billing_provider_configuration`, Metronome must first be connected to the relevant system. Follow the steps in [Invoice with Stripe](/integrations/invoice-integrations/stripe) or [Invoice with the Marketplaces (AWS and Azure)](/integrations/marketplace-integrations/aws).
+-</Note>
++> [!NOTE]
++>
++> **INFO**
++>
++> Before setting up a `customer_billing_provider_configuration`, Metronome must first be connected to the relevant system. Follow the steps in [Invoice with Stripe](https://docs.metronome.com/integrations/invoice-integrations/stripe.md) or [Invoice with the Marketplaces (AWS and Azure)](https://docs.metronome.com/integrations/marketplace-integrations/aws.md).
+ 
+ Metronome recommends setting the `customer_billing_provider_configurations` on customer creation. For example, let's say WidgetsExpress purchased your product via AWS Marketplace. Amend the previous call to add a `customer_billing_provider_configurations` to the WidgetExpress customer:
+ 
+@@ -102,6 +110,8 @@
+         "billing_provider": "aws_marketplace",
+         "configuration": {
+           "aws_customer_id": "ABC123ABC12",
++          "aws_customer_account_id": "123456789012",
++          "aws_license_arn": "arn:aws:license-manager::111122223333:license:l-0abc123def4567890",
+           "aws_product_code": "my_product",
+           "aws_region": "us-west-1"
+         },
+@@ -113,8 +123,8 @@
+ 
+ After submission, the customer will be created with the associated AWS configuration. However, it will not be billed to AWS until a contract is created with AWS set as the contract's `billing_provider_configuration`. If you do not set a `customer_billing_provider_configuration` on customer creation, you can add one later using the `/setCustomerBillingProviderConfigurations` endpoint.
+ 
+-<Note>
+-  **BETA**
+-
+-  You can archive a `customer_billing_provider_configuration` by either archiving the customer or archiving the specific configuration via the `/archiveCustomerBillingProviderConfigurations` endpoint. When you archive a billing configuration, it becomes available for reuse on a new customer. If you archive a `customer_billing_provider_configuration` that is attached to an active contract, the config will be archived on the contract immediately and no longer bill to the associated destination. A new `billing_provider_configuration` cannot be provisioned on the contract.
+-</Note>
++> [!NOTE]
++>
++> **BETA**
++>
++> You can archive a `customer_billing_provider_configuration` by either archiving the customer or archiving the specific configuration via the `/archiveCustomerBillingProviderConfigurations` endpoint. When you archive a billing configuration, it becomes available for reuse on a new customer. If you archive a `customer_billing_provider_configuration` that is attached to an active contract, the config will be archived on the contract immediately and no longer bill to the associated destination. A new `billing_provider_configuration` cannot be provisioned on the contract.

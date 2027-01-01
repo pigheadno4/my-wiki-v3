@@ -1,0 +1,90 @@
+--- raw/metronome/api-reference/credits-and-commits/create-a-credit-2026-08-28.md
++++ raw/metronome/api-reference/credits-and-commits/create-a-credit-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -47,6 +55,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -219,6 +233,8 @@
+                 $ref: '#/components/schemas/Error'
+         '404':
+           $ref: '#/components/responses/NotFound'
++        '409':
++          $ref: '#/components/responses/Conflict'
+ components:
+   schemas:
+     CreateCustomerCreditPayload:
+@@ -243,7 +259,10 @@
+           type: number
+           description: >-
+             If multiple credits or commits are applicable, the one with the
+-            lower priority will apply first.
++            lower priority will apply first. To consume credits and commits in
++            earliest-expiration-first order, see [Controlling the order credits
++            are
++            consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
+         product_id:
+           type: string
+           format: uuid
+@@ -333,10 +352,6 @@
+         - schedule_items
+       properties:
+         access_type:
+-          x-mint:
+-            groups:
+-              - ff:create-quantity-based-commits
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - SPEND
+@@ -425,6 +440,14 @@
+         credit is made with a uniqueness key that was previously used to create
+         a commit or credit, a new record will not be created and the request
+         will fail with a 409 error.
++    ConflictError:
++      required:
++        - message
++      type: object
++      properties:
++        message:
++          type: string
++          description: A description of the conflict.
+     ExcludeSpecifier:
+       type: object
+       properties:
+@@ -442,6 +465,15 @@
+         application/json:
+           schema:
+             $ref: '#/components/schemas/Error'
++    Conflict:
++      description: |
++        Conflict. Returned when the `uniqueness_key` has already been used.
++      content:
++        application/json:
++          schema:
++            $ref: '#/components/schemas/ConflictError'
++          example:
++            message: This uniqueness key has already been used
+   securitySchemes:
+     bearerAuth:
+       type: http

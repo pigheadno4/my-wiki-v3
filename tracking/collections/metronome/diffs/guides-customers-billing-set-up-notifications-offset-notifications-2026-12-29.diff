@@ -1,0 +1,76 @@
+--- raw/metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-07-13.md
++++ raw/metronome/guides/customers-billing/set-up-notifications/offset-notifications-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -8,13 +16,15 @@
+ 
+ ## Offset notification types and payloads
+ 
+-<Note>
+-  **PAYLOAD SCHEMA DIFFERENCES**
++> [!NOTE]
++>
++> **PAYLOAD SCHEMA DIFFERENCES**
++>
++> The payloads schema for offset notifications differ slightly from the payload schema for threshold notifications. Specifically, the payload for offset notifications do not include a `properties` field. Ensure your webhooks are properly configured to handle both notification types.
+ 
+-  The payloads schema for offset notifications differ slightly from the payload schema for threshold notifications. Specifically, the payload for offset notifications do not include a `properties` field. Ensure your webhooks are properly configured to handle both notification types.
+-</Note>
++You can create an offset for a supported [system notification type](https://docs.metronome.com/guides/customers-billing/set-up-notifications/system-notifications.md). Invoice, product, and rate card notifications do not support offsets.
+ 
+-Offset notifications can be configured around any of the system notification types above. A sample payload for offset notifications is below:
++A sample payload for offset notifications is below:
+ 
+ ```json theme={null}
+ {
+@@ -41,16 +51,14 @@
+ 
+ Offset notifications can be enabled and managed through both the UI and the API.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/phb9Acjv7jlF___r/images/set-up-notification/offset_create.png?fit=max&auto=format&n=phb9Acjv7jlF___r&q=85&s=d7f226206d47cd73ee32a20cea1de3a0" alt="Create offset notification interface showing contract end notification configuration" width="2780" height="2182" data-path="images/set-up-notification/offset_create.png" />
+-</Frame>
++![Create offset notification interface showing contract end notification configuration](https://mintcdn.com/metronome-b35a6a36/phb9Acjv7jlF___r/images/set-up-notification/offset_create.png?fit=max\&auto=format\&n=phb9Acjv7jlF___r\&q=85\&s=d7f226206d47cd73ee32a20cea1de3a0)
+ 
+ **In the UI**
+ 
+ 1. Navigate to the **Notifications** tab
+ 2. Click **Create Notification**
+-3. Choose any of the above system notification types
+-4. Configure offset details (e.g. 3 days after contract starts, 60 days before commit segment ends)
++3. Choose a system notification type that supports offsets
++4. Configure offset details (e.g. 3 days after contract starts, 60 days before commit segment ends, 7 days before subscription ends)
+ 5. Click **Save**
+ 6. You will begin receiving notifications about this offset event for all customers to all configured webhooks
+ 7. Ensure your webhooks are set up to properly handle the payloads for these notifications.
+@@ -65,13 +73,13 @@
+ 
+ When you enable an offset notification, Metronome starts generating events from that point forward. It does not go back and create events for past data. See the table below for examples of scenarios under which offset notifications will or will not fire.
+ 
+-| **Scenario**                                                                             | **Will the notification fire?**                 | **Example**                                                                                                                                                                                            |
+-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+-| Offset time for an existing entity is already in the past at the time of offset creation | No                                              | A `credit.end - 3d` offset is configured on May 20, but an existing credit ends May 22. The offset fire time (May 19) has already passed, so nothing is sent.                                          |
+-| Entity is created but offset fire time is already in the past                            | No                                              | A credit is created on May 15 with an end date of May 30. A matching offset (`-30d`) was defined earlier. Since May 1 has already passed, no notification is sent.                                     |
+-| Entity is edited and new offset fire time is in the past                                 | No                                              | A commit originally ended on May 25 with an offset for `-5d` which fired on May 20. On May 22, the end date is edited to May 23. The offset fire time (May 18) has already passed, so nothing is sent. |
+-| Offset is archived before fire time                                                      | No                                              | A `contract.end - 1d` offset is scheduled to fire on June 4. The offset config is archived on June 2. The notification does not fire.                                                                  |
+-| Entity is created after offset config is defined                                         | Yes, if offset fire time is still in the future | A `commit.end - 7d` offset is configured. On May 10, a new commit is created with an end date of May 20. A notification will fire on May 13.                                                           |
++| **Scenario** | **Will the notification fire?** | **Example** |
++| - | - | - |
++| Offset time for an existing entity is already in the past at the time of offset creation | No | A `credit.end - 3d` offset is configured on May 20, but an existing credit ends May 22. The offset fire time (May 19) has already passed, so nothing is sent. |
++| Entity is created but offset fire time is already in the past | No | A credit is created on May 15 with an end date of May 30. A matching offset (`-30d`) was defined earlier. Since May 1 has already passed, no notification is sent. |
++| Entity is edited and new offset fire time is in the past | No | A commit originally ended on May 25 with an offset for `-5d` which fired on May 20. On May 22, the end date is edited to May 23. The offset fire time (May 18) has already passed, so nothing is sent. |
++| Offset is archived before fire time | No | A `contract.end - 1d` offset is scheduled to fire on June 4. The offset config is archived on June 2. The notification does not fire. |
++| Entity is created after offset config is defined | Yes, if offset fire time is still in the future | A `commit.end - 7d` offset is configured. On May 10, a new commit is created with an end date of May 20. A notification will fire on May 13. |
+ 
+ ## Additional caveats
+ 

@@ -2,12 +2,30 @@
 title: "Metronome Subscription Overview"
 type: source
 date_ingested: 2026-07-30
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/pricing-packaging/subscription/subscription-overview"
 raw_files:
+  - "metronome/guides/pricing-packaging/subscription/subscription-overview-2026-12-29.md"
   - "metronome/guides/pricing-packaging/subscription/subscription-overview-2026-07-13.md"
 tags: [metronome, subscriptions, recurring-billing, seat-based-billing, rate-cards, contracts, credits]
 ---
+
+## December 29, 2026 · Overview
+
+Metronome bills recurring subscription fees on a schedule. The product determines the invoice line item, the rate card sets the price for one subscription, and the customer contract sets quantity, proration and collection timing.
+
+- Create a product for each subscription type. One product can have separate rates for different billing frequencies. Choose fiat currency or a custom pricing unit for the rate. With a custom unit, the invoice shows the subscription in that unit and a conversion line item converts any amount uncovered by a same-unit commit or credit to the rate card’s fiat currency.
+- When a customer buys a plan, create their contract and enable the corresponding rate. The overview uses `entitlement` set to `true`. The earlier wiki cites `entitled` for default invoice inclusion. The overview does not establish that these are interchangeable API fields.
+- Set `quantity` to the number of subscriptions, commonly seats. Choose proration behavior and collection in advance or in arrears. Optional credits can be shared across the subscription or scoped per seat.
+
+The 2026-07-13 Rates section covered unit pricing and billing frequencies (lines 29–31). The 2026-12-29 capture retains both and adds the choice of fiat currency or a custom pricing unit, how the invoice displays that unit and how it converts an uncovered balance (lines 35–39). Contract settings and optional credit scope stayed the same (2026-07-13 lines 35–39 and 2026-12-29 lines 43–47).
+
+Evidence — [[raw/metronome/guides/pricing-packaging/subscription/subscription-overview-2026-12-29|Overview, December 29]] · 2026-12-29 lines 27–31 for Products, 33–39 for Rates and 41–47 for Contracts. Line 37 covers custom units and conversion of the uncovered amount.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -58,5 +76,7 @@ This short overview does not define subscription endpoints; rate, schedule, or c
 - Concepts: [[metronome-subscriptions]], [[metronome-products-and-rate-cards]], [[metronome-customers-and-contracts]], [[metronome-credits-and-commits]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/pricing-packaging/subscription/subscription-overview-2026-12-29|December 29, 2026 · Overview]]
 
 - [[raw/metronome/guides/pricing-packaging/subscription/subscription-overview-2026-07-13|2026-07-13 snapshot — subscription products, rates, contracts, quantities, credits, and follow-on guide routes]]

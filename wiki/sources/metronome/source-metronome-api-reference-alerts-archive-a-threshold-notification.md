@@ -2,12 +2,30 @@
 title: "Metronome Archive a Threshold Notification API"
 type: source
 date_ingested: 2026-09-01
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/api-reference/alerts/archive-a-threshold-notification"
 raw_files:
+  - "metronome/api-reference/alerts/archive-a-threshold-notification-2026-12-29.md"
   - "metronome/api-reference/alerts/archive-a-threshold-notification-2026-07-13.md"
 tags: [metronome, api, alerts, threshold-notifications, monitoring, archival, idempotency, data-export]
 ---
+
+## December 29, 2026 · Archive a threshold notification
+
+`POST /v1/alerts/archive` permanently disables one threshold notification and immediately stops its evaluation across all customers. Archiving it again returns the same successful response.
+
+- The supplied JSON payload requires the threshold notification’s UUID in `id`. The OpenAPI `requestBody` has no required flag, so the outcome of omitting the body is unspecified.
+- Archival preserves the notification’s history and configuration. To resume monitoring, create a new threshold notification.
+- Set `release_uniqueness_key` to `true` to free the notification’s key for reuse. The success response contains the archived notification’s UUID and gives no separate confirmation of key release.
+
+The 2026-07-13 capture documented permanent disablement and HTTP `200` with the archived notification’s ID but left repeat archival open (lines 11–27 and 157–173). The 2026-12-29 capture explicitly says archiving an already archived threshold notification returns the same successful response (lines 36 and 164–165). The HTTP `200` response still requires `data.id` (lines 175–189 and 208–215).
+
+Evidence — [[raw/metronome/api-reference/alerts/archive-a-threshold-notification-2026-12-29|Archive a threshold notification, December 29]] · 2026-12-29, lines 19–36 for archive effects and repeat archival, 119–123 and 166–174 for the operation and request, 175–191 for responses, and 194–215 for the payload and returned ID schemas.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -44,5 +62,7 @@ Because this mutation uses POST, the separate API-wide [[metronome-api-idempoten
 - Related sources: [[source-metronome-api-reference-alerts-create-a-threshold-notification]], [[source-metronome-api-reference-alerts-get-a-threshold-notification]], [[source-metronome-api-reference-alerts-get-all-threshold-notifications]], [[source-metronome-guides-reporting-insights-data-export-database-reference]], [[source-metronome-guides-reporting-insights-data-export-cookbook]], [[source-metronome-plans-shared-endpoints-notifications]], [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-status-codes]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/alerts/archive-a-threshold-notification-2026-12-29|December 29, 2026 · Archive a threshold notification]]
 
 - [[raw/metronome/api-reference/alerts/archive-a-threshold-notification-2026-07-13|2026-07-13 snapshot - complete threshold-notification archive lifecycle, uniqueness-key release, request and response schemas, errors, and OpenAPI metadata]]

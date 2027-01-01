@@ -172,6 +172,8 @@ A failed gated payment disables the threshold configuration and is not retried a
 
 Active threshold billing must be removed before a contract can transition to an AWS, Azure, or GCP Marketplace billing provider.
 
+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].
+
 > [!warning] Documentation ambiguity
 > The threshold guide alternates between recharge at the threshold and recharge only below it. It also describes `discount_config.fraction` as the discount while showing `0.9` for a 10% discount, and its minimums note uses field labels that differ from the request examples. Confirm these boundaries against the current API schema.
 

@@ -1,0 +1,125 @@
+--- raw/metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-08-28.md
++++ raw/metronome/guides/customers-billing/set-up-notifications/create-alert-specifiers-2026-12-29.md
+@@ -1,14 +1,22 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # Create alert specifiers
+ 
+-Metronome enables you to configure certain alerts with more granular inclusion and exclusion conditions using alert specifiers. By default, a `low_remaining_contract_credit_and_commit_balance_reached` alert evaluates the **combined** balance of all active commits and credits for a customer. When that total drops below the configured threshold, you receive a single notification. With alert specifiers, you can change what gets evaluated:
++Metronome enables you to configure certain alerts with more granular inclusion and exclusion conditions using alert specifiers. By default, `low_remaining_contract_credit_and_commit_balance_reached` and `low_remaining_contract_credit_and_commit_percentage_reached` alerts evaluate the **combined** balance or remaining percentage of all active commits and credits for a customer. When that value drops below the configured threshold, you receive a single notification. With alert specifiers, you can change what gets evaluated:
+ 
+ * **Include** only commits and credits that match a specific set of custom field key values
+ * **Exclude** commits and credits that match certain custom field conditions
+-* **Group** balance evaluations by a custom field key, so you receive a separate notification for each unique value of that key
++* **Group** balance or percentage evaluations by a custom field key, so you receive a separate notification for each unique value of that key
+ 
+ This enables patterns like:
+ 
+@@ -18,12 +26,14 @@
+ 
+ ## How alert specifiers work
+ 
+-Alert specifiers are defined in the `alert_specifiers` array on a `low_remaining_contract_credit_and_commit_balance_reached` alert. Each specifier contains:
++Alert specifiers are defined in the `alert_specifiers` array on a `low_remaining_contract_credit_and_commit_balance_reached` or `low_remaining_contract_credit_and_commit_percentage_reached` alert. Each specifier contains:
+ 
+ * `custom_field_filters`: An array of inclusion conditions that define which commits and credits count toward this alert. If omitted, all commits and credits are included. If a `key` is specified without a `value`, the alert groups evaluations by each unique value of that key.
+ * `exclude`: An array of exclusion conditions. Commits and credits matching any exclusion condition are removed from the evaluation, even if they satisfy the inclusion conditions.
+ 
+-Alert specifiers filter on custom fields. You can set custom fields on any commit or credit upon creation. Read more setting and viewing custom fields [here](https://docs.metronome.com/api-reference/custom-fields#custom-fields). Setting or updating a custom field value on a credit or commit will trigger a re-evaluation of any balance alert using `alert_specifiers` applicable to that credit or commit.
++Alert specifiers filter on custom fields. You can set custom fields on any commit or credit upon creation. Read more setting and viewing custom fields [here](https://docs.metronome.com/api-reference/custom-fields.md#custom-fields). Setting or updating a custom field value on a credit or commit will trigger a re-evaluation of any combined balance or percentage alert using `alert_specifiers` applicable to that credit or commit.
++
++The following examples use combined balance alerts. The same inclusion, exclusion, and grouping behavior applies to combined percentage alerts.
+ 
+ ### Include specified key-value pairs
+ 
+@@ -33,11 +43,11 @@
+ 
+ Within a single specifier's `custom_field_filters` array, multiple conditions are evaluated as **AND** — a commit or credit must match all listed conditions to be included.
+ 
+-<Note>
+-  **ALERT SPECIFIERS VS. CUSTOM FIELD FILTERS**
+-
+-  `alert_specifiers[].custom_field_filter` with a specific `key` and `value` functions identically to the top-level [`custom_field_filter`](https://docs.metronome.com/api-reference/alerts/create-a-threshold-notification#body-custom-field-filters) when creating an alert. Use `alert_specifiers` for greater flexibility.
+-</Note>
++> [!NOTE]
++>
++> **ALERT SPECIFIERS VS. CUSTOM FIELD FILTERS**
++>
++> `alert_specifiers[].custom_field_filter` with a specific `key` and `value` functions identically to the top-level [`custom_field_filter`](https://docs.metronome.com/api-reference/alerts/create-a-threshold-notification#body-custom-field-filters) when creating an alert. Use `alert_specifiers` for greater flexibility.
+ 
+ Imagine you are granting a free credit promo on May 4th for a subset of customers and want to know when a customer’s promotional credits reach \$0. Create an alert that fires only when credits tagged `promo_code: may_the_fourth` reach a \$0 threshold.
+ 
+@@ -67,11 +77,11 @@
+ 
+ An initial top-level webhook will be sent the first time any key-value pair with the defined key reaches the threshold.
+ 
+-<Note>
+-  **ONE GROUP KEY ONLY**
+-
+-  Per-key grouping requires a single specifier with a single `key` and no `value`. You cannot group by more than one key at a time.
+-</Note>
++> [!NOTE]
++>
++> **ONE GROUP KEY ONLY**
++>
++> Per-key grouping requires a single specifier with a single `key` and no `value`. You cannot group by more than one key at a time.
+ 
+ Imagine your company offers several different promotional credits at a time. Any one customer may have multiple promotions running and wants to be alerted when each individual promotional credit reaches \$0. Instead of creating a dedicated alert to each promotion, create a grouped balance alert for all promotions.
+ 
+@@ -85,7 +95,7 @@
+     {
+       "custom_field_filters": [
+          {
+-            "entity": "ContractCreditorCommit",
++            "entity": "ContractCreditOrCommit",
+             "key": "promo_code"
+           }
+        ]
+@@ -151,21 +161,21 @@
+ }
+ ```
+ 
+-<Note>
+-  **INFO**
+-
+-  You can set up to 3 per-key balance alerts for a single customer with support for up to 1K cardinality (unique key-value pairs) per group key. For keys with more than 1000 values, contact us via the [Metronome support portal](https://support.metronome.com/) to discuss your alert specifier configuration.
+-</Note>
++> [!NOTE]
++>
++> **INFO**
++>
++> You can set up to 3 per-key balance alerts for a single customer with support for up to 1K cardinality (unique key-value pairs) per group key. For keys with more than 1000 values, contact us via the [Metronome support portal](https://app.metronome.com/support) to discuss your alert specifier configuration.
+ 
+ ### Exclude specified key-value pairs
+ 
+ The `exclude` field within a specifier removes specific commits or credits from an otherwise inclusive set. Multiple exclusion entries are evaluated as **OR** conditions — a commit or credit is excluded if it matches any one of them.
+ 
+-<Note>
+-  **EXCLUDED ENTITIES MUST BE INCLUDED IN THE SAME SPECIFIER**
+-
+-  Exclusion conditions must target entities that are within the inclusion scope of the same specifier. For example, you cannot create a single alert specifier that includes commits but excludes credits.
+-</Note>
++> [!NOTE]
++>
++> **EXCLUDED ENTITIES MUST BE INCLUDED IN THE SAME SPECIFIER**
++>
++> Exclusion conditions must target entities that are within the inclusion scope of the same specifier. For example, you cannot create a single alert specifier that includes commits but excludes credits.
+ 
+ Create an alert that fires when the general (non-product-specific) credit balance falls below a threshold. Credits tagged `is_product_specific: true` are excluded from this evaluation.
+ 
+@@ -247,4 +257,4 @@
+ 
+ ## Resolved webhooks
+ 
+-Receive a `low_remaining_contract_credit_and_commit_balance_resolved` webhook when an alert returns to `OK` from `IN_ALARM`. Contact us via the [Metronome support portal](https://support.metronome.com/) if you need this enabled.
++Receive a webhook whenever a supported alert (`low_remaining_contract_credit_and_commit_balance_resolved` or `low_remaining_contract_credit_and_commit_percentage_resolved`) changes from `IN_ALARM` to `OK`. To start receiving resolved webhooks, navigate to **Developer → Notifications** in the Metronome UI and ensure the **Threshold resolved** notification type is set to enabled. See [Detecting balance recovery](https://docs.metronome.com/guides/customers-billing/set-up-notifications/threshold-notifications.md#detecting-balance-recovery) for the other ways to detect that a balance has recovered.

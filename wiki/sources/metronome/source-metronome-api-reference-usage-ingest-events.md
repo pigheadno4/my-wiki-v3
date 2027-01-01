@@ -2,12 +2,31 @@
 title: "Metronome Ingest Events API"
 type: source
 date_ingested: 2026-07-29
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/api-reference/usage/ingest-events"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/usage/ingest-events-2026-12-29.md"
   - "metronome/api-reference/usage/ingest-events-2026-07-13.md"
 tags: [metronome, usage-events, event-ingestion, api-reference]
 ---
+
+## December 29, 2026 · Ingest events
+
+For `POST /v1/ingest`, the December 29, 2026 schema limits `customer_id` and `event_type` to 1,024 characters each. The `transaction_id` idempotency key retains its 128-character maximum.
+
+- `customer_id` accepts a Metronome customer UUID or an ingest alias. `event_type` identifies usage for billable metric matching.
+- The JSON array holds 1–100 events. Each event requires all three nonempty strings and an RFC 3339 `timestamp`. The OpenAPI operation leaves `requestBody.required` unspecified.
+- Backdating up to 34 days immediately affects live customer spend. Metronome separately describes a 34-day window for detecting and ignoring duplicates.
+- Metronome describes support for 100,000 events per second without pre-aggregation or rollups and says capacity can scale higher. This reference gives no per-account rate limit.
+
+The July 13, 2026 `Event` schema specified a minimum of one character for `customer_id` and `event_type` and gave neither field a maximum. It limited `transaction_id` to 1–128 characters (lines 272–281). The December 29, 2026 schema adds a 1,024-character maximum to each of `customer_id` and `event_type` and retains the 1–128-character range for `transaction_id` (lines 286–297). The captures establish when the limits appeared in the documentation. Their enforcement date is unspecified.
+
+Evidence — [[raw/metronome/api-reference/usage/ingest-events-2026-12-29|Ingest events, December 29]] · December 29, 2026, `OpenAPI` lines 255–263 for batch size and 278–303 for event fields and lengths. See lines 19 and 29–31 for throughput, backdating and deduplication, and lines 52–67 for field roles.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -59,5 +78,7 @@ This page also does not define future-timestamp handling or the precise cutoff s
 - Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-guides-events-high-volume-ingestion]], [[source-metronome-guides-events-design-usage-events]], [[source-metronome-guides-get-started-developer-sdks]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/usage/ingest-events-2026-12-29|December 29, 2026 · Ingest events]]
 
 - [[raw/metronome/api-reference/usage/ingest-events-2026-07-13|2026-07-13 snapshot — Ingest Events API endpoint and schema]]

@@ -2,12 +2,40 @@
 title: "Metronome API: Get Usage Data with Paginated Groupings"
 type: source
 date_ingested: 2026-08-31
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/api-reference/usage/get-usage-data-with-paginated-groupings"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/usage/get-usage-data-with-paginated-groupings-2026-12-29.md"
   - "metronome/api-reference/usage/get-usage-data-with-paginated-groupings-2026-07-13.md"
 tags: [metronome, api, usage, billable-metrics, grouping, pagination]
 ---
+
+## December 29, 2026 · Get usage data with paginated groupings
+
+For `POST /v1/usage/groups`, add the lengths of all arrays in `group_filters` and keep the total at or below 200 values per request. Metronome documents rejection above 200 when it enforces the limit.
+
+- The endpoint retrieves aggregated usage for one customer and billable metric. A supplied JSON payload requires `customer_id`, `billable_metric_id` and `window_size`. OpenAPI leaves the enclosing body’s requiredness unspecified.
+- The guide requires both `group_key` and `group_filters` for compound grouping and recommends both for all new integrations. For streaming metrics, use a simple or compound key defined on the billable metric. Supply every key in the compound definition.
+- Each key in `group_filters` must appear in `group_key`. Within `group_filters`, omit a dimension’s key or give it an empty array to include all values for that dimension.
+- Deprecated `group_by` supports one key, accepts up to 200 entries in `values` and cannot be combined with `group_key`.
+- Align `starting_on` and `ending_before` to UTC midnight. Set `ending_before` at least one day after `starting_on`. Choose `hour` or `day` for hourly or daily windows, or `none` for the whole period.
+- The optional query parameter `limit` accepts 1–100 results per page. For compound grouping with two or more keys, the guide gives 100 as both the default and maximum page size. Pass the returned cursor as the `next_page` query parameter to request the next page.
+
+> [!warning] Contradiction
+> The field overview lists `next_page` among aggregate fields. The HTTP `200` schema and both examples place the required, nullable cursor at the top level beside `data` (lines 38–45 and 260–318).
+>
+> The guide allows null group values when events lack a grouping property. The aggregate schema declares string values in the optional `group` map without marking them nullable. It requires the deprecated, nullable `group_key` and `group_value` fields and directs readers to `group` (lines 53 and 404–444).
+
+On 2026-07-13, the guide described filtering without specifying a combined value cap and gave a default and maximum limit of 100 for compound grouping (lines 39–45 and 458–470). On 2026-12-29, it specifies 200 entries across all `group_filters` arrays, qualifies rejection by enforcement and identifies the existing compound limit of 100 as a response page size (lines 47–53 and 473–488). Both captures require `group_key` and `group_filters` for compound grouping and recommend both for all new integrations (2026-07-13 lines 18–28 and 2026-12-29 lines 26–36).
+
+The 2026-07-13 payload schema listed date-time bounds and a `current_period` option with error conditions (lines 352–357 and 379–388). The 2026-12-29 schema specifies UTC-midnight bounds at least one day apart, omits `current_period` and documents a 200-value cap for deprecated `group_by.values` (lines 368–403). The capture leaves runtime handling of `current_period` unresolved.
+
+Evidence — [[raw/metronome/api-reference/usage/get-usage-data-with-paginated-groupings-2026-12-29|Get usage data with paginated groupings, December 29]] · 2026-12-29 lines 26–53 cover compound grouping, filtering and page size. OpenAPI lines 218–259 cover the request and examples, 260–336 the response envelope and query parameters, 338–403 the payload and time bounds, and 404–494 the aggregate, `GroupKey` and `GroupFilter` schemas.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -49,5 +77,7 @@ Bearer-authenticated `POST /v1/usage/groups` retrieves aggregated usage for one 
 - Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-pagination]], [[source-metronome-guides-implement-metronome-core-concepts-non-monotonically-increasing-metrics]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/usage/get-usage-data-with-paginated-groupings-2026-12-29|December 29, 2026 · Get usage data with paginated groupings]]
 
 - [[raw/metronome/api-reference/usage/get-usage-data-with-paginated-groupings-2026-07-13|2026-07-13 snapshot - complete dimensional usage query, grouping, time-window, response, and pagination reference]]

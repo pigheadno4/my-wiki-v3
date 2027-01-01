@@ -1,0 +1,76 @@
+--- raw/metronome/api-reference/credits-and-commits/list-credits-2026-08-28.md
++++ raw/metronome/api-reference/credits-and-commits/list-credits-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -53,6 +61,12 @@
+ security:
+   - bearerAuth: []
+ tags:
++  - name: Webhooks
++    description: >-
++      Inspect webhook delivery history, notification payloads, and retry
++      attempts for the last 30 days. See the [Webhooks
++      guide](/guides/platform-configuration/webhooks/webhook-types) for
++      notification types and delivery behavior.
+   - name: Customers
+     description: >-
+       [Customers](https://docs.metronome.com/provisioning/create-customers/) in
+@@ -355,6 +369,20 @@
+               $ref: '#/components/schemas/SubscriptionConfigAllocation'
+             apply_seat_increase_config:
+               $ref: '#/components/schemas/ApplySeatIncreaseConfigForRecurringCommit'
++            access_policy:
++              type: string
++              enum:
++                - BILLING_PERIOD_PAID
++                - INITIAL_BILLING_PERIOD_PAID_ONLY
++              x-mint:
++                metadata:
++                  tag: Beta
++              description: >-
++                Controls when a customer can access this credit when the
++                attached subscription is payment-gated. `BILLING_PERIOD_PAID`
++                releases the credit after payment for its billing period.
++                `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the credit after the
++                first payment.
+           description: >-
+             The subscription configuration for this credit, if it was generated
+             from a recurring credit with a subscription attached.
+@@ -431,6 +459,16 @@
+             contract_id:
+               type: string
+               format: uuid
++        created_at:
++          type: string
++          format: date-time
++          description: >
++            Timestamp of when the credit was created.
++
++            - Recurring credit: latter of credit service period date and parent
++            credit start date
++
++            - Rollover credit: when the new contract started
+         created_by:
+           type: string
+           description: >-
+@@ -442,10 +480,6 @@
+         - schedule_items
+       properties:
+         access_type:
+-          x-mint:
+-            groups:
+-              - ff:create-quantity-based-commits
+-          x-stainless-skip: true
+           type: string
+           enum:
+             - SPEND

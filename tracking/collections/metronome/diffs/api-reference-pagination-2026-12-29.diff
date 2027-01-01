@@ -1,0 +1,62 @@
+--- raw/metronome/api-reference/pagination-2026-07-13.md
++++ raw/metronome/api-reference/pagination-2026-12-29.md
+@@ -1,10 +1,18 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # API Pagination
+ 
+-Calling any list method that returns multiple results, such as `/customers`, may require pagination: multiple calls to fetch all the results. Metronome provides two URL parameters on all list endpoints for this purpose:
++Calling any list method that returns multiple results, such as `/customers`, may require pagination: multiple calls to fetch all the results. Metronome provides two URL parameters on most list endpoints for this purpose:
+ 
+ * `limit` customizes how many results are returned per page
+ * `next_page` specifies the cursor to use as a starting point to fetch the next set of results
+@@ -50,8 +58,35 @@
+ }
+ ```
+ 
+-<Tip>
+-  **BEST PRACTICES FOR LIMIT**
++> [!TIP]
++>
++> **BEST PRACTICES FOR LIMIT**
++>
++> To make a quick API call to inspect the response format, set `limit=1`. To load many results with as few API calls as possible, set `limit=50`. For performance reasons, `limit` is capped at `100`.
+ 
+-  To make a quick API call to inspect the response format, set `limit=1`. To load many results with as few API calls as possible, set `limit=50`. For performance reasons, `limit` is capped at `100`.
+-</Tip>
++## Pagination in the request body
++
++Some `POST` list endpoints read `limit` and `next_page` from the JSON request body instead of the URL. These include:
++
++* [`POST /v1/contracts/customerBalances/list`](https://docs.metronome.com/api-reference/credits-and-commits/list-balances)
++* [`POST /v1/contracts/customerCommits/list`](https://docs.metronome.com/api-reference/credits-and-commits/list-commits)
++* [`POST /v1/contracts/customerCredits/list`](https://docs.metronome.com/api-reference/credits-and-commits/list-credits)
++
++> [!WARNING]
++>
++> These endpoints ignore `limit` and `next_page` in the query string. They don't return an error. Instead, they return the first page again, so a loop that passes the cursor in the URL never advances. Other `POST` list endpoints, such as `/v1/contract-pricing/rate-cards/list`, `/v1/contract-pricing/products/list`, and `/v1/usage`, take these values as URL parameters.
++
++Pass the `next_page` value from the previous response in the request body, alongside the endpoint's other fields. On these endpoints, `limit` is capped at `25`.
++
++```bash theme={null}
++curl -X POST https://api.metronome.com/v1/contracts/customerBalances/list \
++  -H "Authorization: Bearer <TOKEN>" \
++  -H "Content-Type: application/json" \
++  -d '{
++    "customer_id": "23f894af-c350-45df-bb3e-3b134e352109",
++    "limit": 25,
++    "next_page": "0c34b75b47491b73db66d46737d9a87"
++  }'
++```
++
++As with other list endpoints, repeat the request with each new `next_page` value until the response returns `next_page: null`.

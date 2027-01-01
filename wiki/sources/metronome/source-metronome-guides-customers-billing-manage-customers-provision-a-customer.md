@@ -2,12 +2,30 @@
 title: "Metronome Provision a Customer and Contract"
 type: source
 date_ingested: 2026-09-07
+date_updated: 2026-12-29
 original_format: webpage
 canonical_url: "https://docs.metronome.com/guides/customers-billing/manage-customers/provision-a-customer"
 raw_files:
+  - "metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-12-29.md"
   - "metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-08-28.md"
 tags: [metronome, customers, contracts, ingest-aliases, billing-providers, usage-filters]
 ---
+
+## December 29, 2026 · Provision a customer
+
+Create a Metronome customer and provision at least one contract based on a rate card to start metering and rating for billing. The guide covers matching usage to customers, choosing a billing destination per contract and timing contract changes for immediate upgrades.
+
+- Connect usage events and prepare a billable metric, product and rate card. Adding an ingest alias can associate earlier usage with the customer. Connect the billing system before adding a customer configuration, then select it on the contract. Under the beta archival rules, archiving a configuration attached to an active contract immediately stops billing to that destination and prevents assigning a replacement on that contract.
+- Millisecond-aligned contract starts and ends are in public preview. Pass `allow_subhour_alignment: true` and cycle service periods on the hour. By default, Metronome blocks creation if the rate card has more than 15 billable metrics or the customer already has two active contracts with a sub-hour start or end. By default, a transition starting off the hour is also blocked when two other draft invoices have a sub-hour start or end. Count only those drafts on the source contract and its two immediate predecessors in the transition chain. Check hour-rounding rules for rollover access and package durations.
+- For recurring fixed fees on usage invoices, Metronome recommends subscriptions with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE`. Use `scheduled_charges_on_usage_invoices` for one-time scheduled charges and commit purchases. Consolidation requires the scheduled date to match the usage period’s exclusive end day and the usage invoice to remain unfinalized. Contract usage filters can cause invoice computation errors with `LATEST` metrics.
+
+The 2026-08-28 guide illustrated recurring scheduled fees and went directly from contract creation to invoice consolidation (lines 144–145, 194–232). The 2026-12-29 guide adds public-preview rules for sub-hour contract boundaries and recommends subscriptions for recurring fixed fees on usage invoices (lines 225–352, 360). The AWS Marketplace customer example also adds `aws_customer_account_id` and `aws_license_arn` (2026-08-28 lines 107–116, 2026-12-29 lines 115–126).
+
+Evidence — [[raw/metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-12-29|Provision a customer, December 29]] · 2026-12-29 lines 19–30 cover prerequisites, 36–52 ingest aliases, 91–137 billing destinations and archival, 139–223 contract creation, 225–352 millisecond alignment and limits, 354–373 invoice consolidation and 406–452 usage filters.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -53,5 +71,7 @@ Use the immutable raw snapshot for implementation detail and worked payloads; th
 - Dedicated authorities: [[source-metronome-api-reference-customers-create-a-customer]], [[source-metronome-api-reference-contracts-create-a-contract]], [[source-metronome-api-reference-customers-set-billing-provider-configurations-for-a-customer]]
 
 ## Raw Sources
+
+- [[raw/metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-12-29|December 29, 2026 · Provision a customer]]
 
 - [[raw/metronome/guides/customers-billing/manage-customers/provision-a-customer-2026-08-28|2026-08-28 snapshot — customer and contract provisioning guide]]

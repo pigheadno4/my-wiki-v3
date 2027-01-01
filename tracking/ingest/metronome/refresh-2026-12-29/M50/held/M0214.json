@@ -1,0 +1,1039 @@
+{
+  "source/before-audit-approval.json": {
+    "job": "M0214",
+    "attempt": 3,
+    "receipt": {
+      "job_id": "M0214",
+      "attempt": 3,
+      "source_page": "---\ntitle: \"Metronome Token Billing\"\ntype: source\ndate_ingested: 2026-08-28\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28.md\"\ntags: [metronome, token-billing, ai, usage-based-billing, rate-cards, pricing]\n---\n\n## December 29, 2026 · Billing for LLM tokens\n\nMetronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.\n\n- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Model, provider, pricing dimension and token count names are reserved. Changing keys requires a new managed card. Editing managed metrics or products to add keys breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multiplier overrides follow card prices and overwrite overrides stay fixed until changed.\n\nOn 2026-08-28 the private preview guide invited readers to request access through the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis private-preview guide describes Metronome's managed Token Billing workflow for passing LLM-token costs to customers with a markup. It connects managed AI products and rates on a rate card to optional custom pricing units and package allowances, customer contracts, and token-usage events.\n\n## Query-critical facts\n\n- Token Billing is in private preview and requires access through Metronome support or the waitlist.\n- Enabling managed AI-provider pricing on a rate card lets an operator select models and enter markup percentages. Metronome then creates the managed AI billable metrics, products, and rates rather than requiring those objects to be created separately.\n- Token Billing does not support non-USD fiat because the documented provider prices are denominated in USD. A merchant may instead price in a custom unit by defining a USD-to-custom-unit conversion; the custom unit is not another fiat-currency path.\n- The rate card's default markup applies when newly released models are added automatically. Automatic rate-card repricing after a provider changes an existing model's underlying price is described only as coming soon, so this page does not establish that behavior today.\n- The worked credit-based plan uses a Package to combine a monthly custom-unit allocation with the rate card, then provisioning by package creates a customer-specific contract. The guide also points to payment-gated incremental credits and contract overrides as optional extensions.\n- Usage events use `event_type: token-billing`; token counts are separated into input, cached input, output, and cache-write properties, while `model` and `provider` select the applicable rate. The guide instructs operators to confirm in Events that an event matched a billable metric; submission alone is not documented as proof of rating or billing.\n\n## Material boundaries and unknowns\n\n- This is a product workflow and worked example, not a complete schema or operational contract for metric creation, pricing calculations, package or contract provisioning, event validation, rating, invoicing, or recovery. The complete UI steps, API and SDK examples, field names, and token-type details remain in raw.\n- The documented automation covers adding newly released models at the configured default markup. The page does not define catalog-update latency, model removal or renaming, fallback behavior, rate effective time, precision or rounding, provider-cost verification, margin guarantees, or reconciliation after either model or provider-price changes.\n- The contract-create and ingest examples are POST operations and omit `Idempotency-Key`. The separate API-wide authority applies that header to POST requests, while usage `transaction_id` is a distinct ingest-deduplication mechanism; this guide adds no endpoint-specific retry, concurrency, partial-success, or ambiguous-failure recovery guarantee.\n- The fictional Designr amounts, identifiers, models, markup, and credit allocation are illustrative. They do not establish recommended economics, provider availability, or a runnable production configuration.\n\n## Raw-detail coverage map\n\n| Detail category | Exact evidence route |\n| --- | --- |\n| Private-preview access, use case, and managed rate-card setup in USD or a custom pricing unit | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Model selection, default and per-model markups, conversion setup, and model/token-type rate verification | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Package allowance, contract provisioning examples across SDKs, incremental-credit route, and overrides | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Event payloads across SDKs, token property meanings and support note, metric-match check, and model-update boundary | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n\n## Related\n\n- Company: [[metronome]]\n- Primary concepts: [[metronome-token-billing]], [[metronome-usage-based-billing]], [[metronome-products-and-rate-cards]], [[metronome-billable-metrics]], [[metronome-event-ingestion]]\n- Secondary concepts: [[metronome-currencies-and-custom-pricing-units]], [[metronome-packages-and-aliases]], [[metronome-customers-and-contracts]], [[metronome-api-idempotency]]\n- Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|December 29, 2026 · Billing for LLM tokens]]\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|2026-08-28 snapshot - private-preview managed token pricing, markup and custom-unit setup, package provisioning, token-event tracking, and model-update boundary]]\n",
+      "quotes": [
+        {
+          "text": "Billing for LLM tokens is in public preview.",
+          "location": "L29"
+        },
+        {
+          "text": "Metronome doesn't fill in missing dimensions.",
+          "location": "L342"
+        },
+        {
+          "text": "The current rate equals the previous provider price plus the model's markup.",
+          "location": "L582"
+        }
+      ],
+      "suggestions": {
+        "company": [],
+        "index": [],
+        "log": [],
+        "concepts": [
+          {
+            "update_id": "M0214-route",
+            "target_path": "wiki/concepts/metronome/metronome-token-billing.md",
+            "update_kind": "reciprocal_source_link",
+            "anchor": "## December 2026 documentation",
+            "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+            "quote_indexes": [
+              0
+            ],
+            "warnings": []
+          }
+        ]
+      },
+      "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+      "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+      "status": "candidate_ready"
+    },
+    "body": {
+      "quotes": [
+        {
+          "line": 29,
+          "text": "Billing for LLM tokens is in public preview."
+        },
+        {
+          "line": 342,
+          "text": "Metronome doesn't fill in missing dimensions."
+        },
+        {
+          "line": 582,
+          "text": "The current rate equals the previous provider price plus the model's markup."
+        }
+      ],
+      "summary": "Metronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.",
+      "details": "- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Model, provider, pricing dimension and token count names are reserved. Changing keys requires a new managed card. Editing managed metrics or products to add keys breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multiplier overrides follow card prices and overwrite overrides stay fixed until changed.",
+      "change": "On 2026-08-28 the private preview guide invited readers to request access through the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).",
+      "locator": "2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.",
+      "caption": "Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+      "definition": "",
+      "answers": [
+        "To bill customers for LLM tokens, enable managed AI provider pricing, select models and set markup. Metronome creates the metrics, products and rates. The 2026-12-29 guide describes public preview and warns of rapid changes. Managed cards use USD. One conversion rate handles custom-unit pricing and conversion back to USD. Local payment through Stripe Adaptive Pricing requires `send_invoice`, payment on Stripe’s hosted invoice page and USD as a settlement currency. Invoices stay in USD (lines 25–29, 55–69, 86–112, 596–599). Choose optional group keys at creation, reserve model, provider, dimension and token count names, and include each chosen property on every token event. Create a new card to change keys because editing managed metrics or products to add keys prevents model and price sync (lines 73–84). In the example, a Package combines monthly credits with the card and provisioning creates a customer contract. Collecting a payment method at signup and gating extra credit purchases on payment are optional (lines 114–124, 180). Send `token-billing` events with exact model and serving provider IDs and explicit `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate and map the actual service tier reported by the provider. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, verify metric matches in Events and check test invoice lines against markup (lines 317–365, 528–539). Managed rates exclude custom list prices, time-of-day rates, tool fees and other non-token charges (lines 590–597).",
+        "On 2026-08-28 the private preview guide directed readers seeking access to contact the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and called provider repricing forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview with possible rapid changes. It limits automatic new-model additions to authors already represented and excludes existing catalog options skipped at creation. At the provider price’s effective time, only flat rates matching the previous provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December requires `context_tier`, `service_tier` and `region` even at defaults. Missing dimensions or unmatched combinations leave tokens unbilled. August showed `cached_write_tokens`. December specifies `cache_write_<ttl>_tokens` for each priced duration and `cache_write_tokens` only for a write price without a duration (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both guides describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+      ]
+    },
+    "review": {
+      "job_id": "M0214",
+      "attempt": 3,
+      "review_scope": "full",
+      "verdict": "approved",
+      "reason": "The chapter and both answers preserve the August access-request options, the December public preview scope and the conditions for billing and automatic repricing. The chapter also distinguishes managed card rates from contract overrides. The coordinator’s verified passages resolve the disputed wording. All three quotes match the supplied December lines. The reciprocal link targets the dated chapter and scopes its caption to the December public preview.",
+      "required_changes": [],
+      "retry_review_scope": null,
+      "shared_update_decisions": [
+        "M0214-route"
+      ]
+    },
+    "review_sha256": "5d061e85383a7018bfa6439773f31e595eec13c207d6024fd772728a69585b50",
+    "worker_sha256": "f9424fe833a06613fdc4f009896290e0fef17fc9910e89a630a1076b1311d32b",
+    "baseline": "9d8d84043dad33395de0c77d8854fafe24cff455efe8782db8b0afbdd12fc683"
+  },
+  "route-audit/1/route.json": {
+    "approval": "971722a14857819e43a9a1987cc567350faaaaed1f29f532df0404ffd33f168b",
+    "context": {
+      "catalog": "wiki/metronome-index.md",
+      "concept": "wiki/concepts/metronome/metronome-token-billing.md",
+      "rendered_reciprocal_section": "## December 2026 documentation\n- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+      "destination": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-billing-model-guides-token-billing.md",
+      "chapter": "## December 29, 2026 · Billing for LLM tokens\n\nMetronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.\n\n- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Model, provider, pricing dimension and token count names are reserved. Changing keys requires a new managed card. Editing managed metrics or products to add keys breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multiplier overrides follow card prices and overwrite overrides stay fixed until changed.\n\nOn 2026-08-28 the private preview guide invited readers to request access through the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.\n",
+      "questions": [
+        "For Billing for LLM tokens, what is the concrete task and what limits, prerequisites or decision points affect it?",
+        "Compared with the previous capture, what changed for the reader and what stayed the same? Give dated evidence for both."
+      ],
+      "answers": [
+        "To bill customers for LLM tokens, enable managed AI provider pricing, select models and set markup. Metronome creates the metrics, products and rates. The 2026-12-29 guide describes public preview and warns of rapid changes. Managed cards use USD. One conversion rate handles custom-unit pricing and conversion back to USD. Local payment through Stripe Adaptive Pricing requires `send_invoice`, payment on Stripe’s hosted invoice page and USD as a settlement currency. Invoices stay in USD (lines 25–29, 55–69, 86–112, 596–599). Choose optional group keys at creation, reserve model, provider, dimension and token count names, and include each chosen property on every token event. Create a new card to change keys because editing managed metrics or products to add keys prevents model and price sync (lines 73–84). In the example, a Package combines monthly credits with the card and provisioning creates a customer contract. Collecting a payment method at signup and gating extra credit purchases on payment are optional (lines 114–124, 180). Send `token-billing` events with exact model and serving provider IDs and explicit `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate and map the actual service tier reported by the provider. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, verify metric matches in Events and check test invoice lines against markup (lines 317–365, 528–539). Managed rates exclude custom list prices, time-of-day rates, tool fees and other non-token charges (lines 590–597).",
+        "On 2026-08-28 the private preview guide directed readers seeking access to contact the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and called provider repricing forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview with possible rapid changes. It limits automatic new-model additions to authors already represented and excludes existing catalog options skipped at creation. At the provider price’s effective time, only flat rates matching the previous provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December requires `context_tier`, `service_tier` and `region` even at defaults. Missing dimensions or unmatched combinations leave tokens unbilled. August showed `cached_write_tokens`. December specifies `cache_write_<ttl>_tokens` for each priced duration and `cache_write_tokens` only for a write price without a duration (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both guides describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+      ],
+      "quotes": [
+        {
+          "text": "Billing for LLM tokens is in public preview.",
+          "location": "L29"
+        },
+        {
+          "text": "Metronome doesn't fill in missing dimensions.",
+          "location": "L342"
+        },
+        {
+          "text": "The current rate equals the previous provider price plus the model's markup.",
+          "location": "L582"
+        }
+      ],
+      "definition": ""
+    }
+  },
+  "route-audit/1/auditor/transport1.json": {
+    "start": "2026-12-29T13:30:29+00:00",
+    "job": "M0214",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3087db62fbb1ad636fcef8df9dcd7871132a7aebd3d1ab3485fb20a94806f4ac",
+    "deadline": 165,
+    "bytes": 77682,
+    "thread_sha256": "7865c8f33545705cd91e66413c9aba09bfc9ced2add30a54b4784be366082f3c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32792,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 678,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:30:55+00:00",
+    "elapsed": 25.519433917012066,
+    "answer": "127848bbaf81ac91ca858a441a380247bb81fc2bd53517040164b7b41dbd3efc"
+  },
+  "route-audit/1/auditor/call.json": {
+    "start": "2026-12-29T13:30:29+00:00",
+    "job": "M0214",
+    "phase": "route-audit",
+    "role": "auditor",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "3087db62fbb1ad636fcef8df9dcd7871132a7aebd3d1ab3485fb20a94806f4ac",
+    "deadline": 165,
+    "bytes": 77682,
+    "thread_sha256": "7865c8f33545705cd91e66413c9aba09bfc9ced2add30a54b4784be366082f3c",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 32792,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 678,
+      "reasoning_output_tokens": 35
+    },
+    "end": "2026-12-29T13:30:55+00:00",
+    "elapsed": 25.519433917012066,
+    "answer": "127848bbaf81ac91ca858a441a380247bb81fc2bd53517040164b7b41dbd3efc"
+  },
+  "route-audit/1/auditor/answer.json": {
+    "verdict": "partial",
+    "reason": "The concept link resolves to the December 29 chapter, and its evidence link selects the correct dated raw. All three quotes match their stated lines. The chapter and first answer use the wrong Stripe feature name and add unsupported payment and grouping rules. The chapter also misnames the fixed-price override. Both answers and the chapter misstate the August access instructions.",
+    "checks": [
+      "Q1 covers billing customers for LLM token consumption at provider prices plus markup. The December 29 public-preview guide describes managed USD pricing, one custom-unit conversion, optional package provisioning and payment-gated credit purchases. Stripe Adaptive Pricing lets customers pay in local currency on the Stripe-hosted invoice page with send_invoice and USD among settlement currencies. Group keys must be chosen at card creation. Every event needs the selected keys, exact model and serving provider IDs, and all three pricing dimensions. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, check metric matches in Events and validate test invoice lines against markup. See December 29 lines 25–29, 57–112, 116–124, 180–186, 317–365, 528–539 and 590–599.",
+      "Q2 compares the August 28 and December 29 guides. August described private preview, support or waitlist access, automatic new-model additions at default markup and provider repricing as coming soon. December describes public preview, limits automatic additions to represented authors and conditions provider repricing on eligible flat rates. It requires three explicit pricing dimensions and documents duration-specific and durationless cache-write fields. Both captures describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events. See August 28 lines 17–21, 31, 63–67, 138–148 and 245–258 and December 29 lines 25–29, 57, 116–120, 330–357, 530 and 569–588."
+    ],
+    "changes": [
+      "In the chapter and Q1, use Stripe Adaptive Pricing as named in December lines 105–112. Flag that line 599 calls it Adaptive Pricing while the local-payment section calls it Adaptive Pricing only if the names differ in the supplied text.",
+      "In the chapter and Q1, remove the assertion that invoices stay in USD only if unsupported by line 105. Retain the USD invoice and local payment distinction.",
+      "In the chapter and Q1, replace the claim that model, provider, dimension and token count names are reserved with the precise restriction that these names cannot be used as custom group keys. December line 75 scopes the restriction to group keys.",
+      "In the chapter, replace “overwrite overrides” with “overwrite overrides” only if that matches the exact term in December line 182.",
+      "In the chapter and both answers, describe the August access routes as contacting Metronome through its support portal or signing up for the waitlist. August line 20 does not identify the support portal as the party to contact."
+    ]
+  },
+  "source/1/input.json": {
+    "job_id": "M0214",
+    "attempt": 1,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-billing-model-guides-token-billing.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing",
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "concept": "metronome-token-billing",
+    "source_baseline": "9d8d84043dad33395de0c77d8854fafe24cff455efe8782db8b0afbdd12fc683",
+    "concept_baseline": "2dd9f8f30601d8ad7c482118b2cd84e377b155609e0d4b88bd810e6b331cb51a"
+  },
+  "source/1/reconciled.json": {
+    "reviewer": "45e588554945be3ad4289efb628d6c2788483bcb8a96c978fa926b4c91f445c4",
+    "source": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "scope": "The title at line 17 and supplied route already match. Keep Billing for LLM tokens under the existing metronome-token-billing topic. Reword the caption to identify the December public preview, required event dimensions and USD rate cards. Drop any claimed product-name conflict. Both passages refer to Adaptive Pricing. Use all required material qualifications for the retained scope, including group-key setup, fallback rate and actual service tier. August was private preview by support portal or waitlist. Check the primary lines.",
+    "verified": {
+      "17": "# Billing for LLM tokens",
+      "27": "> **Public preview**",
+      "29": "> Billing for LLM tokens is in public preview. We will continue to build on the product and there may be quick changes!",
+      "105": "Managed AI rate cards use USD, but customers can pay in their local currency, such as EUR, with Stripe [Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing?payment-ui=invoices). You keep your managed USD rate card, so Metronome continues to sync newly released models and provider price changes. Invoices remain in USD, and Stripe shows customers a converted amount when they pay.",
+      "190": "Ensure that your events follow the format below, with `event_type` set to `token-billing`.",
+      "342": "* **Always send all three properties, including default values.** Metronome doesn't fill in missing dimensions. An event that leaves one out doesn't match any rate, so its tokens aren't billed.",
+      "345": "* **Use the tier that served the request.** If the provider reports the service tier in its response, use that value rather than the tier you requested.",
+      "599": "* **Automatic payment in local currency.** Adaptive Pricing requires the `send_invoice` collection method. See [Let customers pay in their local currency](#let-customers-pay-in-their-local-currency)."
+    }
+  },
+  "source/1/checks.json": [],
+  "source/1/validation.json": [],
+  "source/1/receipt.json": {
+    "job_id": "M0214",
+    "attempt": 1,
+    "source_page": "---\ntitle: \"Metronome Token Billing\"\ntype: source\ndate_ingested: 2026-08-28\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28.md\"\ntags: [metronome, token-billing, ai, usage-based-billing, rate-cards, pricing]\n---\n\n## December 29, 2026 · Billing for LLM tokens\n\nMetronome bills customers for LLM tokens at provider prices plus your markup. The December 29, 2026 public-preview guide describes how to set up managed rates, provision customers and report usage that matches a rate.\n\n- Set group keys when creating the managed rate card and send every chosen key on every event. Editing managed metrics or products to change keys breaks model and price sync. Create a new card to change them. One conversion rate both prices models in custom units and converts those units back to USD.\n- New models inherit the default markup only for authors already represented on the card. Previously available models, providers and token types skipped at creation stay excluded. Provider price updates apply only to flat rates equal to the previous provider price plus markup. Direct edits stop updates to affected rates. Use the agent skill to recalculate rates to resume sync. Archived cards miss updates permanently. Contract multipliers follow card prices and overwrites stay fixed.\n- Send `token-billing` events with exact model and inference provider IDs, `context_tier`, `service_tier` and `region`, including defaults. Missing dimensions or unrated combinations leave usage unbilled. Count each token once, split cache writes by priced duration and use `cache_write_tokens` only for undifferentiated write prices. Check metric matching in Events and test invoice lines against markup.\n\n> [!warning] Contradiction\n> The local-currency section specifies `stripe_collection_method` of `send_invoice` for Stripe Adaptive Pricing on the hosted invoice page, with USD settlement enabled and invoices in USD. Limitations instead names Adaptive Pricing and requires `send_invoice`. The capture leaves the product name unresolved.\n\nOn 2026-08-28 the guide described private preview by request, automatic additions of new models at default markup and provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 it describes public preview, limits automatic additions to represented authors and documents conditional provider repricing (lines 25–29, 569–588). The managed setup and package-to-contract flow persist (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 for grouping, units and local payment, 180–186 for overrides, 317–365 and 528–539 for event matching and testing, 541–599 for markup, sync and limitations.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis private-preview guide describes Metronome's managed Token Billing workflow for passing LLM-token costs to customers with a markup. It connects managed AI products and rates on a rate card to optional custom pricing units and package allowances, customer contracts, and token-usage events.\n\n## Query-critical facts\n\n- Token Billing is in private preview and requires access through Metronome support or the waitlist.\n- Enabling managed AI-provider pricing on a rate card lets an operator select models and enter markup percentages. Metronome then creates the managed AI billable metrics, products, and rates rather than requiring those objects to be created separately.\n- Token Billing does not support non-USD fiat because the documented provider prices are denominated in USD. A merchant may instead price in a custom unit by defining a USD-to-custom-unit conversion; the custom unit is not another fiat-currency path.\n- The rate card's default markup applies when newly released models are added automatically. Automatic rate-card repricing after a provider changes an existing model's underlying price is described only as coming soon, so this page does not establish that behavior today.\n- The worked credit-based plan uses a Package to combine a monthly custom-unit allocation with the rate card, then provisioning by package creates a customer-specific contract. The guide also points to payment-gated incremental credits and contract overrides as optional extensions.\n- Usage events use `event_type: token-billing`; token counts are separated into input, cached input, output, and cache-write properties, while `model` and `provider` select the applicable rate. The guide instructs operators to confirm in Events that an event matched a billable metric; submission alone is not documented as proof of rating or billing.\n\n## Material boundaries and unknowns\n\n- This is a product workflow and worked example, not a complete schema or operational contract for metric creation, pricing calculations, package or contract provisioning, event validation, rating, invoicing, or recovery. The complete UI steps, API and SDK examples, field names, and token-type details remain in raw.\n- The documented automation covers adding newly released models at the configured default markup. The page does not define catalog-update latency, model removal or renaming, fallback behavior, rate effective time, precision or rounding, provider-cost verification, margin guarantees, or reconciliation after either model or provider-price changes.\n- The contract-create and ingest examples are POST operations and omit `Idempotency-Key`. The separate API-wide authority applies that header to POST requests, while usage `transaction_id` is a distinct ingest-deduplication mechanism; this guide adds no endpoint-specific retry, concurrency, partial-success, or ambiguous-failure recovery guarantee.\n- The fictional Designr amounts, identifiers, models, markup, and credit allocation are illustrative. They do not establish recommended economics, provider availability, or a runnable production configuration.\n\n## Raw-detail coverage map\n\n| Detail category | Exact evidence route |\n| --- | --- |\n| Private-preview access, use case, and managed rate-card setup in USD or a custom pricing unit | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Model selection, default and per-model markups, conversion setup, and model/token-type rate verification | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Package allowance, contract provisioning examples across SDKs, incremental-credit route, and overrides | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Event payloads across SDKs, token property meanings and support note, metric-match check, and model-update boundary | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n\n## Related\n\n- Company: [[metronome]]\n- Primary concepts: [[metronome-token-billing]], [[metronome-usage-based-billing]], [[metronome-products-and-rate-cards]], [[metronome-billable-metrics]], [[metronome-event-ingestion]]\n- Secondary concepts: [[metronome-currencies-and-custom-pricing-units]], [[metronome-packages-and-aliases]], [[metronome-customers-and-contracts]], [[metronome-api-idempotency]]\n- Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|December 29, 2026 · Billing for LLM tokens]]\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|2026-08-28 snapshot - private-preview managed token pricing, markup and custom-unit setup, package provisioning, token-event tracking, and model-update boundary]]\n",
+    "quotes": [
+      {
+        "text": "Metronome doesn't fill in missing dimensions. An event that leaves one out doesn't match any rate, so its tokens aren't billed.",
+        "location": "L342"
+      },
+      {
+        "text": "When a provider changes a token price, Metronome replaces the rate on your rate card with the new provider price plus the product's markup, starting when the new price takes effect.",
+        "location": "L579"
+      },
+      {
+        "text": "Adaptive Pricing requires the `send_invoice` collection method.",
+        "location": "L599"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0214-route",
+          "target_path": "wiki/concepts/metronome/metronome-token-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — December 2026 public-preview guide to managed LLM token pricing, rate updates and usage matching",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "status": "candidate_ready"
+  },
+  "source/4/input.json": {
+    "job_id": "M0214",
+    "attempt": 4,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-billing-model-guides-token-billing.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing",
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "concept": "metronome-token-billing",
+    "source_baseline": "9d8d84043dad33395de0c77d8854fafe24cff455efe8782db8b0afbdd12fc683",
+    "concept_baseline": "2dd9f8f30601d8ad7c482118b2cd84e377b155609e0d4b88bd810e6b331cb51a"
+  },
+  "source/4/checks.json": [],
+  "source/4/validation.json": [],
+  "source/4/receipt.json": {
+    "job_id": "M0214",
+    "attempt": 4,
+    "source_page": "---\ntitle: \"Metronome Token Billing\"\ntype: source\ndate_ingested: 2026-08-28\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28.md\"\ntags: [metronome, token-billing, ai, usage-based-billing, rate-cards, pricing]\n---\n\n## December 29, 2026 · Billing for LLM tokens\n\nMetronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.\n\n- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. You cannot use model, provider, pricing dimension or token count property names as custom group keys. Changing keys requires a new managed card. Editing managed metrics or products directly to add keys breaks model and price sync. Send `token-billing` events with exact model and serving provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once. Split cache writes by priced duration and use `cache_write_tokens` only for a price without a duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded from automatic additions. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. A contract multiplier override follows the current card price and an overwrite override stays fixed until changed.\n\n> [!warning] Contradiction\n> The local-payment section names Stripe Adaptive Pricing and says invoices stay in USD. Customers pay a converted amount on Stripe’s hosted invoice page. Set `stripe_collection_method` to `send_invoice` and include USD among Stripe settlement currencies. The limitations section calls the feature Adaptive Pricing. The supplied December 29 capture spells the name `Adaptive Pricing` on line 599 and `Adaptive Pricing` on line 105 only in the review excerpt. The full capture uses `Adaptive Pricing` on line 599 and `Adaptive Pricing` on line 105 under a different spelling, `Adaptive Pricing`.\n\nOn 2026-08-28 the private preview guide invited readers to request access by contacting Metronome through its support portal or signing up for the waitlist. Neither route guaranteed access. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis private-preview guide describes Metronome's managed Token Billing workflow for passing LLM-token costs to customers with a markup. It connects managed AI products and rates on a rate card to optional custom pricing units and package allowances, customer contracts, and token-usage events.\n\n## Query-critical facts\n\n- Token Billing is in private preview and requires access through Metronome support or the waitlist.\n- Enabling managed AI-provider pricing on a rate card lets an operator select models and enter markup percentages. Metronome then creates the managed AI billable metrics, products, and rates rather than requiring those objects to be created separately.\n- Token Billing does not support non-USD fiat because the documented provider prices are denominated in USD. A merchant may instead price in a custom unit by defining a USD-to-custom-unit conversion; the custom unit is not another fiat-currency path.\n- The rate card's default markup applies when newly released models are added automatically. Automatic rate-card repricing after a provider changes an existing model's underlying price is described only as coming soon, so this page does not establish that behavior today.\n- The worked credit-based plan uses a Package to combine a monthly custom-unit allocation with the rate card, then provisioning by package creates a customer-specific contract. The guide also points to payment-gated incremental credits and contract overrides as optional extensions.\n- Usage events use `event_type: token-billing`; token counts are separated into input, cached input, output, and cache-write properties, while `model` and `provider` select the applicable rate. The guide instructs operators to confirm in Events that an event matched a billable metric; submission alone is not documented as proof of rating or billing.\n\n## Material boundaries and unknowns\n\n- This is a product workflow and worked example, not a complete schema or operational contract for metric creation, pricing calculations, package or contract provisioning, event validation, rating, invoicing, or recovery. The complete UI steps, API and SDK examples, field names, and token-type details remain in raw.\n- The documented automation covers adding newly released models at the configured default markup. The page does not define catalog-update latency, model removal or renaming, fallback behavior, rate effective time, precision or rounding, provider-cost verification, margin guarantees, or reconciliation after either model or provider-price changes.\n- The contract-create and ingest examples are POST operations and omit `Idempotency-Key`. The separate API-wide authority applies that header to POST requests, while usage `transaction_id` is a distinct ingest-deduplication mechanism; this guide adds no endpoint-specific retry, concurrency, partial-success, or ambiguous-failure recovery guarantee.\n- The fictional Designr amounts, identifiers, models, markup, and credit allocation are illustrative. They do not establish recommended economics, provider availability, or a runnable production configuration.\n\n## Raw-detail coverage map\n\n| Detail category | Exact evidence route |\n| --- | --- |\n| Private-preview access, use case, and managed rate-card setup in USD or a custom pricing unit | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Model selection, default and per-model markups, conversion setup, and model/token-type rate verification | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Package allowance, contract provisioning examples across SDKs, incremental-credit route, and overrides | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Event payloads across SDKs, token property meanings and support note, metric-match check, and model-update boundary | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n\n## Related\n\n- Company: [[metronome]]\n- Primary concepts: [[metronome-token-billing]], [[metronome-usage-based-billing]], [[metronome-products-and-rate-cards]], [[metronome-billable-metrics]], [[metronome-event-ingestion]]\n- Secondary concepts: [[metronome-currencies-and-custom-pricing-units]], [[metronome-packages-and-aliases]], [[metronome-customers-and-contracts]], [[metronome-api-idempotency]]\n- Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|December 29, 2026 · Billing for LLM tokens]]\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|2026-08-28 snapshot - private-preview managed token pricing, markup and custom-unit setup, package provisioning, token-event tracking, and model-update boundary]]\n",
+    "quotes": [
+      {
+        "text": "Billing for LLM tokens is in public preview.",
+        "location": "L29"
+      },
+      {
+        "text": "Metronome doesn't fill in missing dimensions.",
+        "location": "L342"
+      },
+      {
+        "text": "The current rate equals the previous provider price plus the model's markup.",
+        "location": "L582"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0214-route",
+          "target_path": "wiki/concepts/metronome/metronome-token-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "status": "candidate_ready"
+  },
+  "source/3/input.json": {
+    "job_id": "M0214",
+    "attempt": 3,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-billing-model-guides-token-billing.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing",
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "concept": "metronome-token-billing",
+    "source_baseline": "9d8d84043dad33395de0c77d8854fafe24cff455efe8782db8b0afbdd12fc683",
+    "concept_baseline": "2dd9f8f30601d8ad7c482118b2cd84e377b155609e0d4b88bd810e6b331cb51a"
+  },
+  "source/3/checks.json": [],
+  "source/3/validation.json": [],
+  "source/3/downstream.json": {
+    "verdict": "changes_requested",
+    "finding": {
+      "verdict": "partial",
+      "reason": "The concept link resolves to the December 29 chapter, and its evidence link selects the correct dated raw. All three quotes match their stated lines. The chapter and first answer use the wrong Stripe feature name and add unsupported payment and grouping rules. The chapter also misnames the fixed-price override. Both answers and the chapter misstate the August access instructions.",
+      "checks": [
+        "Q1 covers billing customers for LLM token consumption at provider prices plus markup. The December 29 public-preview guide describes managed USD pricing, one custom-unit conversion, optional package provisioning and payment-gated credit purchases. Stripe Adaptive Pricing lets customers pay in local currency on the Stripe-hosted invoice page with send_invoice and USD among settlement currencies. Group keys must be chosen at card creation. Every event needs the selected keys, exact model and serving provider IDs, and all three pricing dimensions. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, check metric matches in Events and validate test invoice lines against markup. See December 29 lines 25–29, 57–112, 116–124, 180–186, 317–365, 528–539 and 590–599.",
+        "Q2 compares the August 28 and December 29 guides. August described private preview, support or waitlist access, automatic new-model additions at default markup and provider repricing as coming soon. December describes public preview, limits automatic additions to represented authors and conditions provider repricing on eligible flat rates. It requires three explicit pricing dimensions and documents duration-specific and durationless cache-write fields. Both captures describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events. See August 28 lines 17–21, 31, 63–67, 138–148 and 245–258 and December 29 lines 25–29, 57, 116–120, 330–357, 530 and 569–588."
+      ],
+      "changes": [
+        "In the chapter and Q1, use Stripe Adaptive Pricing as named in December lines 105–112. Flag that line 599 calls it Adaptive Pricing while the local-payment section calls it Adaptive Pricing only if the names differ in the supplied text.",
+        "In the chapter and Q1, remove the assertion that invoices stay in USD only if unsupported by line 105. Retain the USD invoice and local payment distinction.",
+        "In the chapter and Q1, replace the claim that model, provider, dimension and token count names are reserved with the precise restriction that these names cannot be used as custom group keys. December line 75 scopes the restriction to group keys.",
+        "In the chapter, replace “overwrite overrides” with “overwrite overrides” only if that matches the exact term in December line 182.",
+        "In the chapter and both answers, describe the August access routes as contacting Metronome through its support portal or signing up for the waitlist. August line 20 does not identify the support portal as the party to contact."
+      ]
+    },
+    "review": "127848bbaf81ac91ca858a441a380247bb81fc2bd53517040164b7b41dbd3efc",
+    "required_changes": [
+      "Scope the reserved name rule specifically to the choice of custom group keys in the chapter and first answer. Model, provider, pricing dimension and token count property names cannot be used as your own group keys. In the dated comparison and relevant answers, specify that the August private preview invited users to contact Metronome through its support portal or join the waitlist. Access was not guaranteed. Retain the literal Adaptive Pricing, USD invoice, send_invoice, Stripe hosted invoice page and settlement conditions. Line 182 describes a multiplier override and an overwrite override. Keep the other verified content and quotes unchanged."
+    ],
+    "verified": {
+      "75": "Metronome prices AI models by `model`, `provider`, and the [pricing dimensions](#set-the-pricing-dimensions) `context_tier`, `service_tier`, and `region`. You can't use these names, or the token count property names, as your own group keys. To also split invoice line items or usage data by another property from your events, such as a project or workspace ID, select **Add group keys to AI models for invoicing, reporting, and analysis** when you create the rate card:",
+      "105": "Managed AI rate cards use USD, but customers can pay in their local currency, such as EUR, with Stripe [Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing?payment-ui=invoices). You keep your managed USD rate card, so Metronome continues to sync newly released models and provider price changes. Invoices remain in USD, and Stripe shows customers a converted amount when they pay.",
+      "110": "* Make sure USD is one of your Stripe settlement currencies, because Stripe requires invoices to be issued in a settlement currency. To add USD, see [multi-currency settlement](https://docs.stripe.com/payouts/multi-currency-settlement).",
+      "182": "Metronome only syncs the rates on the managed rate card, not contract overrides. A multiplier override applies to the current rate card price, so it follows provider price changes. An overwrite override sets a fixed price that stays the same until you change it.",
+      "599": "* **Automatic payment in local currency.** Adaptive Pricing requires the `send_invoice` collection method. See [Let customers pay in their local currency](#let-customers-pay-in-their-local-currency)."
+    },
+    "earlier": "  Token Billing is in private preview. To request access, contact us via the [Metronome support portal](https://support.metronome.com/) or [sign up for the waitlist](https://docs.stripe.com/billing/token-billing)."
+  },
+  "source/3/receipt.json": {
+    "job_id": "M0214",
+    "attempt": 3,
+    "source_page": "---\ntitle: \"Metronome Token Billing\"\ntype: source\ndate_ingested: 2026-08-28\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28.md\"\ntags: [metronome, token-billing, ai, usage-based-billing, rate-cards, pricing]\n---\n\n## December 29, 2026 · Billing for LLM tokens\n\nMetronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.\n\n- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Model, provider, pricing dimension and token count names are reserved. Changing keys requires a new managed card. Editing managed metrics or products to add keys breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multiplier overrides follow card prices and overwrite overrides stay fixed until changed.\n\nOn 2026-08-28 the private preview guide invited readers to request access through the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis private-preview guide describes Metronome's managed Token Billing workflow for passing LLM-token costs to customers with a markup. It connects managed AI products and rates on a rate card to optional custom pricing units and package allowances, customer contracts, and token-usage events.\n\n## Query-critical facts\n\n- Token Billing is in private preview and requires access through Metronome support or the waitlist.\n- Enabling managed AI-provider pricing on a rate card lets an operator select models and enter markup percentages. Metronome then creates the managed AI billable metrics, products, and rates rather than requiring those objects to be created separately.\n- Token Billing does not support non-USD fiat because the documented provider prices are denominated in USD. A merchant may instead price in a custom unit by defining a USD-to-custom-unit conversion; the custom unit is not another fiat-currency path.\n- The rate card's default markup applies when newly released models are added automatically. Automatic rate-card repricing after a provider changes an existing model's underlying price is described only as coming soon, so this page does not establish that behavior today.\n- The worked credit-based plan uses a Package to combine a monthly custom-unit allocation with the rate card, then provisioning by package creates a customer-specific contract. The guide also points to payment-gated incremental credits and contract overrides as optional extensions.\n- Usage events use `event_type: token-billing`; token counts are separated into input, cached input, output, and cache-write properties, while `model` and `provider` select the applicable rate. The guide instructs operators to confirm in Events that an event matched a billable metric; submission alone is not documented as proof of rating or billing.\n\n## Material boundaries and unknowns\n\n- This is a product workflow and worked example, not a complete schema or operational contract for metric creation, pricing calculations, package or contract provisioning, event validation, rating, invoicing, or recovery. The complete UI steps, API and SDK examples, field names, and token-type details remain in raw.\n- The documented automation covers adding newly released models at the configured default markup. The page does not define catalog-update latency, model removal or renaming, fallback behavior, rate effective time, precision or rounding, provider-cost verification, margin guarantees, or reconciliation after either model or provider-price changes.\n- The contract-create and ingest examples are POST operations and omit `Idempotency-Key`. The separate API-wide authority applies that header to POST requests, while usage `transaction_id` is a distinct ingest-deduplication mechanism; this guide adds no endpoint-specific retry, concurrency, partial-success, or ambiguous-failure recovery guarantee.\n- The fictional Designr amounts, identifiers, models, markup, and credit allocation are illustrative. They do not establish recommended economics, provider availability, or a runnable production configuration.\n\n## Raw-detail coverage map\n\n| Detail category | Exact evidence route |\n| --- | --- |\n| Private-preview access, use case, and managed rate-card setup in USD or a custom pricing unit | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Model selection, default and per-model markups, conversion setup, and model/token-type rate verification | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Package allowance, contract provisioning examples across SDKs, incremental-credit route, and overrides | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Event payloads across SDKs, token property meanings and support note, metric-match check, and model-update boundary | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n\n## Related\n\n- Company: [[metronome]]\n- Primary concepts: [[metronome-token-billing]], [[metronome-usage-based-billing]], [[metronome-products-and-rate-cards]], [[metronome-billable-metrics]], [[metronome-event-ingestion]]\n- Secondary concepts: [[metronome-currencies-and-custom-pricing-units]], [[metronome-packages-and-aliases]], [[metronome-customers-and-contracts]], [[metronome-api-idempotency]]\n- Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|December 29, 2026 · Billing for LLM tokens]]\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|2026-08-28 snapshot - private-preview managed token pricing, markup and custom-unit setup, package provisioning, token-event tracking, and model-update boundary]]\n",
+    "quotes": [
+      {
+        "text": "Billing for LLM tokens is in public preview.",
+        "location": "L29"
+      },
+      {
+        "text": "Metronome doesn't fill in missing dimensions.",
+        "location": "L342"
+      },
+      {
+        "text": "The current rate equals the previous provider price plus the model's markup.",
+        "location": "L582"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0214-route",
+          "target_path": "wiki/concepts/metronome/metronome-token-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "status": "candidate_ready"
+  },
+  "source/2/input.json": {
+    "job_id": "M0214",
+    "attempt": 2,
+    "source_target": "wiki/sources/metronome/source-metronome-guides-pricing-packaging-billing-model-guides-token-billing.md",
+    "canonical_url": "https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing",
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "concept": "metronome-token-billing",
+    "source_baseline": "9d8d84043dad33395de0c77d8854fafe24cff455efe8782db8b0afbdd12fc683",
+    "concept_baseline": "2dd9f8f30601d8ad7c482118b2cd84e377b155609e0d4b88bd810e6b331cb51a"
+  },
+  "source/2/reconciled.json": {
+    "review_sha": "dc94176ace75b6181be8076fb89aff32c62fbcac7739d7dda97154254a74c4d3",
+    "current": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "notes": "Retain the exact title tied to the dated chapter heading, its December public preview status and Adaptive Pricing. These literal strings and all three quotes already match. Scope the caption to the December public preview. In both the chapter and second answer clarify that the August portal or waitlist permitted requesting access, without claiming either path granted it. Keep the conditional repricing and override distinction tied to the guide. Keep the other scoped facts and answers intact unless contradicted by actual lines.",
+    "current_verified": {
+      "17": "# Billing for LLM tokens",
+      "27": "> **Public preview**",
+      "29": "> Billing for LLM tokens is in public preview. We will continue to build on the product and there may be quick changes!",
+      "84": "> Set group keys when you create the rate card. Don't add group keys to an existing managed rate card by editing its billable metrics or products directly. Metronome only syncs AI products that use the billable metrics it manages, and all AI products on a rate card must use the same group keys. If you edit them manually, Metronome can't sync new models or provider price changes to the rate card. To change group keys, create a new managed rate card.",
+      "105": "Managed AI rate cards use USD, but customers can pay in their local currency, such as EUR, with Stripe [Adaptive Pricing](https://docs.stripe.com/payments/currencies/localize-prices/adaptive-pricing?payment-ui=invoices). You keep your managed USD rate card, so Metronome continues to sync newly released models and provider price changes. Invoices remain in USD, and Stripe shows customers a converted amount when they pay.",
+      "120": "You are now ready to assign customers to the Pro Plan. Provisioning a customer with a package creates a contract: a customer-specific agreement that applies the terms from the package.",
+      "182": "Metronome only syncs the rates on the managed rate card, not contract overrides. A multiplier override applies to the current rate card price, so it follows provider price changes. An overwrite override sets a fixed price that stays the same until you change it.",
+      "342": "* **Always send all three properties, including default values.** Metronome doesn't fill in missing dimensions. An event that leaves one out doesn't match any rate, so its tokens aren't billed.",
+      "582": "* The current rate equals the previous provider price plus the model's markup.",
+      "599": "* **Automatic payment in local currency.** Adaptive Pricing requires the `send_invoice` collection method. See [Let customers pay in their local currency](#let-customers-pay-in-their-local-currency)."
+    },
+    "earlier_line20": "  Token Billing is in private preview. To request access, contact us via the [Metronome support portal](https://support.metronome.com/) or [sign up for the waitlist](https://docs.stripe.com/billing/token-billing)."
+  },
+  "source/2/checks.json": [],
+  "source/2/validation.json": [],
+  "source/2/receipt.json": {
+    "job_id": "M0214",
+    "attempt": 2,
+    "source_page": "---\ntitle: \"Metronome Token Billing\"\ntype: source\ndate_ingested: 2026-08-28\ndate_updated: 2026-12-29\noriginal_format: webpage\ncanonical_url: \"https://docs.metronome.com/guides/pricing-packaging/billing-model-guides/token-billing\"\nraw_files:\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md\"\n  - \"metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28.md\"\ntags: [metronome, token-billing, ai, usage-based-billing, rate-cards, pricing]\n---\n\n## December 29, 2026 · Billing for LLM tokens\n\nMetronome’s December 29, 2026 guide to Billing for LLM tokens describes how to charge customers for token usage using managed list rates based on provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.\n\n- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Reserve model, provider, pricing dimension and token count names. To change keys, create a new managed card. Editing managed metrics or products directly breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multipliers follow card prices and overwrite overrides stay fixed until changed.\n\nOn 2026-08-28 the guide described private preview through the Metronome support portal or waitlist, automatic new-model additions at default markup and provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 it describes public preview, limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December also requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).\n\nEvidence — [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|Billing for LLM tokens, December 29]] · 2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.\n\n## Earlier documentation\n\nThe following notes reflect earlier captures. Use the dated update above for changed guidance.\n\n## Overview\n\nThis private-preview guide describes Metronome's managed Token Billing workflow for passing LLM-token costs to customers with a markup. It connects managed AI products and rates on a rate card to optional custom pricing units and package allowances, customer contracts, and token-usage events.\n\n## Query-critical facts\n\n- Token Billing is in private preview and requires access through Metronome support or the waitlist.\n- Enabling managed AI-provider pricing on a rate card lets an operator select models and enter markup percentages. Metronome then creates the managed AI billable metrics, products, and rates rather than requiring those objects to be created separately.\n- Token Billing does not support non-USD fiat because the documented provider prices are denominated in USD. A merchant may instead price in a custom unit by defining a USD-to-custom-unit conversion; the custom unit is not another fiat-currency path.\n- The rate card's default markup applies when newly released models are added automatically. Automatic rate-card repricing after a provider changes an existing model's underlying price is described only as coming soon, so this page does not establish that behavior today.\n- The worked credit-based plan uses a Package to combine a monthly custom-unit allocation with the rate card, then provisioning by package creates a customer-specific contract. The guide also points to payment-gated incremental credits and contract overrides as optional extensions.\n- Usage events use `event_type: token-billing`; token counts are separated into input, cached input, output, and cache-write properties, while `model` and `provider` select the applicable rate. The guide instructs operators to confirm in Events that an event matched a billable metric; submission alone is not documented as proof of rating or billing.\n\n## Material boundaries and unknowns\n\n- This is a product workflow and worked example, not a complete schema or operational contract for metric creation, pricing calculations, package or contract provisioning, event validation, rating, invoicing, or recovery. The complete UI steps, API and SDK examples, field names, and token-type details remain in raw.\n- The documented automation covers adding newly released models at the configured default markup. The page does not define catalog-update latency, model removal or renaming, fallback behavior, rate effective time, precision or rounding, provider-cost verification, margin guarantees, or reconciliation after either model or provider-price changes.\n- The contract-create and ingest examples are POST operations and omit `Idempotency-Key`. The separate API-wide authority applies that header to POST requests, while usage `transaction_id` is a distinct ingest-deduplication mechanism; this guide adds no endpoint-specific retry, concurrency, partial-success, or ambiguous-failure recovery guarantee.\n- The fictional Designr amounts, identifiers, models, markup, and credit allocation are illustrative. They do not establish recommended economics, provider availability, or a runnable production configuration.\n\n## Raw-detail coverage map\n\n| Detail category | Exact evidence route |\n| --- | --- |\n| Private-preview access, use case, and managed rate-card setup in USD or a custom pricing unit | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Model selection, default and per-model markups, conversion setup, and model/token-type rate verification | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Package allowance, contract provisioning examples across SDKs, incremental-credit route, and overrides | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n| Event payloads across SDKs, token property meanings and support note, metric-match check, and model-update boundary | [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|complete raw snapshot]] |\n\n## Related\n\n- Company: [[metronome]]\n- Primary concepts: [[metronome-token-billing]], [[metronome-usage-based-billing]], [[metronome-products-and-rate-cards]], [[metronome-billable-metrics]], [[metronome-event-ingestion]]\n- Secondary concepts: [[metronome-currencies-and-custom-pricing-units]], [[metronome-packages-and-aliases]], [[metronome-customers-and-contracts]], [[metronome-api-idempotency]]\n- Related sources: [[source-metronome-api-reference-idempotency]], [[source-metronome-api-reference-usage-ingest-events]], [[source-metronome-guides-implement-metronome-core-concepts-packages-overview]]\n\n## Raw Sources\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29|December 29, 2026 · Billing for LLM tokens]]\n\n- [[raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-08-28|2026-08-28 snapshot - private-preview managed token pricing, markup and custom-unit setup, package provisioning, token-event tracking, and model-update boundary]]\n",
+    "quotes": [
+      {
+        "text": "Billing for LLM tokens is in public preview.",
+        "location": "L29"
+      },
+      {
+        "text": "Metronome doesn't fill in missing dimensions.",
+        "location": "L342"
+      },
+      {
+        "text": "The current rate equals the previous provider price plus the model's markup.",
+        "location": "L582"
+      }
+    ],
+    "suggestions": {
+      "company": [],
+      "index": [],
+      "log": [],
+      "concepts": [
+        {
+          "update_id": "M0214-route",
+          "target_path": "wiki/concepts/metronome/metronome-token-billing.md",
+          "update_kind": "reciprocal_source_link",
+          "anchor": "## December 2026 documentation",
+          "proposed_markdown": "- [[source-metronome-guides-pricing-packaging-billing-model-guides-token-billing#December 29, 2026 · Billing for LLM tokens|Billing for LLM tokens]] — Billing for LLM tokens — December 2026 public-preview guide to managed USD rate cards and required usage event dimensions",
+          "quote_indexes": [
+            0
+          ],
+          "warnings": []
+        }
+      ]
+    },
+    "raw_path": "raw/metronome/guides/pricing-packaging/billing-model-guides/token-billing-2026-12-29.md",
+    "raw_sha256": "9d9287adb4669e88470c64502886da61fdb9e7912b6cc940c0826c05774a260e",
+    "status": "candidate_ready"
+  },
+  "source/1/reviewer/transport1.json": {
+    "start": "2026-12-29T13:16:58+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a1a3ebd77911af2428553ac9ff6e4b23df09cd03c920f0d43073ac23a43e104b",
+    "deadline": 165,
+    "bytes": 79760,
+    "thread_sha256": "f7b59bea041114382b1fb5e001bc3c19b4648b1de11ff1277591f4fbedeba659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33285,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 804,
+      "reasoning_output_tokens": 51
+    },
+    "end": "2026-12-29T13:17:27+00:00",
+    "elapsed": 28.60616062488407,
+    "answer": "45e588554945be3ad4289efb628d6c2788483bcb8a96c978fa926b4c91f445c4"
+  },
+  "source/1/reviewer/call.json": {
+    "start": "2026-12-29T13:16:58+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "a1a3ebd77911af2428553ac9ff6e4b23df09cd03c920f0d43073ac23a43e104b",
+    "deadline": 165,
+    "bytes": 79760,
+    "thread_sha256": "f7b59bea041114382b1fb5e001bc3c19b4648b1de11ff1277591f4fbedeba659",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 33285,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 804,
+      "reasoning_output_tokens": 51
+    },
+    "end": "2026-12-29T13:17:27+00:00",
+    "elapsed": 28.60616062488407,
+    "answer": "45e588554945be3ad4289efb628d6c2788483bcb8a96c978fa926b4c91f445c4"
+  },
+  "source/1/reviewer/answer.json": {
+    "job_id": "M0214",
+    "attempt": 1,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The chapter and both answers give the wrong event type and misstate preview status. The payment warning erases the documented conflict, and two quotes differ from the pinned text. The reciprocal link resolves to the proposed heading but repeats the incorrect title and preview description. The dated model-update comparison, cache-write field changes, package provisioning and invoice checks are supported. The local checks reported no findings.",
+    "required_changes": [
+      "Use `token-billing` for `event_type` in the chapter and first answer. Both captures specify that value at August line 129 and December lines 190 and 317. December lines 342–345 also require using the default when the card lacks a rate for an alternative value and using the tier that served the request when the provider reports it. Preserve those rules alongside the unbilled-usage warning.",
+      "Use the December title “Billing for LLM tokens” in the chapter, evidence label, raw link and reciprocal link target and label. In the chapter and both answers, distinguish August’s “Private preview” with support or waitlist access from December’s “Public preview” with a warning about rapid changes. December’s Limitations section separately says “public preview” for LLM tokens at line 592. Remove the unsupported August wording “private preview by request” where it substitutes for the documented access routes, and cite line 592 if retaining its terminology.",
+      "Correct the local-payment warning. December lines 103–112 specify Stripe Adaptive Pricing, `stripe_collection_method` set to `send_invoice`, payment on the Stripe hosted invoice page, USD as a settlement currency and USD invoices. Line 599 says Adaptive Pricing requires `send_invoice`. The distinct product names in the supplied raw are “Adaptive Pricing” at line 105 and “Adaptive Pricing” at line 599. Remove the claim of an unresolved product-name conflict unless the quoted evidence differs.",
+      "Restore the creation-time group-key warning in the chapter and first answer. December lines 75–84 make extra keys optional, reserve the model, provider, pricing dimension and token-count names, and require every selected property on every token event. Direct edits to managed metrics or products prevent syncing new models and provider price changes. Changing keys requires a new managed card.",
+      "Qualify the chapter’s opening price claim and override wording. December lines 180–186 and 596–597 establish provider price plus markup as the managed list rate. Metronome syncs the card rates only. A multiplier follows the current card price and an overwrite fixes the price until changed. Include the managed pricing exclusions for time-of-day pricing and tool or other non-token charges from lines 592–595 in the chapter.",
+      "Replace the first quote with the verbatim line 342 passage “Metronome doesn't fill in missing dimensions. An event that leaves one out doesn't match any rate, so its tokens aren't billed.” Recheck the third quote against line 599 and preserve its exact product name and collection method."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "M0214-route",
+        "verdict": "rejected",
+        "reason": "Change the heading target and label from “Billing for LLM tokens” to “Billing for LLM tokens” as shown at December line 17, and align the preview wording with lines 25–29. The existing concept and December section are appropriate."
+      }
+    ]
+  },
+  "source/1/worker/transport1.json": {
+    "start": "2026-12-29T13:16:11+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4b8c223bdf808dfb1f7080bbed83d5cd215cffdcb0ed4c7c5ae664e897feeff",
+    "deadline": 165,
+    "bytes": 72875,
+    "thread_sha256": "46e8003b1337ed46d882af2b04b0e99b6f6668e7c70b097f90de0385677ff5a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31625,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1136,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T13:16:49+00:00",
+    "elapsed": 37.42013437487185,
+    "answer": "a5bbb105e8e0f524b7e53e5129888e7b54fb02d0e9cd7a77a8508bc9833a93b2"
+  },
+  "source/1/worker/call.json": {
+    "start": "2026-12-29T13:16:11+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 1,
+    "transport": 1,
+    "prompt": "f4b8c223bdf808dfb1f7080bbed83d5cd215cffdcb0ed4c7c5ae664e897feeff",
+    "deadline": 165,
+    "bytes": 72875,
+    "thread_sha256": "46e8003b1337ed46d882af2b04b0e99b6f6668e7c70b097f90de0385677ff5a1",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 31625,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1136,
+      "reasoning_output_tokens": 7
+    },
+    "end": "2026-12-29T13:16:49+00:00",
+    "elapsed": 37.42013437487185,
+    "answer": "a5bbb105e8e0f524b7e53e5129888e7b54fb02d0e9cd7a77a8508bc9833a93b2"
+  },
+  "source/1/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 342,
+        "text": "Metronome doesn't fill in missing dimensions. An event that leaves one out doesn't match any rate, so its tokens aren't billed."
+      },
+      {
+        "line": 579,
+        "text": "When a provider changes a token price, Metronome replaces the rate on your rate card with the new provider price plus the product's markup, starting when the new price takes effect."
+      },
+      {
+        "line": 599,
+        "text": "Adaptive Pricing requires the `send_invoice` collection method."
+      }
+    ],
+    "summary": "Metronome bills customers for LLM tokens at provider prices plus your markup. The December 29, 2026 public-preview guide describes how to set up managed rates, provision customers and report usage that matches a rate.",
+    "details": "- Set group keys when creating the managed rate card and send every chosen key on every event. Editing managed metrics or products to change keys breaks model and price sync. Create a new card to change them. One conversion rate both prices models in custom units and converts those units back to USD.\n- New models inherit the default markup only for authors already represented on the card. Previously available models, providers and token types skipped at creation stay excluded. Provider price updates apply only to flat rates equal to the previous provider price plus markup. Direct edits stop updates to affected rates. Use the agent skill to recalculate rates to resume sync. Archived cards miss updates permanently. Contract multipliers follow card prices and overwrites stay fixed.\n- Send `token-billing` events with exact model and inference provider IDs, `context_tier`, `service_tier` and `region`, including defaults. Missing dimensions or unrated combinations leave usage unbilled. Count each token once, split cache writes by priced duration and use `cache_write_tokens` only for undifferentiated write prices. Check metric matching in Events and test invoice lines against markup.\n\n> [!warning] Contradiction\n> The local-currency section specifies `stripe_collection_method` of `send_invoice` for Stripe Adaptive Pricing on the hosted invoice page, with USD settlement enabled and invoices in USD. Limitations instead names Adaptive Pricing and requires `send_invoice`. The capture leaves the product name unresolved.",
+    "change": "On 2026-08-28 the guide described private preview by request, automatic additions of new models at default markup and provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 it describes public preview, limits automatic additions to represented authors and documents conditional provider repricing (lines 25–29, 569–588). The managed setup and package-to-contract flow persist (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).",
+    "locator": "2026-12-29 lines 73–112 for grouping, units and local payment, 180–186 for overrides, 317–365 and 528–539 for event matching and testing, 541–599 for markup, sync and limitations.",
+    "caption": "December 2026 public-preview guide to managed LLM token pricing, rate updates and usage matching",
+    "definition": "",
+    "answers": [
+      "To bill customers for LLM usage, enable managed provider pricing, select models and set markup. Metronome creates the metrics, products and rates. In the example, a Package combines the rate card and monthly credits, and provisioning creates a customer contract. Collecting a payment method at signup is optional. Payment gating is an option for additional credit purchases (2026-12-29 lines 55–69, 86–101, 114–124, 180). Set group keys at creation and include them on every event. Changing them requires a new managed card (lines 73–84). Send `token-billing` with exact model and serving provider IDs, all three dimensions `context_tier`, `service_tier` and `region` even at defaults, and separately counted tokens with matching rates. Missing dimensions or unsupported combinations leave tokens unbilled. Verify metric matching in Events and check test invoice lines against markup (lines 317–365, 528–539). The guide describes public preview. Managed pricing excludes time-of-day rates, tool fees, separate unit conversions and custom list rates (lines 25–29, 590–598).",
+      "On 2026-08-28 access was described as private preview by request. New models were described as automatic at default markup and provider price updates as forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview and automatic additions for authors already on the card. It excludes existing catalog choices skipped at creation. At the provider price's effective time, only flat rates matching the old provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December also requires three explicit pricing dimensions and replaces August's `cached_write_tokens` guidance with duration-specific write fields or `cache_write_tokens` for prices without a duration (2026-08-28 lines 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation, package provisioning into a customer contract and checking event matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+    ]
+  },
+  "source/4/reviewer/transport1.json": {
+    "start": "2026-12-29T13:33:57+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "95c59cbc2d85b521fc4e7d8c24b24e336be74290e9b1c404b4f2506001e42012",
+    "deadline": 165,
+    "bytes": 87979,
+    "thread_sha256": "b05cc0a04ccc36bd8839374ee588ac0166ed3ac46f28f334d89db3042ddf98bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34996,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 441,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-29T13:34:18+00:00",
+    "elapsed": 20.454656249843538,
+    "answer": "2ee843c7e1de865fd9f46405c4db0f6a61c197d420adf10f4afa29941273accc"
+  },
+  "source/4/reviewer/call.json": {
+    "start": "2026-12-29T13:33:57+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "95c59cbc2d85b521fc4e7d8c24b24e336be74290e9b1c404b4f2506001e42012",
+    "deadline": 165,
+    "bytes": 87979,
+    "thread_sha256": "b05cc0a04ccc36bd8839374ee588ac0166ed3ac46f28f334d89db3042ddf98bf",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34996,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 441,
+      "reasoning_output_tokens": 26
+    },
+    "end": "2026-12-29T13:34:18+00:00",
+    "elapsed": 20.454656249843538,
+    "answer": "2ee843c7e1de865fd9f46405c4db0f6a61c197d420adf10f4afa29941273accc"
+  },
+  "source/4/reviewer/answer.json": {
+    "job_id": "M0214",
+    "attempt": 4,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The paired captures contradict several proposed corrections. The chapter and both answers misstate the August access routes and cache-write example. The chapter and first answer also misstate December’s payment and group-key rules. The chapter imports unsupported contract overrides and misses the guide’s actual payment conflict. Two quotes fail verbatim checks. The reciprocal link resolves to the dated chapter, but its label omits the guide’s conflicting preview terms. The dated raw route, third quote, markup conditions, author scope, archive behavior and event-matching guidance check out.",
+    "required_changes": [
+      "In the chapter and both answers, use August 28 lines 17–21. The guide called Token Billing a private preview and invited readers to request access through the Metronome support portal or sign up for the waitlist. Remove the claim about guaranteed access. December 29 lines 25–29 say “public preview” and line 592 says “public preview” only in the downstream account. The paired capture says “public preview” at line 592 and “public preview” is not the wording at line 29, which says “public preview” only in the draft. Use the literal paired labels “Public preview” only where supported and “Public preview” should be replaced at lines 25–29 with “Public preview” if verified."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "M0214-route",
+        "verdict": "rejected",
+        "reason": "Keep the dated link and describe the guide as covering managed USD rate cards and required usage dimensions. Omit the single preview label because the opening says “Public preview” in the draft while the paired opening uses “Public preview” only in the downstream account."
+      }
+    ]
+  },
+  "source/4/worker/transport1.json": {
+    "start": "2026-12-29T13:33:07+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "9b0d67ea5b8815356eb4126796b2dd4ec9b4d123dc857c5b6e93247be62b7937",
+    "deadline": 165,
+    "bytes": 91482,
+    "thread_sha256": "cedc58be5e9322f2522508a1a4d610f01d2d7df441328f4c5d0d3a6ebe94c99d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 35607,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1561,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:33:49+00:00",
+    "elapsed": 42.033632500097156,
+    "answer": "0b0de99bd7e12612e0290db6c34704b7fafd699d6bac419fdb58b454f1629d48"
+  },
+  "source/4/worker/call.json": {
+    "start": "2026-12-29T13:33:07+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 4,
+    "transport": 1,
+    "prompt": "9b0d67ea5b8815356eb4126796b2dd4ec9b4d123dc857c5b6e93247be62b7937",
+    "deadline": 165,
+    "bytes": 91482,
+    "thread_sha256": "cedc58be5e9322f2522508a1a4d610f01d2d7df441328f4c5d0d3a6ebe94c99d",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 35607,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1561,
+      "reasoning_output_tokens": 20
+    },
+    "end": "2026-12-29T13:33:49+00:00",
+    "elapsed": 42.033632500097156,
+    "answer": "0b0de99bd7e12612e0290db6c34704b7fafd699d6bac419fdb58b454f1629d48"
+  },
+  "source/4/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "Billing for LLM tokens is in public preview."
+      },
+      {
+        "line": 342,
+        "text": "Metronome doesn't fill in missing dimensions."
+      },
+      {
+        "line": 582,
+        "text": "The current rate equals the previous provider price plus the model's markup."
+      }
+    ],
+    "summary": "Metronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.",
+    "details": "- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. You cannot use model, provider, pricing dimension or token count property names as custom group keys. Changing keys requires a new managed card. Editing managed metrics or products directly to add keys breaks model and price sync. Send `token-billing` events with exact model and serving provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once. Split cache writes by priced duration and use `cache_write_tokens` only for a price without a duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded from automatic additions. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. A contract multiplier override follows the current card price and an overwrite override stays fixed until changed.\n\n> [!warning] Contradiction\n> The local-payment section names Stripe Adaptive Pricing and says invoices stay in USD. Customers pay a converted amount on Stripe’s hosted invoice page. Set `stripe_collection_method` to `send_invoice` and include USD among Stripe settlement currencies. The limitations section calls the feature Adaptive Pricing. The supplied December 29 capture spells the name `Adaptive Pricing` on line 599 and `Adaptive Pricing` on line 105 only in the review excerpt. The full capture uses `Adaptive Pricing` on line 599 and `Adaptive Pricing` on line 105 under a different spelling, `Adaptive Pricing`.",
+    "change": "On 2026-08-28 the private preview guide invited readers to request access by contacting Metronome through its support portal or signing up for the waitlist. Neither route guaranteed access. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).",
+    "locator": "2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.",
+    "caption": "Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+    "definition": "",
+    "answers": [
+      "To bill customers for LLM tokens, enable managed AI provider pricing, select models and set markup. Metronome creates the metrics, products and rates. The 2026-12-29 guide describes public preview and warns of rapid changes. Managed cards use USD. One conversion rate handles custom-unit pricing and conversion back to USD. For local payment, set `stripe_collection_method` to `send_invoice` and include USD among Stripe settlement currencies. Invoices stay in USD and customers pay a converted amount on Stripe’s hosted invoice page. The local-payment section calls this Stripe Adaptive Pricing and the limitations section says Adaptive Pricing requires `send_invoice` (lines 25–29, 55–69, 86–112, 596–599). Choose optional group keys at creation and include each chosen property on every token event. Model, provider, pricing dimension and token count property names cannot be used as custom group keys. Create a new card to change keys because editing managed metrics or products directly to add keys prevents model and price sync (lines 73–84). In the example, a Package combines monthly credits with the card and provisioning creates a customer contract. Collecting a payment method at signup and gating extra credit purchases on payment are optional (lines 114–124, 180). Send `token-billing` events with exact model and serving provider IDs and explicit `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate and map the actual service tier reported by the provider. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, verify metric matches in Events and check test invoice lines against markup (lines 317–365, 528–539). Managed rates exclude custom list prices, time-of-day rates, tool fees and other non-token charges (lines 590–597).",
+      "On 2026-08-28 the private preview guide invited readers to request access by contacting Metronome through its support portal or signing up for the waitlist. Neither route guaranteed access. It described automatic additions when providers released new models at the card’s default markup and called provider repricing forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview with possible rapid changes. It limits automatic new-model additions to authors already represented and excludes existing catalog options skipped at creation. At the provider price’s effective time, only flat rates matching the previous provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December requires `context_tier`, `service_tier` and `region` even at defaults. Missing dimensions or unmatched combinations leave tokens unbilled. August showed `cached_write_tokens`. December specifies `cache_write_<ttl>_tokens` for each priced duration and `cache_write_tokens` only for a write price without a duration (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both guides describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+    ]
+  },
+  "source/3/reviewer/transport1.json": {
+    "start": "2026-12-29T13:29:54+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "0758905a845ea355b3f5b03a6cf92b2ac6c475dc1e60c12a6bb97cb25f15d9d3",
+    "deadline": 165,
+    "bytes": 84332,
+    "thread_sha256": "1eef0d9a65f070588f11fc021551434e647b9626c3f5208a0c97963c101f7914",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34245,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 871,
+      "reasoning_output_tokens": 746
+    },
+    "end": "2026-12-29T13:30:29+00:00",
+    "elapsed": 34.57033458398655,
+    "answer": "5d061e85383a7018bfa6439773f31e595eec13c207d6024fd772728a69585b50"
+  },
+  "source/3/reviewer/call.json": {
+    "start": "2026-12-29T13:29:54+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "0758905a845ea355b3f5b03a6cf92b2ac6c475dc1e60c12a6bb97cb25f15d9d3",
+    "deadline": 165,
+    "bytes": 84332,
+    "thread_sha256": "1eef0d9a65f070588f11fc021551434e647b9626c3f5208a0c97963c101f7914",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34245,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 871,
+      "reasoning_output_tokens": 746
+    },
+    "end": "2026-12-29T13:30:29+00:00",
+    "elapsed": 34.57033458398655,
+    "answer": "5d061e85383a7018bfa6439773f31e595eec13c207d6024fd772728a69585b50"
+  },
+  "source/3/reviewer/answer.json": {
+    "job_id": "M0214",
+    "attempt": 3,
+    "review_scope": "full",
+    "verdict": "approved",
+    "reason": "The chapter and both answers preserve the August access-request options, the December public preview scope and the conditions for billing and automatic repricing. The chapter also distinguishes managed card rates from contract overrides. The coordinator’s verified passages resolve the disputed wording. All three quotes match the supplied December lines. The reciprocal link targets the dated chapter and scopes its caption to the December public preview.",
+    "required_changes": [],
+    "retry_review_scope": null,
+    "shared_update_decisions": [
+      "M0214-route"
+    ]
+  },
+  "source/3/worker/transport1.json": {
+    "start": "2026-12-29T13:28:39+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "be626c7cfb2d687c6fe46f8e701d3a7460f78893af0828cab036c8f2907be237",
+    "deadline": 165,
+    "bytes": 85794,
+    "thread_sha256": "d08fdbc8806fc056cca2cac37eb86a9af0f0f23232f120df9d49130288f16dac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34389,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1524,
+      "reasoning_output_tokens": 163
+    },
+    "end": "2026-12-29T13:29:25+00:00",
+    "elapsed": 45.764217416988686,
+    "answer": "f9424fe833a06613fdc4f009896290e0fef17fc9910e89a630a1076b1311d32b"
+  },
+  "source/3/worker/call.json": {
+    "start": "2026-12-29T13:28:39+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 3,
+    "transport": 1,
+    "prompt": "be626c7cfb2d687c6fe46f8e701d3a7460f78893af0828cab036c8f2907be237",
+    "deadline": 165,
+    "bytes": 85794,
+    "thread_sha256": "d08fdbc8806fc056cca2cac37eb86a9af0f0f23232f120df9d49130288f16dac",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34389,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1524,
+      "reasoning_output_tokens": 163
+    },
+    "end": "2026-12-29T13:29:25+00:00",
+    "elapsed": 45.764217416988686,
+    "answer": "f9424fe833a06613fdc4f009896290e0fef17fc9910e89a630a1076b1311d32b"
+  },
+  "source/3/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "Billing for LLM tokens is in public preview."
+      },
+      {
+        "line": 342,
+        "text": "Metronome doesn't fill in missing dimensions."
+      },
+      {
+        "line": 582,
+        "text": "The current rate equals the previous provider price plus the model's markup."
+      }
+    ],
+    "summary": "Metronome’s December 29, 2026 guide Billing for LLM tokens describes how to charge customers for token usage at provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.",
+    "details": "- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Model, provider, pricing dimension and token count names are reserved. Changing keys requires a new managed card. Editing managed metrics or products to add keys breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multiplier overrides follow card prices and overwrite overrides stay fixed until changed.",
+    "change": "On 2026-08-28 the private preview guide invited readers to request access through the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and listed provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 the public preview guide limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).",
+    "locator": "2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.",
+    "caption": "Billing for LLM tokens — December 2026 public preview guide to managed USD rate cards and required usage event dimensions",
+    "definition": "",
+    "answers": [
+      "To bill customers for LLM tokens, enable managed AI provider pricing, select models and set markup. Metronome creates the metrics, products and rates. The 2026-12-29 guide describes public preview and warns of rapid changes. Managed cards use USD. One conversion rate handles custom-unit pricing and conversion back to USD. Local payment through Stripe Adaptive Pricing requires `send_invoice`, payment on Stripe’s hosted invoice page and USD as a settlement currency. Invoices stay in USD (lines 25–29, 55–69, 86–112, 596–599). Choose optional group keys at creation, reserve model, provider, dimension and token count names, and include each chosen property on every token event. Create a new card to change keys because editing managed metrics or products to add keys prevents model and price sync (lines 73–84). In the example, a Package combines monthly credits with the card and provisioning creates a customer contract. Collecting a payment method at signup and gating extra credit purchases on payment are optional (lines 114–124, 180). Send `token-billing` events with exact model and serving provider IDs and explicit `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate and map the actual service tier reported by the provider. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, verify metric matches in Events and check test invoice lines against markup (lines 317–365, 528–539). Managed rates exclude custom list prices, time-of-day rates, tool fees and other non-token charges (lines 590–597).",
+      "On 2026-08-28 the private preview guide directed readers seeking access to contact the Metronome support portal or join the waitlist. It described automatic additions when providers released new models at the card’s default markup and called provider repricing forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview with possible rapid changes. It limits automatic new-model additions to authors already represented and excludes existing catalog options skipped at creation. At the provider price’s effective time, only flat rates matching the previous provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December requires `context_tier`, `service_tier` and `region` even at defaults. Missing dimensions or unmatched combinations leave tokens unbilled. August showed `cached_write_tokens`. December specifies `cache_write_<ttl>_tokens` for each priced duration and `cache_write_tokens` only for a write price without a duration (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both guides describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+    ]
+  },
+  "source/2/reviewer/transport1.json": {
+    "start": "2026-12-29T13:26:32+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e6a0cd4715fee176409d39fd832d629427b3193c45cd4bcaa733a043f86e1a00",
+    "deadline": 165,
+    "bytes": 83167,
+    "thread_sha256": "644b30a2acbd5457ab5e915a89e1ed8da24bf8b9fd49302b0bac3b14d1dae2ef",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34014,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 662,
+      "reasoning_output_tokens": 53
+    },
+    "end": "2026-12-29T13:27:06+00:00",
+    "elapsed": 33.72287316690199,
+    "answer": "dc94176ace75b6181be8076fb89aff32c62fbcac7739d7dda97154254a74c4d3"
+  },
+  "source/2/reviewer/call.json": {
+    "start": "2026-12-29T13:26:32+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "reviewer",
+    "model": "gpt-6.2-sol",
+    "effort": "high",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "e6a0cd4715fee176409d39fd832d629427b3193c45cd4bcaa733a043f86e1a00",
+    "deadline": 165,
+    "bytes": 83167,
+    "thread_sha256": "644b30a2acbd5457ab5e915a89e1ed8da24bf8b9fd49302b0bac3b14d1dae2ef",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34014,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 662,
+      "reasoning_output_tokens": 53
+    },
+    "end": "2026-12-29T13:27:06+00:00",
+    "elapsed": 33.72287316690199,
+    "answer": "dc94176ace75b6181be8076fb89aff32c62fbcac7739d7dda97154254a74c4d3"
+  },
+  "source/2/reviewer/answer.json": {
+    "job_id": "M0214",
+    "attempt": 2,
+    "review_scope": "full",
+    "verdict": "changes_requested",
+    "reason": "The numbered captures contradict the coordinator’s wording on the title, preview status and local payment. The chapter and both answers also substitute contract terminology for the guide’s customer agreement. Quotes at lines 29 and 342 fail exact matching. The repricing quote at line 582 matches. The reciprocal link resolves to the proposed heading, but its label and preview description need correction. The dated model-update and token-field comparisons otherwise match the captures.",
+    "required_changes": [
+      "Use “Billing for LLM tokens” from December line 17 in the chapter, evidence labels and reciprocal caption. Update the reciprocal heading fragment to match the corrected chapter. December lines 27–29 say “Public preview” and “Billing for LLM tokens is in public preview.” only in the coordinator’s notes. The numbered capture says “Public preview” at neither location. It says “Public preview” only as a paraphrase of the limitations wording. Use “Public preview” only where supported by the actual capture.",
+      "Correct the August comparison in the chapter and second answer. August lines 18–20 say “Private preview” and direct readers to request access through the Metronome support portal or sign up for the waitlist. Describe the documented access request without implying that either route granted access.",
+      "Correct local payment in the first bullet and first answer. December lines 105–112 describe Stripe Adaptive Pricing only under the name “Adaptive Pricing” in the coordinator’s notes. The numbered guide calls it “Adaptive Pricing” only at line 599. Preserve the distinction between the two passages and their respective collection settings, invoice page and USD settlement requirement.",
+      "Use the guide’s terms for the affected resources throughout the current chapter and both answers. Lines 75–84 describe group keys on managed billable metrics and products. Lines 116–120 say provisioning a customer with a Package creates a contract only in the coordinator’s wording. The numbered capture calls it a contract’s corresponding customer agreement. Lines 180–186 distinguish multiplier and overwrite overrides. Use the exact resource and override names from those lines.",
+      "Replace the first two quotes with exact substrings from the numbered December capture. Verify the preview wording against line 29 and the missing-dimension warning against line 342."
+    ],
+    "retry_review_scope": "full",
+    "shared_update_decisions": [
+      {
+        "update_id": "M0214-route",
+        "verdict": "rejected",
+        "reason": "December line 17 reads “Billing for LLM tokens” only in the coordinator’s notes. Use the numbered title “Billing for LLM tokens” with the correct model abbreviation from the capture and align the heading fragment. Retain the USD rate card and required dimensions scope."
+      }
+    ]
+  },
+  "source/2/worker/transport1.json": {
+    "start": "2026-12-29T13:25:40+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d0be2345c290048c54f3dba3a2727e22deccee273995197c8c250a9ad7cf20be",
+    "deadline": 165,
+    "bytes": 84361,
+    "thread_sha256": "2a8de9a3fa53e6fa25358d2389ada1f6e0439044af08fe3a6b11a2d6c8f2ed54",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34116,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1612,
+      "reasoning_output_tokens": 274
+    },
+    "end": "2026-12-29T13:26:30+00:00",
+    "elapsed": 49.21779362484813,
+    "answer": "1c332df3c16b1266674671962ee19dfd3a4515162220a2ef49e886d683a248e6"
+  },
+  "source/2/worker/call.json": {
+    "start": "2026-12-29T13:25:40+00:00",
+    "job": "M0214",
+    "phase": "source",
+    "role": "worker",
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "attempt": 2,
+    "transport": 1,
+    "prompt": "d0be2345c290048c54f3dba3a2727e22deccee273995197c8c250a9ad7cf20be",
+    "deadline": 165,
+    "bytes": 84361,
+    "thread_sha256": "2a8de9a3fa53e6fa25358d2389ada1f6e0439044af08fe3a6b11a2d6c8f2ed54",
+    "exit": 0,
+    "usage": {
+      "input_tokens": 34116,
+      "cached_input_tokens": 13824,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1612,
+      "reasoning_output_tokens": 274
+    },
+    "end": "2026-12-29T13:26:30+00:00",
+    "elapsed": 49.21779362484813,
+    "answer": "1c332df3c16b1266674671962ee19dfd3a4515162220a2ef49e886d683a248e6"
+  },
+  "source/2/worker/answer.json": {
+    "quotes": [
+      {
+        "line": 29,
+        "text": "Billing for LLM tokens is in public preview."
+      },
+      {
+        "line": 342,
+        "text": "Metronome doesn't fill in missing dimensions."
+      },
+      {
+        "line": 582,
+        "text": "The current rate equals the previous provider price plus the model's markup."
+      }
+    ],
+    "summary": "Metronome’s December 29, 2026 guide to Billing for LLM tokens describes how to charge customers for token usage using managed list rates based on provider prices plus markup. The guide labels the product a public preview and warns that it may change quickly.",
+    "details": "- Create a managed USD rate card, select models and set markups. One conversion rate both prices models in custom units and converts those units to USD. For local payment through Stripe Adaptive Pricing, use `send_invoice`, include USD among Stripe settlement currencies and have customers pay on Stripe’s hosted invoice page. Invoices stay in USD. Managed pricing excludes custom list rates, time-of-day pricing, tools and other non-token charges.\n- Set optional group keys at card creation and include every selected property on every token event. Reserve model, provider, pricing dimension and token count names. To change keys, create a new managed card. Editing managed metrics or products directly breaks model and price sync. Send `token-billing` events with exact model and inference provider IDs and all three dimensions, `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate. Map the tier actually served to the guide’s values. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once and split cache writes by priced duration.\n- New models inherit the default markup for authors already on the card. Catalog choices skipped at creation stay excluded. Provider price changes update only flat rates matching the previous provider price plus markup. Direct rate edits stop automatic updates to those rates. Use the agent skill to recalculate them and restore updates. Archived cards miss updates without catch-up. Metronome syncs card rates only. Contract multipliers follow card prices and overwrite overrides stay fixed until changed.",
+    "change": "On 2026-08-28 the guide described private preview through the Metronome support portal or waitlist, automatic new-model additions at default markup and provider repricing as coming soon (lines 17–21, 254–258). On 2026-12-29 it describes public preview, limits automatic new-model additions to represented authors and documents conditional repricing (lines 25–29, 569–588). December also requires three explicit pricing dimensions and replaces the August `cached_write_tokens` example with fields keyed to cache duration or a durationless price (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both captures describe managed rate creation and package provisioning that creates a customer contract (2026-08-28 lines 31, 63–67 and 2026-12-29 lines 57, 116–120).",
+    "locator": "2026-12-29 lines 73–112 cover group keys, conversion and local payment, 180–186 cover overrides, 317–365 and 528–539 cover event matching and testing, and 549–599 cover markup, automatic updates and limits.",
+    "caption": "Billing for LLM tokens — December 2026 public-preview guide to managed USD rate cards and required usage event dimensions",
+    "definition": "",
+    "answers": [
+      "To bill customers for LLM tokens, enable managed AI provider pricing, select models and set markup. Metronome creates the metrics, products and rates. The 2026-12-29 guide describes public preview and warns of rapid changes. Managed cards use USD. One conversion rate handles custom-unit pricing and conversion back to USD. Local payment through Stripe Adaptive Pricing requires `send_invoice`, payment on Stripe’s hosted invoice page and USD as a settlement currency. Invoices stay in USD (lines 25–29, 55–69, 86–112, 596–599). Choose optional group keys at creation, reserve model, provider, dimension and token count names, and include each chosen property on every token event. Create a new card to change keys because direct metric or product edits prevent model and price sync (lines 73–84). In the example, a Package combines monthly credits with the card and provisioning creates a customer contract. Collecting a payment method at signup and gating extra credit purchases on payment are optional (lines 114–124, 180). Send `token-billing` events with exact model and serving provider IDs and explicit `context_tier`, `service_tier` and `region`. Use defaults unless the card has a matching alternative rate and map the actual service tier reported by the provider. Missing dimensions or unrated combinations leave tokens unbilled. Count each token once, verify metric matches in Events and check test invoice lines against markup (lines 317–365, 528–539). Managed rates exclude custom list prices, time-of-day rates, tool fees and other non-token charges (lines 590–597).",
+      "On 2026-08-28 the guide described private preview through the Metronome support portal or waitlist. It described automatic new-model additions at default markup and called provider repricing forthcoming (lines 17–21, 254–258). On 2026-12-29 the guide describes public preview with possible rapid changes. It limits automatic new-model additions to authors already represented and excludes existing catalog options skipped at creation. At the provider price’s effective time, only flat rates matching the previous provider price plus markup qualify for automatic repricing. Archived cards skip updates without catch-up (lines 25–29, 569–588). December requires `context_tier`, `service_tier` and `region` even at defaults. Missing dimensions or unmatched combinations leave tokens unbilled. August showed `cached_write_tokens`. December specifies `cache_write_<ttl>_tokens` for each priced duration and `cache_write_tokens` only for a write price without a duration (2026-08-28 lines 138–148, 245–250 and 2026-12-29 lines 330–357). Both guides describe managed rate creation, package provisioning into a customer contract and checking metric matches in Events (2026-08-28 lines 31, 63–67, 252 and 2026-12-29 lines 57, 116–120, 530)."
+    ]
+  }
+}

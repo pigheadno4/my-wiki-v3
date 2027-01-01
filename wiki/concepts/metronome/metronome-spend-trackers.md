@@ -11,6 +11,8 @@ A Metronome spend tracker is a public-beta contract configuration that sums sele
 
 ## Eligible spend and configuration
 
+**December 29, 2026 update.** For contract creation, the updated guide and request schema use `spend_tracker_attributes.counts_as_discounted` for manual commits and `prepaid_balance_threshold_configuration.discount_configuration.payment_fraction` for the portion the customer pays. The cap sits under `discount_configuration.cap`. The earlier spellings below are historical. This comparison does not establish which aliases the service accepts. See [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]].
+
 Trackers can be configured during package creation, contract creation, or contract edit. Each has an alias, credit type, reset frequency, and applicable-spend specifiers. The documented eligibility is currently limited to commit purchases: a tracker can select manual commits, threshold-recharge commits, or both, and can optionally filter on whether a purchase is marked discounted. Manual commits use `spend_tracker_attributes.count_as_discounted`; threshold commits derive that classification from `discount_config`.
 
 This is not a generic customer-usage accumulator. The page does not say that usage events, rated usage, invoice totals, payment volume, or balance consumption count toward the tracker.
@@ -31,7 +33,7 @@ The guide does not say when a commit purchase enters accumulated spend or how pe
 
 ## Status
 
-Spend trackers are Public Beta, may introduce breaking changes before general availability, and require access through a Metronome representative.
+Spend trackers are in Public Beta. Breaking changes may occur before general availability. The December 29 guide directs users to the [Metronome support portal](https://app.metronome.com/support) to request access. Earlier guidance directed them to a representative.
 
 ## Related
 
@@ -41,4 +43,4 @@ Spend trackers are Public Beta, may introduce breaking changes before general av
 
 ## Sources
 
-- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers]] — public-beta scope, eligible commit purchases, reset-period accumulation, threshold-discount integration, and merchant enforcement boundary
+- [[source-metronome-guides-customers-billing-manage-customers-spend-trackers#December 29, 2026 · Spend trackers|Spend trackers]] — December 29, 2026 public-beta guide to commit-purchase filters, prepaid threshold discount caps and current-period tracker totals

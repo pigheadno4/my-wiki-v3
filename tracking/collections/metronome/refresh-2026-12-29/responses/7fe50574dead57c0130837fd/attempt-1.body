@@ -1,0 +1,141 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.metronome.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## Documentation Index
+> Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+> Use this file to discover all available pages before exploring further.
+
+# Overview
+
+Metronome can send your sandbox and production data directly to your data warehouse, giving you the flexibility to build reports and dashboards with your favorite data tools.
+
+Exporting data from Metronome is a simple process requiring a one-time setup of your data destination at [https://app.metronome.com/developer/data-export](https://app.metronome.com/developer/data-export). After the initial export, your data is updated automatically at least once a day (depending on the table).
+
+> [!NOTE]
+>
+> **GET STARTED**
+>
+> To set up your destination data warehouse, contact [solutions@metronome.com](mailto:solutions@metronome.com).
+
+## Supported destination types
+
+Metronome supports data export to the most common data warehouses, databases, and object storage providers. We continue to add new providers; if your preferred vendor is not listed below, contact [solutions@metronome.com](mailto:solutions@metronome.com).
+
+> [!NOTE]
+>
+> **ONE DESTINATION LIMIT**
+>
+> Only a single destination for data exports can be configured across all Metronome environments. Distinct destinations cannot be set up for Production and Sandbox.
+
+### Data warehouse
+
+* [BigQuery](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/bigquery.md)
+* [Clickhouse](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/clickhouse.md)
+* [Databricks](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/databricks.md)
+* Delta Lake
+* [Redshift](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/redshift.md)
+* Redshift Serverless
+* [Snowflake](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/snowflake.md)
+
+### Database
+
+* [Athena](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/athena.md)
+* MongoDB
+* [MySQL](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/mysql-generic.md)
+* [MySQL Aurora](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/mysql-aurora.md)
+* Oracle
+* PlanetScale
+* [Postgres](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/postgres-generic.md)
+* [Postgres (AWS)](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/postgres-aws.md)
+* [SingleStore](https://docs.singlestore.com/)
+* SQL Server
+
+### Object storage
+
+* [Azure Blob Storage](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/staging-abs.md)
+* [Google Cloud Storage](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/gcs.md)
+* [S3](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/s3.md)
+* [S3 Compatible](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/s3-compatible.md)
+* SFTP
+
+**Folder structure:**
+
+```
+<bucket_name>/<folder_name>/<table_name>/dt=<transfer_date>/<file_part>_<transfer_timestamp>.parquet
+```
+
+**Path components:**
+
+| Component | Description |
+| - | - |
+| `<bucket_name>` | Your configured bucket name |
+| `<folder_name>` | Your configured folder path |
+| `<table_name>` | Table being transferred (e.g., `invoice`, `customer`) |
+| `<transfer_date>` | Transfer date in `YYYY-MM-DD` format (e.g., `2025-01-01`) |
+| `<transfer_timestamp>` | Transfer timestamp in `YYYYMMDDHHmmss` format (e.g., `20250102150405`) |
+| `<file_part>` | Monotonically increasing integer (no special meaning) |
+
+> [!NOTE]
+>
+> **APPEND-ONLY**
+>
+> Object storage destinations listed above export files as an append-only log with at-least-once semantics. There will be rows with the same primary key in multiple files because of updates to the row or transfer retries. Metronome customers need to handle these appropriately by using the most recent data for each row.
+
+### Other
+
+* [Google Sheets](https://docs.metronome.com/guides/reporting-insights/data-export/destinations/sheets.md)
+
+## Data availability
+
+Metronome can export these types of sandbox and production data:
+
+| Metronome data | Table name | Transfer Frequency† | Average Freshness†† | Table Type |
+| - | - | - | - | - |
+| Billable Metrics | [billable\_metric](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#billable-metric) | 2 hours | 4 hours | Incremental |
+| Credit Type | [credit\_type](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#credit-type) | 2 hours | 4 hours | Incremental |
+| Events | [events](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#events) | 2 hours | 4 hours | Incremental |
+| Customers | [customer](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#customer) | 2 hours | 4 hours | Incremental |
+| Customers | [customer\_billing\_provider\_configuration](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#customer-billing-provider-configuration) | 2 hours | 4 hours | Incremental |
+| Finalized Invoices | [invoice](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#invoice) | 2 hours | 4 hours | Incremental |
+| Finalized Invoices | [line\_item](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#line-item) | 2 hours | 4 hours | Incremental |
+| Draft Invoices | [draft\_invoice](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#draft-invoice) | 24 hours | 24 hours | Snapshot |
+| Draft Invoices | [draft\_line\_item](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#draft-line-item) | 24 hours | 24 hours | Snapshot |
+| Invoice Breakdowns | [breakdowns\_invoices](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#breakdowns-invoices) | 24 hours | 24 hours | Incremental |
+| Invoice Breakdowns | [breakdowns\_line\_items](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#breakdowns-line-items) | 24 hours | 24 hours | Incremental |
+| Invoice Breakdowns | [breakdowns\_draft\_invoices](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#breakdowns-draft-invoices) | 24 hours | 24 hours | Snapshot |
+| Invoice Breakdowns | [breakdowns\_draft\_line\_items](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#breakdowns-draft-line-items) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_contracts](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-contracts) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_billing\_provider\_configuration\_schedule](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-billing-provider-configuration-schedule) | 2 hours | 4 hours | Incremental |
+| Contracts | [contracts\_commits](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-commits) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_balances](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-balances) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_recurring\_commits\_and\_credits](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-recurring-commits-and-credits) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_subscriptions](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-subscriptions) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_scheduled\_charges](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-scheduled-charges) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_usage\_filter\_schedule](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-usage-filter-schedule) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_usage\_filters](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-usage-filters) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_prepaid\_balance\_threshold\_configurations](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-prepaid-balance-threshold-configurations) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_spend\_threshold\_configurations](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-spend-threshold-configurations) | 24 hours | 24 hours | Snapshot |
+| Contracts | [contracts\_credit\_type\_conversion\_schedules](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-credit-type-conversion-schedules) | 24 hours | 24 hours | Snapshot |
+| Contract Modifications | [contracts\_overrides](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-overrides) | 24 hours | 24 hours | Snapshot |
+| Contract Modifications | [contracts\_transitions](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-transitions) | 24 hours | 24 hours | Snapshot |
+| Contract Modifications | [contracts\_edits](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-edits) | 24 hours | 24 hours | Snapshot |
+| Contract Modifications | [contracts\_amendments](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-amendments) | 24 hours | 24 hours | Snapshot |
+| Contract Pricing | [contracts\_rate\_cards](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-rate-cards) | 24 hours | 24 hours | Snapshot |
+| Contract Pricing | [contracts\_rate\_card\_entries](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-rate-card-entries) | 24 hours | 24 hours | Snapshot |
+| Contract Pricing | [contracts\_product\_list\_item\_versions](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#contracts-product-list-item-versions) | 24 hours | 24 hours | Snapshot |
+| Packages | [packages](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#packages) | 24 hours | 24 hours | Snapshot |
+| Alerts | [alert](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#alert) | 2 hours | 4 hours | Incremental |
+| Alerts | [customer\_alert\_history](https://docs.metronome.com/guides/reporting-insights/data-export/database-reference.md#customer-alert-history) | 2 hours | 4 hours | Incremental |
+
+† Transfer frequency indicates the frequency at which new records get sent to your destination. †† Average Freshness indicates the average delay between when data is generated in Metronome and when the data appears in your destination.
+
+> [!NOTE]
+>
+> **INCREMENTAL DATA EXPORTS**
+>
+> Data exports of incremental tables contain only the rows of data that have changed since the last export. Use the `updated_at` column to pull the latest updates.

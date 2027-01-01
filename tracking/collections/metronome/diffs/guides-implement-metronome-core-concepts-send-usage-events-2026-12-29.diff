@@ -1,0 +1,94 @@
+--- raw/metronome/guides/implement-metronome/core-concepts/send-usage-events-2026-08-28.md
++++ raw/metronome/guides/implement-metronome/core-concepts/send-usage-events-2026-12-29.md
+@@ -1,16 +1,24 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+ 
+ # Send usage events
+ 
+-After [designing your usage events](/guides/events/design-usage-events), send them to Metronome. This guide describes what data to send and best practices to ensure event accuracy.
++After [designing your usage events](https://docs.metronome.com/guides/events/design-usage-events.md), send them to Metronome. This guide describes what data to send and best practices to ensure event accuracy.
+ 
+-<Info>
+-  **INFO**
+-
+-  Send usage events to Metronome through the [/ingest](/api-reference/usage/ingest-events) endpoint or by [connecting Metronome to Segment](/integrations/platform-integrations/segment).
+-</Info>
++> [!NOTE]
++>
++> **INFO**
++>
++> Send usage events to Metronome through the [/ingest](https://docs.metronome.com/api-reference/usage/ingest-events.md) endpoint or by [connecting Metronome to Segment](https://docs.metronome.com/integrations/platform-integrations/segment.md).
+ 
+ ## Usage event structure
+ 
+@@ -42,7 +50,7 @@
+ 
+ * **event\_type**
+ 
+-  The `event_type` works along with the `properties` map to describe the details of the event. For example, a content delivery network (CDN) might generate events of the type `http_request` with properties like `domain` and `bytes_sent` to support billing based on data transfer. They might also generate a different type of event, `cache_invalidation`, with a property `number_of_files`. You can name title the `event_type` as needed, but for more insights check out how to [design billable metrics](/guides/get-started/core-concepts/create-billable-metrics/).
++  The `event_type` works along with the `properties` map to describe the details of the event. For example, a content delivery network (CDN) might generate events of the type `http_request` with properties like `domain` and `bytes_sent` to support billing based on data transfer. They might also generate a different type of event, `cache_invalidation`, with a property `number_of_files`. You can name title the `event_type` as needed, but for more insights check out how to [design billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/create-billable-metrics.md).
+ 
+ * **properties**
+ 
+@@ -56,11 +64,11 @@
+ 
+ If your call to the Metronome `/ingest` endpoint fails with a `429` HTTP status code, you have exceeded one of our rate limits. In this case, you should back off and retry the call after a delay. If the request continues to be rate-limited, wait for an exponentially increasing amount of time between retries.
+ 
+-<Warning>
+-  **AVOID AUTO-RETRIES ON 4XX**
+-
+-  If a call to `/ingest` fails with a `4xx` HTTP status code (besides `429`), this indicates an issue with the payload. **Do not** automatically retry such a call. Instead, put the event aside in a [dead letter queue](https://en.wikipedia.org/wiki/Dead_letter_queue) and trigger an alarm so you can investigate the failure and resolve the issue.
+-</Warning>
++> [!WARNING]
++>
++> **AVOID AUTO-RETRIES ON 4XX**
++>
++> If a call to `/ingest` fails with a `4xx` HTTP status code (besides `429`), this indicates an issue with the payload. **Do not** automatically retry such a call. Instead, put the event aside in a [dead letter queue](https://en.wikipedia.org/wiki/Dead_letter_queue) and trigger an alarm so you can investigate the failure and resolve the issue.
+ 
+ ## Message queue logging​
+ 
+@@ -68,7 +76,7 @@
+ 
+ ## Trial ingestion resilience​
+ 
+-To test your system’s response to elevated error rates from Metronome’s API, Metronome can set up an automatic failure rate of your choice (we recommend 20%). Contact us via the [Metronome support portal](https://support.metronome.com/) to specify the % failure rate, when to enable and disable the test, and if you'd like to apply it to your sandbox or production instance.
++To test your system’s response to elevated error rates from Metronome’s API, Metronome can set up an automatic failure rate of your choice (we recommend 20%). Contact us via the [Metronome support portal](https://app.metronome.com/support) to specify the % failure rate, when to enable and disable the test, and if you'd like to apply it to your sandbox or production instance.
+ 
+ ### Aggregation​
+ 
+@@ -85,7 +93,7 @@
+ }
+ ```
+ 
+-Already, this event supports charging customers based on how many emails they sent or the maximum size of an email. For further aggregation, like total data sent (`num_recipients` \* `size`), use [SQL-based billable metrics](/guides/get-started/core-concepts/billable-metrics-sql-editor/).
++Already, this event supports charging customers based on how many emails they sent or the maximum size of an email. For further aggregation, like total data sent (`num_recipients` \* `size`), use [SQL-based billable metrics](https://docs.metronome.com/guides/get-started/core-concepts/billable-metrics-sql-editor.md).
+ 
+ ## Heartbeat event idempotence​
+ 
+@@ -103,11 +111,11 @@
+ 
+ Using this type of `transaction_id` means you also don't have to worry about sending events too often. We recommend sending  *two or more heartbeats* per measurement period. Duplicates are safely ignored, and by using this approach, you decrease the risk of missing a measurement period due to timer imprecision or a temporary delay.
+ 
+-<Warning>
+-  **CHANGES TO USAGE EVENTS MAY CAUSE BREAKAGES**
+-
+-  Usage events are designed to target very specific billable metrics, so if the data structure changes, it could prevent downstream metrics from being properly recorded. It's best to contact us via the [Metronome support portal](https://support.metronome.com/) any time you are adjusting the structure of your usage events. We can help validate and test the change with you to avoid any disruption.
+-</Warning>
++> [!WARNING]
++>
++> **CHANGES TO USAGE EVENTS MAY CAUSE BREAKAGES**
++>
++> Usage events are designed to target very specific billable metrics, so if the data structure changes, it could prevent downstream metrics from being properly recorded. It's best to contact us via the [Metronome support portal](https://app.metronome.com/support) any time you are adjusting the structure of your usage events. We can help validate and test the change with you to avoid any disruption.
+ 
+ ## Ensure Metronome does not block critical paths
+ 

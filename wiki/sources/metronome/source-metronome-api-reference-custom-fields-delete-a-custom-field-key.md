@@ -2,12 +2,30 @@
 title: "Metronome Delete a Custom Field Key"
 type: source
 date_ingested: 2026-08-30
+date_updated: 2026-12-29
 canonical_url: "https://docs.metronome.com/api-reference/custom-fields/delete-a-custom-field-key"
 original_format: webpage
 raw_files:
+  - "metronome/api-reference/custom-fields/delete-a-custom-field-key-2026-12-29.md"
   - "metronome/api-reference/custom-fields/delete-a-custom-field-key-2026-07-13.md"
 tags: [metronome, api-reference, custom-fields, lifecycle, idempotency]
 ---
+
+## December 29, 2026 · Delete a custom field key
+
+Metronome’s `POST /v1/customFields/removeKey` removes a key from the allowlist for one entity type. It prevents future use across all instances of that type and makes existing values inaccessible.
+
+- Use bearer authentication. A supplied JSON object must include `entity` and a string `key`. The OpenAPI definition does not mark the body itself as required.
+- Check the entity type before removal. The documented effect is loss of access to existing values. Physical erasure and restoration after re-adding the key are unspecified.
+- The only documented response is HTTP `200` with no response-body schema.
+
+The 2026-07-13 `ManagedEntity` enum listed 19 types (lines 121–145). The 2026-12-29 capture lists 23, adding `recurring_commit`, `recurring_credit`, `package_recurring_commit` and `package_recurring_credit`. All four carry `ff:recurring-commit-custom-fields` metadata (lines 135–171). The earlier 19-type description applies to the July capture. The December reference does not establish rollout or account eligibility.
+
+Evidence — [[raw/metronome/api-reference/custom-fields/delete-a-custom-field-key-2026-12-29|Delete a custom field key, December 29]] · 2026-12-29, Delete a custom field key, line 19. OpenAPI lines 31–35 cover the production server and authentication, lines 102–132 cover the operation, request and response, and lines 135–171 cover `ManagedEntity` and its metadata.
+
+## Earlier documentation
+
+The following notes reflect earlier captures. Use the dated update above for changed guidance.
 
 ## Overview
 
@@ -45,5 +63,7 @@ The endpoint does not define authorization beyond bearer authentication, environ
 - Related sources: [[source-metronome-api-reference-custom-fields]], [[source-metronome-api-reference-idempotency]]
 
 ## Raw Sources
+
+- [[raw/metronome/api-reference/custom-fields/delete-a-custom-field-key-2026-12-29|December 29, 2026 · Delete a custom field key]]
 
 - [[raw/metronome/api-reference/custom-fields/delete-a-custom-field-key-2026-07-13|2026-07-13 snapshot - remove-key identity, managed-entity scope, lifecycle effect, request schema, and success boundary]]

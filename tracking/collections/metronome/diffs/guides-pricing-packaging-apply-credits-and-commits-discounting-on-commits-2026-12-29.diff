@@ -1,0 +1,109 @@
+--- raw/metronome/guides/pricing-packaging/apply-credits-and-commits/discounting-on-commits-2026-07-13.md
++++ raw/metronome/guides/pricing-packaging/apply-credits-and-commits/discounting-on-commits-2026-12-29.md
+@@ -1,3 +1,11 @@
++---
++agent:
++  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
++  endpoint: https://docs.metronome.com/.well-known/search?q={query}
++  method: GET
++  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
++---
++
+ > ## Documentation Index
+ > Fetch the complete documentation index at: https://docs.metronome.com/llms.txt
+ > Use this file to discover all available pages before exploring further.
+@@ -77,17 +85,17 @@
+ 3. Non-commit-specific (contract-level) overwrite overrides.
+ 4. Non-commit-specific multiplier overrides, prioritized with your contract's prioritization scheme (lowest multiplier or explicit).
+ 
+-<Info>
+-  **INFO**
+-
+-  Commit-specific overrides are not prioritized based on the number of commits associated with an override. If you add a multiplier override that applies to all commits, and a multiplier override that applies only to commit B, these two overrides are prioritized based on normal prioritization rules (lowest multiplier or explicit).
+-</Info>
+-
+-<Info>
+-  **INFO**
+-
+-  Metronome provides functionality to target a commit-specific override to a specific `commit_id` or `recurring_commit_id`, `credit_id`, or `recurring_credit_id`. Use the field `any_commit_or_credit_ids` to limit the scope of a commit-specific override. If no specific credits or commits are targeted, the override will apply whenever usage burns down any prepaid commit, postpaid commit, or credit.
+-</Info>
++> [!NOTE]
++>
++> **INFO**
++>
++> Commit-specific overrides are not prioritized based on the number of commits associated with an override. If you add a multiplier override that applies to all commits, and a multiplier override that applies only to commit B, these two overrides are prioritized based on normal prioritization rules (lowest multiplier or explicit).
++
++> [!NOTE]
++>
++> **INFO**
++>
++> Metronome provides functionality to target a commit-specific override to a specific `commit_id` or `recurring_commit_id`, `credit_id`, or `recurring_credit_id`. Use the field `any_commit_or_credit_ids` to limit the scope of a commit-specific override. If no specific credits or commits are targeted, the override will apply whenever usage burns down any prepaid commit, postpaid commit, or credit.
+ 
+ ### Continued discount example
+ 
+@@ -230,16 +238,14 @@
+ 
+ ### 1. Set up commit rates on the rate card.​
+ 
+-First, define the commit rate on the rate card. You can do this using the [Metronome app](https://app.metronome.com/) or the [Metronome API](/api-reference/rate-cards/add-a-rate). Note:
++First, define the commit rate on the rate card. You can do this using the [Metronome app](https://app.metronome.com/) or the [Metronome API](https://docs.metronome.com/api-reference/rate-cards/add-a-rate.md). Note:
+ 
+ * Commit rates are only supported for usage products.
+ * Commit rates must be added with a list rate. There is no way to just change a commit rate; you must add a list rate with it.
+ * List and commit rate must be in the same pricing unit.
+ * The commit rate (and the list rate) can be tiered. The tier quantity is not reset between using the commit rate and the list rate.
+ 
+-<Frame>
+-  <img src="https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/docs/pricing-packaging/apply-credits/discounts/add-commit-rate-68340b60850c9b9f13b197158243a07d.png?fit=max&auto=format&n=C_lGxKgdkdHt6xoX&q=85&s=f10f75d2d94e2e363350be17e334306f" alt="Commit rate on a rate card" width="2888" height="1456" data-path="images/docs/pricing-packaging/apply-credits/discounts/add-commit-rate-68340b60850c9b9f13b197158243a07d.png" />
+-</Frame>
++![Commit rate on a rate card](https://mintcdn.com/metronome-b35a6a36/C_lGxKgdkdHt6xoX/images/docs/pricing-packaging/apply-credits/discounts/add-commit-rate-68340b60850c9b9f13b197158243a07d.png?fit=max\&auto=format\&n=C_lGxKgdkdHt6xoX\&q=85\&s=f10f75d2d94e2e363350be17e334306f)
+ 
+ ### 2. Create the commit.​
+ 
+@@ -247,11 +253,11 @@
+ 
+ Only specify that a commit or credit uses the commit rate if you’ve added distinct commit rates to the rate card.
+ 
+-<Warning>
+-  **FALLBACK BEHAVIOR**
+-
+-  If you add to a customer or contract a commit or credit that uses a commit rate and there is no commit rate for a given product, Metronome applies the list rate as well as any overrides that target list rate. Any overrides that target commit rate are ignored.
+-</Warning>
++> [!WARNING]
++>
++> **FALLBACK BEHAVIOR**
++>
++> If you add to a customer or contract a commit or credit that uses a commit rate and there is no commit rate for a given product, Metronome applies the list rate as well as any overrides that target list rate. Any overrides that target commit rate are ignored.
+ 
+ ### 3. (Optional) Offer discounts on the commit rate.​
+ 
+@@ -326,20 +332,20 @@
+ 
+ Now, when consuming the commit, commit rates on the rate card are used.
+ 
+-<Tip>
+-  **TIP**
+-
+-  Note that it's possible to encode specific rates when burning down commits for a customer by only using commit-specific overrides. But by using commit rates on the rate card, you can set the rates up once rather than adding commit-specific overrides to each customer’s contract.
+-</Tip>
++> [!TIP]
++>
++> **TIP**
++>
++> Note that it's possible to encode specific rates when burning down commits for a customer by only using commit-specific overrides. But by using commit rates on the rate card, you can set the rates up once rather than adding commit-specific overrides to each customer’s contract.
+ 
+ ### Negotiated commit and on-demand rates example
+ 
+ As another example, consider a client with list rates and commit rates consistent across all customers (see the table below). A single customer can negotiate both the rate when using a specific commit (off of commit rate) and their rate when not consuming a commit (off of list rate).
+ 
+-| List rate shared across all customers | Commit rate shared across all customers | Negotiated commit rate for commit A for customer A | Negotiated on-demand rate for customer A |      |
+-| ------------------------------------- | --------------------------------------- | -------------------------------------------------- | ---------------------------------------- | ---- |
+-| Audio Input tokens (1M)               | \$10                                    | \$8                                                | \$7.2                                    | \$8  |
+-| Audio output tokens (1M)              | \$20                                    | \$19                                               | \$17.1                                   | \$16 |
++| List rate shared across all customers | Commit rate shared across all customers | Negotiated commit rate for commit A for customer A | Negotiated on-demand rate for customer A | |
++| - | - | - | - | - |
++| Audio Input tokens (1M) | \$10 | \$8 | \$7.2 | \$8 |
++| Audio output tokens (1M) | \$20 | \$19 | \$17.1 | \$16 |
+ 
+ To implement this discount pattern:
+ 
