@@ -48,7 +48,8 @@ MANIFEST_DIR = ROOT / "scripts" / "manifests"
 CONFIG = ROOT / "scripts" / "psp_config.toml"
 
 UA = "wiki-fetch-psp/1.0 (+payments knowledge base; respectful crawl)"
-LINK_RE = re.compile(r"\[[^\]]*\]\((https?://[^)\s]+\.md)\)")
+# Adyen API Explorer embeds placeholders such as (merchantId) in the path.
+LINK_RE = re.compile(r"\[[^\]]*\]\((https?://(?:[^()\s]|\([^()\s]+\))+\.md)\)")
 HEADER_LINE_RE = re.compile(r"^\s*<!--\s*(Source URL|Fetched):.*-->\s*$")
 TODAY = _dt.date.today().isoformat()
 RETRYABLE = {408, 425, 429, 500, 501, 502, 503, 504}
@@ -110,6 +111,12 @@ def adyen_page_dir(url: str) -> Path:
     return Path("adyen/docs") / (path or "index")
 
 
+def adyen_has_body(markdown: str) -> bool:
+    """Some Adyen exports return HTTP 200 with only metadata and a title."""
+    article = re.sub(r"\A---\r?\n.*?\r?\n---[ \t]*(?:\r?\n|\Z)", "", markdown, count=1, flags=re.S)
+    return any(line.strip() and not line.lstrip().startswith("#") for line in article.splitlines())
+
+
 def latest_flat_prior(prefix: str, slug: str) -> Optional[Path]:
     base = f"{prefix}-{slug}"
     dated = sorted(RAW.glob(f"{base}-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md"))
@@ -159,6 +166,11 @@ def collect_source(psp: str, cfg: dict, source: dict, limit: int | None, dry_run
             body = http_get(url)
         except Exception as exc:  # noqa: BLE001
             print(f"    !! fetch failed {url}: {exc}")
+            results["errors"].append(url)
+            continue
+
+        if psp == "adyen" and not adyen_has_body(body):
+            print(f"    !! no article body: {url}")
             results["errors"].append(url)
             continue
 

@@ -9,6 +9,37 @@ import fetch_psp as fetch
 
 
 class AdyenLayoutTests(unittest.TestCase):
+    def test_api_catalog_keeps_parameterized_paths_and_deduplicates_after_fixup(self):
+        source = next(s for s in fetch.load_config()['adyen']['discovery'] if s['name'] == 'api-explorer')
+        root = 'https://docs.adyen.com/api-explorer/'
+        operation = 'Management/latest/get/merchants/(merchantId)/stores/(storeId).md'
+        catalog = (
+            f'- [GET store]({root}api-explorer/{operation}): One store\n'
+            f'- [GET store again]({root}{operation})\n'
+            f'- [Overview]({root}api-explorer/Management/latest/overview.md)\n'
+        )
+        self.assertEqual(fetch.parse_links(catalog, source['url_fixups']), [
+            root + operation, root + 'Management/latest/overview.md',
+        ])
+
+    def test_title_only_exports_are_not_promoted(self):
+        config = fetch.load_config()['adyen']
+        examples = [
+            ('docs', 'issuing/authentication-label', '---\ntitle: Label\n---\n\n# Label\n'),
+            ('api-explorer', 'api-explorer/Webhooks/latest/post/REFUND_FAILED',
+             '# POST /REFUND_FAILED - \n'),
+        ]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fetch, 'RAW', Path(tmp)):
+            for name, path, body in examples:
+                source = next(s for s in config['discovery'] if s['name'] == name)
+                url = 'https://docs.adyen.com/' + path + '.md'
+                result = {'new': [], 'changed': [], 'unchanged': 0, 'errors': []}
+                with patch.object(fetch, 'http_get', side_effect=[f'[Page]({url})', body]):
+                    fetch.collect_source('adyen', config, source, None, False, result)
+                self.assertEqual(result['errors'], [url])
+                self.assertEqual(result['new'], [])
+            self.assertEqual(list(Path(tmp).rglob('*.md')), [])
+
     def test_collection_preserves_paths_versions_and_manifest_links(self):
         cases = [
             ('https://docs.adyen.com/.md', 'adyen/docs/index'),
@@ -22,7 +53,7 @@ class AdyenLayoutTests(unittest.TestCase):
                 cfg = {'raw_prefix': 'adyen', 'host': 'docs.adyen.com', 'raw_root': 'raw/adyen'}
                 def collect(body, date):
                     result = {'new': [], 'changed': [], 'unchanged': 0, 'errors': []}
-                    with patch.object(fetch, 'TODAY', date), patch.object(fetch, 'http_get', side_effect=[f'[Page]({url})', body]):
+                    with patch.object(fetch, 'TODAY', date), patch.object(fetch, 'http_get', side_effect=[f'[Page]({url})', body + '\n\nPage text.']):
                         fetch.collect_source('adyen', cfg, source, None, False, result)
                     return result
                 result = collect('# Original', '2026-09-14')
